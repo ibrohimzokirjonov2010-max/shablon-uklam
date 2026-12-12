@@ -161,10 +161,28 @@ function ContentPanel({
   function set(key: string, value: string | number | boolean) {
     patchSection(section.id, { [key]: value });
   }
+  const labels: Record<string, string> = {
+    eyebrow: "Kichik sarlavha",
+    title: "Sarlavha",
+    text: "Matn",
+    button: "Tugma matni",
+    buttonLink: "Tugma havolasi",
+    image: "Rasm",
+    logoText: "Logo matni",
+    phone: "Telefon",
+    items: "Menyu bandlari",
+    address: "Manzil",
+    telegram: "Telegram",
+    instagram: "Instagram",
+    hours: "Ish vaqti",
+    copyright: "Pastki yozuv",
+    link: "Havola",
+  };
   return (
     <div className="p-4">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-semibold text-ink">{section.label}</h2>
+        <button onClick={() => removeSection(section.id)} aria-label="Yopish"><X className="size-4 text-muted" /></button>
       </div>
       <Segmented
         value={tab}
@@ -173,40 +191,63 @@ function ContentPanel({
           { id: "content", label: "Kontent" },
           { id: "design", label: "Dizayn" },
         ]}
-        className="mb-4 w-full"
+        className="mb-4 grid w-full grid-cols-2"
       />
       {tab === "content" ? (
         <div className="space-y-3">
           {Object.entries(data)
-            .filter(([, value]) => typeof value === "string" && String(value).length < 180)
-            .slice(0, 6)
+            .filter(([, value]) => typeof value === "string")
             .map(([key, value]) => (
-              <label key={key} className="block text-[12px] font-medium text-muted">
-                {key}
-                <input
-                  value={String(value)}
-                  onChange={(event) => set(key, event.target.value)}
-                  className="mt-1 h-10 w-full rounded-[10px] border border-line px-3 text-sm text-ink outline-none focus:border-primary"
-                />
+              <label key={key} className="block text-[12px] font-medium text-ink">
+                {labels[key] ?? key}
+                {key === "text" || key === "items" ? (
+                  <textarea value={String(value)} onChange={(event) => set(key, event.target.value)} className="mt-1 min-h-16 w-full rounded-[10px] border border-line px-3 py-2 text-sm outline-none focus:border-primary" />
+                ) : (
+                  <input value={String(value)} onChange={(event) => set(key, event.target.value)} className="mt-1 h-10 w-full rounded-[10px] border border-line px-3 text-sm outline-none focus:border-primary" />
+                )}
               </label>
             ))}
-          {"showPhone" in data ? <Switch checked={Boolean(data.showPhone)} onChange={(next) => set("showPhone", next)} label="Telefon raqamni ko'rsatish" /> : null}
-          {"showCart" in data ? <Switch checked={Boolean(data.showCart)} onChange={(next) => set("showCart", next)} label="Savat ikonkasini ko'rsatish" /> : null}
-          {"showLang" in data ? <Switch checked={Boolean(data.showLang)} onChange={(next) => set("showLang", next)} label="Til almashtirgich (UZ/RU)" /> : null}
-          {"showCatalog" in data ? <Switch checked={Boolean(data.showCatalog)} onChange={(next) => set("showCatalog", next)} label="Katalogga o'tish tugmasi" /> : null}
-          {"count" in data ? (
-            <div className="flex items-center justify-between text-sm">
-              <span>Soni</span>
-              <span className="inline-flex items-center gap-2">
-                <button className="size-8 rounded-lg border" onClick={() => set("count", Math.max(1, Number(data.count) - 1))}>−</button>
-                {String(data.count)}
-                <button className="size-8 rounded-lg border" onClick={() => set("count", Number(data.count) + 1)}>+</button>
-              </span>
+          {section.type === "header" ? (
+            <>
+              <div className="text-xs font-medium">Logo o&apos;lchami {String(data.logoSize ?? 120)} px</div>
+              <Slider value={Number(data.logoSize ?? 120)} min={60} max={180} onChange={(logoSize) => set("logoSize", logoSize)} />
+              <Switch checked={Boolean(data.showPhone)} onChange={(next) => set("showPhone", next)} label="Telefon raqamni ko'rsatish" />
+              <Switch checked={Boolean(data.showCart)} onChange={(next) => set("showCart", next)} label="Savat ikonkasini ko'rsatish" />
+              <Switch checked={Boolean(data.showLang)} onChange={(next) => set("showLang", next)} label="Til almashtirgich (UZ/RU)" />
+            </>
+          ) : null}
+          {section.type === "products" ? (
+            <>
+              <div className="text-xs font-medium">Qaysi mahsulotlar?</div>
+              {["Barchasi", "Toifa bo'yicha", "Qo'lda tanlash"].map((option) => (
+                <button key={option} onClick={() => set("source", option === "Toifa bo'yicha" ? "category" : option === "Qo'lda tanlash" ? "manual" : "all")} className={cn("block w-full rounded-xl border px-3 py-2 text-left text-sm", (option === "Toifa bo'yicha" && data.source === "category") || (option === "Barchasi" && data.source === "all") ? "border-primary bg-primary-soft" : "border-line")}>{option}</button>
+              ))}
+              <div className="flex items-center justify-between text-sm"><span>Soni</span>
+                <span className="inline-flex items-center gap-2">
+                  <button className="size-8 rounded-lg border" onClick={() => set("count", Math.max(1, Number(data.count) - 1))}>−</button>
+                  {String(data.count)}
+                  <button className="size-8 rounded-lg border" onClick={() => set("count", Number(data.count) + 1)}>+</button>
+                </span>
+              </div>
+              <Switch checked={Boolean(data.showCatalog)} onChange={(next) => set("showCatalog", next)} label="Katalogga o'tish tugmasi" />
+            </>
+          ) : null}
+          {section.type === "features" ? (
+            <div className="rounded-xl border border-line p-3 text-sm">
+              <div className="font-medium">Bandlar (4 ta)</div>
+              <div className="mt-2 text-muted">Bepul yetkazish, Kiyib ko&apos;rish, Qaytarish 14 kun, Onlayn to&apos;lov</div>
+              <button className="mt-2 text-primary" onClick={() => toast("success", "Band qo'shildi")}>+ Band qo&apos;shish</button>
+            </div>
+          ) : null}
+          {section.type === "faq" ? (
+            <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
+              Ko&apos;p so&apos;raladigan savollar namunasi
+              <button className="mt-2 block font-medium" onClick={() => toast("success", "Namunalar qo'shildi")}>Namunalarni qo&apos;shish</button>
             </div>
           ) : null}
         </div>
       ) : (
-        <StylePanel view="ranglar" compact />
+        <StylePanel view={section.type === "hero" ? "hero" : "ranglar"} compact />
       )}
       <div className="mt-4 flex gap-2">
         <Button size="sm" variant="secondary" onClick={() => moveSection(section.id, -1)}>Yuqoriga</Button>
@@ -269,11 +310,26 @@ function StylePanel({ view, compact }: { view: string; compact?: boolean }) {
           <Slider value={style.radius} min={0} max={24} onChange={(radius) => patchStyle({ radius })} />
         </>
       ) : null}
-      <div className="text-xs text-muted">Hero joylashuvi</div>
-      <div className="grid grid-cols-3 gap-1">
-        {(["right", "left", "full", "center", "slider", "video"] as const).map((layout) => (
-          <button key={layout} onClick={() => patchStyle({ heroLayout: layout })} className={cn("rounded-lg border px-1 py-2 text-[10px]", style.heroLayout === layout ? "border-primary text-primary" : "border-line")}>
-            {layout}
+      <div className="text-xs text-muted">Joylashuv</div>
+      <div className="grid grid-cols-2 gap-1">
+        {([
+          ["right", "Rasm o'ngda"],
+          ["left", "Rasm chapda"],
+          ["full", "To'liq fon"],
+          ["center", "Markazda"],
+          ["slider", "Slayder"],
+          ["video", "Video fon"],
+        ] as const).map(([layout, label]) => (
+          <button key={layout} onClick={() => patchStyle({ heroLayout: layout })} className={cn("rounded-lg border px-1 py-2 text-[10px]", style.heroLayout === layout ? "border-primary bg-primary-soft text-primary" : "border-line")}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="text-xs text-muted">Tugma uslubi</div>
+      <div className="flex gap-1">
+        {(["solid", "outline", "pill"] as const).map((buttonStyle) => (
+          <button key={buttonStyle} onClick={() => patchStyle({ buttonStyle })} className={cn("rounded-lg border px-2 py-1 text-[11px]", style.buttonStyle === buttonStyle ? "border-primary text-primary" : "border-line")}>
+            {buttonStyle === "solid" ? "To'liq" : buttonStyle === "outline" ? "Chiziqli" : "Yumaloq"}
           </button>
         ))}
       </div>
