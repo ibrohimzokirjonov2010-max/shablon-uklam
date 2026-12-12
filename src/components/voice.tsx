@@ -13,29 +13,38 @@ export function VoiceStart() {
   const [holding, setHolding] = useState(false);
   const { toast } = useApp();
   return (
-    <div className="min-h-screen bg-[#f7f9fc]">
-      <EditorTop />
-      <div className="mx-auto max-w-xl px-6 py-10 text-center">
-        <div className="text-sm text-muted">Savol 1 / 14</div>
-        <h1 className="mt-2 text-[36px] font-bold text-ink"><Sparkles className="mr-2 inline size-7 text-primary" />Gapirib sayt yarating</h1>
-        <p className="mt-2 text-body">Savollarga ovoz bilan javob bering — saytingizni o&apos;zimiz to&apos;ldiramiz.</p>
-        <button
-          onMouseDown={() => setHolding(true)}
-          onMouseUp={() => { setHolding(false); toast("success", "Eshitildi: ModaUZ"); }}
-          className="relative mx-auto mt-8 grid size-[120px] place-items-center rounded-full bg-primary text-white shadow-lg"
-        >
-          <span className="ss-pulse absolute inset-0 rounded-full bg-primary" />
-          <Mic className="relative size-10" />
-        </button>
-        <div className="mt-3 text-sm text-muted">{holding ? "Tinglayapman..." : "Bosib turing va gapiring"}</div>
-        <div className="mx-auto mt-6 flex max-w-md items-start gap-3 rounded-2xl bg-white p-4 text-left shadow-sm">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#f3d7c8] text-lg">A</span>
-          <div>
-            <div className="text-sm">Assalomu alaykum! Biznesingiz nomi nima?</div>
-            <button className="mt-1 text-xs text-primary" onClick={() => toast("info", "Savol qayta eshitildi")}>Qayta eshitish</button>
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#eef5ff,_#f7f9fc_55%)]">
+      <EditorTop variant="v2" />
+      <div className="mx-auto max-w-3xl px-6 py-8 text-center">
+        <div className="flex items-center justify-between">
+          <Link href="/studio" className="rounded-full border bg-white px-3 py-1 text-sm">← Orqaga</Link>
+          <div className="rounded-full bg-white px-4 py-1 text-sm shadow-sm">Savol 1 / 14 <span className="ml-2 inline-block size-2 rounded-full bg-primary" /></div>
+          <span />
+        </div>
+        <h1 className="mt-8 text-[44px] font-bold tracking-tight text-ink"><Sparkles className="mr-2 inline size-8 text-primary" />Gapirib sayt yarating</h1>
+        <p className="mt-2 text-body">Savollarga ovoz bilan javob bering — saytingizni o&apos;zimiz to&apos;ldiramiz. Taxminan 5 daqiqa.</p>
+        <div className="mt-8 flex items-center justify-center gap-6">
+          <div className="h-10 w-24 rounded-full bg-primary/10" />
+          <button
+            onMouseDown={() => setHolding(true)}
+            onMouseUp={() => { setHolding(false); toast("success", "Eshitildi: ModaUZ"); }}
+            className="relative grid size-[120px] place-items-center rounded-full bg-primary text-white shadow-lg"
+          >
+            <span className="ss-pulse absolute inset-0 rounded-full bg-primary" />
+            <Mic className="relative size-10" />
+          </button>
+          <div className="h-10 w-24 rounded-full bg-primary/10" />
+        </div>
+        <div className="mt-3 text-sm text-primary">{holding ? "Tinglayapman..." : "Bosib turing va gapiring"}</div>
+        <div className="mx-auto mt-6 flex max-w-lg items-start gap-3 text-left">
+          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[#f6d7c4] text-lg">A</span>
+          <div className="rounded-2xl rounded-tl-sm bg-white px-4 py-3 shadow-sm">
+            Assalomu alaykum! Biznesingiz nomi nima?
+            <button className="mt-1 block text-xs text-primary" onClick={() => toast("info", "Savol qayta eshitildi")}>Qayta eshitish</button>
           </div>
         </div>
-        <Link href="/ovoz/savol" className="mt-4 inline-flex items-center gap-1 text-sm text-muted"><Keyboard className="size-4" /> Yozib javob berish</Link>
+        <Link href="/ovoz/savol" className="mt-5 inline-flex items-center gap-2 rounded-full border bg-white px-4 py-2 text-sm"><Keyboard className="size-4" /> Yozib javob berish</Link>
+        <p className="mt-3 text-xs text-muted">Mikrofonga ruxsat so&apos;raladi</p>
       </div>
     </div>
   );

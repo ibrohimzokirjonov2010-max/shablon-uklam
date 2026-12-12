@@ -62,6 +62,7 @@ import {
   VoiceConfirmPhone,
   VoiceDone,
   VoiceListen,
+  BillingPhone,
   VoiceProductPhone,
 } from "./phones-more";
 import { som } from "@/lib/format";
@@ -995,6 +996,7 @@ export const phoneMap: Record<string, Record<string, () => ReactNode>> = {
   "75": { "1": TouchStates, "2": DragState, "3": HiddenState },
   "76": { "1": ActionsSheet, "2": IconPicker, "3": LinkPicker },
   "77": { "1": VoicePhone, "2": VoiceConfirmPhone, "3": VoiceProductPhone },
+  "71": { "1": BillingPhone, "2": BillingPhone, "3": BillingPhone },
   "78": { "1": MicPermission, "2": DidntHear, "3": VoiceDone },
 };
 
@@ -1024,5 +1026,6 @@ export const boardCaptions: Record<string, [string, string, string]> = {
   "75": ["1. Bosilganda", "2. Sudrash", "3. Yashirilgan"],
   "76": ["1. Amallar", "2. Ikonka", "3. Havola"],
   "77": ["1. Boshlash", "2. Tasdiq", "3. Mahsulot"],
+  "71": ["1. Tarif", "2. To'lov", "3. Tarix"],
   "78": ["1. Ruxsat", "2. Eshitilmadi", "3. Tugadi"],
 };

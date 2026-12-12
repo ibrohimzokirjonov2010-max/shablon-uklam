@@ -586,6 +586,25 @@ export function DidntHear() {
   );
 }
 
+export function BillingPhone() {
+  return (
+    <div className="h-full bg-[#f4f7fb] px-4">
+      <StatusBar />
+      <h1 className="text-xl font-bold">Tarif va to&apos;lov</h1>
+      <div className="mt-3 rounded-2xl bg-white p-4">
+        <div className="flex justify-between"><b>Biznes</b><span className="text-xs text-success">Faol</span></div>
+        <p className="text-xs text-muted">Keyingi yangilanish: 10.01.2027</p>
+        <div className="mt-2 text-xs">Mahsulotlar 24/500</div>
+        <div className="h-2 rounded-full bg-slate-100"><div className="h-full w-[12%] rounded-full bg-primary" /></div>
+      </div>
+      {["Click", "Payme", "Uzum"].map((name, index) => (
+        <div key={name} className={`mt-2 rounded-xl border bg-white p-3 text-sm ${index === 0 ? "border-primary" : "border-line"}`}>{name}</div>
+      ))}
+      <button className="mt-4 h-12 w-full rounded-xl bg-primary font-semibold text-white">Tarifni uzaytirish</button>
+    </div>
+  );
+}
+
 export function VoiceDone() {
   return (
     <div className="h-full bg-white px-4">

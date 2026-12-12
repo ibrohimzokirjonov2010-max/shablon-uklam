@@ -586,37 +586,50 @@ export function PublishScreen() {
   const taken = value === "admin" || value.length < 3;
   return (
     <Frame>
-      <div className="mx-auto max-w-xl rounded-[20px] border border-line bg-white p-6 shadow-lg">
-        <div className="mb-2 flex items-center gap-2 font-semibold text-ink"><Rocket className="size-5 text-primary" /> Saytni chop etish</div>
-        <div className="mb-4 flex gap-2 text-xs">
-          {["1 Manzil", "2 Tekshiruv", "3 Chop etish"].map((step, index) => (
-            <span key={step} className={cn("rounded-full px-2 py-1", index === 0 ? "bg-primary text-white" : "bg-slate-100")}>{step}</span>
-          ))}
+      <div className="mx-auto grid max-w-4xl overflow-hidden rounded-[24px] bg-white shadow-lg lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="bg-gradient-to-b from-primary-soft to-white p-6">
+          <div className="text-sm font-semibold">ModaUZ</div>
+          <div className="mt-8 rounded-2xl bg-white p-4 shadow">
+            <div className="text-lg font-bold">Zamonaviy kiyimlar to&apos;plami</div>
+            <span className="mt-3 inline-flex rounded-full bg-primary px-3 py-1 text-xs text-white">Katalogni ko&apos;rish</span>
+          </div>
         </div>
-        <label className="text-sm font-medium">Bepul manzil</label>
-        <div className="mt-1 flex items-center gap-2">
-          <Input value={value} onChange={(event) => setValue(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} />
-          <span className="text-sm text-muted">.saytstudio.uz</span>
+        <div className="p-6">
+          <div className="flex items-start justify-between">
+            <div>
+              <div className="flex items-center gap-2 text-lg font-bold"><Rocket className="size-5 text-primary" /> Saytni chop etish</div>
+              <p className="text-sm text-muted">Saytingizni internetda ommaga oching.</p>
+            </div>
+            <Link href="/studio" aria-label="Yopish">×</Link>
+          </div>
+          <div className="mt-4 flex items-center gap-3 text-xs">
+            {["Manzil", "Tekshiruv", "Chop etish"].map((step, index) => (
+              <span key={step} className="flex items-center gap-2">
+                <span className={cn("grid size-6 place-items-center rounded-full", index === 0 ? "bg-primary text-white" : "bg-slate-100")}>{index + 1}</span>
+                {step}
+              </span>
+            ))}
+          </div>
+          <label className="mt-4 block text-sm font-medium">Bepul manzil (subdomen)</label>
+          <div className="mt-1 flex items-center gap-2">
+            <Input value={value} onChange={(event) => setValue(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} />
+            <span className="text-sm text-muted">.saytstudio.uz</span>
+            <span className={cn("text-sm font-medium", taken ? "text-danger" : "text-success")}>{taken ? "Band" : "Bo'sh ✓"}</span>
+          </div>
+          <div className="mt-4 rounded-2xl border p-3">
+            <div className="text-sm font-semibold">Chop etishdan oldin tekshiruv</div>
+            <ul className="mt-2 space-y-1 text-sm">
+              {["Logo bor", "Telefon raqam bor", "Mahsulotlar: 12", "Telefon versiyasi tayyor"].map((item) => (
+                <li key={item} className="flex items-center gap-2"><Check className="size-4 text-success" /> {item}</li>
+              ))}
+              <li className="text-amber-700">SEO tavsifi yo&apos;q — qo&apos;shish tavsiya etiladi <Link href="/studio/sozlamalar" className="text-primary">Qo&apos;shish →</Link></li>
+            </ul>
+          </div>
+          <div className="mt-4 flex items-center justify-between">
+            <Link href="/studio/domen" className="text-sm text-primary">O&apos;z domeningiz bormi? Ulash →</Link>
+            <Button disabled={taken} onClick={() => { publish(value); toast("success", "Sayt chop etildi"); router.push("/chop-etildi"); }}>Chop etish</Button>
+          </div>
         </div>
-        <div className={cn("mt-2 text-sm", taken ? "text-danger" : "text-success")}>{taken ? "Bu manzil band" : "Bo'sh ✓"}</div>
-        <ul className="mt-4 space-y-1 text-sm">
-          <li className="flex items-center gap-2"><Check className="size-4 text-success" /> Logo bor</li>
-          <li className="flex items-center gap-2"><Check className="size-4 text-success" /> Telefon raqam bor</li>
-          <li className="flex items-center gap-2"><Check className="size-4 text-success" /> Mahsulotlar: 12</li>
-          <li className="text-amber-700">SEO tavsifi yo&apos;q — qo&apos;shish tavsiya etiladi</li>
-        </ul>
-        <Link href="/studio/domen" className="mt-3 block text-sm text-primary">O&apos;z domeningiz bormi? Ulash →</Link>
-        <Button
-          className="mt-4 w-full"
-          disabled={taken}
-          onClick={() => {
-            publish(value);
-            toast("success", "Sayt chop etildi");
-            router.push("/chop-etildi");
-          }}
-        >
-          Chop etish
-        </Button>
       </div>
     </Frame>
   );

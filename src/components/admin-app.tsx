@@ -384,28 +384,36 @@ export function SupportGate() {
 }
 
 export function LoginAdmin() {
-  const [step, setStep] = useState(1);
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(["4", "8", "2", "6", "0", "9"]);
   const router = useRouter();
   return (
-    <div className="flex min-h-screen items-center justify-center gap-8 bg-[#071428] px-6">
-      <form className="w-[360px] rounded-[20px] bg-white p-6" onSubmit={(event) => { event.preventDefault(); setStep(2); }}>
-        <Logo />
-        <div className="mt-2 inline-flex rounded-full border border-red-300 px-2 py-0.5 text-xs text-danger">Super-admin</div>
-        <h1 className="mt-3 text-xl font-bold">Administrator paneliga kirish</h1>
-        <Input className="mt-4" type="email" required placeholder="Email" defaultValue="admin@saytstudio.uz" />
-        <Input className="mt-2" type="password" required placeholder="Parol" defaultValue="••••••••" />
+    <div className="flex min-h-screen items-center justify-center gap-6 bg-[#071433] bg-[radial-gradient(circle_at_80%_20%,#1d4ed8_0%,transparent_40%)] px-6">
+      <form className="w-[380px] rounded-[24px] bg-white p-6 shadow-lg" onSubmit={(event) => { event.preventDefault(); router.push("/admin"); }}>
+        <div className="flex justify-center"><Logo /></div>
+        <div className="mx-auto mt-3 w-fit rounded-full border border-red-300 bg-red-50 px-3 py-0.5 text-xs text-danger">Super-admin</div>
+        <h1 className="mt-4 text-center text-xl font-bold">Administrator paneliga kirish</h1>
+        <p className="text-center text-sm text-muted">Sayt Studio platformasini boshqarish uchun tizimga kiring.</p>
+        <label className="mt-4 block text-sm font-medium">Email *</label>
+        <Input className="mt-1" type="email" defaultValue="admin@saytstudio.uz" />
+        <label className="mt-3 block text-sm font-medium">Parol *</label>
+        <Input className="mt-1" type="password" defaultValue="password12" />
         <Button className="mt-4 w-full" type="submit">Kirish</Button>
+        <p className="mt-3 text-center text-xs text-muted">Har bir kirish harakatlar tarixiga yoziladi.</p>
       </form>
-      {step === 2 ? (
-        <form className="w-[360px] rounded-[20px] bg-white p-6" onSubmit={(event) => { event.preventDefault(); if (code.length >= 6) router.push("/admin"); }}>
-          <h2 className="text-xl font-bold">Tasdiqlash kodi</h2>
-          <Input className="mt-3 text-center tracking-[0.4em]" value={code} onChange={(event) => setCode(event.target.value)} maxLength={6} />
-          <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" /> Bu qurilmani 30 kun eslab qolish</label>
-          <Button className="mt-4 w-full" type="submit" disabled={code.length < 6}>Tasdiqlash va kirish</Button>
-          <p className="mt-3 text-xs text-muted">Har bir kirish harakatlar tarixiga yoziladi.</p>
-        </form>
-      ) : null}
+      <form className="w-[380px] rounded-[24px] bg-white p-6 shadow-lg" onSubmit={(event) => { event.preventDefault(); router.push("/admin"); }}>
+        <div className="flex justify-center"><Logo /></div>
+        <div className="mx-auto mt-3 w-fit rounded-full border border-red-300 bg-red-50 px-3 py-0.5 text-xs text-danger">Super-admin</div>
+        <h2 className="mt-4 text-center text-xl font-bold">Tasdiqlash kodi</h2>
+        <p className="text-center text-sm text-muted">6 xonali kodni kiriting.</p>
+        <div className="mt-4 flex justify-center gap-2">
+          {code.map((digit, index) => (
+            <input key={index} value={digit} maxLength={1} onChange={(event) => setCode((curr) => curr.map((item, i) => i === index ? event.target.value : item))} className="h-12 w-10 rounded-xl border border-primary text-center text-lg" />
+          ))}
+        </div>
+        <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" defaultChecked /> Bu qurilmani 30 kun eslab qolish</label>
+        <button type="button" className="mt-2 text-sm text-primary">Zaxira kod bilan kirish</button>
+        <Button className="mt-4 w-full" type="submit">Tasdiqlash va kirish</Button>
+      </form>
     </div>
   );
 }

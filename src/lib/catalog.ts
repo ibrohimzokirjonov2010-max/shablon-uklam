@@ -71,7 +71,7 @@ export const screens: Screen[] = [
   { n: 68, title: "Mobil ommaviy sayt", route: "/b/68", group: "Mobil" },
   { n: 69, title: "Mobil saytlarim", route: "/b/69", group: "Mobil" },
   { n: 70, title: "Mobil sahifalar", route: "/b/70", group: "Mobil" },
-  { n: 71, title: "Mobil tarif", route: "/studio/tarif", group: "Mobil" },
+  { n: 71, title: "Mobil tarif", route: "/b/71", group: "Mobil" },
   { n: 72, title: "Mobil bo'limlar 1", route: "/b/72", group: "Mobil" },
   { n: 73, title: "Mobil bo'limlar 2", route: "/b/73", group: "Mobil" },
   { n: 74, title: "Mobil bo'limlar 3", route: "/b/74", group: "Mobil" },
