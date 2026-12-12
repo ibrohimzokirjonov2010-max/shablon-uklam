@@ -15,7 +15,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ClassicRail, EditorTop } from "./editor-shell";
-import { Badge, Button, Drawer, Input, Segmented, Switch } from "./ui";
+import { Badge, Button, Input, Segmented, Switch } from "./ui";
 import { useApp } from "@/lib/data/store";
 import { DNS, PLANS, som } from "@/lib/format";
 import { photos } from "@/lib/data/seed";
@@ -45,7 +45,8 @@ const payLabel: Record<PaymentMethod, string> = { click: "Click", payme: "Payme"
 
 export function OrdersScreen() {
   const { orders, setOrderStatus, toast } = useApp();
-  const [tab, setTab] = useState<OrderStatus | "all">("yangi");
+  const [tab, setTab] = useState<OrderStatus>("yangi");
+  const [filtering, setFiltering] = useState(false);
   const [open, setOpen] = useState<string | null>(orders[0]?.id ?? null);
   const [query, setQuery] = useState("");
   const counts = useMemo(() => {
@@ -55,7 +56,7 @@ export function OrdersScreen() {
     });
     return map;
   }, [orders]);
-  const list = orders.filter((order) => (tab === "all" || order.status === tab) && (`${order.number} ${order.customer}`.toLowerCase().includes(query.toLowerCase())));
+  const list = orders.filter((order) => (!filtering || order.status === tab) && (`${order.number} ${order.customer}`.toLowerCase().includes(query.toLowerCase())));
   const current = orders.find((order) => order.id === open);
   return (
     <Frame>
@@ -65,12 +66,13 @@ export function OrdersScreen() {
       </div>
       <div className="mb-4 flex flex-wrap gap-2">
         {(["yangi", "jarayonda", "yolda", "yakunlangan", "bekor"] as OrderStatus[]).map((status) => (
-          <button key={status} onClick={() => setTab(status)} className={cn("h-9 rounded-full px-3 text-sm", tab === status ? "bg-primary text-white" : "bg-white text-body ring-1 ring-line")}>
+          <button key={status} onClick={() => { setTab(status); setFiltering(true); }} className={cn("h-9 rounded-full px-3 text-sm", tab === status ? "bg-primary text-white" : "bg-white text-body ring-1 ring-line")}>
             {statusLabel[status]} ({counts[status] ?? 0})
           </button>
         ))}
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Qidirish" className="ml-auto h-9 rounded-[10px] border border-line px-3 text-sm" />
       </div>
+      <div className="grid items-start gap-3 xl:grid-cols-[1fr_320px]">
       <div className="overflow-hidden rounded-2xl border border-line bg-white">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs text-muted">
@@ -80,7 +82,7 @@ export function OrdersScreen() {
           </thead>
           <tbody>
             {list.map((order) => (
-              <tr key={order.id} onClick={() => setOpen(order.id)} className="cursor-pointer border-t border-line hover:bg-primary-soft/40">
+              <tr key={order.id} onClick={() => setOpen(order.id)} className={cn("cursor-pointer border-t border-line", open === order.id ? "bg-primary-soft/50" : "hover:bg-slate-50")}>
                 <td className="px-3 py-3 font-medium">#{order.number}</td>
                 <td>{order.customer}</td>
                 <td>{order.phone}</td>
@@ -93,45 +95,31 @@ export function OrdersScreen() {
           </tbody>
         </table>
       </div>
-      <Drawer
-        open={Boolean(current)}
-        onClose={() => setOpen(null)}
-        title={current ? `Buyurtma #${current.number}` : ""}
-        footer={
-          current ? (
-            <div className="flex w-full flex-col gap-2">
-              <Button onClick={() => { setOrderStatus(current.id, "jarayonda"); toast("success", "Buyurtma qabul qilindi"); }}>Qabul qilish</Button>
-              <Button variant="secondary" onClick={() => toast("info", current.phone)}><Phone className="size-4" /> Telefon qilish</Button>
-              <Button variant="danger-soft" onClick={() => { setOrderStatus(current.id, "bekor"); toast("error", "Buyurtma bekor qilindi"); }}>Bekor qilish</Button>
-            </div>
-          ) : null
-        }
-      >
-        {current ? (
-          <div className="space-y-3 text-sm">
-            <div className="font-semibold text-ink">{current.customer}</div>
-            <div className="text-muted">{current.phone}</div>
-            <div>{current.address}</div>
+      {current ? (
+        <aside className="rounded-2xl border border-line bg-white p-4">
+          <div className="flex items-center justify-between">
+            <div className="font-semibold">Buyurtma #{current.number}</div>
+            <button onClick={() => setOpen(null)} aria-label="Yopish">×</button>
+          </div>
+          <div className="mt-3 text-sm font-medium">{current.customer}</div>
+          <div className="text-sm text-muted">{current.phone}</div>
+          <div className="mt-2 text-sm">{current.address}</div>
+          <div className="mt-3 space-y-2">
             {current.items.map((item) => (
-              <div key={item.name} className="flex items-center gap-2 rounded-xl border border-line p-2">
+              <div key={item.name} className="flex items-center gap-2 text-sm">
                 <img src={item.image} alt="" className="size-12 rounded-lg object-cover" />
-                <div className="flex-1">
-                  <div className="font-medium">{item.name}</div>
-                  <div className="text-xs text-muted">{item.meta}</div>
-                </div>
+                <div className="flex-1"><div className="font-medium">{item.name}</div><div className="text-xs text-muted">{item.meta}</div></div>
                 <div>{som(item.price)}</div>
               </div>
             ))}
-            <div className="font-semibold">Jami: {som(current.total)}</div>
-            <div className="text-xs text-muted">Holatni o&apos;zgartirish</div>
-            <div className="flex flex-wrap gap-1">
-              {(Object.keys(statusLabel) as OrderStatus[]).map((status) => (
-                <button key={status} onClick={() => setOrderStatus(current.id, status)} className={cn("rounded-full px-2 py-1 text-xs", current.status === status ? "bg-primary text-white" : "bg-slate-100")}>{statusLabel[status]}</button>
-              ))}
-            </div>
           </div>
-        ) : null}
-      </Drawer>
+          <div className="mt-3 font-semibold">Jami {som(current.total)}</div>
+          <Button className="mt-3 w-full" onClick={() => { setOrderStatus(current.id, "jarayonda"); toast("success", "Buyurtma qabul qilindi"); }}>Qabul qilish</Button>
+          <Button variant="secondary" className="mt-2 w-full" onClick={() => toast("info", current.phone)}><Phone className="size-4" /> Telefon qilish</Button>
+          <Button variant="danger-soft" className="mt-2 w-full" onClick={() => { setOrderStatus(current.id, "bekor"); toast("error", "Buyurtma bekor qilindi"); }}>Bekor qilish</Button>
+        </aside>
+      ) : null}
+      </div>
     </Frame>
   );
 }

@@ -36,7 +36,7 @@ export function EditorTop({
   const { style } = useApp();
   return (
     <header className="flex h-14 items-center gap-2 border-b border-line bg-white px-3">
-      <Link href="/kabinet" aria-label="Kabinet"><Logo size={28} wordmark={false} /></Link>
+      <Link href="/kabinet" aria-label="Kabinet"><Logo size={28} compact /></Link>
       <span className="mx-1 h-6 w-px bg-line" />
       <Link href="/studio" className="text-sm font-semibold text-ink">ModaUZ</Link>
       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">

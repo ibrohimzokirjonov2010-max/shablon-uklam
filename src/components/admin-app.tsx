@@ -105,33 +105,81 @@ const statusTone = {
 } as const;
 
 export function AdminHome() {
+  const line = [78, 82, 80, 88, 92, 90, 98, 104, 108, 112, 118, 128];
+  const max = 140;
+  const bars = [
+    ["Kiyim", 42],
+    ["Atir", 24],
+    ["Kafe", 21],
+    ["Klinika", 18],
+    ["Salon", 14],
+  ];
   return (
-    <AdminShell title="Umumiy" subtitle="Platforma holati">
+    <AdminShell title="Umumiy ko'rsatkichlar" subtitle="Sayt Studio platformasining umumiy holati va asosiy statistikalari.">
       <div className="grid gap-3 md:grid-cols-5">
         {[
-          ["Faol mijozlar", "128"],
-          ["Oylik tushum", som(28450000)],
-          ["Yangi", "23"],
-          ["Sinov tugayotgan", "9"],
-          ["To'lanmagan", "5"],
-        ].map(([label, value]) => (
-          <article key={label} className="rounded-2xl border border-line bg-white p-4">
+          ["Faol mijozlar", "128", "+12%", "bg-sky-50", "O'tgan oyga nisbatan"],
+          ["Oylik tushum", som(28450000), "+18%", "bg-emerald-50", "O'tgan oyga nisbatan"],
+          ["Yangi ro'yxatdan o'tganlar (7 kun)", "23", "+28%", "bg-violet-50", "O'tgan 7 kunda"],
+          ["Sinov muddati tugayotganlar", "9", "+50%", "bg-amber-50", "Keyingi 7 kunda"],
+          ["To'lanmagan", "5", "0%", "bg-red-50", "To'lov muddati o'tganlar"],
+        ].map(([label, value, trend, bg, hint]) => (
+          <article key={label} className={`rounded-2xl border border-white p-4 ${bg}`}>
             <div className="text-xs text-muted">{label}</div>
-            <div className="mt-1 text-xl font-semibold text-ink">{value}</div>
+            <div className="mt-1 text-[22px] font-bold tracking-tight text-ink">{value}</div>
+            <div className="text-xs font-medium text-success">{trend}</div>
+            <div className="text-[11px] text-muted">{hint}</div>
           </article>
         ))}
       </div>
-      <section className="mt-4 overflow-hidden rounded-2xl border border-line bg-white">
-        <div className="px-4 py-3 font-semibold">Oxirgi mijozlar</div>
-        {adminClients.slice(0, 5).map((client) => (
-          <div key={client.id} className="flex items-center gap-3 border-t border-line px-4 py-3 text-sm">
-            <span className="font-medium">{client.name}</span>
-            <span className="text-muted">{client.url}</span>
-            <Badge tone={client.plan === "biznes" ? "gold" : "blue"}>{client.plan}</Badge>
-            <Badge tone={statusTone[client.status]}>{client.status}</Badge>
-            <Link href={`/admin/mijozlar/${client.id}`} className="ml-auto text-primary">Ko&apos;rish</Link>
+      <div className="mt-4 grid gap-3 lg:grid-cols-[1.4fr_0.8fr]">
+        <section className="rounded-2xl border border-line bg-white p-4">
+          <div className="font-semibold">Mijozlar o&apos;sishi</div>
+          <svg viewBox="0 0 640 180" className="mt-2 h-44 w-full">
+            <polyline fill="none" stroke="#0060FF" strokeWidth="2.5" points={line.map((v, i) => `${20 + i * 54},${160 - (v / max) * 140}`).join(" ")} />
+            {line.map((v, i) => (
+              <circle key={i} cx={20 + i * 54} cy={160 - (v / max) * 140} r="3" fill="#0060FF" />
+            ))}
+            <text x="590" y="28" fontSize="12" fill="#0060FF">128</text>
+          </svg>
+        </section>
+        <section className="rounded-2xl border border-line bg-white p-4">
+          <div className="font-semibold">Sohalar bo&apos;yicha</div>
+          <div className="mt-4 flex h-40 items-end gap-3">
+            {bars.map(([name, value]) => (
+              <div key={name} className="flex flex-1 flex-col items-center gap-1">
+                <span className="text-xs font-semibold">{value}</span>
+                <div className="w-full rounded-t-md bg-primary" style={{ height: `${(Number(value) / 42) * 120}px`, opacity: 0.45 + Number(value) / 80 }} />
+                <span className="text-[11px] text-muted">{name}</span>
+              </div>
+            ))}
           </div>
-        ))}
+        </section>
+      </div>
+      <section className="mt-4 overflow-hidden rounded-2xl border border-line bg-white">
+        <div className="flex items-center justify-between px-4 py-3">
+          <div className="font-semibold">Oxirgi mijozlar</div>
+          <Link href="/admin/mijozlar" className="text-sm text-primary">Barcha mijozlar →</Link>
+        </div>
+        <table className="w-full text-left text-sm">
+          <thead className="bg-slate-50 text-xs text-muted">
+            <tr>{["#", "Biznes nomi", "Soha", "Tarif", "Holat", "Sayt", "Sana", "Amallar"].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {adminClients.slice(0, 5).map((client, index) => (
+              <tr key={client.id} className="border-t border-line">
+                <td className="px-3 py-3">{index + 1}</td>
+                <td className="px-3 py-3"><div className="font-medium">{client.name}</div><div className="text-xs text-primary">{client.url}</div></td>
+                <td>{client.niche}</td>
+                <td><Badge tone={client.plan === "biznes" ? "gold" : "blue"}>{client.plan === "biznes" ? "Biznes" : "Start"}</Badge></td>
+                <td><Badge tone={statusTone[client.status]}>{client.status}</Badge></td>
+                <td className="text-primary">{client.url}</td>
+                <td className="text-muted">{client.activity}</td>
+                <td><Link href={`/admin/mijozlar/${client.id}`} className="text-primary">Ko&apos;rish</Link> · <Link href="/admin/support" className="text-primary">Kirish</Link></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
     </AdminShell>
   );
