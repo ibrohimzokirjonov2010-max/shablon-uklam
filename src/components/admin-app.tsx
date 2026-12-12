@@ -1,0 +1,396 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import {
+  Bell,
+  Blocks,
+  CreditCard,
+  Globe,
+  LayoutDashboard,
+  LifeBuoy,
+  LineChart,
+  Megaphone,
+  Search,
+  Settings,
+  Sparkles,
+  Store,
+  Users,
+  Activity,
+  Receipt,
+  Shield,
+} from "lucide-react";
+import { Logo } from "./logo";
+import { Badge, Button, Input } from "./ui";
+import { adminClients, tickets, templates } from "@/lib/data/seed";
+import { PLANS, som } from "@/lib/format";
+import { useApp } from "@/lib/data/store";
+import { cn } from "@/lib/cn";
+
+const nav = [
+  { href: "/admin", label: "Umumiy", icon: LayoutDashboard },
+  { href: "/admin/mijozlar", label: "Mijozlar", icon: Users },
+  { href: "/admin/saytlar", label: "Saytlar", icon: Store },
+  { href: "/admin/tolovlar", label: "To'lovlar", icon: CreditCard },
+  { href: "/admin/tariflar", label: "Tariflar", icon: Receipt },
+  { href: "/admin/domenlar", label: "Domenlar", icon: Globe },
+  { href: "/admin/shablonlar", label: "Shablonlar", icon: Blocks },
+  { href: "/admin/murojaatlar", label: "Murojaatlar", icon: LifeBuoy, badge: "12" },
+  { href: "/admin/ai", label: "AI sarfi", icon: Sparkles },
+  { href: "/admin/elonlar", label: "E'lonlar", icon: Megaphone },
+  { href: "/admin/leadlar", label: "Leadlar", icon: LineChart },
+  { href: "/admin/hisobotlar", label: "Hisobotlar", icon: LineChart },
+  { href: "/admin/jamoa", label: "Jamoa", icon: Shield },
+  { href: "/admin/tizim", label: "Tizim holati", icon: Activity },
+  { href: "/admin/sozlamalar", label: "Sozlamalar", icon: Settings },
+];
+
+export function AdminShell({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { support, setSupport } = useApp();
+  return (
+    <div className="min-h-screen bg-[#f4f7fb]">
+      {support ? (
+        <div className="flex items-center justify-between bg-[#ff6a00] px-4 py-2 text-sm font-medium text-white">
+          <span>Support rejimi: Siz {support.client} akkauntidasiz · Barcha harakatlar yozib boriladi · Mijozga xabar berildi</span>
+          <button onClick={() => setSupport(null)} className="rounded-lg bg-white px-3 py-1 text-ink">Chiqish</button>
+        </div>
+      ) : null}
+      <div className="flex">
+        <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col bg-[#071428] px-3 py-4 text-white">
+          <Logo size={28} tone="light" compact className="px-2" />
+          <div className="mx-2 mt-2 inline-flex w-fit items-center gap-1 rounded-full border border-red-400/70 bg-red-500/10 px-2 py-0.5 text-[11px] text-red-200">Super-admin</div>
+          <nav className="mt-4 space-y-0.5 overflow-auto">
+            {nav.map((item) => {
+              const active = pathname === item.href;
+              const Icon = item.icon;
+              return (
+                <Link key={item.href} href={item.href} className={cn("flex h-9 items-center gap-2 rounded-lg px-2 text-[13px]", active ? "bg-primary text-white" : "text-white/75 hover:bg-white/5")}>
+                  <Icon className="size-4" />
+                  <span className="flex-1">{item.label}</span>
+                  {item.badge ? <span className="rounded-full bg-red-500 px-1.5 text-[10px]">{item.badge}</span> : null}
+                </Link>
+              );
+            })}
+          </nav>
+        </aside>
+        <div className="min-w-0 flex-1">
+          <header className="flex h-16 items-center gap-3 border-b border-line bg-white px-5">
+            <div className="min-w-0">
+              <div className="font-semibold text-ink">{title}</div>
+              {subtitle ? <div className="text-xs text-muted">{subtitle}</div> : null}
+            </div>
+            <label className="ml-auto flex h-10 w-[280px] items-center gap-2 rounded-xl border border-line px-3 text-sm text-muted">
+              <Search className="size-4" />
+              <span className="flex-1">Mijoz, sayt, telefon...</span>
+              <kbd className="text-[11px]">Ctrl+K</kbd>
+            </label>
+            <Bell className="size-5 text-muted" />
+            <span className="grid size-9 place-items-center rounded-full bg-primary text-sm font-semibold text-white">A</span>
+          </header>
+          <div className="p-5">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const statusTone = {
+  faol: "green",
+  sinov: "orange",
+  muddati: "orange",
+  tolamagan: "red",
+  blok: "red",
+} as const;
+
+export function AdminHome() {
+  return (
+    <AdminShell title="Umumiy" subtitle="Platforma holati">
+      <div className="grid gap-3 md:grid-cols-5">
+        {[
+          ["Faol mijozlar", "128"],
+          ["Oylik tushum", som(28450000)],
+          ["Yangi", "23"],
+          ["Sinov tugayotgan", "9"],
+          ["To'lanmagan", "5"],
+        ].map(([label, value]) => (
+          <article key={label} className="rounded-2xl border border-line bg-white p-4">
+            <div className="text-xs text-muted">{label}</div>
+            <div className="mt-1 text-xl font-semibold text-ink">{value}</div>
+          </article>
+        ))}
+      </div>
+      <section className="mt-4 overflow-hidden rounded-2xl border border-line bg-white">
+        <div className="px-4 py-3 font-semibold">Oxirgi mijozlar</div>
+        {adminClients.slice(0, 5).map((client) => (
+          <div key={client.id} className="flex items-center gap-3 border-t border-line px-4 py-3 text-sm">
+            <span className="font-medium">{client.name}</span>
+            <span className="text-muted">{client.url}</span>
+            <Badge tone={client.plan === "biznes" ? "gold" : "blue"}>{client.plan}</Badge>
+            <Badge tone={statusTone[client.status]}>{client.status}</Badge>
+            <Link href={`/admin/mijozlar/${client.id}`} className="ml-auto text-primary">Ko&apos;rish</Link>
+          </div>
+        ))}
+      </section>
+    </AdminShell>
+  );
+}
+
+export function AdminClients() {
+  const [selected, setSelected] = useState<string[]>(["a1", "a2"]);
+  const [menu, setMenu] = useState<string | null>("a2");
+  const { setSupport } = useApp();
+  const router = useRouter();
+  return (
+    <AdminShell title="Mijozlar" subtitle="Platforma mijozlari, tariflari va holati">
+      <div className="mb-3 flex flex-wrap gap-2 text-sm">
+        {[["Hammasi", 214], ["Faol", 128], ["Sinovda", 41], ["Muddati o'tgan", 18], ["To'lamagan", 5], ["Bloklangan", 3]].map(([label, count], index) => (
+          <span key={String(label)} className={cn("rounded-full px-3 py-1", index === 0 ? "bg-primary text-white" : "bg-white ring-1 ring-line")}>{label} {count}</span>
+        ))}
+      </div>
+      {selected.length ? (
+        <div className="mb-3 flex items-center gap-3 rounded-xl bg-primary-soft px-3 py-2 text-sm">
+          {selected.length} ta tanlandi
+          <button>Xabar yuborish</button>
+          <button>Excel</button>
+          <button className="ml-auto" onClick={() => setSelected([])}>Tanlovni bekor qilish</button>
+        </div>
+      ) : null}
+      <div className="overflow-hidden rounded-2xl border border-line bg-white">
+        <table className="w-full text-left text-[13px]">
+          <thead className="bg-slate-50 text-muted">
+            <tr>{["", "Biznes", "Egasi", "Soha", "Tarif", "Holat", "MRR", "Faollik", ""].map((head, index) => <th key={`${head}-${index}`} className="px-3 py-2 font-medium">{head}</th>)}</tr>
+          </thead>
+          <tbody>
+            {adminClients.map((client) => (
+              <tr key={client.id} className="border-t border-line">
+                <td className="px-3"><input type="checkbox" checked={selected.includes(client.id)} onChange={() => setSelected((curr) => curr.includes(client.id) ? curr.filter((id) => id !== client.id) : [...curr, client.id])} /></td>
+                <td className="px-3 py-3"><div className="font-medium">{client.name}</div><div className="text-xs text-primary">{client.url}</div></td>
+                <td>{client.owner}<div className="text-xs text-muted">{client.phone}</div></td>
+                <td>{client.niche}</td>
+                <td><Badge tone={client.plan === "biznes" ? "gold" : "blue"}>{client.plan === "biznes" ? "Biznes" : "Start"}</Badge></td>
+                <td><Badge tone={statusTone[client.status]}>{client.status}</Badge></td>
+                <td>{som(client.mrr)}</td>
+                <td className="text-muted">{client.activity}</td>
+                <td className="relative">
+                  <button onClick={() => setMenu(menu === client.id ? null : client.id)} className="px-2">···</button>
+                  {menu === client.id ? (
+                    <div className="absolute right-2 z-10 w-52 rounded-xl border border-line bg-white p-1 shadow-lg">
+                      <Link href={`/admin/mijozlar/${client.id}`} className="block rounded-lg px-3 py-2 hover:bg-slate-50">Profilni ochish</Link>
+                      <button className="block w-full rounded-lg px-3 py-2 text-left hover:bg-slate-50" onClick={() => { setSupport({ client: client.name, reason: "#SUP-7842", permission: "edit" }); router.push("/admin/support"); }}>Support rejimida kirish</button>
+                      <div className="px-3 py-2 text-danger">Bloklash</div>
+                    </div>
+                  ) : null}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </AdminShell>
+  );
+}
+
+export function AdminClient({ id }: { id: string }) {
+  const client = adminClients.find((item) => item.id === id) ?? adminClients[0];
+  const { setSupport } = useApp();
+  const router = useRouter();
+  const [block, setBlock] = useState(false);
+  const [reason, setReason] = useState("");
+  return (
+    <AdminShell title={client.name} subtitle={`${client.owner} · ${client.phone}`}>
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Badge tone="gold">Biznes</Badge>
+        <Badge tone="green">Faol</Badge>
+        <Button onClick={() => { setSupport({ client: client.name, reason: "#SUP-7842 — To'lov muammosi", permission: "edit" }); router.push("/admin/support"); }}>Support rejimida kirish</Button>
+        <Button variant="secondary">Tarifni o&apos;zgartirish</Button>
+        <Button variant="danger-soft" onClick={() => setBlock(true)}>Bloklash</Button>
+      </div>
+      <section className="rounded-2xl border border-line bg-white p-4 text-sm">
+        <div>Sayt: {client.url}</div>
+        <div>MRR: {som(client.mrr)}</div>
+        <div>Oxirgi faollik: {client.activity}</div>
+      </section>
+      {block ? (
+        <div className="mt-4 max-w-md rounded-2xl border border-line bg-white p-4">
+          <div className="font-semibold text-danger">Mijozni bloklash?</div>
+          <Input className="mt-2" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Sabab" />
+          <Button className="mt-3" variant="danger" disabled={!reason} onClick={() => setBlock(false)}>Bloklash</Button>
+        </div>
+      ) : null}
+    </AdminShell>
+  );
+}
+
+export function AdminSimple({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
+  return <AdminShell title={title} subtitle={subtitle}>{children}</AdminShell>;
+}
+
+export function Payments() {
+  return (
+    <AdminShell title="To'lovlar va tushum" subtitle="Oxirgi 12 oy">
+      <div className="grid gap-3 md:grid-cols-5">
+        {[
+          ["Bu oy tushum", som(28450000)],
+          ["MRR", som(27600000)],
+          ["ARPU", som(222656)],
+          ["Muvaffaqiyatsiz", "4"],
+          ["Qaytarilgan", som(1800000)],
+        ].map(([label, value]) => (
+          <article key={label} className="rounded-2xl bg-white p-4 shadow-sm"><div className="text-xs text-muted">{label}</div><div className="text-lg font-semibold">{value}</div></article>
+        ))}
+      </div>
+      <div className="mt-4 rounded-2xl bg-white p-4 text-sm">Jami 12 oy {som(237050000)} · o&apos;sish +72%</div>
+    </AdminShell>
+  );
+}
+
+export function PlansEditor() {
+  const [price, setPrice] = useState(720000);
+  const { toast } = useApp();
+  return (
+    <AdminShell title="Tariflar" subtitle="Obunalar muharriri">
+      <div className="grid gap-4 lg:grid-cols-[240px_1fr]">
+        <div className="space-y-2">
+          {PLANS.map((plan) => (
+            <div key={plan.id} className={cn("rounded-xl border bg-white p-3", plan.id === "biznes" && "border-primary")}>
+              <div className="font-semibold">{plan.name}</div>
+              <div className="text-sm text-muted">{som(plan.monthly)}</div>
+            </div>
+          ))}
+        </div>
+        <section className="rounded-2xl bg-white p-5">
+          <h2 className="font-semibold">Biznes tarifini tahrirlash</h2>
+          <label className="mt-3 block text-sm">Oylik narx
+            <Input type="number" value={price} onChange={(event) => setPrice(Number(event.target.value))} className="mt-1" />
+          </label>
+          <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Narx o&apos;zgarishi faqat yangi obunalarga qo&apos;llanadi. 64 mijoz joriy narxda qoladi.</p>
+          <Button className="mt-3" onClick={() => toast("success", "Tarif saqlandi")}>Saqlash</Button>
+        </section>
+      </div>
+    </AdminShell>
+  );
+}
+
+export function Tickets() {
+  const [active, setActive] = useState(tickets[0].id);
+  const ticket = tickets.find((item) => item.id === active) ?? tickets[0];
+  const [reply, setReply] = useState("");
+  const [sent, setSent] = useState<string[]>([]);
+  return (
+    <AdminShell title="Murojaatlar" subtitle="Support navbati">
+      <div className="grid gap-3 lg:grid-cols-[280px_1fr_240px]">
+        <div className="rounded-2xl bg-white">
+          {tickets.map((item) => (
+            <button key={item.id} onClick={() => setActive(item.id)} className={cn("block w-full border-b px-3 py-3 text-left text-sm", item.id === active && "bg-primary-soft")}>
+              <div className="font-medium">{item.client}</div>
+              <div className="text-xs text-muted">{item.subject}</div>
+            </button>
+          ))}
+        </div>
+        <div className="rounded-2xl bg-white p-4">
+          <div className="text-sm font-semibold">{ticket.id} · {ticket.subject}</div>
+          <div className="mt-3 rounded-xl bg-slate-100 p-3 text-sm">To&apos;lov o&apos;tmayapti, chek chiqmadi.</div>
+          {sent.map((item) => <div key={item} className="mt-2 rounded-xl bg-primary-soft p-3 text-sm">{item}</div>)}
+          <form className="mt-3 flex gap-2" onSubmit={(event) => { event.preventDefault(); if (!reply) return; setSent((curr) => [...curr, reply]); setReply(""); }}>
+            <input value={reply} onChange={(event) => setReply(event.target.value)} className="h-10 flex-1 rounded-xl border px-3 text-sm" placeholder="Javob yozing" />
+            <Button type="submit">Yuborish</Button>
+          </form>
+        </div>
+        <aside className="rounded-2xl bg-white p-4 text-sm">
+          <div className="font-semibold">{ticket.client}</div>
+          <div className="mt-2 text-danger">Javob berish: {ticket.sla} qoldi</div>
+          <Link href="/admin/support" className="mt-3 block text-primary">Support rejimida kirish</Link>
+        </aside>
+      </div>
+    </AdminShell>
+  );
+}
+
+export function SupportGate() {
+  const { support, setSupport } = useApp();
+  const [reason, setReason] = useState("#SUP-7842 — To'lov muammosi");
+  const [permission, setPermission] = useState<"view" | "edit">("edit");
+  const [entered, setEntered] = useState(Boolean(support));
+  return (
+    <AdminShell title="Support rejimi" subtitle="Mijoz akkauntiga kirish">
+      {!entered ? (
+        <div className="mx-auto max-w-md rounded-[20px] bg-white p-5 shadow-lg">
+          <h2 className="font-semibold">ModaUZ akkauntiga kirasizmi?</h2>
+          <Input className="mt-3" value={reason} onChange={(event) => setReason(event.target.value)} />
+          <div className="mt-3 space-y-2 text-sm">
+            <label className="flex gap-2"><input type="radio" checked={permission === "view"} onChange={() => setPermission("view")} /> Faqat ko&apos;rish</label>
+            <label className="flex gap-2"><input type="radio" checked={permission === "edit"} onChange={() => setPermission("edit")} /> Tahrirlash</label>
+          </div>
+          <Button className="mt-4" disabled={!reason} onClick={() => { setSupport({ client: "ModaUZ", reason, permission }); setEntered(true); }}>Kirish</Button>
+        </div>
+      ) : (
+        <div>
+          <p className="mb-3 text-sm">Siz mijoz muharriridasiz. Banner yuqorida.</p>
+          <Link href="/studio" className="text-primary">Muharrirni ochish</Link>
+        </div>
+      )}
+    </AdminShell>
+  );
+}
+
+export function LoginAdmin() {
+  const [step, setStep] = useState(1);
+  const [code, setCode] = useState("");
+  const router = useRouter();
+  return (
+    <div className="flex min-h-screen items-center justify-center gap-8 bg-[#071428] px-6">
+      <form className="w-[360px] rounded-[20px] bg-white p-6" onSubmit={(event) => { event.preventDefault(); setStep(2); }}>
+        <Logo />
+        <div className="mt-2 inline-flex rounded-full border border-red-300 px-2 py-0.5 text-xs text-danger">Super-admin</div>
+        <h1 className="mt-3 text-xl font-bold">Administrator paneliga kirish</h1>
+        <Input className="mt-4" type="email" required placeholder="Email" defaultValue="admin@saytstudio.uz" />
+        <Input className="mt-2" type="password" required placeholder="Parol" defaultValue="••••••••" />
+        <Button className="mt-4 w-full" type="submit">Kirish</Button>
+      </form>
+      {step === 2 ? (
+        <form className="w-[360px] rounded-[20px] bg-white p-6" onSubmit={(event) => { event.preventDefault(); if (code.length >= 6) router.push("/admin"); }}>
+          <h2 className="text-xl font-bold">Tasdiqlash kodi</h2>
+          <Input className="mt-3 text-center tracking-[0.4em]" value={code} onChange={(event) => setCode(event.target.value)} maxLength={6} />
+          <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" /> Bu qurilmani 30 kun eslab qolish</label>
+          <Button className="mt-4 w-full" type="submit" disabled={code.length < 6}>Tasdiqlash va kirish</Button>
+          <p className="mt-3 text-xs text-muted">Har bir kirish harakatlar tarixiga yoziladi.</p>
+        </form>
+      ) : null}
+    </div>
+  );
+}
+
+export function TemplatesAdmin() {
+  return (
+    <AdminShell title="Shablonlar" subtitle="28 ta shablon">
+      <div className="grid gap-3 md:grid-cols-3">
+        {templates.map((template) => (
+          <article key={template.id} className="overflow-hidden rounded-2xl bg-white shadow-sm">
+            <img src={template.image} alt="" className="h-28 w-full object-cover" />
+            <div className="p-3 text-sm">
+              <div className="font-semibold">{template.name}</div>
+              <div className="text-muted">{template.niche} · v1.4</div>
+              <Badge tone="green">Faol</Badge>
+            </div>
+          </article>
+        ))}
+      </div>
+    </AdminShell>
+  );
+}
+
+export function GenericTable({ title, rows }: { title: string; rows: string[][] }) {
+  return (
+    <AdminShell title={title}>
+      <div className="overflow-hidden rounded-2xl bg-white">
+        {rows.map((row, rowIndex) => (
+          <div key={rowIndex} className="grid grid-cols-4 gap-2 border-b border-line px-4 py-3 text-sm">
+            {row.map((cell, cellIndex) => <span key={cellIndex}>{cell}</span>)}
+          </div>
+        ))}
+      </div>
+    </AdminShell>
+  );
+}
