@@ -6,7 +6,6 @@ import {
   AdminClients,
   AdminHome,
   AdminShell,
-  GenericTable,
   LoginAdmin,
   Payments,
   PlansEditor,
@@ -14,7 +13,8 @@ import {
   TemplatesAdmin,
   Tickets,
 } from "@/components/admin-app";
-import { DNS, som } from "@/lib/format";
+import { AiAdmin, Announcements, DomainsAdmin, LeadsAdmin, ReportsAdmin, SettingsAdmin, SitesAdmin, TeamAdmin } from "@/components/admin-extra";
+import { som } from "@/lib/format";
 import { adminClients } from "@/lib/data/seed";
 
 export default function AdminPage() {
@@ -25,17 +25,17 @@ export default function AdminPage() {
   if (!key) return <AdminHome />;
   if (key === "mijozlar" && slug[1]) return <AdminClient id={slug[1]} />;
   if (key === "mijozlar") return <AdminClients />;
-  if (key === "saytlar") return <GenericTable title="Saytlar" rows={adminClients.map((client) => [client.name, client.url, "Chop etilgan", client.activity])} />;
+  if (key === "saytlar") return <SitesAdmin />;
   if (key === "tolovlar") return <Payments />;
   if (key === "tariflar") return <PlansEditor />;
-  if (key === "domenlar") return <GenericTable title="Domenlar" rows={[["modauz.uz", "ModaUZ", "A ✓", "SSL ulangan"], ["parfumstore.uz", "ParfumStore", "A xato", "SSL xatosi"], ["cname", DNS.cnameValue, DNS.aRecord, "Kerakli yozuv"]]} />;
+  if (key === "domenlar") return <DomainsAdmin />;
   if (key === "shablonlar") return <TemplatesAdmin />;
   if (key === "murojaatlar") return <Tickets />;
-  if (key === "ai") return <GenericTable title="AI va ovoz sarfi" rows={[["Bu oy xarajat", som(4320000), "−18%", ""], ["Ovoz daqiqalari", "12 480", "+26%", ""], ["Limitdan oshgan", "6 mijoz", "Diqqat", ""]]} />;
-  if (key === "elonlar") return <GenericTable title="E'lonlar" rows={[["Yangi tarif", "Panel", "Yuborilgan", "64%"], ["Texnik ish", "Telegram", "Rejalashtirilgan", "—"]]} />;
-  if (key === "leadlar") return <GenericTable title="Leadlar" rows={[["Zara Boutique", "Kiyim", "82 ball", "Demo tayyor"], ["CoffeeHub", "Kafe", "64 ball", "Yozildi"]]} />;
-  if (key === "hisobotlar") return <GenericTable title="Hisobotlar" rows={[["MRR", som(27600000), "30 kun", ""], ["Yangi mijozlar", "38", "Chiqib ketgan 8", ""], ["Sinovdan to'lov", "41.2%", "LTV " + som(1820000), ""]]} />;
-  if (key === "jamoa") return <GenericTable title="Jamoa" rows={[["Admin", "Bosh admin", "2FA", "Bugun"], ["Madina", "Support", "2FA", "Kecha"], ["Jasur", "Buxgalter", "2FA yo'q", "3 kun"]]} />;
+  if (key === "ai") return <AiAdmin />;
+  if (key === "elonlar") return <Announcements />;
+  if (key === "leadlar") return <LeadsAdmin />;
+  if (key === "hisobotlar") return <ReportsAdmin />;
+  if (key === "jamoa") return <TeamAdmin />;
   if (key === "tizim") return (
     <AdminShell title="Tizim holati" subtitle="Avto yangilanish: 30 s">
       <div className="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">To&apos;lov tizimi sekin ishlamoqda</div>
@@ -46,7 +46,7 @@ export default function AdminPage() {
       </div>
     </AdminShell>
   );
-  if (key === "sozlamalar") return <GenericTable title="Platforma sozlamalari" rows={[["Click", "Ulangan", "Merchant", "Test o'chiq"], ["Payme", "Ulangan", "Merchant", "Test o'chiq"], ["Uzum", "Ulangan", "Merchant", "Test yoqilgan"]]} />;
+  if (key === "sozlamalar") return <SettingsAdmin />;
   if (key === "support") return <SupportGate />;
   if (key === "m") return <AdminMobile which={slug[1] ?? "umumiy"} />;
   return <AdminHome />;
