@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { AppScreen, Board, Phone, Sheet } from "@/components/mobile-ui";
+import { DesignBoard, PhoneFrame } from "@/components/device";
+import { boardCaptions, extraCaption, phoneMap } from "@/components/phones";
 import { Button, Switch } from "@/components/ui";
 import { useApp } from "@/lib/data/store";
 import { som } from "@/lib/format";
@@ -13,7 +15,7 @@ export default function MobileSlug() {
   const { slug } = useParams<{ slug: string }>();
   if (slug === "kirish") return <LoginFlow />;
   if (slug === "boshlash") return <StartFlow />;
-  if (slug === "buyurtmalar") return <Orders />;
+  if (slug === "buyurtmalar") return <DesignSlug id="32" />;
   if (slug === "sayt") return <SiteEditor />;
   if (slug === "mahsulotlar") return <Products />;
   if (slug === "mahsulot") return <AddProduct />;
@@ -26,10 +28,32 @@ export default function MobileSlug() {
   if (slug === "ommaviy") return <PublicBoard />;
   if (slug === "saytlar") return <Sites />;
   if (slug === "rang") return <Colors />;
-  if (slug === "aksiya") return <Promos />;
-  if (slug === "ovoz") return <Voice />;
-  if (slug === "muharrir") return <SiteEditor />;
+  if (slug === "aksiya") return <DesignSlug id="81" />;
+  if (slug === "ovoz") return <DesignSlug id="50" />;
+  if (slug === "muharrir") return <DesignSlug id="31" />;
   return <Missing slug={slug} />;
+}
+
+function DesignSlug({ id }: { id: string }) {
+  const phones = phoneMap[id];
+  const captions = boardCaptions[id] ?? ["", "", ""];
+  if (!phones) return <div className="p-8">Bu ekran uchun telefon doskasi yo&apos;q.</div>;
+  return (
+    <DesignBoard>
+      {(["1", "2", "3"] as const).map((key, index) => {
+        const Screen = phones[key];
+        if (!Screen) return null;
+        const rich = extraCaption(id, index);
+        return (
+          <PhoneFrame key={key} caption={rich ?? (captions[index] || undefined)}>
+            <div className="h-full overflow-hidden">
+              <Screen />
+            </div>
+          </PhoneFrame>
+        );
+      })}
+    </DesignBoard>
+  );
 }
 
 function Shell({ children, tab }: { children: React.ReactNode; tab?: string }) {
@@ -108,31 +132,6 @@ function StartFlow() {
           <img src={photos.woman} alt="" className="mt-3 h-48 w-full rounded-2xl object-cover" />
           <Button className="mt-4 w-full" size="lg" onClick={() => { addSite(onboarding.niche ?? "kiyim", onboarding.name || "Yangi"); router.push("/m/sayt"); }}>Saytni yaratish</Button>
         </>
-      ) : null}
-    </Shell>
-  );
-}
-
-function Orders() {
-  const { orders, setOrderStatus } = useApp();
-  const [id, setId] = useState<string | null>(null);
-  const current = orders.find((order) => order.id === id);
-  return (
-    <Shell tab="/m/buyurtmalar">
-      <h1 className="text-2xl font-bold">Buyurtmalar</h1>
-      {orders.map((order) => (
-        <button key={order.id} onClick={() => setId(order.id)} className="mt-2 w-full rounded-2xl border-l-4 border-primary bg-white p-3 text-left shadow-sm">
-          <div className="flex justify-between text-sm"><span>#{order.number} · {order.customer}</span><b>{som(order.total)}</b></div>
-          <div className="text-xs text-muted">{order.status} · {order.time}</div>
-        </button>
-      ))}
-      {current ? (
-        <Sheet title={`Buyurtma #${current.number}`}>
-          <p className="text-sm">{current.customer} · {current.phone}</p>
-          <p className="text-sm text-muted">{current.address}</p>
-          <Button className="mt-3 w-full" onClick={() => { setOrderStatus(current.id, "jarayonda"); setId(null); }}>Qabul qilish</Button>
-          <button className="mt-2 w-full text-sm text-danger" onClick={() => { setOrderStatus(current.id, "bekor"); setId(null); }}>Bekor qilish</button>
-        </Sheet>
       ) : null}
     </Shell>
   );
@@ -336,33 +335,6 @@ function Colors() {
       <div className="mt-2 text-sm text-success">Yaxshi o&apos;qiladi ✓</div>
       <input value={style.primary} onChange={(event) => patchStyle({ primary: event.target.value })} className="mt-3 h-12 w-full rounded-xl border px-3 font-mono" />
       <img src={photos.woman} alt="" className="mt-3 h-40 w-full rounded-2xl object-cover" />
-    </Shell>
-  );
-}
-
-function Promos() {
-  const { promos, togglePromo } = useApp();
-  return (
-    <Shell tab="/m/yana">
-      <h1 className="text-2xl font-bold">Promo-kodlar</h1>
-      {promos.map((promo) => (
-        <div key={promo.id} className="mt-2 rounded-2xl bg-white p-3">
-          <div className="flex items-center justify-between"><b>{promo.code}</b><Switch checked={promo.active} onChange={() => togglePromo(promo.id)} /></div>
-          <div className="text-sm text-muted">{promo.used}/{promo.limit} · −{promo.value}%</div>
-        </div>
-      ))}
-    </Shell>
-  );
-}
-
-function Voice() {
-  const [on, setOn] = useState(false);
-  return (
-    <Shell>
-      <h1 className="text-2xl font-bold">Gapirib sayt yarating</h1>
-      <p className="mt-2 text-sm">Savol 1 / 14. Biznesingiz nomi nima?</p>
-      <button onClick={() => setOn(!on)} className="mx-auto mt-8 grid size-24 place-items-center rounded-full bg-primary text-white">{on ? "..." : "Mic"}</button>
-      <p className="mt-2 text-center text-sm">{on ? "Tinglayapman..." : "Bosib turing"}</p>
     </Shell>
   );
 }
