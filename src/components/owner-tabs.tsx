@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Home, MoreHorizontal, Package, ShoppingBag, Store } from "lucide-react";
+import { Home, Monitor, MoreHorizontal, ShoppingCart, Tag } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const tabs = [
   { id: "home", href: "/m", label: "Bosh sahifa", icon: Home },
-  { id: "orders", href: "/m/p/61/1", label: "Buyurtmalar", icon: ShoppingBag },
-  { id: "site", href: "/m/p/55/1", label: "Sayt", icon: Store },
-  { id: "products", href: "/m/p/59/1", label: "Mahsulotlar", icon: Package },
+  { id: "orders", href: "/m/p/61/1", label: "Buyurtmalar", icon: ShoppingCart },
+  { id: "site", href: "/m/p/64/1", label: "Sayt", icon: Monitor },
+  { id: "products", href: "/m/p/59/1", label: "Mahsulotlar", icon: Tag },
   { id: "more", href: "/m/p/66/1", label: "Yana", icon: MoreHorizontal },
 ];
 
