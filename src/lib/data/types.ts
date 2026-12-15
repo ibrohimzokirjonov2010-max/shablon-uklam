@@ -39,6 +39,12 @@ export type SiteStyle = {
   buttonStyle: "solid" | "outline" | "pill";
   density: "compact" | "normal" | "wide";
   heroLayout: "right" | "left" | "full" | "center" | "slider" | "video";
+  heroOverlay: number;
+  heroHeight: "small" | "mid" | "screen";
+  heroAlign: "left" | "center";
+  heroBg: "color" | "image" | "gradient";
+  heroColor: string;
+  heroAnim: string;
 };
 
 export type Product = {
