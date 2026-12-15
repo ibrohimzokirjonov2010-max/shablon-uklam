@@ -94,6 +94,20 @@ select {
   animation: ss-spin 0.7s linear infinite;
 }
 
+@keyframes ss-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ss-fade-up {
+  animation: ss-fade-up 0.55s ease;
+}
+
 @keyframes ss-pulse {
   0%,
   100% {

@@ -4,21 +4,29 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Copy,
-  Eye,
   EyeOff,
   GripVertical,
+  Home,
+  Image as ImageIcon,
+  Info,
+  MessageCircle,
+  PanelBottom,
   Pencil,
+  Phone,
   Plus,
-  Trash2,
+  ShoppingBag,
+  Star,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { ClassicRail, EditorTop, V2Rail } from "./editor-shell";
 import { Storefront } from "./storefront";
-import { Button, Input, Segmented, Slider, Switch } from "./ui";
+import { SectionInspector } from "./editor-panels";
+import { Input, Slider } from "./ui";
 import { useApp } from "@/lib/data/store";
 import { palettes } from "@/lib/data/seed";
 import { cn } from "@/lib/cn";
-import type { Section, SectionType } from "@/lib/data/types";
+import type { SectionType } from "@/lib/data/types";
 
 const v2views = new Set(["structure", "sarlavha", "hero", "mahsulot-bolim", "afzalliklar", "haqida", "galereya", "savol", "aloqa", "aksiya", "footer", "ranglar"]);
 
@@ -34,10 +42,37 @@ const sectionTypes: { type: SectionType; label: string; text: string }[] = [
   { type: "footer", label: "Pastki qism", text: "Havolalar va ijtimoiy tarmoq" },
 ];
 
+const sectionHref: Record<string, string> = {
+  header: "/studio/sarlavha",
+  hero: "/studio/hero",
+  products: "/studio/mahsulot-bolim",
+  features: "/studio/afzalliklar",
+  about: "/studio/haqida",
+  gallery: "/studio/galereya",
+  faq: "/studio/savol",
+  contact: "/studio/aloqa",
+  promo: "/studio/aksiya",
+  footer: "/studio/footer",
+};
+
+const sectionIcon: Record<string, LucideIcon> = {
+  header: Home,
+  hero: ImageIcon,
+  categories: ShoppingBag,
+  products: ShoppingBag,
+  promo: Star,
+  about: Info,
+  features: Star,
+  testimonials: MessageCircle,
+  gallery: ImageIcon,
+  faq: MessageCircle,
+  contact: Phone,
+  footer: PanelBottom,
+};
+
 export function StudioWorkspace({ view }: { view: string }) {
   const app = useApp();
   const [addOpen, setAddOpen] = useState(view === "bolim");
-  const [tab, setTab] = useState<"content" | "design">(view === "hero" ? "design" : "content");
   const [dragId, setDragId] = useState<string | null>(null);
   const selected = app.sections.find((section) => section.id === app.selectedSectionId) ?? app.sections[0];
   const shell = v2views.has(view) ? "v2" : "classic";
@@ -59,12 +94,19 @@ export function StudioWorkspace({ view }: { view: string }) {
     return map[view];
   }, [view]);
 
-  const active = app.sections.find((section) => section.id === focusId) ?? selected;
   useEffect(() => {
-    if (focusId) app.selectSection(focusId);
-    // focusId is the only trigger; selectSection identity changes with every store update.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (focusId && app.selectedSectionId !== focusId) app.selectSection(focusId);
+  }, [focusId, app]);
+
+  useEffect(() => {
+    if (!focusId) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(`canvas-${focusId}`)?.scrollIntoView({ block: "start" });
+    }, 80);
+    return () => window.clearTimeout(timer);
   }, [focusId]);
+
+  const active = app.sections.find((section) => section.id === focusId) ?? selected;
 
   return (
     <div className="flex h-screen flex-col bg-[#f4f7fb]">
@@ -74,8 +116,8 @@ export function StudioWorkspace({ view }: { view: string }) {
         {shell === "v2" && (view === "structure" || view.startsWith("s") || ["hero", "sarlavha", "haqida", "galereya", "savol", "aloqa", "aksiya", "footer", "afzalliklar", "mahsulot-bolim"].includes(view)) ? (
           <SectionColumn dragId={dragId} setDragId={setDragId} onAdd={() => setAddOpen(true)} activeId={focusId ?? app.selectedSectionId} />
         ) : null}
-        <main className="panel-scroll min-w-0 flex-1 overflow-auto p-6" onClick={() => app.selectSection(null)}>
-          <div className="mx-auto max-w-[860px]" onClick={(event) => event.stopPropagation()}>
+        <main className="panel-scroll min-w-0 flex-1 overflow-auto p-4 pb-24" onClick={() => app.selectSection(null)}>
+          <div className="mx-auto max-w-[980px]" onClick={(event) => event.stopPropagation()}>
             <Storefront
               interactive
               selectedId={focusId ?? app.selectedSectionId}
@@ -85,16 +127,27 @@ export function StudioWorkspace({ view }: { view: string }) {
             />
           </div>
         </main>
-        <aside className="panel-scroll w-[300px] shrink-0 overflow-auto border-l border-line bg-white">
-          {view === "ranglar" || view === "shrift" ? (
+        {view === "ranglar" || view === "shrift" ? (
+          <aside className="panel-scroll w-[300px] shrink-0 overflow-auto border-l border-line bg-white">
             <StylePanel view={view} />
-          ) : (
-            <ContentPanel section={active} tab={tab} setTab={setTab} />
-          )}
-        </aside>
+          </aside>
+        ) : (
+          <InspectorSlot key={view} view={view} section={active} />
+        )}
       </div>
       {addOpen || view === "bolim" ? <AddModal onClose={() => setAddOpen(false)} /> : null}
     </div>
+  );
+}
+
+function InspectorSlot({ view, section }: { view: string; section: ReturnType<typeof useApp>["sections"][number] }) {
+  const [open, setOpen] = useState(true);
+  const [tab, setTab] = useState<"content" | "design">(view === "hero" ? "design" : "content");
+  if (!open) return null;
+  return (
+    <aside className="panel-scroll w-[300px] shrink-0 overflow-auto border-l border-line bg-white">
+      <SectionInspector section={section} tab={tab} setTab={setTab} onClose={() => setOpen(false)} />
+    </aside>
   );
 }
 
@@ -111,192 +164,59 @@ function SectionColumn({
 }) {
   const app = useApp();
   return (
-    <div className="flex w-[250px] shrink-0 flex-col border-r border-line bg-white">
+    <div className="flex w-[232px] shrink-0 flex-col border-r border-line bg-white">
       <div className="px-4 py-3">
         <div className="font-semibold text-ink">Sahifa tuzilmasi</div>
         <p className="text-[12px] text-muted">Saytingiz bo&apos;limlarini boshqaring.</p>
       </div>
-      <div className="panel-scroll flex-1 space-y-1 overflow-auto px-2">
-        {app.sections.map((section) => (
-          <div
-            key={section.id}
-            draggable
-            onDragStart={() => setDragId(section.id)}
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={() => {
-              if (dragId) app.reorderSection(dragId, section.id);
-              setDragId(null);
-            }}
-            onClick={() => app.selectSection(section.id)}
-            className={cn(
-              "flex items-center gap-1 rounded-xl px-2 py-2 text-sm",
-              activeId === section.id ? "bg-primary-soft text-primary" : "hover:bg-slate-50",
-              dragId === section.id && "opacity-50",
-            )}
-          >
-            <GripVertical className="size-3.5 text-muted" />
-            <span className="flex-1 truncate">{section.label}</span>
-            <button
-              onClick={(event) => {
-                event.stopPropagation();
-                app.toggleSection(section.id);
+      <div className="panel-scroll flex-1 space-y-0.5 overflow-auto px-2">
+        {app.sections.map((section) => {
+          const Icon = sectionIcon[section.type] ?? Info;
+          const href = sectionHref[section.id];
+          return (
+            <div
+              key={section.id}
+              draggable
+              onDragStart={() => setDragId(section.id)}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={() => {
+                if (dragId) app.reorderSection(dragId, section.id);
+                setDragId(null);
               }}
-              aria-label={section.hidden ? "Ko'rsatish" : "Yashirish"}
+              className={cn(
+                "flex items-center gap-1 rounded-xl px-1.5 py-1.5 text-[13px]",
+                activeId === section.id ? "bg-primary-soft text-primary" : "text-ink hover:bg-slate-50",
+                dragId === section.id && "opacity-50",
+              )}
             >
-              {section.hidden ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-            </button>
-          </div>
-        ))}
+              <GripVertical className="size-3.5 shrink-0 text-muted" />
+              {href ? (
+                <Link href={href} className="flex min-w-0 flex-1 items-center gap-1.5" onClick={() => app.selectSection(section.id)}>
+                  <Icon className="size-3.5 shrink-0" />
+                  <span className="truncate">{section.label}</span>
+                </Link>
+              ) : (
+                <button type="button" className="flex min-w-0 flex-1 items-center gap-1.5 text-left" onClick={() => app.selectSection(section.id)}>
+                  <Icon className="size-3.5 shrink-0" />
+                  <span className="truncate">{section.label}</span>
+                </button>
+              )}
+              <button
+                onClick={(event) => {
+                  event.stopPropagation();
+                  app.toggleSection(section.id);
+                }}
+                aria-label={section.hidden ? "Ko'rsatish" : "Yashirish"}
+              >
+                {section.hidden ? <EyeOff className="size-3.5" /> : <span className="size-3.5" />}
+              </button>
+            </div>
+          );
+        })}
       </div>
-      <button onClick={onAdd} className="m-3 inline-flex h-10 items-center justify-center gap-1 rounded-[10px] border border-line text-sm font-medium">
+      <button onClick={onAdd} className="m-3 inline-flex h-10 items-center justify-center gap-1 rounded-[10px] border border-primary/30 text-sm font-medium text-primary">
         <Plus className="size-4" /> Bo&apos;lim qo&apos;shish
       </button>
-    </div>
-  );
-}
-
-function ContentPanel({
-  section,
-  tab,
-  setTab,
-}: {
-  section: Section;
-  tab: "content" | "design";
-  setTab: (tab: "content" | "design") => void;
-}) {
-  const { patchSection, moveSection, toggleSection, removeSection, toast } = useApp();
-  const data = section.data;
-  function set(key: string, value: string | number | boolean) {
-    patchSection(section.id, { [key]: value });
-  }
-  const labels: Record<string, string> = {
-    eyebrow: "Kichik sarlavha",
-    title: "Sarlavha",
-    text: "Matn",
-    button: "Tugma matni",
-    buttonLink: "Tugma havolasi",
-    image: "Rasm",
-    logoText: "Logo matni",
-    phone: "Telefon",
-    items: "Menyu bandlari",
-    address: "Manzil",
-    telegram: "Telegram",
-    instagram: "Instagram",
-    hours: "Ish vaqti",
-    copyright: "Pastki yozuv",
-    link: "Havola",
-  };
-  return (
-    <div className="p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-semibold text-ink">{section.label}</h2>
-        <button onClick={() => removeSection(section.id)} aria-label="Yopish"><X className="size-4 text-muted" /></button>
-      </div>
-      <Segmented
-        value={tab}
-        onChange={setTab}
-        options={[
-          { id: "content", label: "Kontent" },
-          { id: "design", label: "Dizayn" },
-        ]}
-        className="mb-4 grid w-full grid-cols-2"
-      />
-      {tab === "content" ? (
-        <div className="space-y-3">
-          {section.type !== "header" ? Object.entries(data)
-            .filter(([, value]) => typeof value === "string")
-            .map(([key, value]) => (
-              <label key={key} className="block text-[12px] font-medium text-ink">
-                {labels[key] ?? key}
-                {key === "text" || key === "items" ? (
-                  <textarea value={String(value)} onChange={(event) => set(key, event.target.value)} className="mt-1 min-h-16 w-full rounded-[10px] border border-line px-3 py-2 text-sm outline-none focus:border-primary" />
-                ) : (
-                  <input value={String(value)} onChange={(event) => set(key, event.target.value)} className="mt-1 h-10 w-full rounded-[10px] border border-line px-3 text-sm outline-none focus:border-primary" />
-                )}
-              </label>
-            )) : <HeaderFields data={data} set={set} />}
-          {section.type === "products" ? (
-            <>
-              <div className="text-xs font-medium">Qaysi mahsulotlar?</div>
-              {["Barchasi", "Toifa bo'yicha", "Qo'lda tanlash"].map((option) => (
-                <button key={option} onClick={() => set("source", option === "Toifa bo'yicha" ? "category" : option === "Qo'lda tanlash" ? "manual" : "all")} className={cn("block w-full rounded-xl border px-3 py-2 text-left text-sm", (option === "Toifa bo'yicha" && data.source === "category") || (option === "Barchasi" && data.source === "all") ? "border-primary bg-primary-soft" : "border-line")}>{option}</button>
-              ))}
-              <div className="flex items-center justify-between text-sm"><span>Soni</span>
-                <span className="inline-flex items-center gap-2">
-                  <button className="size-8 rounded-lg border" onClick={() => set("count", Math.max(1, Number(data.count) - 1))}>−</button>
-                  {String(data.count)}
-                  <button className="size-8 rounded-lg border" onClick={() => set("count", Number(data.count) + 1)}>+</button>
-                </span>
-              </div>
-              <Switch checked={Boolean(data.showCatalog)} onChange={(next) => set("showCatalog", next)} label="Katalogga o'tish tugmasi" />
-            </>
-          ) : null}
-          {section.type === "features" ? (
-            <div className="rounded-xl border border-line p-3 text-sm">
-              <div className="font-medium">Bandlar (4 ta)</div>
-              <div className="mt-2 text-muted">Bepul yetkazish, Kiyib ko&apos;rish, Qaytarish 14 kun, Onlayn to&apos;lov</div>
-              <button className="mt-2 text-primary" onClick={() => toast("success", "Band qo'shildi")}>+ Band qo&apos;shish</button>
-            </div>
-          ) : null}
-          {section.type === "faq" ? (
-            <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
-              Ko&apos;p so&apos;raladigan savollar namunasi
-              <button className="mt-2 block font-medium" onClick={() => toast("success", "Namunalar qo'shildi")}>Namunalarni qo&apos;shish</button>
-            </div>
-          ) : null}
-        </div>
-      ) : (
-        <StylePanel view={section.type === "hero" ? "hero" : "ranglar"} compact />
-      )}
-      <div className="mt-4 flex gap-2">
-        <Button size="sm" variant="secondary" onClick={() => moveSection(section.id, -1)}>Yuqoriga</Button>
-        <Button size="sm" variant="secondary" onClick={() => moveSection(section.id, 1)}>Pastga</Button>
-        <Button size="sm" variant="secondary" onClick={() => { toggleSection(section.id); toast("info", section.hidden ? "Bo'lim ko'rsatildi" : "Bo'lim yashirildi"); }}>
-          {section.hidden ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
-        </Button>
-        <Button size="sm" variant="danger-soft" onClick={() => removeSection(section.id)}><Trash2 className="size-3.5" /></Button>
-      </div>
-    </div>
-  );
-}
-
-function HeaderFields({ data, set }: { data: Section["data"]; set: (key: string, value: string | number | boolean) => void }) {
-  const items = String(data.items ?? "").split("|").filter(Boolean);
-  return (
-    <div className="space-y-3">
-      <div className="rounded-xl border border-line p-3">
-        <div className="text-xs font-medium">Logo</div>
-        <div className="mt-2 flex items-center gap-3">
-          <span className="grid size-12 place-items-center rounded-xl bg-primary text-sm font-bold text-white">M</span>
-          <div className="text-sm">
-            <div className="font-medium">{String(data.logoText || "ModaUZ")}</div>
-            <button type="button" className="text-xs text-primary">Logoni almashtirish</button>
-          </div>
-        </div>
-        <div className="mt-3 text-xs text-muted">Logo o&apos;lchami {String(data.logoSize ?? 120)} px</div>
-        <Slider value={Number(data.logoSize ?? 120)} min={60} max={180} onChange={(logoSize) => set("logoSize", logoSize)} />
-      </div>
-      <div>
-        <div className="mb-1 text-xs font-medium">Menyu bandlari</div>
-        {items.map((item, index) => (
-          <div key={`${item}-${index}`} className="mb-1 flex items-center gap-2 rounded-lg border border-line px-2 py-1.5 text-sm">
-            <GripVertical className="size-3.5 text-muted" />
-            <span className="flex-1">{item}</span>
-            <Pencil className="size-3.5 text-muted" />
-            <button type="button" aria-label="O'chirish" onClick={() => set("items", items.filter((_, i) => i !== index).join("|"))}><Trash2 className="size-3.5 text-red-500" /></button>
-          </div>
-        ))}
-        <button type="button" className="mt-1 text-sm font-medium text-primary" onClick={() => set("items", [...items, "Yangi band"].join("|"))}>+ Band qo&apos;shish</button>
-      </div>
-      <label className="block text-xs font-medium">Tugma matni
-        <Input className="mt-1" value={String(data.button ?? "")} onChange={(event) => set("button", event.target.value)} />
-      </label>
-      <label className="block text-xs font-medium">Havola
-        <Input className="mt-1" value={String(data.buttonLink ?? "")} onChange={(event) => set("buttonLink", event.target.value)} />
-      </label>
-      <Switch checked={Boolean(data.showPhone)} onChange={(next) => set("showPhone", next)} label="Telefon raqamni ko'rsatish" />
-      <Switch checked={Boolean(data.showCart)} onChange={(next) => set("showCart", next)} label="Savat ikonkasini ko'rsatish" />
-      <Switch checked={Boolean(data.showLang)} onChange={(next) => set("showLang", next)} label="Til almashtirgich (UZ/RU)" />
     </div>
   );
 }
