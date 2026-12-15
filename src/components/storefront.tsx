@@ -19,15 +19,18 @@ export function Storefront({
   interactive = false,
   device = "desktop",
   onSelect,
+  selectedId,
 }: {
   interactive?: boolean;
   device?: "desktop" | "tablet" | "phone";
   onSelect?: (id: string) => void;
+  selectedId?: string | null;
 }) {
   const app = useApp();
   const { sections, style, products, selectedSectionId } = app;
+  const currentId = selectedId === undefined ? selectedSectionId : selectedId;
   const header = sections.find((section) => section.type === "header");
-  const visible = sections.filter((section) => !section.hidden || (interactive && section.id === selectedSectionId));
+  const visible = sections.filter((section) => !section.hidden || (interactive && section.id === currentId));
 
   return (
     <div
@@ -52,11 +55,11 @@ export function Storefront({
           className={cn(
             "relative",
             interactive && "cursor-pointer",
-            interactive && selectedSectionId === section.id && "outline outline-2 outline-offset-[-2px] outline-primary",
+            interactive && currentId === section.id && "outline outline-2 outline-offset-[-2px] outline-primary",
             section.hidden && "opacity-40",
           )}
         >
-          {interactive && selectedSectionId === section.id ? (
+          {interactive && currentId === section.id ? (
             <span className="absolute -top-3 left-3 z-10 rounded-md bg-primary px-2 py-0.5 text-[11px] font-medium text-white">
               {section.label}
             </span>
@@ -137,7 +140,7 @@ function SectionView({
       <div className="grid grid-cols-6 gap-3 px-5 py-5">
         {cats.map(([name, image]) => (
           <div key={name} className="text-center">
-            <div className="relative mx-auto aspect-square w-full overflow-hidden rounded-xl bg-slate-100">
+            <div className="relative mx-auto aspect-square w-[72px] overflow-hidden rounded-full bg-slate-100">
               <Image src={image} alt="" fill className="object-cover" sizes="120px" />
             </div>
             <div className="mt-1 text-[12px]">{name}</div>

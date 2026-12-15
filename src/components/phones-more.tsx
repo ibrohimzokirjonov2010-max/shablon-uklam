@@ -9,23 +9,31 @@ import { photos } from "@/lib/data/seed";
 import { useApp } from "@/lib/data/store";
 
 export function SectionsSheet() {
-  const { sections, toggleSection, moveSection } = useApp();
+  const { sections, toggleSection } = useApp();
   return (
     <div className="relative h-full bg-[#f4f7fb]">
       <StatusBar />
-      <img src={photos.woman} alt="" className="mx-4 h-24 w-[calc(100%-2rem)] rounded-xl object-cover opacity-80" />
-      <div className="absolute inset-x-0 bottom-0 top-36 overflow-auto rounded-t-[24px] bg-white p-4">
+      <div className="px-4 opacity-50">
+        <div className="text-center text-sm font-semibold">ModaUZ</div>
+        <img src={photos.woman} alt="" className="mt-2 h-28 w-full rounded-xl object-cover" />
+      </div>
+      <div className="absolute inset-x-0 bottom-0 top-40 overflow-auto rounded-t-[24px] bg-white px-4 pb-6 pt-3 shadow-[0_-8px_30px_rgba(15,23,42,0.12)]">
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-200" />
-        <div className="font-semibold">Bo&apos;limlar</div>
+        <div className="flex items-center justify-between">
+          <div className="font-semibold">Bo&apos;limlar</div>
+          <span className="text-xs text-muted">Saytingizdagi bo&apos;limlarni boshqaring</span>
+        </div>
         {sections.slice(0, 8).map((section) => (
-          <div key={section.id} className="flex items-center gap-2 border-b py-3 text-sm">
-            <GripVertical className="size-4 text-muted" />
-            <span className="flex-1">{section.label}</span>
-            <button onClick={() => moveSection(section.id, -1)}>↑</button>
-            <button onClick={() => toggleSection(section.id)}>{section.hidden ? "Ko'rsat" : "Yashir"}</button>
+          <div key={section.id} className="flex items-center gap-2 border-b border-line py-2.5 text-sm">
+            <span className="grid size-8 place-items-center rounded-lg bg-primary-soft text-[10px] font-semibold text-primary">{section.label.slice(0, 1)}</span>
+            <span className="flex-1 truncate">{section.label}</span>
+            <GripVertical className="size-4 text-slate-300" />
+            <button aria-label="Ko'rinish" onClick={() => toggleSection(section.id)} className={`h-5 w-9 rounded-full ${section.hidden ? "bg-slate-200" : "bg-primary"}`}>
+              <span className={`block size-4 rounded-full bg-white transition ${section.hidden ? "translate-x-0.5" : "translate-x-4"}`} />
+            </button>
           </div>
         ))}
-        <Link href="/m/p/57/1" className="mt-3 flex h-11 items-center justify-center rounded-xl border font-medium">+ Bo&apos;lim qo&apos;shish</Link>
+        <Link href="/m/p/57/1" className="mt-3 flex h-11 items-center justify-center rounded-xl border border-line font-medium">+ Bo&apos;lim qo&apos;shish</Link>
       </div>
     </div>
   );
@@ -33,12 +41,16 @@ export function SectionsSheet() {
 
 export function DragHint() {
   return (
-    <div className="h-full bg-[#f4f7fb] px-4">
+    <div className="relative h-full bg-[#f4f7fb]">
       <StatusBar />
-      <div className="rounded-xl bg-primary-soft p-3 text-sm text-primary">Ushlab turib suring</div>
-      <div className="mt-3 rounded-2xl border-2 border-dashed border-primary bg-white p-4 shadow-lg">Afzalliklar</div>
-      <div className="my-2 h-1 rounded bg-primary" />
-      <div className="rounded-2xl bg-white p-4 text-sm">Mahsulotlar</div>
+      <div className="px-4">
+        <div className="rounded-xl bg-primary-soft px-3 py-2 text-sm font-medium text-primary">Ushlab turib suring</div>
+        <div className="mt-3 rounded-2xl border border-line bg-white p-3 text-sm text-muted">Sarlavha</div>
+        <div className="mt-2 rounded-2xl border-2 border-primary bg-white p-3 text-sm font-medium shadow-lg">Afzalliklar</div>
+        <div className="my-2 h-0.5 rounded-full bg-primary" />
+        <div className="rounded-2xl border border-dashed border-primary/40 bg-white p-3 text-sm text-muted">Mahsulotlar</div>
+        <div className="mt-2 rounded-2xl bg-white p-3 text-sm">Aloqa</div>
+      </div>
     </div>
   );
 }

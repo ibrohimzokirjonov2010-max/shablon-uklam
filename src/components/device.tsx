@@ -21,14 +21,16 @@ export function PhoneFrame({ children, caption }: { children: ReactNode; caption
       <div className="relative h-[844px] w-[390px] overflow-hidden rounded-[46px] border-[11px] border-[#111] bg-white shadow-[0_18px_50px_rgba(15,23,42,0.16)]">
         {children}
       </div>
-      <figcaption className="mt-4 text-center text-[15px] font-medium text-slate-700">{caption}</figcaption>
+      <figcaption className="mt-3 max-w-[280px] text-center text-[13px] font-medium text-slate-500">{caption}</figcaption>
     </figure>
   );
 }
 
 export function DesignBoard({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen items-start justify-center gap-8 bg-[#eef3f8] px-8 py-10">{children}</div>
+    <div className="flex h-screen items-start justify-center overflow-hidden bg-[#e7eef6] pt-3">
+      <div className="flex origin-top items-start gap-5" style={{ zoom: 0.74 }}>{children}</div>
+    </div>
   );
 }
 

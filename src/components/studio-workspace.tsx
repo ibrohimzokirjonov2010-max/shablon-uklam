@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Copy,
@@ -60,6 +60,11 @@ export function StudioWorkspace({ view }: { view: string }) {
   }, [view]);
 
   const active = app.sections.find((section) => section.id === focusId) ?? selected;
+  useEffect(() => {
+    if (focusId) app.selectSection(focusId);
+    // focusId is the only trigger; selectSection identity changes with every store update.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusId]);
 
   return (
     <div className="flex h-screen flex-col bg-[#f4f7fb]">
@@ -67,12 +72,13 @@ export function StudioWorkspace({ view }: { view: string }) {
       <div className="flex min-h-0 flex-1">
         {shell === "v2" ? <V2Rail /> : <ClassicRail />}
         {shell === "v2" && (view === "structure" || view.startsWith("s") || ["hero", "sarlavha", "haqida", "galereya", "savol", "aloqa", "aksiya", "footer", "afzalliklar", "mahsulot-bolim"].includes(view)) ? (
-          <SectionColumn dragId={dragId} setDragId={setDragId} onAdd={() => setAddOpen(true)} />
+          <SectionColumn dragId={dragId} setDragId={setDragId} onAdd={() => setAddOpen(true)} activeId={focusId ?? app.selectedSectionId} />
         ) : null}
         <main className="panel-scroll min-w-0 flex-1 overflow-auto p-6" onClick={() => app.selectSection(null)}>
           <div className="mx-auto max-w-[860px]" onClick={(event) => event.stopPropagation()}>
             <Storefront
               interactive
+              selectedId={focusId ?? app.selectedSectionId}
               onSelect={(id) => {
                 app.selectSection(id);
               }}
@@ -96,10 +102,12 @@ function SectionColumn({
   dragId,
   setDragId,
   onAdd,
+  activeId,
 }: {
   dragId: string | null;
   setDragId: (id: string | null) => void;
   onAdd: () => void;
+  activeId: string | null;
 }) {
   const app = useApp();
   return (
@@ -122,7 +130,7 @@ function SectionColumn({
             onClick={() => app.selectSection(section.id)}
             className={cn(
               "flex items-center gap-1 rounded-xl px-2 py-2 text-sm",
-              app.selectedSectionId === section.id ? "bg-primary-soft text-primary" : "hover:bg-slate-50",
+              activeId === section.id ? "bg-primary-soft text-primary" : "hover:bg-slate-50",
               dragId === section.id && "opacity-50",
             )}
           >
@@ -195,7 +203,7 @@ function ContentPanel({
       />
       {tab === "content" ? (
         <div className="space-y-3">
-          {Object.entries(data)
+          {section.type !== "header" ? Object.entries(data)
             .filter(([, value]) => typeof value === "string")
             .map(([key, value]) => (
               <label key={key} className="block text-[12px] font-medium text-ink">
@@ -206,16 +214,7 @@ function ContentPanel({
                   <input value={String(value)} onChange={(event) => set(key, event.target.value)} className="mt-1 h-10 w-full rounded-[10px] border border-line px-3 text-sm outline-none focus:border-primary" />
                 )}
               </label>
-            ))}
-          {section.type === "header" ? (
-            <>
-              <div className="text-xs font-medium">Logo o&apos;lchami {String(data.logoSize ?? 120)} px</div>
-              <Slider value={Number(data.logoSize ?? 120)} min={60} max={180} onChange={(logoSize) => set("logoSize", logoSize)} />
-              <Switch checked={Boolean(data.showPhone)} onChange={(next) => set("showPhone", next)} label="Telefon raqamni ko'rsatish" />
-              <Switch checked={Boolean(data.showCart)} onChange={(next) => set("showCart", next)} label="Savat ikonkasini ko'rsatish" />
-              <Switch checked={Boolean(data.showLang)} onChange={(next) => set("showLang", next)} label="Til almashtirgich (UZ/RU)" />
-            </>
-          ) : null}
+            )) : <HeaderFields data={data} set={set} />}
           {section.type === "products" ? (
             <>
               <div className="text-xs font-medium">Qaysi mahsulotlar?</div>
@@ -257,6 +256,47 @@ function ContentPanel({
         </Button>
         <Button size="sm" variant="danger-soft" onClick={() => removeSection(section.id)}><Trash2 className="size-3.5" /></Button>
       </div>
+    </div>
+  );
+}
+
+function HeaderFields({ data, set }: { data: Section["data"]; set: (key: string, value: string | number | boolean) => void }) {
+  const items = String(data.items ?? "").split("|").filter(Boolean);
+  return (
+    <div className="space-y-3">
+      <div className="rounded-xl border border-line p-3">
+        <div className="text-xs font-medium">Logo</div>
+        <div className="mt-2 flex items-center gap-3">
+          <span className="grid size-12 place-items-center rounded-xl bg-primary text-sm font-bold text-white">M</span>
+          <div className="text-sm">
+            <div className="font-medium">{String(data.logoText || "ModaUZ")}</div>
+            <button type="button" className="text-xs text-primary">Logoni almashtirish</button>
+          </div>
+        </div>
+        <div className="mt-3 text-xs text-muted">Logo o&apos;lchami {String(data.logoSize ?? 120)} px</div>
+        <Slider value={Number(data.logoSize ?? 120)} min={60} max={180} onChange={(logoSize) => set("logoSize", logoSize)} />
+      </div>
+      <div>
+        <div className="mb-1 text-xs font-medium">Menyu bandlari</div>
+        {items.map((item, index) => (
+          <div key={`${item}-${index}`} className="mb-1 flex items-center gap-2 rounded-lg border border-line px-2 py-1.5 text-sm">
+            <GripVertical className="size-3.5 text-muted" />
+            <span className="flex-1">{item}</span>
+            <Pencil className="size-3.5 text-muted" />
+            <button type="button" aria-label="O'chirish" onClick={() => set("items", items.filter((_, i) => i !== index).join("|"))}><Trash2 className="size-3.5 text-red-500" /></button>
+          </div>
+        ))}
+        <button type="button" className="mt-1 text-sm font-medium text-primary" onClick={() => set("items", [...items, "Yangi band"].join("|"))}>+ Band qo&apos;shish</button>
+      </div>
+      <label className="block text-xs font-medium">Tugma matni
+        <Input className="mt-1" value={String(data.button ?? "")} onChange={(event) => set("button", event.target.value)} />
+      </label>
+      <label className="block text-xs font-medium">Havola
+        <Input className="mt-1" value={String(data.buttonLink ?? "")} onChange={(event) => set("buttonLink", event.target.value)} />
+      </label>
+      <Switch checked={Boolean(data.showPhone)} onChange={(next) => set("showPhone", next)} label="Telefon raqamni ko'rsatish" />
+      <Switch checked={Boolean(data.showCart)} onChange={(next) => set("showCart", next)} label="Savat ikonkasini ko'rsatish" />
+      <Switch checked={Boolean(data.showLang)} onChange={(next) => set("showLang", next)} label="Til almashtirgich (UZ/RU)" />
     </div>
   );
 }

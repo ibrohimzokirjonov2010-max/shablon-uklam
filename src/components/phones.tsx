@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  BarChart3,
   Bell,
   Check,
   ChevronRight,
@@ -70,17 +71,17 @@ import { useApp } from "@/lib/data/store";
 
 function ShopArt() {
   return (
-    <div className="relative mx-auto h-[210px] w-[230px]">
-      <div className="absolute inset-x-8 bottom-0 top-6 rounded-[28px] border border-slate-200 bg-gradient-to-b from-white to-[#eef4ff] shadow-md" />
-      <div className="absolute left-1/2 top-0 h-8 w-28 -translate-x-1/2 rounded-t-xl bg-primary" />
-      <div className="absolute left-1/2 top-10 h-28 w-16 -translate-x-1/2 rounded-2xl border-4 border-slate-800 bg-white">
-        <div className="mt-6 text-center text-2xl">👟</div>
-        <div className="mx-auto mt-1 h-1 w-8 rounded bg-slate-200" />
+    <div className="relative mx-auto my-2 h-[188px] w-[250px]">
+      <div className="absolute left-1/2 top-6 h-[150px] w-[92px] -translate-x-1/2 -rotate-12 overflow-hidden rounded-[22px] border-[5px] border-slate-900 bg-white shadow-xl">
+        <div className="h-4 bg-slate-100" />
+        <img src={photos.dress} alt="" className="h-[78px] w-full object-cover" />
+        <div className="px-1.5 pt-1 text-[8px] font-bold leading-tight">Yangi kolleksiya</div>
+        <div className="mx-1.5 mt-1 h-2 w-10 rounded-full bg-primary" />
       </div>
-      <span className="absolute left-2 top-16 grid size-10 place-items-center rounded-xl bg-white shadow"><ShoppingBag className="size-4 text-primary" /></span>
-      <span className="absolute right-2 top-12 grid size-10 place-items-center rounded-xl bg-white shadow text-primary">▮</span>
-      <span className="absolute bottom-6 right-4 grid size-10 place-items-center rounded-xl bg-white shadow"><Store className="size-4 text-primary" /></span>
-      <span className="absolute -top-1 right-10 rounded-full bg-white px-2 py-0.5 text-[10px] shadow">{"sizningdo'kon.uz"}</span>
+      <span className="absolute left-1 top-14 grid size-10 place-items-center rounded-2xl bg-white shadow-md"><ShoppingBag className="size-4 text-primary" /></span>
+      <span className="absolute right-2 top-8 grid size-10 place-items-center rounded-2xl bg-white shadow-md text-primary"><BarChart3 className="size-4" /></span>
+      <span className="absolute bottom-4 right-6 grid size-10 place-items-center rounded-2xl bg-white shadow-md"><Store className="size-4 text-primary" /></span>
+      <span className="absolute right-8 top-0 rounded-full bg-white px-2 py-0.5 text-[10px] shadow">sizningdo&apos;kon.uz</span>
     </div>
   );
 }
@@ -99,8 +100,8 @@ export function LoginWelcome() {
         </h1>
         <p className="mt-2 text-center text-sm text-muted">Oson, tez va professional sayt yarating, boshqaring va sotuv oling.</p>
         <ShopArt />
-        <div className="mt-auto flex h-12 overflow-hidden rounded-xl border border-line">
-          <span className="flex items-center border-r border-line px-3 text-sm font-medium">+998</span>
+        <div className="mt-auto flex h-12 overflow-hidden rounded-xl border border-line bg-white">
+          <button type="button" className="flex items-center gap-1 border-r border-line px-3 text-sm font-medium">+998 <span className="text-[10px] text-muted">▾</span></button>
           <input value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full px-3 text-sm outline-none" />
         </div>
         <button
@@ -146,10 +147,16 @@ export function LoginCode() {
         </div>
         <p className="mt-4 text-sm text-primary">↻ Qayta yuborish (0:45)</p>
       </div>
-      <div className="absolute inset-x-0 bottom-0 grid grid-cols-3 gap-2 bg-[#e9edf2] p-2 pb-6">
-        {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "x"].map((key) => (
-          <button key={key || "blank"} onClick={() => key && press(key)} className="h-12 rounded-xl bg-white text-lg font-medium shadow-sm">
-            {key === "x" ? "⌫" : key}
+      <div className="absolute inset-x-0 bottom-0 grid grid-cols-3 gap-1.5 bg-[#d8dde6] px-1.5 pb-5 pt-2">
+        {[
+          ["1", ""], ["2", "ABC"], ["3", "DEF"],
+          ["4", "GHI"], ["5", "JKL"], ["6", "MNO"],
+          ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"],
+          ["", ""], ["0", ""], ["x", ""],
+        ].map(([key, letters]) => (
+          <button key={key || letters || "blank"} onClick={() => key && press(key)} className="h-[46px] rounded-xl bg-white text-center shadow-sm">
+            <span className="block text-[18px] font-medium leading-none">{key === "x" ? "⌫" : key}</span>
+            {letters ? <span className="text-[8px] tracking-widest text-muted">{letters}</span> : null}
           </button>
         ))}
       </div>
@@ -659,20 +666,52 @@ export function CustomerProfile() {
 
 export function EditorPhone() {
   return (
-    <div className="relative h-full bg-[#f4f7fb]">
+    <div className="relative h-full bg-[#f6f8fb]">
       <StatusBar />
-      <div className="flex items-center justify-between px-3 text-sm">
-        <Link href="/m">‹</Link>
-        <b>ModaUZ</b>
-        <span className="text-xs text-success">Saqlandi ✓</span>
-        <Link href="/m/p/64/1" className="rounded-lg bg-primary px-2 py-1 text-xs text-white">Chop etish</Link>
+      <div className="flex items-center gap-2 px-3 text-[12px]">
+        <Link href="/m" aria-label="Orqaga">‹</Link>
+        <b className="flex-1 text-center">ModaUZ</b>
+        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">Saqlandi ✓</span>
+        <Link href="/m/p/64/1" className="rounded-lg bg-primary px-2 py-1 text-[11px] font-semibold text-white">Chop etish</Link>
       </div>
-      <div className="mx-3 mt-3 overflow-hidden rounded-xl border-2 border-primary">
-        <img src={photos.woman} alt="" className="h-48 w-full object-cover" />
-        <div className="bg-primary px-2 py-1 text-center text-[11px] text-white">Mahsulotlar</div>
+      <div className="mx-3 mt-2 overflow-hidden rounded-2xl border border-line bg-white">
+        <div className="flex items-center gap-2 border-b px-2 py-1.5 text-[11px]">
+          <b>ModaUZ</b>
+          <Search className="ml-auto size-3.5 text-muted" />
+          <ShoppingBag className="size-3.5 text-muted" />
+          <span className="text-muted">☰</span>
+        </div>
+        <div className="relative">
+          <img src={photos.woman} alt="" className="h-36 w-full object-cover" />
+          <div className="absolute inset-x-3 bottom-3 text-white">
+            <div className="text-[15px] font-bold leading-tight">Zamonaviy ayollar kiyimlari</div>
+            <span className="mt-1 inline-flex rounded-full bg-primary px-2 py-0.5 text-[10px]">Katalogni ko&apos;rish</span>
+          </div>
+        </div>
+        <div className="px-2 py-2">
+          <div className="mb-1 flex items-center justify-between text-[11px] font-semibold"><span>Ommabop mahsulotlar</span><span className="text-primary">Barchasini ko&apos;rish</span></div>
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              ["Qora kechki ko'ylak", "790 000 so'm", photos.dress],
+              ["Hoodie Classic", "520 000 so'm", photos.hoodie],
+            ].map(([name, price, image]) => (
+              <div key={name} className="overflow-hidden rounded-lg border border-line">
+                <img src={image} alt="" className="h-16 w-full object-cover" />
+                <div className="p-1 text-[10px]"><div className="truncate font-medium">{name}</div><div className="text-muted">{price}</div></div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
-      <div className="mx-auto mt-2 flex w-fit gap-2 rounded-full bg-white px-3 py-2 text-[11px] shadow">
-        <Link href="/m/p/56/1">Tahrirlash</Link><span>Yuqoriga</span><span>Pastga</span><span>Yashirish</span>
+      <div className="relative mx-3 mt-2 rounded-xl border-2 border-primary p-1">
+        <div className="absolute -top-2 left-3 rounded bg-primary px-1.5 text-[10px] text-white">Mahsulotlar</div>
+        <div className="h-8" />
+      </div>
+      <div className="mx-auto mt-2 flex w-fit items-center gap-3 rounded-full bg-white px-3 py-2 text-[11px] font-medium shadow-md">
+        <Link href="/m/p/56/1">Tahrirlash</Link>
+        <span>Yuqoriga</span>
+        <span>Pastga</span>
+        <span>Yashirish</span>
       </div>
       <OwnerTabs active="site" />
     </div>

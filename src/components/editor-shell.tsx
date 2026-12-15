@@ -3,10 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowLeft,
   BarChart3,
+  CreditCard,
   Eye,
+  FileText,
+  HelpCircle,
+  Layers,
   LayoutTemplate,
   Monitor,
+  Package,
+  Paintbrush,
   Palette,
   Redo2,
   Settings,
@@ -14,11 +21,7 @@ import {
   Smartphone,
   Tablet,
   Undo2,
-  HelpCircle,
-  Layers,
-  FileText,
-  Package,
-  Paintbrush,
+  Users,
 } from "lucide-react";
 import { Logo } from "./logo";
 import { cn } from "@/lib/cn";
@@ -38,6 +41,7 @@ export function EditorTop({
     <header className="flex h-14 items-center gap-2 border-b border-line bg-white px-3">
       <Link href="/kabinet" aria-label="Kabinet"><Logo size={28} compact /></Link>
       <span className="mx-1 h-6 w-px bg-line" />
+      <Link href="/kabinet" className="grid size-8 place-items-center rounded-lg text-muted hover:bg-slate-100" aria-label="Orqaga"><ArrowLeft className="size-4" /></Link>
       <Link href="/studio" className="text-sm font-semibold text-ink">ModaUZ</Link>
       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
         ✓ Chop etilgan
@@ -69,28 +73,33 @@ export function EditorTop({
   );
 }
 
-const classicNav = [
-  { href: "/studio/ranglar", label: "Dizayn", icon: Paintbrush },
-  { href: "/studio", label: "Bo'limlar", icon: Layers },
-  { href: "/studio/sahifalar", label: "Sahifalar", icon: FileText },
-  { href: "/studio/mahsulotlar", label: "Mahsulotlar", icon: Package },
-  { href: "/studio/buyurtmalar", label: "Buyurtmalar", icon: ShoppingBag, badge: "4" },
-  { href: "/studio/mijozlar", label: "Mijozlar (CRM)", icon: ShoppingBag },
-  { href: "/studio/statistika", label: "Statistika", icon: BarChart3 },
-  { href: "/studio/sozlamalar", label: "Sozlamalar", icon: Settings },
-];
-
 export function ClassicRail() {
   const pathname = usePathname();
+  const crm = ["/studio/mijozlar", "/studio/statistika", "/studio/tarif", "/studio/akkaunt"].some((href) => pathname.startsWith(href));
+  const stats = ["/studio/statistika", "/studio/tarif", "/studio/akkaunt"].some((href) => pathname.startsWith(href));
+  const billing = ["/studio/tarif", "/studio/akkaunt"].some((href) => pathname.startsWith(href));
+  const orders = pathname.startsWith("/studio/buyurtmalar") || crm;
+  const items: { href: string; label: string; icon: typeof Paintbrush; badge?: string }[] = [
+    { href: "/studio/ranglar", label: "Dizayn", icon: Paintbrush },
+    { href: "/studio", label: "Bo'limlar", icon: Layers },
+    { href: "/studio/sahifalar", label: "Sahifalar", icon: FileText },
+    { href: "/studio/mahsulotlar", label: "Mahsulotlar", icon: Package },
+  ];
+  if (orders) items.push({ href: "/studio/buyurtmalar", label: "Buyurtmalar", icon: ShoppingBag, badge: "4" });
+  if (crm) items.push({ href: "/studio/mijozlar", label: "Mijozlar (CRM)", icon: Users });
+  if (stats) items.push({ href: "/studio/statistika", label: "Statistika", icon: BarChart3 });
+  if (billing) items.push({ href: "/studio/tarif", label: "To'lov va tarif", icon: CreditCard });
+  items.push({ href: "/studio/sozlamalar", label: "Sozlamalar", icon: Settings });
   return (
-    <aside className="flex w-[196px] shrink-0 flex-col gap-1 border-r border-line bg-white p-3">
-      {classicNav.map((item) => {
-        const active = pathname === item.href;
+    <aside className="flex w-[210px] shrink-0 flex-col gap-0.5 border-r border-line bg-white px-3 py-3">
+      {items.map((item) => {
+        const active = pathname === item.href || (item.href === "/studio/sozlamalar" && pathname.startsWith("/studio/akkaunt"));
         const Icon = item.icon;
         return (
-          <Link key={item.href} href={item.href} className={cn("flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium", active ? "bg-primary-soft text-primary" : "text-body hover:bg-slate-50")}>
-            <Icon className="size-4" /> <span className="flex-1 truncate">{item.label}</span>
-            {"badge" in item && item.badge ? <span className="rounded-full bg-primary px-1.5 text-[10px] text-white">{item.badge}</span> : null}
+          <Link key={item.href} href={item.href} className={cn("flex h-10 items-center gap-2.5 rounded-xl px-3 text-[13.5px] font-medium", active ? "bg-primary-soft text-primary" : "text-body hover:bg-slate-50")}>
+            <Icon className="size-4 shrink-0" />
+            <span className="flex-1 truncate">{item.label}</span>
+            {item.badge ? <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-white">{item.badge}</span> : null}
           </Link>
         );
       })}
