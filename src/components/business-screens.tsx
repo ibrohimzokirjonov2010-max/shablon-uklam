@@ -176,10 +176,10 @@ export function AnalyticsScreen() {
       </div>
       <div className="grid gap-3 md:grid-cols-4">
         {[
-          ["Tashriflar", "24 580", "+32%"],
-          ["Buyurtmalar", "428", "+12%"],
-          ["Konversiya", "1,74%", "+0,2%"],
-          ["O'rtacha chek", som(780000), "+6%"],
+          ["Tashriflar", "24 580", "+32% · oldingi 18 640"],
+          ["Buyurtmalar", "428", "+46% · oldingi 293"],
+          ["Konversiya", "1,74%", "+0,36 p.p."],
+          ["O'rtacha chek", som(780000), "+12%"],
         ].map(([label, value, trend]) => (
           <article key={label} className="rounded-2xl border border-line bg-white p-4">
             <div className="text-sm text-muted">{label}</div>
@@ -197,9 +197,9 @@ export function AnalyticsScreen() {
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <section className="rounded-2xl border border-line bg-white p-4">
           <div className="mb-2 font-semibold">Eng ko&apos;p sotilgan</div>
-          {["Qora kechki ko'ylak", "Bej palto", "Charm sumka", "Oq futbolka", "Ko'zoynak"].map((name, index) => (
+          {[["Hoodie Classic", "128"], ["Krossovka Premium", "97"], ["Futbolka Basic", "76"], ["Shim Cargo", "54"], ["Sviter Knit", "41"]].map(([name, count], index) => (
             <div key={name} className="mb-2">
-              <div className="flex justify-between text-sm"><span>{index + 1}. {name}</span><span>{90 - index * 12}%</span></div>
+              <div className="flex justify-between text-sm"><span>{index + 1}. {name}</span><span>{count} ta</span></div>
               <div className="h-2 rounded-full bg-slate-100"><div className="h-full rounded-full bg-primary" style={{ width: `${90 - index * 12}%` }} /></div>
             </div>
           ))}
@@ -564,17 +564,38 @@ export function SettingsScreen() {
 }
 
 function DomainBody() {
-  const { domain, domainStatus, setDomain } = useApp();
+  const { domain, domainStatus, setDomain, toast } = useApp();
   return (
-    <div className="space-y-3 text-sm">
-      <Input value={domain} onChange={(event) => setDomain(event.target.value, "idle")} />
-      <Button onClick={() => setDomain(domain, "pending")}>Tekshirish</Button>
-      <div className="rounded-xl border border-line p-3">
-        <div>A @ {DNS.aRecord}</div>
-        <div>CNAME {DNS.cnameHost} {DNS.cnameValue}</div>
-        <div className="mt-2 text-muted">{domainStatus === "pending" ? "Kutilmoqda... (odatda 5–30 daqiqa)" : "Hali tekshirilmagan"}</div>
+    <div className="grid gap-4 lg:grid-cols-[1fr_240px]">
+      <div>
+        <label className="text-sm font-medium">Domeningiz</label>
+        <div className="mt-1 flex gap-2">
+          <Input value={domain} onChange={(event) => setDomain(event.target.value, "idle")} />
+          <Button onClick={() => { setDomain(domain, "pending"); toast("info", "DNS tekshirilmoqda"); }}>Tekshirish</Button>
+        </div>
+        <ol className="mt-4 space-y-3 text-sm">
+          <li className="rounded-2xl border p-3"><b>1. Domen sotuvchisi paneliga kiring</b><p className="text-muted">Uzum Domains, Reg.uz, Nic.uz va boshqalar.</p></li>
+          <li className="rounded-2xl border p-3">
+            <b>2. Quyidagi yozuvlarni qo&apos;shing</b>
+            <table className="mt-2 w-full text-left text-xs">
+              <thead><tr><th>Turi</th><th>Nomi</th><th>Qiymati</th></tr></thead>
+              <tbody>
+                <tr><td>A</td><td>@</td><td>{DNS.aRecord} <button type="button" className="text-primary" onClick={() => { navigator.clipboard.writeText(DNS.aRecord); toast("success", "Nusxa olindi"); }}>nusxa</button></td></tr>
+                <tr><td>CNAME</td><td>www</td><td>{DNS.cnameValue} <button type="button" className="text-primary" onClick={() => { navigator.clipboard.writeText(DNS.cnameValue); toast("success", "Nusxa olindi"); }}>nusxa</button></td></tr>
+              </tbody>
+            </table>
+          </li>
+          <li className="rounded-2xl border p-3"><b>3. Tekshirish</b><p className="text-primary">{domainStatus === "pending" ? "Kutilmoqda... (odatda 5–30 daqiqa)" : "Hali tekshirilmagan"}</p></li>
+        </ol>
       </div>
-      <div className="rounded-xl bg-emerald-50 p-3 text-emerald-800">SSL (https) avtomatik ulanadi</div>
+      <aside className="rounded-2xl bg-emerald-50 p-4 text-sm">
+        <div className="text-lg font-bold text-ink">SSL (https) avtomatik ulanadi</div>
+        <ul className="mt-3 space-y-1 text-emerald-800">
+          <li>Xavfsiz ulanish (https)</li>
+          <li>Avtomatik sertifikat</li>
+          <li>Qo&apos;shimcha sozlash shart emas</li>
+        </ul>
+      </aside>
     </div>
   );
 }

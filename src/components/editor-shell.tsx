@@ -74,7 +74,9 @@ const classicNav = [
   { href: "/studio", label: "Bo'limlar", icon: Layers },
   { href: "/studio/sahifalar", label: "Sahifalar", icon: FileText },
   { href: "/studio/mahsulotlar", label: "Mahsulotlar", icon: Package },
-  { href: "/studio/buyurtmalar", label: "Buyurtmalar", icon: ShoppingBag },
+  { href: "/studio/buyurtmalar", label: "Buyurtmalar", icon: ShoppingBag, badge: "4" },
+  { href: "/studio/mijozlar", label: "Mijozlar (CRM)", icon: ShoppingBag },
+  { href: "/studio/statistika", label: "Statistika", icon: BarChart3 },
   { href: "/studio/sozlamalar", label: "Sozlamalar", icon: Settings },
 ];
 
@@ -87,7 +89,8 @@ export function ClassicRail() {
         const Icon = item.icon;
         return (
           <Link key={item.href} href={item.href} className={cn("flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium", active ? "bg-primary-soft text-primary" : "text-body hover:bg-slate-50")}>
-            <Icon className="size-4" /> {item.label}
+            <Icon className="size-4" /> <span className="flex-1 truncate">{item.label}</span>
+            {"badge" in item && item.badge ? <span className="rounded-full bg-primary px-1.5 text-[10px] text-white">{item.badge}</span> : null}
           </Link>
         );
       })}

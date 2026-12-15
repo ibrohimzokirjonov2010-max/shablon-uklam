@@ -117,13 +117,17 @@ function AdminMobile({ which }: { which: string }) {
           <h1 className="mt-2 text-xl font-semibold">{titles[which] ?? which}</h1>
         </div>
         <div className="space-y-2 p-4 pb-24">
-          {which === "tolovlar" ? <div className="rounded-2xl bg-white p-4 text-2xl font-bold">{som(72400000)}</div> : null}
-          {adminClients.slice(0, 4).map((client) => (
-            <div key={client.id} className="rounded-2xl bg-white p-3 text-sm">
-              <div className="font-medium">{client.name}</div>
-              <div className="text-muted">{client.status} · {som(client.mrr)}</div>
-            </div>
-          ))}
+          {which === "tolovlar" ? <div className="rounded-2xl bg-white p-4 text-2xl font-bold">{som(72400000)}<div className="text-xs text-success">+18.6%</div></div> : null}
+          {which === "murojaatlar" ? ["#482 To'lov · Yuqori", "#479 Domen · O'rta", "#470 Shablon · Past"].map((item) => <div key={item} className="rounded-2xl bg-white p-3 text-sm">{item}</div>) : null}
+          {which === "yana" ? ["Saytlar · SSL", "Tizim: 8 xizmat", "Leadlar · 42 yangi"].map((item) => <div key={item} className="rounded-2xl bg-white p-3 text-sm">{item}</div>) : null}
+          {which !== "murojaatlar" && which !== "yana"
+            ? adminClients.slice(0, 4).map((client) => (
+              <div key={client.id} className="rounded-2xl bg-white p-3 text-sm">
+                <div className="font-medium">{client.name}</div>
+                <div className="text-muted">{client.status} · {som(client.mrr)}</div>
+              </div>
+            ))
+            : null}
         </div>
         <nav className="fixed bottom-0 left-1/2 flex w-full max-w-[430px] -translate-x-1/2 justify-around border-t bg-white py-3 text-[11px]">
           {[
