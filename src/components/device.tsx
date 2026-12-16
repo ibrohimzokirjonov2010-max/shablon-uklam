@@ -38,9 +38,7 @@ export function PhoneFrame({ children, caption }: { children: ReactNode; caption
 
 export function DesignBoard({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-screen items-start justify-center overflow-hidden bg-[#e7eef6] pt-3">
-      <div className="flex origin-top items-start gap-5" style={{ zoom: 0.74 }}>{children}</div>
-    </div>
+    <div className="flex h-screen items-start justify-center gap-6 overflow-hidden bg-[#e8eef6] px-4 pt-2">{children}</div>
   );
 }
 

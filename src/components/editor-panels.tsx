@@ -12,6 +12,7 @@ import {
   CreditCard,
   ExternalLink,
   GripVertical,
+  Pencil,
   ImageIcon,
   Info,
   Italic,
@@ -1066,12 +1067,38 @@ function HeaderPanel({ section, tab }: { section: Section; tab: "content" | "des
       </div>
     );
   }
+  const items = String(data.items ?? "").split("|").filter(Boolean);
   return (
-    <div className="space-y-2.5">
-      <Field label="Logo matni"><input className={inputCls} value={String(data.logoText ?? "")} onChange={(event) => set({ logoText: event.target.value })} /></Field>
-      <Field label="Menyu bandlari"><Textarea className="min-h-16" value={String(data.items ?? "")} onChange={(event) => set({ items: event.target.value })} /></Field>
-      <Field label="Tugma matni"><input className={inputCls} value={String(data.button ?? "")} onChange={(event) => set({ button: event.target.value })} /></Field>
-      <Field label="Telefon"><input className={inputCls} value={String(data.phone ?? "")} onChange={(event) => set({ phone: event.target.value })} /></Field>
+    <div className="space-y-3">
+      <div className="rounded-xl border border-line p-3">
+        <div className="text-xs font-semibold">Logo</div>
+        <div className="mt-2 flex items-center gap-3">
+          <span className="grid size-12 place-items-center rounded-xl bg-primary text-sm font-bold text-white">M</span>
+          <div>
+            <div className="text-sm font-medium">{String(data.logoText || "ModaUZ")}</div>
+            <button type="button" className="text-xs text-primary" onClick={() => set({ logoText: String(data.logoText || "ModaUZ") })}>Logoni almashtirish</button>
+          </div>
+        </div>
+        <div className="mt-3 text-[11px] text-muted">Logo o&apos;lchami {String(data.logoSize ?? 120)} px</div>
+        <Slider value={Number(data.logoSize ?? 120)} min={60} max={180} onChange={(logoSize) => set({ logoSize })} />
+      </div>
+      <div>
+        <div className="mb-1 text-xs font-semibold">Menyu bandlari</div>
+        {items.map((item, index) => (
+          <div key={`${item}-${index}`} className="mb-1 flex items-center gap-2 rounded-lg border border-line px-2 py-1.5 text-sm">
+            <GripVertical className="size-3.5 text-muted" />
+            <span className="flex-1 truncate">{item}</span>
+            <Pencil className="size-3.5 text-muted" />
+            <button type="button" aria-label="O'chirish" onClick={() => set({ items: items.filter((_, i) => i !== index).join("|") })}><Trash2 className="size-3.5 text-red-500" /></button>
+          </div>
+        ))}
+        <button type="button" className="mt-1 text-sm font-medium text-primary" onClick={() => set({ items: [...items, "Yangi band"].join("|") })}>+ Band qo&apos;shing</button>
+      </div>
+      <div className="rounded-xl border border-line p-3">
+        <div className="text-xs font-semibold">Tugma</div>
+        <Field label="Matn"><input className={inputCls} value={String(data.button ?? "")} onChange={(event) => set({ button: event.target.value })} /></Field>
+        <Field label="Havola"><input className={inputCls} value={String(data.buttonLink ?? "")} onChange={(event) => set({ buttonLink: event.target.value })} /></Field>
+      </div>
       <Switch checked={Boolean(data.showPhone)} onChange={(showPhone) => set({ showPhone })} label="Telefon raqamni ko'rsatish" />
       <Switch checked={Boolean(data.showCart)} onChange={(showCart) => set({ showCart })} label="Savat ikonkasini ko'rsatish" />
       <Switch checked={Boolean(data.showLang)} onChange={(showLang) => set({ showLang })} label="Til almashtirgich (UZ/RU)" />

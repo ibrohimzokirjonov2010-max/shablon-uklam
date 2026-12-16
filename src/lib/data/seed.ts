@@ -53,7 +53,7 @@ const sections: Section[] = [
       text: "Sifatli, qulay va uslubiy kiyimlar endi onlayn do'konda",
       button: "Buyurtma berish",
       buttonLink: "/katalog",
-      image: photos.woman,
+      image: "/design/model.jpg",
       imageName: "hero-moda.jpg",
       imageRight: true,
     },

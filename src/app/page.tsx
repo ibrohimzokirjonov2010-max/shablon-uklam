@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { MarketingShell } from "@/components/marketing";
 import { Logo } from "@/components/logo";
-import { photos, niches } from "@/lib/data/seed";
+import { niches } from "@/lib/data/seed";
 
 const steps = [
   { n: "1", title: "Soha tanlang", text: "Biznesingizga mos shablonni tanlang.", icon: Grid2x2 },
@@ -36,12 +36,12 @@ const steps = [
 ];
 
 const industryPhotos: Record<string, string> = {
-  kiyim: photos.rack,
-  atir: photos.perfume,
-  kafe: photos.coffee,
-  klinika: photos.doctor,
-  salon: photos.spa,
-  boshqa: photos.woman,
+  kiyim: "/design/kiyim.jpg",
+  atir: "/design/atir.jpg",
+  kafe: "/design/kafe.jpg",
+  klinika: "/design/klinika.jpg",
+  salon: "/design/salon.jpg",
+  boshqa: "/design/boshqa.jpg",
 };
 
 const rail = [
@@ -128,8 +128,8 @@ export default function HomePage() {
                     <p className="mt-1 text-[9px] leading-snug text-muted">Ayollar va erkaklar uchun sifatli va zamonaviy kiyimlar</p>
                     <span className="mt-2 inline-flex rounded-md bg-ink px-2 py-1 text-[9px] text-white">Xarid qilish →</span>
                   </div>
-                  <div className="relative h-[148px]">
-                    <Image src={photos.rack} alt="Kiyim do'koni" fill className="object-cover object-center" sizes="280px" />
+                  <div className="relative h-[168px] bg-white">
+                    <Image src="/design/coats.jpg" alt="Paltolar" fill className="object-cover object-left" sizes="320px" />
                   </div>
                 </div>
               </div>
@@ -143,17 +143,17 @@ export default function HomePage() {
         <div className="grid flex-1 grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2">
           {steps.map((step, index) => (
             <div key={step.n} className="contents">
-              <div className="flex items-center gap-3 rounded-2xl border border-line bg-white px-3 py-3 shadow-sm">
-                <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+              <div className="flex items-center gap-3 rounded-2xl border border-line bg-white px-3 py-3.5 shadow-sm">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-white">{step.n}</span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
                   <step.icon className="size-5" />
-                  <span className="absolute -left-1 -top-1 grid size-5 place-items-center rounded-full bg-primary text-[10px] font-bold text-white">{step.n}</span>
                 </span>
                 <div>
                   <div className="text-sm font-semibold text-ink">{step.title}</div>
                   <p className="text-[12px] leading-snug text-muted">{step.text}</p>
                 </div>
               </div>
-              {index < steps.length - 1 ? <ArrowRight className="size-4 text-slate-300" /> : null}
+              {index < steps.length - 1 ? <ArrowRight className="size-5 text-slate-300" /> : null}
             </div>
           ))}
         </div>
@@ -167,7 +167,7 @@ export default function HomePage() {
         <div className="grid grid-cols-6 gap-3">
           {niches.map((niche) => (
             <Link key={niche.id} href={`/shablonlar?soha=${niche.id}`} className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
-              <div className="relative h-[92px]">
+              <div className="relative h-[118px]">
                 <Image src={industryPhotos[niche.id]} alt="" fill className="object-cover" sizes="180px" />
               </div>
               <div className="flex items-start gap-2 p-2.5">

@@ -114,17 +114,19 @@ export { extraCaption };
 
 function ShopArt() {
   return (
-    <div className="relative mx-auto my-2 h-[188px] w-[250px]">
-      <div className="absolute left-1/2 top-6 h-[150px] w-[92px] -translate-x-1/2 -rotate-12 overflow-hidden rounded-[22px] border-[5px] border-slate-900 bg-white shadow-xl">
-        <div className="h-4 bg-slate-100" />
-        <img src={photos.dress} alt="" className="h-[78px] w-full object-cover" />
-        <div className="px-1.5 pt-1 text-[8px] font-bold leading-tight">Yangi kolleksiya</div>
-        <div className="mx-1.5 mt-1 h-2 w-10 rounded-full bg-primary" />
+    <div className="relative mx-auto my-1 h-[210px] w-[280px]">
+      <div className="absolute left-1/2 top-8 h-[168px] w-[108px] -translate-x-1/2 -rotate-[16deg] overflow-hidden rounded-[22px] border-[6px] border-[#1e293b] bg-[#eef4ff] shadow-xl">
+        <div className="flex h-7 items-center justify-center bg-[#3b82f6] text-[8px] text-white">sizningdo&apos;kon.uz</div>
+        <div className="relative mx-2 mt-2 h-10 rounded-t-md bg-[#2563eb]">
+          <div className="absolute inset-x-0 -bottom-1 flex justify-between px-1">
+            {Array.from({ length: 6 }).map((_, index) => <span key={index} className="h-2 w-3 rounded-b-full bg-[#1d4ed8]" />)}
+          </div>
+        </div>
+        <div className="mx-3 mt-4 grid h-12 place-items-center rounded-lg bg-white text-2xl">👟</div>
       </div>
-      <span className="absolute left-1 top-14 grid size-10 place-items-center rounded-2xl bg-white shadow-md"><ShoppingBag className="size-4 text-primary" /></span>
-      <span className="absolute right-2 top-8 grid size-10 place-items-center rounded-2xl bg-white shadow-md text-primary"><BarChart3 className="size-4" /></span>
-      <span className="absolute bottom-4 right-6 grid size-10 place-items-center rounded-2xl bg-white shadow-md"><Store className="size-4 text-primary" /></span>
-      <span className="absolute right-8 top-0 rounded-full bg-white px-2 py-0.5 text-[10px] shadow">sizningdo&apos;kon.uz</span>
+      <span className="absolute left-2 top-16 grid size-11 place-items-center rounded-2xl bg-white shadow-md"><ShoppingBag className="size-5 text-primary" /></span>
+      <span className="absolute right-3 top-10 grid size-11 place-items-center rounded-2xl bg-white shadow-md text-primary"><BarChart3 className="size-5" /></span>
+      <span className="absolute bottom-6 right-6 grid size-11 place-items-center rounded-2xl bg-white shadow-md"><Store className="size-5 text-primary" /></span>
     </div>
   );
 }
@@ -178,7 +180,7 @@ export function LoginCode() {
   return (
     <div className="relative h-full bg-white">
       <StatusBar />
-      <Link href="/m/p/52/1" className="absolute left-4 top-12 text-lg">‹</Link>
+      <Link href="/m/p/52/1" className="absolute left-4 top-14 z-10 grid size-8 place-items-center text-xl text-ink" aria-label="Orqaga">‹</Link>
       <div className="px-6 pt-4 text-center">
         <div className="flex justify-center"><Logo size={34} wordmark={false} /></div>
         <h1 className="mt-4 text-[26px] font-bold text-ink">Kodni kiriting</h1>
@@ -190,16 +192,16 @@ export function LoginCode() {
         </div>
         <p className="mt-4 text-sm text-primary">↻ Qayta yuborish (0:45)</p>
       </div>
-      <div className="absolute inset-x-0 bottom-0 grid grid-cols-3 gap-1.5 bg-[#d8dde6] px-1.5 pb-5 pt-2">
+      <div className="absolute inset-x-0 bottom-0 grid grid-cols-3 gap-1.5 bg-[#cfd6e0] px-1.5 pb-6 pt-2">
         {[
           ["1", ""], ["2", "ABC"], ["3", "DEF"],
           ["4", "GHI"], ["5", "JKL"], ["6", "MNO"],
           ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"],
           ["", ""], ["0", ""], ["x", ""],
         ].map(([key, letters]) => (
-          <button key={key || letters || "blank"} onClick={() => key && press(key)} className="h-[46px] rounded-xl bg-white text-center shadow-sm">
-            <span className="block text-[18px] font-medium leading-none">{key === "x" ? "⌫" : key}</span>
-            {letters ? <span className="text-[8px] tracking-widest text-muted">{letters}</span> : null}
+          <button key={`${key}-${letters}`} onClick={() => key && press(key)} className={`h-12 rounded-lg text-center shadow-sm ${key || letters ? "bg-white" : "bg-transparent shadow-none"}`}>
+            <span className="block text-[20px] font-medium leading-none">{key === "x" ? "⌫" : key}</span>
+            {letters ? <span className="mt-0.5 block text-[8px] font-semibold tracking-[0.14em] text-slate-500">{letters}</span> : null}
           </button>
         ))}
       </div>
@@ -215,7 +217,7 @@ export function LoginName() {
   return (
     <div className="relative h-full bg-white">
       <StatusBar />
-      <Link href="/m/p/52/2" className="absolute left-4 top-12 text-lg">‹</Link>
+      <Link href="/m/p/52/2" className="absolute left-4 top-14 z-10 grid size-8 place-items-center text-xl text-ink" aria-label="Orqaga">‹</Link>
       <div className="px-6 pt-4">
         <div className="flex justify-center"><Logo size={34} wordmark={false} /></div>
         <h1 className="mt-4 text-center text-[26px] font-bold text-ink">Ismingizni kiriting</h1>
@@ -234,9 +236,10 @@ export function LoginName() {
             <span className={`block size-5 rounded-full bg-white transition ${tg ? "translate-x-4" : "translate-x-0.5"}`} />
           </button>
         </div>
+        <p className="mt-3 text-center text-xs leading-relaxed text-muted">Buyurtmalar, yangi xabarlar va muhim yangiliklar haqida Telegram&apos;da xabar beramiz.</p>
         <button
           onClick={() => { patchAccount({ name: name || "Ibrohim" }); router.push("/m/p/53/1"); }}
-          className="mt-8 flex h-12 w-full items-center justify-center rounded-xl bg-primary font-semibold text-white"
+          className="mt-16 flex h-12 w-full items-center justify-center rounded-xl bg-primary font-semibold text-white"
         >
           Boshlash ✓
         </button>
@@ -443,52 +446,53 @@ export function TemplatePhone() {
 
 export function EditorPhone() {
   return (
-    <div className="relative h-full bg-[#f6f8fb]">
+    <div className="relative h-full bg-[#f4f6fb]">
       <StatusBar />
-      <div className="flex items-center gap-2 px-3 text-[12px]">
+      <div className="flex items-center gap-1.5 px-2 text-[11px]">
         <Link href="/m" aria-label="Orqaga">‹</Link>
-        <b className="flex-1 text-center">ModaUZ</b>
-        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">Saqlandi ✓</span>
-        <Link href="/m/p/64/1" className="rounded-lg bg-primary px-2 py-1 text-[11px] font-semibold text-white">Chop etish</Link>
+        <ShoppingBag className="size-3.5" />
+        <b>ModaUZ</b>
+        <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">Saqlandi ✓</span>
+        <Link href="/m/p/64/1" className="ml-auto inline-flex items-center gap-1 rounded-lg bg-primary px-2 py-1 font-semibold text-white">Chop etish</Link>
       </div>
-      <div className="mx-3 mt-2 overflow-hidden rounded-2xl border border-line bg-white">
-        <div className="flex items-center gap-2 border-b px-2 py-1.5 text-[11px]">
+      <div className="mx-2 mt-2 rounded-2xl bg-white p-2 shadow-sm">
+        <div className="flex items-center gap-2 text-[12px]">
+          <ShoppingBag className="size-3.5" />
           <b>ModaUZ</b>
           <Search className="ml-auto size-3.5 text-muted" />
           <ShoppingBag className="size-3.5 text-muted" />
           <span className="text-muted">☰</span>
         </div>
-        <div className="relative">
-          <img src={photos.woman} alt="" className="h-36 w-full object-cover" />
-          <div className="absolute inset-x-3 bottom-3 text-white">
-            <div className="text-[15px] font-bold leading-tight">Zamonaviy ayollar kiyimlari</div>
-            <span className="mt-1 inline-flex rounded-full bg-primary px-2 py-0.5 text-[10px]">Katalogni ko&apos;rish</span>
-          </div>
-        </div>
-        <div className="px-2 py-2">
-          <div className="mb-1 flex items-center justify-between text-[11px] font-semibold"><span>Ommabop mahsulotlar</span><span className="text-primary">Barchasini ko&apos;rish</span></div>
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              ["Qora kechki ko'ylak", "790 000 so'm", photos.dress],
-              ["Hoodie Classic", "520 000 so'm", photos.hoodie],
-            ].map(([name, price, image]) => (
-              <div key={name} className="overflow-hidden rounded-lg border border-line">
-                <img src={image} alt="" className="h-16 w-full object-cover" />
-                <div className="p-1 text-[10px]"><div className="truncate font-medium">{name}</div><div className="text-muted">{price}</div></div>
-              </div>
-            ))}
+        <div className="relative mt-2 overflow-hidden rounded-xl bg-[#12305a]">
+          <img src="/design/model.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-1/2 object-cover object-top" />
+          <div className="relative p-3 text-white">
+            <div className="max-w-[55%] text-[16px] font-bold leading-tight">Zamonaviy ayollar kiyimlari</div>
+            <div className="mt-1 max-w-[50%] text-[10px] text-white/80">Yangi kolleksiya endi do&apos;konda</div>
+            <span className="mt-2 inline-flex rounded-full bg-white/15 px-2 py-1 text-[10px]">Katalogni ko&apos;rish →</span>
           </div>
         </div>
       </div>
-      <div className="relative mx-3 mt-2 rounded-xl border-2 border-primary p-1">
-        <div className="absolute -top-2 left-3 rounded bg-primary px-1.5 text-[10px] text-white">Mahsulotlar</div>
-        <div className="h-8" />
-      </div>
-      <div className="mx-auto mt-2 flex w-fit items-center gap-3 rounded-full bg-white px-3 py-2 text-[11px] font-medium shadow-md">
-        <Link href="/m/p/56/1">Tahrirlash</Link>
-        <span>Yuqoriga</span>
-        <span>Pastga</span>
-        <span>Yashirish</span>
+      <div className="relative mx-2 mt-2 rounded-2xl border-2 border-primary bg-white p-2">
+        <span className="absolute -top-2 left-3 rounded bg-primary px-1.5 text-[10px] text-white">Mahsulotlar</span>
+        <div className="mb-1 mt-1 flex items-center justify-between text-[11px] font-semibold"><span>Ommabop mahsulotlar</span><span className="font-medium text-primary">Barchasini ko&apos;rish</span></div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {[
+            ["Kechki ko'ylak", "780 000", photos.dress],
+            ["Hoodie Classic", "520 000", photos.hoodie],
+            ["Palto Elegant", "1 250 000", "/design/model.jpg"],
+          ].map(([name, price, image]) => (
+            <div key={name} className="overflow-hidden rounded-lg border border-line">
+              <img src={image} alt="" className="h-14 w-full object-cover" />
+              <div className="p-1 text-[9px] leading-tight"><div className="truncate font-medium">{name}</div><div className="text-muted">{price} so&apos;m</div></div>
+            </div>
+          ))}
+        </div>
+        <div className="mx-auto mt-2 flex w-fit items-center gap-3 rounded-full bg-white px-3 py-1.5 text-[10px] font-medium shadow">
+          <Link href="/m/p/56/1">Tahrirlash</Link>
+          <span>Yuqoriga</span>
+          <span>Pastga</span>
+          <span>Yashirish</span>
+        </div>
       </div>
       <OwnerTabs active="site" />
     </div>

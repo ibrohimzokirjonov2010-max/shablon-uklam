@@ -58,7 +58,7 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
                   active ? "bg-primary-soft text-primary" : "text-body hover:bg-slate-50",
                 )}
               >
-                <Icon className="size-[18px]" />
+                <Icon className="size-[18px]" strokeWidth={1.75} />
                 <span className="flex-1">{item.label}</span>
                 {item.badge ? (
                   <span className="rounded-full bg-primary-soft px-1.5 text-[11px] font-semibold text-primary">{item.badge}</span>

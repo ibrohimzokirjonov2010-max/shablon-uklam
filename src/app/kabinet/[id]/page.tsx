@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Check, ChevronDown, ExternalLink, MoreHorizontal, Pencil, ShoppingBag, TrendingUp, Users, Eye } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, ExternalLink, MoreHorizontal, Pencil, ShoppingBag, TrendingUp, Truck, Users, Eye, X } from "lucide-react";
 import { CabinetShell } from "@/components/cabinet";
 import { som } from "@/lib/format";
 import { useApp } from "@/lib/data/store";
@@ -51,7 +51,7 @@ export default function SiteOverview() {
             <article key={label} className={`rounded-2xl p-4 ${bg}`}>
               <div className="flex items-center justify-between text-xs text-muted">
                 {label}
-                <Icon className="size-4" style={{ color }} />
+                <span className="grid size-8 place-items-center rounded-xl bg-white shadow-sm"><Icon className="size-4" style={{ color }} /></span>
               </div>
               <div className="mt-1 text-[26px] font-bold leading-none tracking-tight text-ink">{value}</div>
               <div className="mt-1 flex items-center gap-1 text-xs font-medium text-success">
@@ -62,7 +62,8 @@ export default function SiteOverview() {
             </article>
           ))}
         </div>
-        <div className="mt-4 grid gap-4 lg:grid-cols-[1.45fr_0.7fr]">
+        <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.45fr_0.7fr]">
+          <div className="space-y-4">
           <section className="rounded-2xl border border-line bg-white p-4">
             <div className="mb-2 flex items-center justify-between">
               <div className="font-semibold">Tashriflar dinamikasi (30 kun)</div>
@@ -82,15 +83,44 @@ export default function SiteOverview() {
               </svg>
             </div>
           </section>
+          <section className="overflow-hidden rounded-2xl border border-line bg-white">
+            <div className="flex items-center justify-between px-4 py-3 font-semibold">Oxirgi buyurtmalar <Link href="/studio/buyurtmalar" className="text-sm font-medium text-primary">Barchasini ko&apos;rish →</Link></div>
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs text-muted"><tr>{["#", "Mijoz", "Mahsulotlar", "Summa", "Sana", "Holat"].map((head) => <th key={head} className="px-3 py-2">{head}</th>)}</tr></thead>
+              <tbody>
+                {rows.map((row) => {
+                  const tone = row[7];
+                  const StatusIcon = tone === "green" ? Check : tone === "red" ? X : tone === "purple" ? Truck : Eye;
+                  return (
+                    <tr key={row[0]} className="border-t border-line">
+                      <td className="px-3 py-2.5 text-muted">#{row[0]}</td>
+                      <td>
+                        <span className="inline-flex items-center gap-2">
+                          <span className="grid size-7 place-items-center rounded-full bg-primary-soft text-[10px] font-semibold text-primary">{row[1]}</span>
+                          {row[2]}
+                        </span>
+                      </td>
+                      <td>{row[3]}</td>
+                      <td className="font-semibold">{som(row[4])}</td>
+                      <td className="text-muted">{row[5]}</td>
+                      <td>
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${tone === "blue" ? "bg-primary-soft text-primary" : tone === "green" ? "bg-emerald-50 text-emerald-700" : tone === "red" ? "bg-red-50 text-red-600" : "bg-violet-50 text-violet-700"}`}>
+                          <StatusIcon className="size-3" /> {row[6]}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </section>
+          </div>
           <section className="rounded-2xl border border-line bg-white p-4">
-            <div className="flex items-start justify-between">
-              <div>
-                <div className="font-semibold">Saytni to&apos;liq qiling</div>
-                <p className="text-xs text-muted">Saytingizni maksimal natija olish uchun quyidagi amallarni bajaring.</p>
-              </div>
-              <div className="grid size-14 place-items-center rounded-full text-sm font-bold text-primary" style={{ background: "conic-gradient(#0060FF 75%, #e8eef5 0)" }}>
-                <span className="grid size-10 place-items-center rounded-full bg-white">75%</span>
-              </div>
+            <div className="font-semibold">Saytni to&apos;liq qiling</div>
+            <p className="text-xs text-muted">Saytingizni maksimal natija olish uchun quyidagi amallarni bajaring.</p>
+            <div className="mt-3 flex items-center gap-3">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><div className="h-full w-3/4 rounded-full bg-primary" /></div>
+              <span className="text-sm font-bold text-primary">75%</span>
             </div>
             <ul className="mt-3 space-y-3 text-sm">
               {[
@@ -99,44 +129,18 @@ export default function SiteOverview() {
                 ["O'z domeningizni ulang", "Masalan: moda-uz.uz", false],
                 ["Telegram'ni ulang", "Buyurtmalar haqida xabarnoma qabul qiling.", false],
               ].map(([title, text, done]) => (
-                <li key={String(title)} className="flex gap-2">
-                  <span className={`mt-0.5 grid size-5 place-items-center rounded-full ${done ? "bg-emerald-500 text-white" : "border border-slate-300"}`}>{done ? <Check className="size-3" /> : null}</span>
-                  <span>
+                <li key={String(title)} className="flex items-center gap-2">
+                  <span className={`grid size-5 shrink-0 place-items-center rounded-full ${done ? "bg-emerald-500 text-white" : "border border-slate-300"}`}>{done ? <Check className="size-3" /> : null}</span>
+                  <span className="min-w-0 flex-1">
                     <b className="font-medium">{title}</b>
                     <span className="block text-xs text-muted">{text}</span>
                   </span>
+                  <ChevronRight className="size-4 shrink-0 text-muted" />
                 </li>
               ))}
             </ul>
           </section>
         </div>
-        <section className="mt-4 overflow-hidden rounded-2xl border border-line bg-white">
-          <div className="flex items-center justify-between px-4 py-3 font-semibold">Oxirgi buyurtmalar <Link href="/studio/buyurtmalar" className="text-sm font-medium text-primary">Barchasini ko&apos;rish →</Link></div>
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs text-muted"><tr>{["#", "Mijoz", "Mahsulotlar", "Summa", "Sana", "Holat"].map((head) => <th key={head} className="px-4 py-2">{head}</th>)}</tr></thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row[0]} className="border-t border-line">
-                  <td className="px-4 py-2.5 text-muted">#{row[0]}</td>
-                  <td>
-                    <span className="inline-flex items-center gap-2">
-                      <span className="grid size-7 place-items-center rounded-full bg-primary-soft text-[10px] font-semibold text-primary">{row[1]}</span>
-                      {row[2]}
-                    </span>
-                  </td>
-                  <td>{row[3]}</td>
-                  <td className="font-semibold">{som(row[4])}</td>
-                  <td className="text-muted">{row[5]}</td>
-                  <td>
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${row[7] === "blue" ? "bg-primary-soft text-primary" : row[7] === "green" ? "bg-emerald-50 text-emerald-700" : row[7] === "red" ? "bg-red-50 text-red-600" : "bg-violet-50 text-violet-700"}`}>
-                      {row[6]}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
       </div>
     </CabinetShell>
   );

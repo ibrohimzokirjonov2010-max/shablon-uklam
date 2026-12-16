@@ -2562,29 +2562,33 @@ function Flame(props: { className?: string }) {
 export function SectionsSheet() {
   const { sections, toggleSection } = useApp();
   return (
-    <div className="relative h-full bg-[#f4f7fb]">
+    <div className="relative h-full bg-[#e8edf3]">
       <StatusBar />
-      <div className="px-4 opacity-50">
+      <div className="px-3 opacity-40">
         <div className="text-center text-sm font-semibold">ModaUZ</div>
-        <img src={photos.woman} alt="" className="mt-2 h-28 w-full rounded-xl object-cover" />
+        <img src="/design/model.jpg" alt="" className="mt-2 h-24 w-full rounded-xl object-cover" />
       </div>
-      <div className="absolute inset-x-0 bottom-0 top-40 overflow-auto rounded-t-[24px] bg-white px-4 pb-6 pt-3 shadow-[0_-8px_30px_rgba(15,23,42,0.12)]">
-        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-200" />
-        <div className="flex items-center justify-between">
-          <div className="font-semibold">Bo&apos;limlar</div>
-          <span className="text-xs text-muted">Saytingizdagi bo&apos;limlarni boshqaring</span>
-        </div>
-        {sections.slice(0, 8).map((section) => (
-          <div key={section.id} className="flex items-center gap-2 border-b border-line py-2.5 text-sm">
-            <span className="grid size-8 place-items-center rounded-lg bg-primary-soft text-[10px] font-semibold text-primary">{section.label.slice(0, 1)}</span>
-            <span className="flex-1 truncate">{section.label}</span>
-            <GripVertical className="size-4 text-slate-300" />
-            <button aria-label="Ko'rinish" onClick={() => toggleSection(section.id)} className={`h-5 w-9 rounded-full ${section.hidden ? "bg-slate-200" : "bg-primary"}`}>
-              <span className={`block size-4 rounded-full bg-white transition ${section.hidden ? "translate-x-0.5" : "translate-x-4"}`} />
-            </button>
+      <div className="absolute inset-x-0 bottom-0 top-28 flex flex-col rounded-t-[24px] bg-white px-4 pb-4 pt-3 shadow-[0_-12px_30px_rgba(15,23,42,0.16)]">
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="font-semibold">Bo&apos;limlar</div>
+            <p className="text-[11px] text-muted">Saytingizdagi bo&apos;limlarni boshqaring.</p>
           </div>
-        ))}
-        <Link href="/m/p/57/1" className="mt-3 flex h-11 items-center justify-center rounded-xl border border-line font-medium">+ Bo&apos;lim qo&apos;shish</Link>
+          <span className="text-muted">×</span>
+        </div>
+        <div className="mt-2 flex-1 overflow-auto">
+          {sections.slice(0, 8).map((section) => (
+            <div key={section.id} className="flex items-center gap-2 border-b border-line py-2.5 text-sm">
+              <span className="grid size-8 place-items-center rounded-lg bg-slate-100 text-[11px] font-semibold text-slate-500">{section.label.slice(0, 1)}</span>
+              <span className="flex-1 truncate">{section.label}</span>
+              <GripVertical className="size-4 text-slate-300" />
+              <button aria-label="Ko'rinish" onClick={() => toggleSection(section.id)} className={`h-5 w-9 rounded-full ${section.hidden ? "bg-slate-200" : "bg-primary"}`}>
+                <span className={`block size-4 rounded-full bg-white shadow transition ${section.hidden ? "translate-x-0.5" : "translate-x-4"}`} />
+              </button>
+            </div>
+          ))}
+        </div>
+        <Link href="/m/p/57/1" className="mt-2 flex h-11 items-center justify-center rounded-xl bg-primary font-semibold text-white">+ Bo&apos;lim qo&apos;shish</Link>
       </div>
     </div>
   );
@@ -2592,15 +2596,23 @@ export function SectionsSheet() {
 
 export function DragHint() {
   return (
-    <div className="relative h-full bg-[#f4f7fb]">
+    <div className="relative h-full bg-[#e8edf3]">
       <StatusBar />
-      <div className="px-4">
-        <div className="rounded-xl bg-primary-soft px-3 py-2 text-sm font-medium text-primary">Ushlab turib suring</div>
-        <div className="mt-3 rounded-2xl border border-line bg-white p-3 text-sm text-muted">Sarlavha</div>
-        <div className="mt-2 rounded-2xl border-2 border-primary bg-white p-3 text-sm font-medium shadow-lg">Afzalliklar</div>
-        <div className="my-2 h-0.5 rounded-full bg-primary" />
-        <div className="rounded-2xl border border-dashed border-primary/40 bg-white p-3 text-sm text-muted">Mahsulotlar</div>
-        <div className="mt-2 rounded-2xl bg-white p-3 text-sm">Aloqa</div>
+      <div className="px-3 pt-2">
+        <div className="rounded-2xl bg-white p-3 shadow-sm">
+          <div className="flex items-start justify-between">
+            <div className="font-semibold">Bo&apos;limlar</div>
+            <span className="text-muted">×</span>
+          </div>
+          <div className="mt-2 rounded-xl border border-primary/30 bg-primary-soft p-2 text-[12px] text-primary">
+            <b>Ushlab turib suring</b>
+            <div className="text-[11px]">Bo&apos;lim tartibini o&apos;zgartirish uchun elementni ushlab, yuqoriga yoki pastga suring.</div>
+          </div>
+          <div className="mt-2 flex items-center gap-2 rounded-xl border border-line px-2 py-2 text-sm"><span className="text-muted">T</span><span className="flex-1">Sarlavha</span><GripVertical className="size-4 text-slate-300" /></div>
+          <div className="mt-1 flex items-center gap-2 rounded-xl border-2 border-primary bg-white px-2 py-2 text-sm shadow-lg"><span className="flex-1 font-medium">Mahsulotlar</span><GripVertical className="size-4 text-slate-300" /></div>
+          <div className="my-1 h-0.5 rounded-full bg-primary" />
+          <div className="flex items-center gap-2 rounded-xl border border-dashed border-slate-200 px-2 py-2 text-sm text-muted"><span className="flex-1">Toifalar</span></div>
+        </div>
       </div>
     </div>
   );
