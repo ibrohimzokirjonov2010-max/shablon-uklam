@@ -120,16 +120,16 @@ export default function HomePage() {
                 </div>
                 <div className="relative grid grid-cols-[1fr_1.05fr] items-center">
                   <div className="relative z-10 p-3 pt-5">
-                    <div className="absolute -top-1 left-6 z-20 flex items-center gap-1.5 rounded-lg bg-white px-2 py-1 text-[11px] shadow-md ring-1 ring-slate-200">
-                      <Bold className="size-3.5" /><Italic className="size-3.5" /><Underline className="size-3.5" /><List className="size-3.5" /><Trash2 className="size-3.5 text-red-500" />
+                    <div className="absolute -top-4 left-8 z-20 flex items-center gap-2 rounded-xl bg-white px-2.5 py-1.5 text-[12px] shadow-lg ring-1 ring-slate-200">
+                      <Bold className="size-4" /><Italic className="size-4" /><Underline className="size-4" /><List className="size-4" /><Trash2 className="size-4 text-red-500" />
                     </div>
-                    <div className="rounded-md border-2 border-solid border-primary px-1.5 py-1">
+                    <div className="mt-2 rounded-md border-2 border-solid border-primary px-1.5 py-1">
                       <div className="text-[15px] font-bold leading-tight text-ink">Zamonaviy kiyimlar do&apos;koni</div>
                     </div>
                     <p className="mt-1 text-[9px] leading-snug text-muted">Ayollar va erkaklar uchun sifatli va zamonaviy kiyimlar</p>
                     <span className="mt-2 inline-flex rounded-md bg-ink px-2 py-1 text-[9px] text-white">Xarid qilish →</span>
                   </div>
-                  <div className="relative h-[168px] bg-white">
+                  <div className="relative h-[210px] bg-white">
                     <Image src="/design/coats.jpg" alt="Paltolar" fill className="object-cover object-left" sizes="320px" />
                   </div>
                 </div>

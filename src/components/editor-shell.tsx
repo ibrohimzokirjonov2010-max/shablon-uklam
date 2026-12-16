@@ -59,7 +59,7 @@ export function EditorTop({
         </Link>
         {variant === "v2" ? (
           <>
-            <Link href="/studio/chop-etish" className="inline-flex h-9 items-center rounded-[10px] bg-primary px-3 text-sm font-semibold text-white">+ Chop etish</Link>
+            <Link href="/studio/chop-etish" className="inline-flex h-9 items-center rounded-[10px] bg-primary px-3 text-sm font-semibold text-white">Chop etish</Link>
             <Link href="/studio" className="inline-flex h-9 items-center rounded-[10px] border border-line px-3 text-sm font-medium">Saqlash</Link>
           </>
         ) : (

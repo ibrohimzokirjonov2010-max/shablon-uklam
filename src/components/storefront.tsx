@@ -295,6 +295,15 @@ function HeroView({ data, style }: { data: Section["data"]; style: SiteStyle }) 
   const overlay = Number(style.heroOverlay ?? 40);
   const minH = height === "small" ? "min-h-[168px]" : height === "screen" ? "min-h-[420px]" : "min-h-[228px]";
   const image = String(data.image || photos.woman);
+  if (image.endsWith("hero-banner.jpg")) {
+    return (
+      <div className="px-3 py-3">
+        <div className="relative h-[240px] overflow-hidden rounded-2xl">
+          <Image src={image} alt="" fill className="object-cover object-left" sizes="900px" />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={cn("px-3 py-3", style.heroAnim === "fade" && "ss-fade-up")}>
       <div className={cn("relative overflow-hidden rounded-2xl", full ? minH : "grid min-h-[220px] grid-cols-2 items-center bg-white")}>

@@ -169,8 +169,8 @@ function HeroCard({ height = 132, title = "Zamonaviy ayollar kiyimlari", sub = "
           <Menu className="size-3.5" />
         </span>
       </div>
-      <div className="relative bg-[#16324f] text-white" style={{ height }}>
-        <img src="/design/model.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[52%] object-cover object-left" />
+      <div className="relative bg-[#0c3b4c] text-white" style={{ height }}>
+        <img src="/design/model.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[58%] object-cover object-[center_20%]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#16324f] via-[#16324f]/90 to-transparent" />
         <div className="relative z-10 max-w-[62%] p-3">
           <div className="text-[15px] font-bold leading-[1.15]">{title}</div>
@@ -739,8 +739,8 @@ export function CameraPhone() {
         </div>
         <div className="mt-2 text-[12px] font-semibold">Olingan rasmlar (3)</div>
         <div className="mt-1 flex gap-2">
-          {["/design/dress.jpg", photos.woman, photos.hoodie].map((src) => (
-            <span key={src} className="relative"><img src={src} alt="" className="size-14 rounded-xl object-cover" /><i className="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-white text-[10px] shadow">×</i></span>
+          {["/design/dress.jpg", photos.woman, "/design/dress.jpg"].map((src, index) => (
+            <span key={index} className="relative"><img src={src} alt="" className={`size-14 rounded-xl object-cover ${index === 2 ? "object-bottom" : "object-top"}`} /><i className="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-white text-[10px] shadow">×</i></span>
           ))}
         </div>
         <Link href="/m/p/60/2" className="mt-3 flex h-11 items-center justify-center gap-1 rounded-xl border border-primary text-[13px] font-semibold text-primary"><Sparkles className="size-4" /> Fonni olib tashlash (AI)</Link>
@@ -782,7 +782,7 @@ export function ProductInfoPhone() {
         {keys.map(([key, letters]) => (
           <button key={`${key}${letters}`} type="button" onClick={() => key && press(key)} className="h-11 rounded-lg bg-white text-center shadow-sm">
             <span className="block text-[16px] font-medium leading-none">{key === "x" ? "⌫" : key}</span>
-            {letters ? <span className="text-[8px] tracking-wider text-slate-500">{letters}</span> : null}
+            {letters ? <span className="text-[10px] font-semibold tracking-wide text-slate-700">{letters}</span> : null}
           </button>
         ))}
       </div>
@@ -2604,9 +2604,9 @@ export function SectionsSheet() {
         <div className="mt-1 flex-1 overflow-auto">
           {sectionRows.map(([label, kind]) => (
             <div key={label} className="flex items-center gap-2 border-b border-line py-2 text-[13px]">
+              <GripVertical className="size-4 text-slate-300" />
               <span className="grid size-8 place-items-center rounded-lg bg-slate-50"><SectionGlyph kind={kind} /></span>
               <span className="flex-1">{label}</span>
-              <GripVertical className="size-4 text-slate-300" />
               <button aria-label="Ko'rinish" onClick={() => toggleSection("products")} className="h-5 w-9 rounded-full bg-primary">
                 <span className="block size-4 translate-x-4 rounded-full bg-white shadow" />
               </button>
@@ -2636,13 +2636,21 @@ export function DragHint() {
           <span className="font-semibold">Ushlab turib suring</span>
           <span className="text-[11px]">Bo&apos;lim tartibini o&apos;zgartirish uchun elementni ushlab, yuqoriga yoki pastga suring.</span>
         </div>
-        {sectionRows.map(([label, kind]) => (
-          <div key={label} className={`mt-1 flex items-center gap-2 rounded-xl px-1 py-1.5 text-[13px] ${label === "Mahsulotlar" ? "border-2 border-primary bg-white shadow-lg" : ""}`}>
-            <span className="grid size-7 place-items-center"><SectionGlyph kind={kind} /></span>
-            <span className="flex-1">{label}</span>
-            <GripVertical className="size-4 text-slate-300" />
-          </div>
-        ))}
+        {["Sarlavha", "Bosh qism", "Mahsulotlar", "Toifalar", "Afzalliklar", "Biz haqimizda", "Aloqa", "Pastki qism"].map((label) => {
+          const kind = sectionRows.find((row) => row[0] === label)?.[1] ?? "F";
+          const lifted = label === "Mahsulotlar";
+          return (
+            <div key={label}>
+              {lifted ? <div className="my-1 h-0.5 rounded-full bg-primary" /> : null}
+              <div className={`mt-1 flex items-center gap-2 rounded-xl px-1 py-1.5 text-[13px] ${lifted ? "-mt-0 border-2 border-primary bg-white shadow-lg" : ""}`}>
+                <GripVertical className="size-4 text-slate-300" />
+                <span className="grid size-7 place-items-center"><SectionGlyph kind={kind} /></span>
+                <span className="flex-1">{label}</span>
+                <span className="h-5 w-9 rounded-full bg-primary"><span className="block size-4 translate-x-4 rounded-full bg-white" /></span>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

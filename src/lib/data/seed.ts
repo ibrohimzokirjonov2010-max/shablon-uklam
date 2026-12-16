@@ -28,7 +28,7 @@ const sections: Section[] = [
   {
     id: "header",
     type: "header",
-    label: "Sarlavha (menyu)",
+    label: "Sarlavha",
     hidden: false,
     data: {
       logoText: "ModaUZ",
@@ -53,7 +53,7 @@ const sections: Section[] = [
       text: "Sifatli, qulay va uslubiy kiyimlar endi onlayn do'konda",
       button: "Buyurtma berish",
       buttonLink: "/katalog",
-      image: "/design/model.jpg",
+      image: "/design/hero-banner.jpg",
       imageName: "hero-moda.jpg",
       imageRight: true,
     },

@@ -114,21 +114,7 @@ export { extraCaption };
 
 function ShopArt() {
   return (
-    <div className="relative mx-auto my-1 h-[230px] w-[300px]">
-      <div className="absolute left-[78px] top-6 h-[190px] w-[128px] -rotate-[18deg] overflow-hidden rounded-[26px] border-[7px] border-[#0f172a] bg-white shadow-2xl">
-        <div className="bg-[#e8f1ff] px-2 pt-2 text-center text-[8px] font-semibold text-primary">sizningdo&apos;kon.uz</div>
-        <div className="relative mx-2 mt-1 h-8 bg-[#0060FF]">
-          <div className="absolute -bottom-2 left-0 right-0 flex justify-around">
-            {Array.from({ length: 5 }).map((_, index) => <span key={index} className="size-3 rounded-full bg-[#0060FF]" />)}
-          </div>
-        </div>
-        <div className="mx-3 mt-4 rounded-lg bg-[#f4f7fb] py-2 text-center text-[28px] leading-none">👟</div>
-        <div className="mx-3 mt-1 h-2 rounded bg-slate-200" />
-      </div>
-      <span className="absolute left-1 top-16 grid size-12 place-items-center rounded-2xl bg-white shadow-lg"><ShoppingBag className="size-6 text-primary" /></span>
-      <span className="absolute right-2 top-8 grid size-12 place-items-center rounded-2xl bg-white shadow-lg text-primary"><BarChart3 className="size-6" /></span>
-      <span className="absolute bottom-4 right-4 grid size-12 place-items-center rounded-2xl bg-white shadow-lg"><Store className="size-6 text-primary" /></span>
-    </div>
+    <img src="/design/shop-scene.png" alt="" className="mx-auto my-1 h-[210px] w-[300px] object-contain" />
   );
 }
 
@@ -156,7 +142,7 @@ export function LoginWelcome() {
         >
           Davom etish →
         </button>
-        <button onClick={() => router.push("/m/p/52/2")} className="mt-2 flex h-12 items-center justify-center gap-2 rounded-xl border border-line text-sm font-medium">
+        <button onClick={() => router.push("/m/p/52/2")} className="mt-2 flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-line bg-white text-sm font-medium">
           <Send className="size-4 text-sky-500" /> Telegram orqali kirish
         </button>
       </div>
