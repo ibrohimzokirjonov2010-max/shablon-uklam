@@ -300,7 +300,7 @@ function HeroView({ data, style }: { data: Section["data"]; style: SiteStyle }) 
       <div className={cn("relative overflow-hidden rounded-2xl", full ? minH : "grid min-h-[220px] grid-cols-2 items-center bg-white")}>
         {full ? (
           <>
-            <Image src={image} alt="" fill className="object-cover object-[70%_center]" sizes="900px" />
+            <Image src={image} alt="" fill className="object-cover object-[center_18%]" sizes="900px" />
             <div
               className="absolute inset-0"
               style={{

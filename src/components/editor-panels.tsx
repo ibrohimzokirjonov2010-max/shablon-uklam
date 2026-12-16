@@ -33,6 +33,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { FacebookIcon, InstagramIcon, YoutubeIcon } from "./brand-icons";
+import { LogoMark } from "./logo";
 import { Input, Segmented, Select, Slider, Switch, Textarea } from "./ui";
 import { useApp } from "@/lib/data/store";
 import { photos } from "@/lib/data/seed";
@@ -128,7 +129,7 @@ function PanelHead({
     contact: "Aloqa",
     promo: "Aksiya banneri",
     footer: "Pastki qism",
-    header: "Sarlavha (menyu)",
+    header: "Sarlavha",
   };
   const icons: Record<string, LucideIcon> = {
     hero: ImageIcon,
@@ -1073,7 +1074,7 @@ function HeaderPanel({ section, tab }: { section: Section; tab: "content" | "des
       <div className="rounded-xl border border-line p-3">
         <div className="text-xs font-semibold">Logo</div>
         <div className="mt-2 flex items-center gap-3">
-          <span className="grid size-12 place-items-center rounded-xl bg-primary text-sm font-bold text-white">M</span>
+          <LogoMark size={44} />
           <div>
             <div className="text-sm font-medium">{String(data.logoText || "ModaUZ")}</div>
             <button type="button" className="text-xs text-primary" onClick={() => set({ logoText: String(data.logoText || "ModaUZ") })}>Logoni almashtirish</button>

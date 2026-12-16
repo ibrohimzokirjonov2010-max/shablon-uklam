@@ -170,7 +170,7 @@ function HeroCard({ height = 132, title = "Zamonaviy ayollar kiyimlari", sub = "
         </span>
       </div>
       <div className="relative bg-[#16324f] text-white" style={{ height }}>
-        <img src={photos.woman} alt="" className="absolute inset-y-0 right-0 h-full w-[48%] object-cover object-top" />
+        <img src="/design/model.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[52%] object-cover object-left" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#16324f] via-[#16324f]/90 to-transparent" />
         <div className="relative z-10 max-w-[62%] p-3">
           <div className="text-[15px] font-bold leading-[1.15]">{title}</div>
@@ -306,9 +306,11 @@ export function DesignSheet() {
         <Label>Joylashuv (layout)</Label>
         <div className="grid grid-cols-2 gap-2">
           {layouts.map((layout) => (
-            <button key={layout} type="button" onClick={() => patchStyle({ heroLayout: layout })} className={`relative h-14 rounded-xl border bg-primary-soft ${style.heroLayout === layout ? "border-primary" : "border-transparent"}`}>
-              <span className="absolute left-2 top-2 h-4 w-8 rounded bg-white" />
-              <span className="absolute bottom-2 right-2 h-6 w-8 rounded bg-sky-200" />
+            <button key={layout} type="button" onClick={() => patchStyle({ heroLayout: layout })} className={`relative h-16 overflow-hidden rounded-xl border bg-white p-1.5 ${style.heroLayout === layout ? "border-primary ring-1 ring-primary" : "border-line"}`}>
+              {layout === "left" ? <span className="flex h-full gap-1"><span className="w-1/2 rounded bg-slate-200" /><span className="flex w-1/2 flex-col justify-center gap-1"><i className="h-1.5 w-full rounded bg-slate-300" /><i className="h-1.5 w-2/3 rounded bg-slate-200" /></span></span> : null}
+              {layout === "right" ? <span className="flex h-full gap-1"><span className="flex w-1/2 flex-col justify-center gap-1"><i className="h-1.5 w-full rounded bg-slate-300" /><i className="h-1.5 w-2/3 rounded bg-slate-200" /></span><span className="w-1/2 rounded bg-slate-200" /></span> : null}
+              {layout === "full" ? <span className="block h-full rounded bg-slate-200" /> : null}
+              {layout === "center" ? <span className="flex h-full flex-col items-center justify-center gap-1"><i className="h-1.5 w-2/3 rounded bg-slate-300" /><i className="h-6 w-1/2 rounded bg-slate-200" /></span> : null}
               {style.heroLayout === layout ? <Check className="absolute right-1 top-1 size-3.5 text-primary" /> : null}
             </button>
           ))}
@@ -723,11 +725,11 @@ export function CameraPhone() {
         <h1 className="mt-2 text-[22px] font-bold">Rasm</h1>
         <p className="text-[12px] text-muted">Mahsulotning aniq va sifatli rasmlarini oling.</p>
         <div className="relative mt-2 h-[250px] overflow-hidden rounded-2xl bg-slate-100">
-          <img src={photos.dress} alt="" className="h-full w-full object-cover" />
+          <img src="/design/dress.jpg" alt="" className="h-full w-full object-cover object-top" />
           <span className="absolute left-3 top-3 text-white"><Camera className="size-5" /></span>
-          <span className="absolute right-3 top-3 text-white">⚡</span>
-          <span className="absolute right-3 top-12 text-white"><Camera className="size-5" /></span>
-          <span className="absolute bottom-12 right-3 rounded-full bg-black/50 px-2 py-0.5 text-[11px] text-white">1×</span>
+          <span className="absolute right-2 top-3 grid size-9 place-items-center rounded-full bg-black/45 text-white">⚡</span>
+          <span className="absolute right-2 top-14 grid size-9 place-items-center rounded-full bg-black/45 text-white"><Camera className="size-4" /></span>
+          <span className="absolute right-2 top-[6.2rem] grid size-9 place-items-center rounded-full bg-black/45 text-[12px] font-semibold text-white">1×</span>
           <span className="absolute bottom-3 left-3 right-3 rounded-full bg-black/55 px-3 py-1 text-center text-[11px] text-white">Yorug&apos; joyda, oq fon ustida suratga oling.</span>
         </div>
         <div className="mt-3 flex items-center justify-between px-6">
@@ -737,7 +739,7 @@ export function CameraPhone() {
         </div>
         <div className="mt-2 text-[12px] font-semibold">Olingan rasmlar (3)</div>
         <div className="mt-1 flex gap-2">
-          {[photos.dress, photos.woman, photos.hoodie].map((src) => (
+          {["/design/dress.jpg", photos.woman, photos.hoodie].map((src) => (
             <span key={src} className="relative"><img src={src} alt="" className="size-14 rounded-xl object-cover" /><i className="absolute -right-1 -top-1 grid size-4 place-items-center rounded-full bg-white text-[10px] shadow">×</i></span>
           ))}
         </div>
@@ -754,7 +756,7 @@ export function ProductInfoPhone() {
     setPrice((curr) => (key === "x" ? curr.slice(0, -1) : (curr + key).replace(/\D/g, "").slice(0, 9)));
   }
   const shown = price.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "x"];
+  const keys: [string, string][] = [["1", ""], ["2", "ABC"], ["3", "DEF"], ["4", "GHI"], ["5", "JKL"], ["6", "MNO"], ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"], ["", ""], ["0", ""], ["x", ""]];
   return (
     <div className="h-full bg-[#f6f7fb]">
       <StatusBar />
@@ -777,8 +779,11 @@ export function ProductInfoPhone() {
         </div>
       </div>
       <div className="absolute inset-x-0 bottom-0 grid grid-cols-3 gap-1 bg-[#e7ebf0] p-1.5 pb-3">
-        {keys.map((key) => (
-          <button key={key || "b"} type="button" onClick={() => key && press(key)} className="h-9 rounded-lg bg-white text-[16px] font-medium shadow-sm">{key === "x" ? "⌫" : key}</button>
+        {keys.map(([key, letters]) => (
+          <button key={`${key}${letters}`} type="button" onClick={() => key && press(key)} className="h-11 rounded-lg bg-white text-center shadow-sm">
+            <span className="block text-[16px] font-medium leading-none">{key === "x" ? "⌫" : key}</span>
+            {letters ? <span className="text-[8px] tracking-wider text-slate-500">{letters}</span> : null}
+          </button>
         ))}
       </div>
     </div>
@@ -815,7 +820,7 @@ export function ProductSizesPhone() {
           </div>
         ))}
         <div className="mt-2 flex gap-2 rounded-2xl border p-2">
-          <img src={photos.dress} alt="" className="size-16 rounded-xl object-cover" />
+          <img src="/design/dress.jpg" alt="" className="size-16 rounded-xl object-cover object-top" />
           <div className="text-[12px]">
             <div className="flex items-center gap-1 text-[10px] text-muted">Saytda ko&apos;rinishi <Share2 className="size-3" /></div>
             <b>Ko&apos;ylak Elegant</b>
@@ -2559,16 +2564,36 @@ function Flame(props: { className?: string }) {
   return <Zap {...props} />;
 }
 
+const sectionRows = [
+  ["Sarlavha", "T"],
+  ["Bosh qism", "H"],
+  ["Toifalar", "G"],
+  ["Mahsulotlar", "B"],
+  ["Afzalliklar", "Z"],
+  ["Biz haqimizda", "I"],
+  ["Aloqa", "P"],
+  ["Pastki qism", "F"],
+] as const;
+
+function SectionGlyph({ kind }: { kind: string }) {
+  const common = "size-4 text-slate-500";
+  if (kind === "T") return <span className={`${common} font-serif text-base leading-none`}>T</span>;
+  if (kind === "H") return <span className={common}>⌂</span>;
+  if (kind === "G") return <span className={common}>▦</span>;
+  if (kind === "B") return <ShoppingBag className={common} />;
+  if (kind === "Z") return <Zap className={common} />;
+  if (kind === "I") return <span className={common}>i</span>;
+  if (kind === "P") return <span className={common}>☎</span>;
+  return <span className={common}>≡</span>;
+}
+
 export function SectionsSheet() {
-  const { sections, toggleSection } = useApp();
+  const { toggleSection } = useApp();
   return (
-    <div className="relative h-full bg-[#e8edf3]">
+    <div className="relative h-full bg-[#dfe6ef]">
       <StatusBar />
-      <div className="px-3 opacity-40">
-        <div className="text-center text-sm font-semibold">ModaUZ</div>
-        <img src="/design/model.jpg" alt="" className="mt-2 h-24 w-full rounded-xl object-cover" />
-      </div>
-      <div className="absolute inset-x-0 bottom-0 top-28 flex flex-col rounded-t-[24px] bg-white px-4 pb-4 pt-3 shadow-[0_-12px_30px_rgba(15,23,42,0.16)]">
+      <div className="pointer-events-none opacity-45"><HeroCard height={150} /></div>
+      <div className="absolute inset-x-0 bottom-0 top-[46%] flex flex-col rounded-t-[24px] bg-white px-3 pb-3 pt-3 shadow-[0_-12px_30px_rgba(15,23,42,0.18)]">
         <div className="flex items-start justify-between">
           <div>
             <div className="font-semibold">Bo&apos;limlar</div>
@@ -2576,14 +2601,14 @@ export function SectionsSheet() {
           </div>
           <span className="text-muted">×</span>
         </div>
-        <div className="mt-2 flex-1 overflow-auto">
-          {sections.slice(0, 8).map((section) => (
-            <div key={section.id} className="flex items-center gap-2 border-b border-line py-2.5 text-sm">
-              <span className="grid size-8 place-items-center rounded-lg bg-slate-100 text-[11px] font-semibold text-slate-500">{section.label.slice(0, 1)}</span>
-              <span className="flex-1 truncate">{section.label}</span>
+        <div className="mt-1 flex-1 overflow-auto">
+          {sectionRows.map(([label, kind]) => (
+            <div key={label} className="flex items-center gap-2 border-b border-line py-2 text-[13px]">
+              <span className="grid size-8 place-items-center rounded-lg bg-slate-50"><SectionGlyph kind={kind} /></span>
+              <span className="flex-1">{label}</span>
               <GripVertical className="size-4 text-slate-300" />
-              <button aria-label="Ko'rinish" onClick={() => toggleSection(section.id)} className={`h-5 w-9 rounded-full ${section.hidden ? "bg-slate-200" : "bg-primary"}`}>
-                <span className={`block size-4 rounded-full bg-white shadow transition ${section.hidden ? "translate-x-0.5" : "translate-x-4"}`} />
+              <button aria-label="Ko'rinish" onClick={() => toggleSection("products")} className="h-5 w-9 rounded-full bg-primary">
+                <span className="block size-4 translate-x-4 rounded-full bg-white shadow" />
               </button>
             </div>
           ))}
@@ -2596,23 +2621,28 @@ export function SectionsSheet() {
 
 export function DragHint() {
   return (
-    <div className="relative h-full bg-[#e8edf3]">
+    <div className="relative h-full bg-[#dfe6ef]">
       <StatusBar />
-      <div className="px-3 pt-2">
-        <div className="rounded-2xl bg-white p-3 shadow-sm">
-          <div className="flex items-start justify-between">
+      <div className="pointer-events-none opacity-40"><HeroCard height={120} /></div>
+      <div className="absolute inset-x-0 bottom-0 top-[38%] rounded-t-[24px] bg-white px-3 pt-3 shadow-[0_-12px_30px_rgba(15,23,42,0.18)]">
+        <div className="flex items-start justify-between">
+          <div>
             <div className="font-semibold">Bo&apos;limlar</div>
-            <span className="text-muted">×</span>
+            <p className="text-[11px] text-muted">Saytingizdagi bo&apos;limlarni boshqaring.</p>
           </div>
-          <div className="mt-2 rounded-xl border border-primary/30 bg-primary-soft p-2 text-[12px] text-primary">
-            <b>Ushlab turib suring</b>
-            <div className="text-[11px]">Bo&apos;lim tartibini o&apos;zgartirish uchun elementni ushlab, yuqoriga yoki pastga suring.</div>
-          </div>
-          <div className="mt-2 flex items-center gap-2 rounded-xl border border-line px-2 py-2 text-sm"><span className="text-muted">T</span><span className="flex-1">Sarlavha</span><GripVertical className="size-4 text-slate-300" /></div>
-          <div className="mt-1 flex items-center gap-2 rounded-xl border-2 border-primary bg-white px-2 py-2 text-sm shadow-lg"><span className="flex-1 font-medium">Mahsulotlar</span><GripVertical className="size-4 text-slate-300" /></div>
-          <div className="my-1 h-0.5 rounded-full bg-primary" />
-          <div className="flex items-center gap-2 rounded-xl border border-dashed border-slate-200 px-2 py-2 text-sm text-muted"><span className="flex-1">Toifalar</span></div>
+          <span>×</span>
         </div>
+        <div className="mt-2 flex gap-2 rounded-xl bg-primary-soft p-2 text-[12px] text-primary">
+          <span className="font-semibold">Ushlab turib suring</span>
+          <span className="text-[11px]">Bo&apos;lim tartibini o&apos;zgartirish uchun elementni ushlab, yuqoriga yoki pastga suring.</span>
+        </div>
+        {sectionRows.map(([label, kind]) => (
+          <div key={label} className={`mt-1 flex items-center gap-2 rounded-xl px-1 py-1.5 text-[13px] ${label === "Mahsulotlar" ? "border-2 border-primary bg-white shadow-lg" : ""}`}>
+            <span className="grid size-7 place-items-center"><SectionGlyph kind={kind} /></span>
+            <span className="flex-1">{label}</span>
+            <GripVertical className="size-4 text-slate-300" />
+          </div>
+        ))}
       </div>
     </div>
   );

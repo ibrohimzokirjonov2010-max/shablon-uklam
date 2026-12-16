@@ -71,7 +71,8 @@ export default function HomePage() {
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link href="/boshlash" className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-semibold text-white shadow-sm hover:bg-primary-hover">
-              <Plus className="size-4" /> Bepul boshlash <ArrowRight className="size-4" />
+              <span className="grid size-5 place-items-center rounded-full border border-white/80"><Plus className="size-3" /></span>
+              Bepul boshlash <ArrowRight className="size-4" />
             </Link>
             <Link href="/shablonlar" className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-5 text-[15px] font-semibold text-ink hover:bg-slate-50">
               <Play className="size-4 fill-ink" /> Shablonlarni ko&apos;rish
@@ -118,11 +119,11 @@ export default function HomePage() {
                   <ShoppingBag className="ml-auto size-3" />
                 </div>
                 <div className="relative grid grid-cols-[1fr_1.05fr] items-center">
-                  <div className="relative z-10 p-3">
-                    <div className="mb-1 flex w-fit items-center gap-1 rounded-lg bg-white px-1 py-0.5 text-[10px] shadow-md ring-1 ring-slate-200">
-                      <Bold className="size-3" /><Italic className="size-3" /><Underline className="size-3" /><List className="size-3" /><Trash2 className="size-3 text-red-500" />
+                  <div className="relative z-10 p-3 pt-5">
+                    <div className="absolute -top-1 left-6 z-20 flex items-center gap-1.5 rounded-lg bg-white px-2 py-1 text-[11px] shadow-md ring-1 ring-slate-200">
+                      <Bold className="size-3.5" /><Italic className="size-3.5" /><Underline className="size-3.5" /><List className="size-3.5" /><Trash2 className="size-3.5 text-red-500" />
                     </div>
-                    <div className="rounded-md border-2 border-dashed border-primary px-1.5 py-1">
+                    <div className="rounded-md border-2 border-solid border-primary px-1.5 py-1">
                       <div className="text-[15px] font-bold leading-tight text-ink">Zamonaviy kiyimlar do&apos;koni</div>
                     </div>
                     <p className="mt-1 text-[9px] leading-snug text-muted">Ayollar va erkaklar uchun sifatli va zamonaviy kiyimlar</p>
@@ -138,22 +139,22 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="qanday" className="mx-auto flex max-w-[1180px] items-center gap-3 px-6 py-5">
+      <section id="qanday" className="mx-auto flex max-w-[1180px] items-center gap-3 px-6 py-6">
         <h2 className="shrink-0 text-[26px] font-bold tracking-tight text-ink">Qanday ishlaydi?</h2>
-        <div className="grid flex-1 grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2">
+        <div className="flex flex-1 items-center gap-2">
           {steps.map((step, index) => (
-            <div key={step.n} className="contents">
-              <div className="flex items-center gap-3 rounded-2xl border border-line bg-white px-3 py-3.5 shadow-sm">
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-white">{step.n}</span>
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+            <div key={step.n} className="flex min-w-0 flex-1 items-center gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-line bg-white px-3 py-3.5 shadow-sm">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#e8f1ff] px-2.5 py-2 text-primary">
+                  <span className="text-sm font-bold leading-none">{step.n}</span>
                   <step.icon className="size-5" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <div className="text-sm font-semibold text-ink">{step.title}</div>
                   <p className="text-[12px] leading-snug text-muted">{step.text}</p>
                 </div>
               </div>
-              {index < steps.length - 1 ? <ArrowRight className="size-5 text-slate-300" /> : null}
+              {index < steps.length - 1 ? <ArrowRight className="size-5 shrink-0 text-slate-400" /> : null}
             </div>
           ))}
         </div>
