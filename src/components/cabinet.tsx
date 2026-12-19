@@ -11,6 +11,7 @@ import { useWords } from "@/lib/own";
 import { useApp } from "@/lib/data/store";
 import { FoodShell, useFood } from "./food-admin";
 import { ChangedBar } from "./food-kit";
+import { SalonShell, useSalon } from "./salon-admin";
 
 const items = [
   { href: "/kabinet", label: "Saytlarim", icon: Home },
@@ -46,7 +47,9 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   const { account, own, orders } = useApp();
   const fresh = orders.filter((order) => order.status === "yangi").length;
   const food = useFood();
+  const salon = useSalon();
   if (food) return <><OrderSync /><FoodShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></FoodShell></>;
+  if (salon) return <><OrderSync /><SalonShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></SalonShell></>;
   return (
     <div className="flex min-h-screen max-md:flex-col">
       <aside className="cabinet-side sticky top-0 z-20 flex shrink-0 border-line bg-white/90 max-md:items-center max-md:gap-2 max-md:overflow-x-auto max-md:border-b max-md:px-3 max-md:py-2 md:h-[calc(100vh/var(--base-ui))] md:w-[240px] md:flex-col md:border-r md:px-3 md:pb-4 md:pt-[22px]">

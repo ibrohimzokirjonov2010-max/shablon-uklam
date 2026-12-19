@@ -48,6 +48,8 @@ export type SiteStyle = {
   heroAnim: string;
   /** Page background, set by the ready-made templates. */
   page?: string;
+  /** When visitors may book a visit: days ahead, minutes between times, visits at once, hours from Monday to Sunday. */
+  booking?: { on: boolean; ahead: number; step: number; seats: number; auto: boolean; set: boolean; week: [string, string][] };
   /** Delivery, payment and working hours, set in the cabinet. */
   checkout?: Checkout;
 };
@@ -87,6 +89,15 @@ export type Product = {
   images?: string[];
   featured?: boolean;
   promo?: boolean;
+  /** Beauty services: length and rest in minutes, who does it and where; goods are sold at the desk. */
+  minutes?: number;
+  gap?: number;
+  kind?: "mahsulot";
+  masters?: string[];
+  room?: string;
+  offline?: boolean;
+  /** The "new" mark is shown until this day. */
+  newTill?: string;
 };
 
 export type Extra = { name: string; price: number };

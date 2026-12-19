@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Database, Copy, EllipsisVertical, Megaphone, Pencil, Percent, Plus, RefreshCw, Tag, Trash2, Truck, UserRound, X } from "lucide-react";
 import { useFood } from "@/components/food-admin";
 import { FoodMarketing } from "@/components/food-marketing";
+import { useSalon } from "@/components/salon-admin";
+import { SalonMarketing } from "@/components/salon-marketing";
 import { StoreShell } from "@/components/store-shell";
 import { useApp } from "@/lib/data/store";
 import type { Promo } from "@/lib/data/types";
@@ -163,6 +165,6 @@ function Promos() {
 }
 
 export default function PromosPage() {
-  const food = useFood();
-  return food ? <FoodMarketing /> : <Suspense fallback={null}><Promos /></Suspense>;
+  const [food, salon] = [useFood(), useSalon()];
+  return food ? <FoodMarketing /> : salon ? <SalonMarketing /> : <Suspense fallback={null}><Promos /></Suspense>;
 }

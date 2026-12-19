@@ -3,6 +3,8 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { ArrowRight, CheckCircle2, Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
 import { billOf, cleanCode, codeOf, openAt, PAY, promoProblem, rulesOf, todayNumber } from "@/lib/checkout";
+import { BookingTimes, whenWords, type Book, type When } from "./booking-times";
+import { bookingOf, hoursIn, lengthOf, tashkent, timeProblem, whenLine, whenOf } from "@/lib/booking";
 import { useApp } from "@/lib/data/store";
 import type { Checkout, PaymentMethod, Product, Promo, Section, SiteStyle } from "@/lib/data/types";
 import { som } from "@/lib/format";
@@ -11,7 +13,7 @@ import { cleanPhone, phoneField, showPhone } from "@/lib/phone";
 import { cn } from "@/lib/cn";
 
 export type ShopSite = { sections: Section[]; style: SiteStyle; products: Product[]; /** True when the site has promo codes. */ promo?: boolean };
-type Send = { customer: string; phone: string; address?: string; note?: string; call?: boolean; pickup?: boolean; zone?: string; payment?: PaymentMethod; promo?: Promo | null };
+type Send = { customer: string; phone: string; address?: string; note?: string; call?: boolean; pickup?: boolean; zone?: string; payment?: PaymentMethod; promo?: Promo | null; when?: When };
 type Check = { promo: Promo } | { problem: string };
 type Result = { ok: true; number: string; local: boolean } | { ok: false; text: string };
 type Line = { key: string; product: Product; qty: number; price: number; meta: string };
@@ -98,19 +100,33 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
     return answer?.promo || answer?.problem ? answer : { problem: "Tekshirib bo'lmadi. Qayta bosing." };
   };
 
+  // Yozilish vaqti: qoidalarni egasi kabinetda belgilaydi.
+  const hours = hoursIn(site.sections);
+  const taken = async (date: string) => {
+    if (!local) return fetch(`/api/vaqt?slug=${slug}&kun=${date}`).then((response) => response.json()).then((answer) => (Array.isArray(answer?.taken) ? answer.taken : []), () => []);
+    return orders.flatMap((order): [string, number][] => {
+      const when = order.status === "bekor" ? null : whenOf(order.note ?? "");
+      return when?.date === date ? [[when.time, lengthOf(order.items.map((item) => site.products.find((one) => one.name === item.name)))]] : [];
+    });
+  };
+  const book: Book | null = service && site.style.booking?.on ? { rules: bookingOf(site.style, hours), taken } : null;
+
   const send = async (form: Send): Promise<Result> => {
     const phone = cleanPhone(form.phone);
     if (!form.customer.trim()) return { ok: false, text: "Ismingizni yozing" };
     if (!phone) return { ok: false, text: "Telefonni to'liq yozing: +998 90 123 45 67" };
+    const note = [form.when ? whenLine(form.when.date, form.when.time) : "", form.note?.trim()].filter(Boolean).join(" ");
     if (local) {
+      const wrong = form.when && book ? timeProblem(book.rules, await taken(form.when.date), { ...form.when, minutes: lengthOf(lines.map((line) => line.product)), ...tashkent() }) : "";
+      if (wrong) return { ok: false, text: `${wrong}. Boshqasini tanlang.` };
       // Baza hali ulanmagan: buyurtma faqat shu brauzerdagi kabinetga tushadi.
       const found = form.promo && !form.call ? checkLocal(form.promo.code, phone) : null;
       if (found && "problem" in found) return { ok: false, text: found.problem };
       const bill = billOf(rules, total, Boolean(form.pickup), found?.promo);
       const number = trialNumber();
       addOrder({
-        id: newId("o"), number, customer: form.customer.trim(), phone: showPhone(phone), address: form.pickup ? "" : [form.zone, form.address?.trim()].filter(Boolean).join(", "), note: form.note?.trim() ?? "",
-        payment: form.payment ?? "naqd", status: "yangi", time: "", at: new Date().toISOString(), total: form.call ? 0 : service ? total : bill.total,
+        id: newId("o"), number, customer: form.customer.trim(), phone: showPhone(phone), address: form.pickup ? "" : [form.zone, form.address?.trim()].filter(Boolean).join(", "), note,
+        payment: form.payment ?? "naqd", status: form.when && book?.rules.auto ? "jarayonda" : "yangi", time: "", at: new Date().toISOString(), total: form.call ? 0 : service ? total : bill.total,
         items: form.call
           ? [{ name: "Qayta qo'ng'iroq so'rovi", qty: 1, price: 0, image: "", meta: "" }]
           : [...lines.map(({ product, qty, price, meta }) => ({ name: product.name, qty, price, image: product.image, meta })), ...(service ? [] : bill.extra)],
@@ -121,7 +137,7 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
     const response = await fetch("/api/buyurtma", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug, items: form.call ? [] : cart, customer: form.customer, phone, address: form.address, note: form.note, call: form.call, pickup: form.pickup, zone: form.zone, payment: form.payment, promo: form.promo?.code }),
+      body: JSON.stringify({ slug, items: form.call ? [] : cart, customer: form.customer, phone, address: form.address, note, call: form.call, pickup: form.pickup, zone: form.zone, payment: form.payment, promo: form.promo?.code }),
     }).catch(() => null);
     const answer = await response?.json().catch(() => null);
     if (response?.ok) {
@@ -129,6 +145,7 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
       return { ok: true, number: String(answer?.number ?? ""), local: false };
     }
     if (answer?.error === "items") return { ok: false, text: "Mahsulotlar yangilangan. Sahifani yangilab, qayta tanlang." };
+    if (answer?.error === "time") return { ok: false, text: `${String(answer.text)}. Boshqasini tanlang.` };
     if (answer?.error === "promo") return { ok: false, text: String(answer.text) };
     if (answer?.error === "min" || answer?.error === "zone") return { ok: false, text: "Yetkazish shartlari o'zgargan. Sahifani yangilab, qayta urinib ko'ring." };
     if (answer?.error === "limit") return { ok: false, text: "Juda ko'p urinish. Telefon orqali bog'laning." };
@@ -154,7 +171,8 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
     if (service) setOpen(true);
     else toast("success", `${product.name} savatga qo'shildi`);
   };
-  const add = (product: Product) => (needsChoice(product) && !service ? setDish(product) : put(product));
+  const call = `tel:${site.sections.find((section) => section.type === "contact")?.data.phone ?? ""}`.replace(/[^\d+tel:]/g, "");
+  const add = (product: Product) => (product.offline ? go(call) : needsChoice(product) && !service ? setDish(product) : put(product));
   const pick = (title: string) => {
     setCategory(title);
     go("", "Katalog");
@@ -169,14 +187,14 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
         </button>
       ) : null}
       {dish ? <DishSheet product={dish} style={site.style} onClose={() => setDish(null)} onAdd={(choice, qty) => { put(dish, choice, qty); setDish(null); }} /> : null}
-      {open ? <Cart style={site.style} rules={rules} promos={local ? promos.some((one) => one.active) : Boolean(site.promo)} check={check} service={service} lines={lines} total={total} change={change} send={send} onClose={() => setOpen(false)} /> : null}
+      {open ? <Cart style={site.style} rules={rules} promos={local ? promos.some((one) => one.active) : Boolean(site.promo)} check={check} service={service} book={book} lines={lines} total={total} change={change} send={send} onClose={() => setOpen(false)} /> : null}
     </Ctx.Provider>
   );
 }
 
 const input = "h-[48px] w-full rounded-[12px] border border-[#cfd6e4] bg-white px-4 text-[16px] text-[#14161f] outline-none focus:border-[#14161f]";
 
-function Cart({ style, rules, promos, check, service, lines, total, change: setQty, send, onClose }: { style: SiteStyle; rules: Checkout; promos: boolean; check: (code: string, phone: string) => Promise<Check>; service: boolean; lines: Line[]; total: number; change: (key: string, by: number) => void; send: Shop["send"]; onClose: () => void }) {
+function Cart({ style, rules, promos, check, service, book, lines, total, change: setQty, send, onClose }: { style: SiteStyle; rules: Checkout; promos: boolean; check: (code: string, phone: string) => Promise<Check>; service: boolean; book: Book | null; lines: Line[]; total: number; change: (key: string, by: number) => void; send: Shop["send"]; onClose: () => void }) {
   const [form, setForm] = useState({ customer: "", phone: "", address: "", note: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -184,6 +202,8 @@ function Cart({ style, rules, promos, check, service, lines, total, change: setQ
   const [pickup, setPickup] = useState(!rules.delivery && !service);
   const [zone, setZone] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>(rules.pay[0] ?? "naqd");
+  const [when, setWhen] = useState<When>({ date: "", time: "" });
+  const [again, setAgain] = useState(0);
   const [code, setCode] = useState("");
   const [promo, setPromo] = useState<Promo | null>(null);
   const change = (key: string, by: number) => { setQty(key, by); setError(""); };
@@ -206,14 +226,15 @@ function Cart({ style, rules, promos, check, service, lines, total, change: setQ
     event.preventDefault();
     if (busy) return;
     if (!form.customer.trim()) { setError("Ismingizni yozing"); return; }
+    if (book && !when.time) { setError("Kun va vaqtni tanlang"); return; }
     if (!service && !pickup && rules.zones.length && !zone) { setError("Tumanni tanlang"); return; }
     if (!service && !pickup && !form.address.trim()) { setError("Yetkazish manzilini yozing"); return; }
     if (short) { setError(`Yetkazish ${som(rules.min)} dan. Yana ${som(short)}lik tanlang.`); return; }
     setBusy(true);
-    const result = await send({ ...form, pickup, zone: pickup ? "" : zone, payment, promo });
+    const result = await send({ ...form, pickup, zone: pickup ? "" : zone, payment, promo, when: book ? when : undefined });
     setBusy(false);
     if (result.ok) setDone(result);
-    else setError(result.text);
+    else { setError(result.text); if (book) { setWhen((old) => ({ ...old, time: "" })); setAgain((old) => old + 1); } }
   };
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-[#0b1020]/50" onClick={onClose}>
@@ -226,8 +247,9 @@ function Cart({ style, rules, promos, check, service, lines, total, change: setQ
           <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
             <CheckCircle2 className="size-16 text-[#0f9d4c]" />
             <p className="mt-4 text-[20px] font-bold">{service ? "Arizangiz" : "Buyurtmangiz"} №{done.number}</p>
+            {book && when.time ? <p className="mt-2 text-[18px] font-semibold">{whenWords(when)}</p> : null}
             <p className="mt-2 text-[16px] leading-relaxed text-[#4a5468]">
-              {done.local ? "Bu sinov buyurtmasi: u faqat shu brauzerdagi kabinetda ko'rinadi. Boshqalardan buyurtma kelishi uchun baza ulanishi kerak." : `Tez orada ${showPhone(cleanPhone(form.phone))} raqamiga qo'ng'iroq qilamiz.`}
+              {done.local ? "Bu sinov buyurtmasi: u faqat shu brauzerdagi kabinetda ko'rinadi. Boshqalardan buyurtma kelishi uchun baza ulanishi kerak." : book?.rules.auto ? "Sizni shu vaqtda kutamiz." : `Tez orada ${showPhone(cleanPhone(form.phone))} raqamiga qo'ng'iroq qilamiz.`}
             </p>
             <button type="button" onClick={onClose} className="mt-6 h-[50px] w-full rounded-[13px] text-[17px] font-semibold" style={main}>Yopish</button>
           </div>
@@ -260,11 +282,12 @@ function Cart({ style, rules, promos, check, service, lines, total, change: setQ
               <div className="mt-5 space-y-3 border-t border-[#e6eaf2] pt-5">
                 {closed ? <p className="rounded-[11px] bg-[#fff3d9] px-4 py-2.5 text-[14.5px] text-[#7a4b00]">Hozir yopiqmiz. Buyurtmangiz ochilganda tayyorlanadi.</p> : null}
                 {!service && rules.delivery && rules.pickup ? <div role="group" aria-label="Olish usuli" className="grid grid-cols-2 gap-2">{([[false, "Yetkazib berish"], [true, "Olib ketish"]] as const).map(([value, label]) => <button key={label} type="button" aria-pressed={pickup === value} onClick={() => { setPickup(value); setError(""); }} className="h-[48px] rounded-[12px] border border-[#cfd6e4] text-[15px] font-semibold" style={mark(pickup === value)}>{label}</button>)}</div> : null}
+                {book ? <BookingTimes book={book} minutes={lengthOf(lines.map((line) => line.product))} value={when} set={(next) => { setWhen(next); setError(""); }} main={main} again={again} /> : null}
                 <input name="ism" aria-label="Ismingiz" autoComplete="name" placeholder="Ismingiz" value={form.customer} onChange={set("customer")} className={input} />
                 <input name="telefon" aria-label="Telefon" autoComplete="tel" {...phoneField(form.phone, (phone) => { setForm((old) => ({ ...old, phone })); setError(""); })} className={input} />
                 {!service && !pickup && rules.zones.length ? <select name="tuman" aria-label="Tuman" value={zone} onChange={(event) => { setZone(event.target.value); setError(""); }} className={input}><option value="">Tumanni tanlang</option>{rules.zones.map((one) => <option key={one}>{one}</option>)}</select> : null}
                 {service || pickup ? null : <input name="manzil" aria-label="Yetkazish manzili" autoComplete="street-address" placeholder="Yetkazish manzili" value={form.address} onChange={set("address")} className={input} />}
-                <textarea name="izoh" aria-label="Izoh" placeholder={service ? "Qulay kun va vaqt" : "Izoh (ixtiyoriy)"} value={form.note} onChange={set("note")} className={cn(input, "h-[76px] resize-none py-3")} />
+                <textarea name="izoh" aria-label="Izoh" placeholder={service && !book ? "Qulay kun va vaqt" : "Izoh (ixtiyoriy)"} value={form.note} onChange={set("note")} className={cn(input, "h-[76px] resize-none py-3")} />
                 {!service && rules.pay.length > 1 ? <div role="group" aria-label="To'lov turi"><div className="mb-2 text-[15px] font-semibold">To&apos;lov turi</div><div className="flex flex-wrap gap-2">{rules.pay.map((one) => <button key={one} type="button" data-pay={one} aria-pressed={payment === one} onClick={() => setPayment(one)} className="h-[44px] rounded-[12px] border border-[#cfd6e4] px-4 text-[15px] font-semibold" style={mark(payment === one)}>{PAY[one]}</button>)}</div></div> : null}
                 {!service && promos ? <div className="flex gap-2"><input name="promokod" aria-label="Promokod" autoComplete="off" placeholder="Promokod" value={code} onChange={(event) => { setCode(event.target.value.toUpperCase()); setPromo(null); setError(""); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void apply(); } }} className={input} /><button type="button" data-promo disabled={!code.trim()} onClick={apply} className="h-[48px] shrink-0 rounded-[12px] border border-[#cfd6e4] px-4 text-[15px] font-semibold disabled:opacity-50">{promo ? "Qo'llandi" : "Qo'llash"}</button></div> : null}
               </div>

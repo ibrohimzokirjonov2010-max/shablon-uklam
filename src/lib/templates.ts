@@ -301,5 +301,5 @@ export function buildTemplate(id: string, info: TemplateInfo = {}): TemplatePack
       ]),
     }),
   ];
-  return { id, niche: spec.niche, sections: sections.filter((item): item is Section => Boolean(item)), style: { ...BASE, ...spec.look }, products };
+  return { id, niche: spec.niche, sections: sections.filter((item): item is Section => Boolean(item)), style: { ...BASE, ...spec.look, ...(spec.niche === "salon" ? { booking: { on: true, ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}) }, products };
 }

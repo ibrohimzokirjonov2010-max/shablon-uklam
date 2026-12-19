@@ -330,6 +330,8 @@ select {
 
 /* The restaurant cabinet is drawn 1:1 with its 1672 px designs, so it takes back the page zoom and grows only on big screens. */
 .food-ui { --base-ui: 1; font-family: var(--font-roboto), var(--font-sans), sans-serif; zoom: calc(var(--base-ui) / var(--ui)); }
+.salon-ui { font-family: var(--font-sans), sans-serif; }
+.salon-ui [data-publish] { background: linear-gradient(90deg, #a3208d, #861073); }
 @media (min-width: 768px) and (max-width: 1440px) { .food-ui { --base-ui: 0.9; } }
 @media (min-width: 1880px) { .food-ui { --base-ui: 1.13; } }
 @media (min-width: 2400px) { .food-ui { --base-ui: 1.45; } }

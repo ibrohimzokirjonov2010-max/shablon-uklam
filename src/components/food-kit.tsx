@@ -115,7 +115,7 @@ export function ChangedBar() {
   return (
     <div role="status" className="sticky bottom-0 max-md:bottom-[86px] z-30 flex flex-wrap items-center gap-3 border-t border-line bg-white px-5 py-3 shadow-[0_-8px_24px_rgba(60,20,10,.08)]">
       <Globe className="size-6 text-[color:var(--food)]" /><span className="mr-auto text-[15px] text-ink"><b>O&apos;zgarishlar bor.</b> Mijozlar saytda hali eskisini ko&apos;ryapti.</span>
-      <button type="button" disabled={busy} onClick={send} className={cn(redButton, "h-[44px] px-5 text-[15px]")}><CloudUpload className="size-5" /> {busy ? "Yuborilmoqda..." : "Saytga chiqarish"}</button>
+      <button type="button" disabled={busy} onClick={send} data-publish className={cn(redButton, "h-[44px] px-5 text-[15px]")}><CloudUpload className="size-5" /> {busy ? "Yuborilmoqda..." : "Saytga chiqarish"}</button>
     </div>
   );
 }
@@ -131,7 +131,7 @@ export function Face({ name, size = 38 }: { name: string; size?: number }) {
 export function Choice({ label, value, set, options, icon: Icon, className }: { label: string; value: string; set: (value: string) => void; options: readonly (readonly [string, string])[]; icon?: LucideIcon; className?: string }) {
   return (
     <span className={cn("relative flex items-center gap-2.5 rounded-[11px] border border-line bg-white text-[15.5px] font-medium text-ink", !/(^|\s)h-/.test(className ?? "") && "h-[44px]", className)}>
-      {Icon ? <Icon className="pointer-events-none absolute left-3.5 size-[18px] text-[#8c0f0f]" /> : null}
+      {Icon ? <Icon className="pointer-events-none absolute left-3.5 size-[18px] text-[color:var(--choice,#8c0f0f)]" /> : null}
       <select aria-label={label} value={value} onChange={(event) => set(event.target.value)} className={cn("h-full w-full cursor-pointer appearance-none rounded-[11px] bg-transparent pr-9 outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--food)]", Icon ? "pl-[42px]" : "pl-3.5")}>{options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select>
       <ChevronDown className="pointer-events-none absolute right-3 size-4" />
     </span>

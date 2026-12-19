@@ -1,4 +1,6 @@
 import { db, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrigin, tooMany } from "@/lib/db";
+import { bookingOf, hoursIn, lengthOf, tashkent, timeProblem, whenOf } from "@/lib/booking";
+import { takenOn } from "@/lib/booking-db";
 import { billOf, PAYS, rulesOf } from "@/lib/checkout";
 import { priceOf } from "@/lib/goods";
 import { checkPromo } from "@/lib/promo-db";
@@ -7,7 +9,7 @@ import type { PaymentMethod, Product, Promo, SiteStyle } from "@/lib/data/types"
 
 /** Orders: a visitor sends one, the owner reads them and changes the status with the site's secret token. */
 
-type Site = { id: string; edit_hash: string; data: { products: Product[]; promos?: Promo[]; style?: SiteStyle } };
+type Site = { id: string; edit_hash: string; data: { products: Product[]; promos?: Promo[]; style?: SiteStyle; sections?: { type: string; data: Record<string, unknown> }[] } };
 type Row = { id: string; number: number };
 const STATUSES = new Set(["yangi", "jarayonda", "tayyor", "yolda", "yakunlangan", "bekor"]);
 const line = (value: unknown, limit: number) => (typeof value === "string" ? value.trim().slice(0, limit) : "");
@@ -27,7 +29,7 @@ export async function POST(request: Request) {
     if (!site) return fail("none", 404);
     // Narx brauzerdan olinmaydi: faqat bazadagi mahsulot narxi hisoblanadi.
     const items = wanted.flatMap((item) => {
-      const product = site.data.products.find((one) => one.id === item?.id && one.active);
+      const product = site.data.products.find((one) => one.id === item?.id && one.active && !one.offline);
       const qty = Math.min(99, Math.max(1, Math.floor(Number(item?.qty)) || 1));
       const choice = { portion: line(item?.portion, 80) || undefined, extras: Array.isArray(item?.extras) ? item.extras.slice(0, 30).map((one) => line(one, 80)) : [] };
       const cost = product ? priceOf(product, choice) : null;
@@ -52,9 +54,19 @@ export async function POST(request: Request) {
       total = bill.total;
       address = pickup ? "" : [rules.zones.length ? zone : "", address].filter(Boolean).join(", ");
     }
+    const note = line(body?.note, 500);
+    let status = "yangi";
+    if (wanted.length && site.data.style?.booking?.on) {
+      const when = whenOf(note);
+      const rules = bookingOf(site.data.style, hoursIn(site.data.sections ?? []));
+      const minutes = lengthOf(wanted.map((item) => site.data.products.find((one) => one.id === item?.id)));
+      const text = when ? timeProblem(rules, await takenOn(site, when.date), { ...when, minutes, ...tashkent() }) : "Kun va vaqt tanlanmagan";
+      if (text) return Response.json({ error: "time", text }, { status: 409 });
+      if (rules.auto) status = "jarayonda";
+    }
     const [row] = await db<Row>("ss_orders?select=number", {
       method: "POST",
-      body: { site_id: site.id, customer, phone, address, payment, note: line(body?.note, 500), items, total },
+      body: { site_id: site.id, customer, phone, address, payment, note, status, items, total },
     });
     return Response.json({ ok: true, number: String(row.number), total });
   } catch (error) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { tashkent } from "@/lib/booking";
 import {
   ArrowDown,
   ArrowRight,
@@ -432,6 +433,7 @@ function ProductsView({ data, products, primary, teaser }: { data: Data; product
   const act = useAct();
   const shop = useShop();
   const [every, setEvery] = useState(false);
+  const [today] = useState(() => tashkent().today);
   const active = products.filter((product) => product.active);
   // A tapped category narrows the list; a category without goods shows everything.
   const chosen = shop?.category ? active.filter((product) => product.category.trim() === shop.category) : [];
@@ -453,8 +455,8 @@ function ProductsView({ data, products, primary, teaser }: { data: Data; product
           if (look === "service") {
             return (
               <div key={key} className="flex flex-col rounded-[14px] border border-line/60 bg-white p-[14px] shadow-[0_3px_14px_rgba(30,40,80,.05)]">
-                <div className="flex items-center gap-[12px]"><img src={product.image} alt="" className="size-[54px] shrink-0 rounded-[13px] object-cover" /><div className="min-w-0"><div className="text-[14px] font-bold leading-tight text-ink">{product.name}</div><p className="mt-[4px] text-[11.5px] leading-[1.35] text-body">{product.description}</p></div></div>
-                <div className="mt-[14px] flex flex-1 flex-wrap items-end justify-between gap-2 border-t border-line/60 pt-[11px]">{data.showPrice !== false ? <span className="whitespace-nowrap text-[12.5px] font-bold leading-[28px] text-ink">{cost ? <>{som(cost)} <span className="font-medium text-muted">dan</span></> : "Narxini so'rang"}</span> : <span />}<span {...act((live) => live.add(product))} className="whitespace-nowrap rounded-full px-[13px] py-[6px] text-[11.5px] font-semibold" style={{ background: "var(--site-soft,#dfeaff)", color: "var(--site-deep,#0b2f8f)" }}>{action}</span></div>
+                <div className="flex items-center gap-[12px]"><img src={product.image} alt="" className="size-[54px] shrink-0 rounded-[13px] object-cover" /><div className="min-w-0"><div className="text-[14px] font-bold leading-tight text-ink">{product.name}{product.newTill && product.newTill >= today ? <span className="ml-[6px] whitespace-nowrap rounded-full px-[7px] py-[2px] text-[9.5px] font-semibold" style={{ background: primary, color: onColor(primary) }}>Yangi</span> : null}{off ? <span className="ml-[6px] whitespace-nowrap rounded-full bg-[#d81f3c] px-[7px] py-[2px] text-[9.5px] font-semibold text-white">−{off}%</span> : null}</div>{product.minutes ? <div className="mt-[3px] text-[11px] text-muted">{product.minutes} daqiqa</div> : null}<p className="mt-[4px] text-[11.5px] leading-[1.35] text-body">{product.description}</p></div></div>
+                <div className="mt-[14px] flex flex-1 flex-wrap items-end justify-between gap-2 border-t border-line/60 pt-[11px]">{data.showPrice !== false ? <span className="whitespace-nowrap text-[12.5px] font-bold leading-[28px] text-ink">{cost ? <>{som(cost)} {off ? <s className="text-[10.5px] font-normal text-muted">{som(product.price)}</s> : <span className="font-medium text-muted">dan</span>}</> : "Narxini so'rang"}</span> : <span />}<span {...act((live) => live.add(product))} className="whitespace-nowrap rounded-full px-[13px] py-[6px] text-[11.5px] font-semibold" style={{ background: "var(--site-soft,#dfeaff)", color: "var(--site-deep,#0b2f8f)" }}>{product.offline ? "Qo'ng'iroq qilish" : action}</span></div>
               </div>
             );
           }
