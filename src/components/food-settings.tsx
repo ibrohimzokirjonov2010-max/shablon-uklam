@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Bell, Bike, Brush, Calculator, Check, ChefHat, ChevronDown, Clock, Coins, CreditCard, Globe, Pencil, Plus, Save, Settings, Store, Truck, UserRound, UserCog, Users, Volume2, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ChevronRight, Bell, Bike, Brush, Calculator, Check, ChefHat, ChevronDown, Clock, Coins, CreditCard, Globe, Pencil, Plus, Save, Settings, Store, Truck, UserRound, UserCog, Users, Volume2, X, type LucideIcon } from "lucide-react";
 import { TelegramIcon } from "./icons";
 import { Card, FoodHead, KINDS, Title, kindOf } from "./food-admin";
 import { Field, Page, Tabs, Toggle, box, digits, plainButton, redButton, spaced, useTouch } from "./food-kit";
@@ -15,6 +15,17 @@ import { cleanPhone, phoneField } from "@/lib/phone";
 import { cn } from "@/lib/cn";
 import type { PaymentMethod } from "@/lib/data/types";
 
+const SECTIONS: [string, string, string, LucideIcon][] = [
+  ["biz", "Biznes ma'lumotlari", "Kompaniya, aloqa va manzil ma'lumotlari", Store],
+  ["brend", "Brend va dizayn", "Logotip, ranglar va sayt mavzusi", Brush],
+  ["vaqt", "Ish vaqti", "Ish kunlari va ish soatlari", Clock],
+  ["yetkaz", "Yetkazib berish sozlamalari", "Narxlar, hududlar va minimal buyurtma", Truck],
+  ["tolov", "To'lov usullari", "Naqd pul, Click, Payme, Uzum Pay va boshqalar", CreditCard],
+  ["bildir", "Bildirishnomalar", "Tovush, brauzer va Telegram xabarlari", Bell],
+  ["rol", "Rollar va ruxsatlar", "Xodimlar rollari va ish joylari", Users],
+  ["tizim", "Tizim sozlamalari", "Til, valyuta va vaqt zonasi", Settings],
+  ["akk", "Akkaunt", "Ismingiz va telefoningiz", UserRound],
+];
 const TABS = [["Umumiy sozlamalar", Store], ["To'lovlar", CreditCard], ["Yetkazib berish", Truck], ["Bildirishnomalar", Bell], ["Akkaunt", UserRound]] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -46,6 +57,9 @@ export function FoodSettings() {
   const template = sites.find((one) => one.id === activeSiteId)?.template;
   const header = sections.find((section) => section.type === "header");
   const [tab, setTab] = useState<Tab>("Umumiy sozlamalar");
+  // Telefonda sozlamalar ro'yxat bo'lib turadi, bosilgan bo'lim alohida ochiladi.
+  const [open, setOpen] = useState("");
+  const ph = (key: string) => (open === key ? "" : "max-md:hidden");
   const [form, setForm] = useState({ name: site.name, phone: site.phone, address: site.address, about: site.about, telegram: site.telegram, instagram: site.instagram, hours: site.hours, color: style.primary, button: style.buttonStyle, kind: kindOf(sections, template), logo: String(header?.data.logoImage || "") });
   const [rules, setRules] = useState(() => rulesOf(style));
   const [me, setMe] = useState({ name: account.name, phone: account.phone });
@@ -119,16 +133,21 @@ export function FoodSettings() {
 
   return (
     <Page red>
-      <FoodHead icon={Settings} title="Sozlamalar" sub="Tizim, biznes ma'lumotlari, to'lov, yetkazib berish va boshqa asosiy sozlamalar.">
-        <button type="button" data-save onClick={save} disabled={!dirty} className={cn(redButton, "h-[48px] px-6 text-[15.5px]")}><Save className="size-5" /> {dirty ? "Saqlash" : "Saqlangan"}</button>
-      </FoodHead>
-      <Tabs items={TABS} value={tab} set={setTab}><Link href="/kabinet/xodimlar" className="flex h-[44px] items-center gap-2.5 rounded-[13px] bg-white/70 px-[15px] text-[16px] font-medium text-ink hover:bg-white"><Users className="size-5" strokeWidth={1.9} />Rollar va xodimlar</Link></Tabs>
+      <div className={cn(open && "max-md:hidden")}><FoodHead icon={Settings} title="Sozlamalar" sub="Tizim, biznes ma'lumotlari, to'lov, yetkazib berish va boshqa asosiy sozlamalar." brief="Tizim, biznes va saytga oid asosiy sozlamalar.">
+        <button type="button" data-save onClick={save} disabled={!dirty} className={cn(redButton, "h-[48px] px-6 text-[15.5px] max-md:hidden")}><Save className="size-5" /> {dirty ? "Saqlash" : "Saqlangan"}</button>
+      </FoodHead></div>
+      {open ? <header className="flex items-center gap-2 md:hidden"><button type="button" aria-label="Orqaga" onClick={() => { setOpen(""); setTab("Umumiy sozlamalar"); }} className="-ml-1 grid size-[40px] place-items-center"><ArrowLeft className="size-[26px] text-ink" /></button><span className="min-w-0"><h1 className="truncate text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-ink">{SECTIONS.find(([key]) => key === open)?.[1]}</h1><p className="truncate text-[14.5px] text-body">{form.name} uchun sozlama</p></span></header> : (
+        <ul className="mt-[14px] space-y-[9px] md:hidden">
+          {SECTIONS.map(([key, title, text, Icon]) => <li key={key}><button type="button" data-section={key} onClick={() => { if (key === "akk") setTab("Akkaunt"); setOpen(key); window.scrollTo({ top: 0 }); }} className="flex w-full items-center gap-[14px] rounded-[14px] bg-white px-[14px] py-[12px] text-left shadow-[0_2px_12px_rgba(70,40,90,.06)]"><Icon className="size-[28px] shrink-0 text-[#f2170b]" strokeWidth={1.8} /><span className="min-w-0 flex-1"><b className="block text-[16.5px] font-semibold text-ink">{title}</b><span className="block truncate text-[13.5px] text-body">{text}</span></span><ChevronRight className="size-5 shrink-0 text-ink" /></button></li>)}
+        </ul>
+      )}
+      <span className="contents max-md:hidden"><Tabs items={TABS} value={tab} set={setTab}><Link href="/kabinet/xodimlar" className="flex h-[44px] items-center gap-2.5 rounded-[13px] bg-white/70 px-[15px] text-[16px] font-medium text-ink hover:bg-white"><Users className="size-5" strokeWidth={1.9} />Rollar va xodimlar</Link></Tabs></span>
       {error ? <p role="alert" className="mt-4 rounded-[12px] bg-[#ffe1dc] px-4 py-3 text-[15px] font-semibold text-[#a81d0b]">{error}</p> : null}
 
       <div className="mt-4 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2 xl:grid-cols-[repeat(24,minmax(0,1fr))]" style={{ ["--toggle" as string]: "var(--food)" }}>
         {tab === "Umumiy sozlamalar" ? (
           <>
-            <Card className="space-y-[9px] xl:col-span-8 [&_input]:text-[15px] [&_label>span:first-child]:mb-[3px]">
+            <Card className={cn("space-y-[9px] xl:col-span-8 [&_input]:text-[15px] [&_label>span:first-child]:mb-[3px]", ph("biz"))}>
               <Title icon={Store} text="Biznes ma'lumotlari" />
               <div className="grid gap-x-4 gap-y-[9px] sm:grid-cols-2">
                 <Field label="Korxona nomi" must><input name="korxona" maxLength={60} value={form.name} onChange={(event) => change({ name: event.target.value })} className={cn(box, "h-[37px]")} /></Field>
@@ -142,7 +161,7 @@ export function FoodSettings() {
               <Field label="Manzil"><input name="manzil" maxLength={200} value={form.address} onChange={(event) => change({ address: event.target.value })} className={cn(box, "h-[37px]")} /></Field>
               <Field label="Qisqacha tavsif"><textarea name="tavsif" title="Saytning birinchi ekranida chiqadi" maxLength={240} value={form.about} onChange={(event) => change({ about: event.target.value })} className={cn(box, "block h-[54px] resize-none py-1.5 !text-[15px] leading-[1.35]")} /></Field>
             </Card>
-            <Card className="xl:col-span-9">
+            <Card className={cn("xl:col-span-9", ph("brend"))}>
               <Title icon={Brush} text="Brend va dizayn" />
               <div className="mt-3 flex flex-wrap gap-5 min-[93.75rem]:flex-nowrap">
                 <div className="shrink-0">
@@ -163,7 +182,7 @@ export function FoodSettings() {
                 </div>
               </div>
             </Card>
-            <Card className="lg:col-span-2 xl:col-span-7">
+            <Card className={cn("lg:col-span-2 xl:col-span-7", ph("vaqt"))}>
               <Title icon={Clock} text="Ish vaqti" />
               <div className="mt-2.5 divide-y divide-line/60">
                 {DAYS.map((day, index) => {
@@ -179,7 +198,7 @@ export function FoodSettings() {
         ) : null}
 
         {see("Yetkazib berish") ? (
-          <Card className="xl:col-span-10">
+          <Card className={cn("xl:col-span-10", ph("yetkaz"))}>
             <Title icon={Truck} text="Yetkazib berish sozlamalari" />
             <div className="mt-2.5 grid gap-4 pb-2 sm:grid-cols-2">
               <Toggle on={rules.delivery} set={(delivery) => rule({ delivery })} title="Yetkazib berish" />
@@ -202,7 +221,7 @@ export function FoodSettings() {
           </Card>
         ) : null}
         {see("To'lovlar") ? (
-          <Card className="xl:col-span-7">
+          <Card className={cn("xl:col-span-7", ph("tolov"))}>
             <Title icon={CreditCard} text="To'lov usullari" />
             <ul className="mt-2 divide-y divide-line/60">
               {PAYS.map((id) => {
@@ -214,7 +233,7 @@ export function FoodSettings() {
           </Card>
         ) : null}
         {see("Bildirishnomalar") ? (
-          <Card className="lg:col-span-2 xl:col-span-7">
+          <Card className={cn("lg:col-span-2 xl:col-span-7", ph("bildir"))}>
             <Title icon={Bell} text="Bildirishnomalar" />
             <div className="mt-2 divide-y divide-line/60">
               <div className="flex items-center gap-4 py-[9px]"><Volume2 className="size-6 text-[color:var(--food)]" /><span className="flex-1 text-[15px] text-ink">Yangi buyurtma tovushi</span><Toggle on={alerts.sound} set={(sound) => { alertStore.write({ ...alerts, sound }); if (sound) ring(); }} title="" name="Yangi buyurtma tovushi" /></div>
@@ -226,18 +245,18 @@ export function FoodSettings() {
         ) : null}
         {tab === "Umumiy sozlamalar" ? (
           <>
-            <Card className="xl:col-span-13">
+            <Card className={cn("xl:col-span-13", ph("rol"))}>
               <Title icon={Users} text="Rollar va ish joylari" sub="Har bir xodim o'z oynasini ochib ishlaydi. Alohida login hali yo'q." right={<Link href="/kabinet/xodimlar" className="flex h-[38px] items-center gap-2.5 whitespace-nowrap rounded-[12px] border border-[#f9b6b3] bg-[#fff3f2] px-4 text-[15px] font-medium text-[#c40909]"><Settings className="size-[19px]" /> Xodimlar</Link>} />
               <div className="mt-2.5 flex flex-wrap gap-[14px]">{places.map(([label, href, Icon]) => <Link key={label} href={href} className="flex h-[48px] items-center gap-2.5 rounded-full bg-[#f5f5f6] px-[19px] text-[16px] text-ink hover:bg-[#ffece6]"><Icon className="size-[24px]" strokeWidth={1.8} /> {label}</Link>)}</div>
             </Card>
-            <Card className="lg:col-span-2 xl:col-span-11">
+            <Card className={cn("lg:col-span-2 xl:col-span-11", ph("tizim"))}>
               <Title icon={Settings} text="Tizim sozlamalari" />
               <dl className="mt-2 grid grid-cols-3 gap-4">{([["Til", "O'zbekcha", Globe], ["Valyuta", "so'm (UZS)", Coins], ["Vaqt zonasi", "(GMT+5) Toshkent", Clock]] as const).map(([label, value, Icon]) => <div key={label}><dt className="flex items-center gap-2 text-[15.5px] text-ink"><Icon className="size-[21px]" strokeWidth={1.8} /> {label}</dt><dd className="mt-2 flex min-h-[37px] items-center rounded-[10px] border border-line bg-[#faf9fd] px-3.5 text-[15.5px] font-medium text-ink">{value}</dd></div>)}</dl>
             </Card>
           </>
         ) : null}
         {tab === "Akkaunt" ? (
-          <Card className="space-y-3.5 xl:col-span-10">
+          <Card className={cn("space-y-3.5 xl:col-span-10", ph("akk"))}>
             <Title icon={UserRound} text="Akkaunt" sub="Faqat sizga ko'rinadi, saytda chiqmaydi" />
             <Field label="Ismingiz"><input name="egasi" maxLength={80} value={me.name} onChange={(event) => { setMe({ ...me, name: event.target.value }); setDirty(true); }} className={cn(box, "h-[46px]")} /></Field>
             <Field label="Telefon raqamingiz"><input name="egasi-telefon" {...phoneField(me.phone, (phone) => { setMe((old) => ({ ...old, phone })); setDirty(true); })} className={cn(box, "h-[46px]")} /></Field>
@@ -245,6 +264,7 @@ export function FoodSettings() {
           </Card>
         ) : null}
       </div>
+      {open && open !== "rol" && open !== "tizim" ? <button type="button" data-save-phone onClick={save} disabled={!dirty} className={cn(redButton, "sticky bottom-[96px] z-20 mt-4 h-[52px] w-full text-[18px] md:hidden")}><Check className="size-5" /> {dirty ? "Saqlash" : "Saqlangan"}</button> : null}
     </Page>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Armchair, Bike, CalendarDays, Check, ChefHat, CircleCheck, Clock, Coins, Headset, MapPin, Minus, Motorbike, Pencil, Phone, Plus, ShoppingBag, Trash2, UserRoundCog, Users, Wallet, X, type LucideIcon } from "lucide-react";
-import { Card, FoodHead, StatusChip, Title, ToneIcon, dayKey, paid, type Tone } from "./food-admin";
-import { Choice, Face, Field, Page, Tiles, Toggle, box, plainButton, redButton } from "./food-kit";
-import { delivery } from "./food-orders";
-import { isDish, rulesOf } from "@/lib/checkout";
+import { ArrowLeft, Armchair, Bike, CalendarDays, Check, ChefHat, ChevronRight, Home, Navigation, Package, Settings, User, CircleCheck, Clock, Coins, Headset, LayoutGrid, MapPin, MessageSquareText, Minus, Motorbike, Pencil, Phone, Plus, Search, ShieldCheck, Trash2, UserRoundCog, Users, Wallet, X, type LucideIcon } from "lucide-react";
+import { Card, FoodHead, StatusChip, Tile, Title, ToneIcon, dayKey, type Tone } from "./food-admin";
+import { Choice, Face, Field, Page, Tabs, Tiles, Toggle, box, plainButton, redButton } from "./food-kit";
+import { delivery, useImageOf } from "./food-orders";
+import { dishesOf, isDish, rulesOf } from "@/lib/checkout";
+import { EMPTY, readKitchen, subscribe } from "@/lib/kitchen";
 import { useApp } from "@/lib/data/store";
 import { useOrderStatus } from "@/lib/online";
 import { useShopId } from "@/lib/sample-mode";
@@ -33,61 +34,147 @@ export function useTeam() {
 
 /* ------------------------------------------------------- Yetkazib berish */
 
+type RideTab = "faol" | "kutilmoqda" | "yetkazilgan" | "bekor";
+const RIDE_TABS: [RideTab, string][] = [["faol", "Aktiv yetkazib berishlar"], ["kutilmoqda", "Kutilmoqda"], ["yetkazilgan", "Yetkazilgan"], ["bekor", "Bekor qilingan"]];
+const rideOf = (order: { status: string }): RideTab => (order.status === "tayyor" || order.status === "yolda" ? "faol" : order.status === "yakunlangan" ? "yetkazilgan" : order.status === "bekor" ? "bekor" : "kutilmoqda");
+
+/** A drawn city map: the courier's place needs a courier app with GPS, which does not exist yet, so the map says so. */
+function CityMap({ name }: { name?: string }) {
+  return (
+    <div className="relative h-[270px] overflow-hidden rounded-[14px] bg-[#eef0ea]">
+      <svg viewBox="0 0 400 270" className="absolute inset-0 size-full" aria-hidden preserveAspectRatio="xMidYMid slice">
+        <rect width="400" height="270" fill="#eceee6" />
+        {[[30, 20, 90, 60], [140, 10, 80, 70], [250, 30, 120, 50], [20, 110, 70, 80], [120, 120, 100, 50], [260, 110, 110, 70], [40, 210, 120, 50], [190, 200, 90, 60], [300, 205, 90, 55]].map(([x, y, w, h], index) => <rect key={index} x={x} y={y} width={w} height={h} rx="6" fill={index % 3 ? "#e2e5dc" : "#dfe9d6"} />)}
+        <path d="M-10 95 C80 80 160 105 230 90 S360 70 420 85" stroke="#fff" strokeWidth="9" fill="none" />
+        <path d="M-10 190 C90 200 170 180 250 195 S350 210 420 190" stroke="#fff" strokeWidth="9" fill="none" />
+        <path d="M110 -10 C120 80 100 170 125 280" stroke="#fff" strokeWidth="8" fill="none" />
+        <path d="M245 -10 C230 70 260 150 240 280" stroke="#fff" strokeWidth="8" fill="none" />
+        <path d="M330 -10 C350 90 320 170 345 280" stroke="#cfe3f5" strokeWidth="10" fill="none" />
+        <path d="M80 168 C120 160 170 200 200 170 S250 140 275 110 S310 70 330 62" stroke="#e4161a" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <text x="160" y="140" fontSize="18" fontWeight="600" fill="#6b6f7e">Toshkent</text>
+      </svg>
+      <span className="absolute left-[18%] top-[52%] grid size-[38px] place-items-center rounded-full bg-[#e4161a] text-white shadow-lg"><Home className="size-5" /></span>
+      <span className="absolute left-[78%] top-[14%] grid size-[40px] place-items-center rounded-full bg-[#e4161a] text-white shadow-lg ring-4 ring-white"><Motorbike className="size-5" /></span>
+      {name ? <span className="absolute left-[44%] top-[6%] rounded-[10px] bg-white px-3 py-1.5 text-[13.5px] shadow-md"><b className="block text-ink">{name}</b><span className="text-body">yo&apos;lda</span></span> : null}
+      <span className="absolute inset-x-2 bottom-2 rounded-[10px] bg-white/92 px-3 py-1.5 text-[12.5px] leading-[1.35] text-body">Namuna xarita. Kuryerning jonli joylashuvi uchun kuryer ilovasi (GPS) kerak, u hali yo&apos;q.</span>
+    </div>
+  );
+}
+
 export function FoodDelivery() {
   const { orders, style, toast } = useApp();
   const shop = useShopId();
+  const imageOf = useImageOf();
+  const kitchen = useSyncExternalStore(subscribe, readKitchen, () => EMPTY);
   const { list: team } = useTeam();
   const rides = rideStore.use()[shop] ?? {};
   const setStatus = useOrderStatus();
   const rules = rulesOf(style);
+  const [tab, setTab] = useState<RideTab>("faol");
+  const [query, setQuery] = useState("");
+  const [who, setWho] = useState("");
+  const [pick, setPick] = useState("");
+  const [sheet, setSheet] = useState(false);
   const couriers = team.filter((worker) => worker.role === "Kuryer");
   const today = dayOf(new Date());
   const all = orders.filter(delivery);
-  const ready = all.filter((order) => order.status === "tayyor");
+  const ofToday = all.filter((order) => dayKey(order) === today);
   const road = all.filter((order) => order.status === "yolda");
-  const done = all.filter((order) => order.status === "yakunlangan" && dayKey(order) === today);
-  const fee = [...road, ...done].filter((order) => dayKey(order) === today).reduce((sum, order) => sum + (order.items.find((item) => !isDish(item) && item.price > 0)?.price ?? 0), 0);
+  const done = ofToday.filter((order) => order.status === "yakunlangan");
+  const fee = ofToday.filter((order) => order.status !== "bekor").reduce((sum, order) => sum + (order.items.find((item) => !isDish(item) && item.price > 0)?.price ?? 0), 0);
   const give = (order: string, courier: string) => { if (!rideStore.write({ ...rideStore.read(), [shop]: { ...rides, [order]: courier } })) toast("error", FULL); };
-  const zones = new Map<string, number>();
-  for (const order of all.filter((one) => dayKey(one) === today && one.status !== "bekor")) { const zone = order.address.split(",")[0].trim(); zones.set(zone, (zones.get(zone) ?? 0) + 1); }
-  const top = [...zones].sort((a, b) => b[1] - a[1]).slice(0, 5);
-  return (
-    <Page>
-      <FoodHead icon={Motorbike} title="Yetkazib berish" sub="Tayyor buyurtmalarni kuryerga bering va yo'ldagilarni kuzating." />
-      <Tiles items={[["Kuryer kutmoqda", `${ready.length} ta`, ShoppingBag, undefined, "orange"], ["Hozir yo'lda", `${road.length} ta`, Motorbike, undefined, "blue"], ["Bugun yetkazildi", `${done.length} ta`, CircleCheck, undefined, "green"], ["Yetkazish puli (bugun)", som(fee), Coins]]} />
-      <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
-        <Card className="min-w-0">
-          <Title icon={Motorbike} text="Faol yetkazishlar" sub="Tayyor bo'lgan va yo'ldagi buyurtmalar" />
-          <ul className="mt-3 space-y-[10px]">
-            {[...ready, ...road].map((order) => (
-              <li key={order.id} data-ride={order.number} className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-[14px] border border-line/70 px-4 py-[11px]">
-                <span className="w-[66px] rounded-[10px] bg-[#ffe6e4] py-[3px] text-center text-[15.5px] font-semibold text-[#b30c0c]">#{order.number}</span>
-                <span className="min-w-[200px] flex-1 leading-[1.35]"><b className="block text-[15.5px] font-medium text-ink">{order.customer} <span className="font-normal text-muted">{timeOf(order).replace(/^Bugun, /, "")}</span></b><span className="flex items-center gap-1.5 text-[14.5px] text-body"><MapPin className="size-4 shrink-0 text-[color:var(--food)]" /> {order.address}</span></span>
-                <b className="whitespace-nowrap text-[15.5px] font-semibold">{som(order.total)}</b>
-                <StatusChip status={order.status} />
-                {couriers.length ? <Choice label={`#${order.number} kuryeri`} icon={Bike} value={rides[order.id] ?? ""} set={(value) => give(order.id, value)} options={[["", "Kuryer tanlang"], ...couriers.map((one) => [one.id, one.name] as const)]} className="h-[40px] w-[184px]" /> : null}
-                <a href={`tel:${order.phone.replace(/[^\d+]/g, "")}`} aria-label={`${order.customer}ga qo'ng'iroq`} className={small}><Phone className="size-[18px]" /></a>
-                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.address)}`} target="_blank" rel="noreferrer" aria-label="Xaritada ko'rish" className={small}><MapPin className="size-[18px]" /></a>
-                {order.status === "tayyor"
-                  ? <button type="button" onClick={() => { if (couriers.length && !rides[order.id]) { toast("error", "Avval kuryerni tanlang"); return; } void setStatus(order.id, "yolda"); toast("success", `#${order.number} kuryerga topshirildi`); }} className={cn(redButton, "h-[40px] px-4 text-[14.5px]")}><Motorbike className="size-[18px]" /> Kuryerga topshirish</button>
-                  : <button type="button" onClick={() => { void setStatus(order.id, "yakunlangan"); toast("success", `#${order.number} yetkazildi`); }} className="flex h-[40px] items-center gap-2 rounded-[12px] bg-[linear-gradient(180deg,#129a31,#0a7a22)] px-4 text-[14.5px] font-semibold text-white"><Check className="size-[18px]" /> Yetkazildi</button>}
-              </li>
-            ))}
-          </ul>
-          {!ready.length && !road.length ? <Nothing icon={Motorbike} title="Hozir yetkaziladigan buyurtma yo'q" text="Oshxonada «Tayyor» bosilgan yetkazib berish buyurtmalari shu yerda chiqadi." /> : null}
-        </Card>
-        <div className="space-y-4">
-          <Card>
-            <Title icon={Users} text="Kuryerlar" right={<Link href="/kabinet/xodimlar" className="pt-1 text-[14.5px] font-medium text-[#6a4ff0]">Xodimlar</Link>} />
-            {couriers.length ? <ul className="mt-3 divide-y divide-line/60">{couriers.map((one) => { const mine = (list: typeof orders) => list.filter((order) => rides[order.id] === one.id); return <li key={one.id} className="flex items-center gap-3 py-2.5"><Face name={one.name} size={42} /><span className="min-w-0 flex-1 leading-[1.35]"><b className="block truncate text-[15.5px] font-medium text-ink">{one.name}</b><span className="text-[14px] text-muted">{one.on ? `${one.from} – ${one.to}` : "Bugun ishda emas"}</span></span><span className="text-right text-[14px] text-body">Yo&apos;lda: <b>{mine(road).length}</b><span className="block">Yetkazdi: <b>{mine(done).length}</b></span></span></li>; })}</ul>
-              : <div className="mt-3 rounded-[13px] bg-[#f6f3fd] p-4 text-[15px] text-body">Kuryer qo&apos;shsangiz, buyurtmani aynan kimga berganingiz ko&apos;rinib turadi.<Link href="/kabinet/xodimlar" className={cn(redButton, "mt-3 h-[42px] text-[15px]")}><Plus className="size-5" /> Kuryer qo&apos;shish</Link></div>}
-          </Card>
-          <Card>
-            <Title icon={MapPin} text="Hududlar (bugun)" />
-            {top.length ? <ul className="mt-2 space-y-2.5 text-[15px]">{top.map(([zone, count]) => <li key={zone}><span className="flex"><span className="min-w-0 flex-1 truncate">{zone}</span><b className="font-semibold">{count} ta</b></span><span className="mt-1 block h-[5px] overflow-hidden rounded-full bg-[#ffe4e4]"><span className="block h-full rounded-full bg-[#f2170b]" style={{ width: `${(count / top[0][1]) * 100}%` }} /></span></li>)}</ul> : <p className="mt-3 text-[15px] text-muted">Bugun yetkazish buyurtmasi yo&apos;q.</p>}
-          </Card>
-          <Card className="flex items-center gap-3"><ToneIcon icon={Wallet} tone="violet" size={46} /><span className="min-w-0 flex-1 text-[14.5px] leading-[1.4] text-body"><b className="block text-[16px] font-semibold text-ink">{rules.delivery ? `Yetkazish: ${rules.price ? som(rules.price) : "bepul"}` : "Yetkazib berish o'chiq"}</b>{rules.delivery && rules.free ? `${som(rules.free)} dan bepul` : "Narx va hududlar sozlamalarda"}</span><Link href="/kabinet/sozlamalar" aria-label="Yetkazish sozlamalari" className={small}><Pencil className="size-[18px]" /></Link></Card>
+  const text = query.trim().toLowerCase();
+  const rows = all.filter((order) => rideOf(order) === tab && (tab === "faol" || tab === "kutilmoqda" || dayKey(order) === today) && (!who || rides[order.id] === who) && (!text || order.number.includes(text.replace("#", "")) || order.customer.toLowerCase().includes(text) || order.address.toLowerCase().includes(text)));
+  const current = all.find((order) => order.id === pick) ?? rows[0];
+  const count = (key: RideTab) => all.filter((order) => rideOf(order) === key && (key === "faol" || key === "kutilmoqda" || dayKey(order) === today)).length;
+  const zones = rules.zones.length ? rules.zones : [...new Set(ofToday.map((order) => order.address.split(",")[0].trim()).filter(Boolean))].slice(0, 5);
+  const busy = (id: string) => road.filter((order) => rides[order.id] === id).length;
+  const hour = (time?: number) => (time ? new Date(time).toTimeString().slice(0, 5) : "—");
+
+  const detail = current ? (() => {
+    const mark = kitchen.marks[current.id];
+    const steps: [string, string, boolean][] = [["Qabul qilindi", current.at ? hour(new Date(current.at).getTime()) : current.time, true], ["Tayyorlandi", hour(mark?.ready), ["tayyor", "yolda", "yakunlangan"].includes(current.status)], ["Yo'lda", "", ["yolda", "yakunlangan"].includes(current.status)], ["Yetkazildi", "", current.status === "yakunlangan"]];
+    const rider = couriers.find((one) => one.id === rides[current.id]);
+    return (
+      <Card className="min-w-0 space-y-3 max-md:min-h-[calc(100dvh/var(--base-ui)-10px)] max-md:rounded-b-none max-md:rounded-t-[24px] xl:sticky xl:top-[11px]">
+        <header className="flex items-center gap-2 md:hidden"><button type="button" aria-label="Orqaga" onClick={() => setSheet(false)} className="-ml-1 grid size-[40px] place-items-center"><ArrowLeft className="size-[26px] text-ink" /></button><h2 className="text-[24px] font-bold tracking-[-0.03em] text-ink">Buyurtma #{current.number}</h2></header>
+        <Title icon={Navigation} text="Jonli kuzatuv" />
+        <CityMap name={current.status === "yolda" ? rider?.name : undefined} />
+        <div className="flex items-center gap-3">
+          {imageOf(dishesOf(current)[0]?.name ?? "", dishesOf(current)[0]?.image ?? "") ? <img src={imageOf(dishesOf(current)[0]?.name ?? "", dishesOf(current)[0]?.image ?? "")} alt="" className="size-[54px] rounded-[12px] object-cover" /> : null}
+          <span className="min-w-0 flex-1"><b className="block text-[16px] text-ink">#{current.number} — Yetkazib berish</b><span className="block text-[14.5px] text-body">{current.customer}</span><a href={`tel:${current.phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-1.5 text-[14px] text-body"><Phone className="size-3.5" /> {current.phone}</a></span>
+          <b className="whitespace-nowrap text-[17px] text-ink">{som(current.total)}</b>
         </div>
+        <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(current.address)}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-[12px] bg-[#f7f6fc] px-3 py-2.5 text-[14.5px] text-ink"><MapPin className="size-[18px] shrink-0 text-[#e4161a]" /><span className="min-w-0 flex-1">{current.address}</span><span className="whitespace-nowrap text-[13.5px] font-semibold text-[#e4161a]">Xaritada</span></a>
+        <ol className="grid grid-cols-4 pt-1">
+          {steps.map(([label, time, on], index) => (
+            <li key={label} className="relative text-center text-[13.5px]">
+              {index ? <span className={cn("absolute right-1/2 top-[13px] h-[3px] w-full", on ? "bg-[#e4161a]" : "bg-[#e1e1ea]")} /> : null}
+              <span className={cn("relative z-[1] mx-auto grid size-[28px] place-items-center rounded-full", on ? "bg-[#e4161a] text-white" : "border-2 border-[#d4d4de] bg-white")}>{on ? <Check className="size-4" strokeWidth={3} /> : null}</span>
+              <b className={cn("mt-1 block font-medium", on ? "text-ink" : "text-body")}>{label}</b><span className="text-muted">{on && time ? time : "—"}</span>
+            </li>
+          ))}
+        </ol>
+        {current.status === "tayyor" || current.status === "yolda" ? (
+          <div className="flex flex-wrap gap-2.5 border-t border-line/60 pt-3">
+            {couriers.length ? <Choice label={`#${current.number} kuryeri`} icon={Bike} value={rides[current.id] ?? ""} set={(value) => give(current.id, value)} options={[["", "Kuryer tanlang"], ...couriers.map((one) => [one.id, one.name] as const)]} className="h-[44px] min-w-[180px] flex-1" /> : null}
+            {current.status === "tayyor"
+              ? <button type="button" onClick={() => { if (couriers.length && !rides[current.id]) { toast("error", "Avval kuryerni tanlang"); return; } void setStatus(current.id, "yolda"); toast("success", `#${current.number} kuryerga topshirildi`); }} className={cn(redButton, "h-[44px] flex-1 px-4 text-[15px]")}><Motorbike className="size-[18px]" /> Kuryerga topshirish</button>
+              : <button type="button" onClick={() => { void setStatus(current.id, "yakunlangan"); toast("success", `#${current.number} yetkazildi`); }} className="flex h-[44px] flex-1 items-center justify-center gap-2 rounded-[12px] bg-[linear-gradient(180deg,#129a31,#0a7a22)] px-4 text-[15px] font-semibold text-white"><Check className="size-[18px]" /> Yetkazildi</button>}
+          </div>
+        ) : null}
+      </Card>
+    );
+  })() : null;
+
+  return (
+    <Page red>
+      <FoodHead icon={Motorbike} title="Yetkazib berish" sub="Kuryerlar, yetkazib berish buyurtmalari va hududlarni boshqaring." brief="Kuryerlar va yetkazib berishni boshqaring." />
+      <Tiles items={[["Yetkazib berish buyurtmalari", `${ofToday.length} ta`, Package], ["Yo'lda (aktiv)", `${road.length} ta`, Motorbike, undefined, "orange"], ["Yetkazilgan (bugun)", `${done.length} ta`, CircleCheck, undefined, "green"], ["Yetkazish puli (bugun)", som(fee), Coins]]} />
+      <div className="side-scroll mt-[14px] flex items-center gap-2 overflow-x-auto max-md:-mx-[14px] max-md:px-[14px]">
+        {RIDE_TABS.map(([key, label]) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => { setTab(key); setPick(""); }} className={cn("flex h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[13px] px-[16px] text-[16px] font-medium max-md:h-[40px] max-md:text-[14.5px]", tab === key ? "bg-[linear-gradient(90deg,#d60b0b,#8d0303)] text-white" : "text-ink hover:bg-white max-md:bg-white")}>{key === "faol" ? <><span className="max-md:hidden">{label}</span><span className="md:hidden">Aktiv</span></> : label}<span className={cn("rounded-full px-2 text-[14px]", tab === key ? "bg-white/20" : "bg-[#f1eff8]")}>{count(key)}</span></button>)}
+        <span className="flex-1" />
+        <Link href="/kabinet/sozlamalar" className={cn(plainButton, "h-[44px] shrink-0 px-4 text-[15px] max-md:hidden")}><MapPin className="size-5" /> Hududlar</Link>
+      </div>
+      <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px] min-[93.75rem]:grid-cols-[minmax(0,640fr)_minmax(0,290fr)_minmax(0,420fr)]">
+        <Card className="min-w-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none">
+          <div className="flex gap-2.5">
+            <label className={cn(box, "flex h-[44px] min-w-0 flex-1 items-center gap-2.5")}><Search className="size-[18px] shrink-0 text-muted" /><input aria-label="Qidirish" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buyurtma raqami, mijoz yoki manzil..." className="w-full min-w-0 flex-1 bg-transparent outline-none" /></label>
+            {couriers.length ? <Choice label="Kuryer" value={who} set={setWho} options={[["", "Barcha kuryerlar"], ...couriers.map((one) => [one.id, one.name] as const)]} className="h-[44px] w-[180px] max-md:w-[140px]" /> : null}
+          </div>
+          <ul className="mt-3 space-y-[8px]">
+            {rows.map((order) => {
+              const image = imageOf(dishesOf(order)[0]?.name ?? "", dishesOf(order)[0]?.image ?? "");
+              return (
+                <li key={order.id}>
+                  <button type="button" data-ride={order.number} onClick={() => { setPick(order.id); setSheet(true); }} className={cn("flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left max-md:bg-white max-md:shadow-[0_2px_12px_rgba(70,40,90,.06)]", current?.id === order.id ? "!bg-[linear-gradient(90deg,#ffe5e3,#ffeeed)]" : "hover:bg-[#fdf8fa]")}>
+                    {image ? <img src={image} alt="" className="size-[58px] shrink-0 rounded-[12px] object-cover max-md:size-[50px]" /> : <span className="size-[58px] shrink-0 rounded-[12px] bg-[#f6efe9]" />}
+                    <span className="min-w-0 flex-1 leading-[1.3]"><b className="block text-[16.5px] text-ink">#{order.number}</b><span className="block truncate text-[15px] text-ink">{order.customer}</span><span className="flex items-center gap-1.5 truncate text-[14px] text-body"><Phone className="size-3.5 shrink-0" /> {order.phone}</span></span>
+                    <b className="whitespace-nowrap text-[16px] font-semibold text-ink max-md:hidden">{som(order.total)}</b>
+                    <span className="flex flex-col items-end gap-1.5"><span className="[&>span]:h-[28px]">{order.status === "tayyor" ? <span className="inline-flex items-center gap-1.5 rounded-full bg-[#efe7ff] px-[10px] text-[14px] font-medium text-[#6d3fd6]"><User className="size-4" /> {rides[order.id] ? "Kuryer tayinlandi" : "Kuryer kutmoqda"}</span> : <StatusChip status={order.status} />}</span><span className="flex items-center gap-1.5 text-[14px] text-body"><Clock className="size-3.5" /> {timeOf(order).replace(/^.*, /, "")}</span><b className="whitespace-nowrap text-[14.5px] md:hidden">{som(order.total)}</b></span>
+                    <ChevronRight className="size-5 shrink-0 text-ink" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {!rows.length ? <Nothing icon={Motorbike} title={tab === "faol" ? "Hozir yetkaziladigan buyurtma yo'q" : "Bu bo'limda buyurtma yo'q"} text="Oshxonada «Tayyor» bosilgan yetkazib berish buyurtmalari shu yerda chiqadi." /> : null}
+          <p className="mt-3 border-t border-line/60 pt-3 text-[14.5px] text-ink max-md:border-0">Jami: <b>{rows.length} ta yetkazib berish</b></p>
+        </Card>
+        <div className="min-w-0 space-y-4">
+          <Card>
+            <Title icon={Users} text="Kuryerlar" right={<Link href="/kabinet/xodimlar" className="flex items-center gap-1 pt-1 text-[14.5px] font-medium text-ink">Barchasi <ChevronRight className="size-4" /></Link>} />
+            {couriers.length ? <ul className="mt-2 divide-y divide-line/60">{couriers.map((one) => <li key={one.id} className="flex items-center gap-3 py-2.5"><span className="relative"><Face name={one.name} size={42} /><span className={cn("absolute bottom-0 right-0 size-[11px] rounded-full ring-2 ring-white", one.on ? "bg-[#16a523]" : "bg-slate-300")} /></span><span className="min-w-0 flex-1 leading-[1.3]"><b className="block truncate text-[15.5px] font-semibold text-ink">{one.name}</b><span className={cn("flex items-center gap-1 text-[13.5px]", one.on ? "text-[#11891b]" : "text-muted")}><span className={cn("size-2 rounded-full", one.on ? "bg-[#16a523]" : "bg-slate-300")} />{one.on ? "Ishda" : "Dam olmoqda"}</span></span><span className="flex items-center gap-1.5 text-[14.5px] font-semibold text-ink" title="Hozir yo'ldagi buyurtmalari"><Motorbike className="size-[18px] text-[#e4161a]" /> {busy(one.id)} ta</span></li>)}</ul>
+              : <div className="mt-3 rounded-[13px] bg-[#f6f3fd] p-4 text-[15px] text-body">Kuryer qo&apos;shsangiz, buyurtmani kimga berganingiz ko&apos;rinib turadi.<Link href="/kabinet/xodimlar" className={cn(redButton, "mt-3 h-[42px] text-[15px]")}><Plus className="size-5" /> Kuryer qo&apos;shish</Link></div>}
+          </Card>
+          <Card>
+            <Title icon={MapPin} text="Yetkazib berish hududlari" />
+            {zones.length ? <ul className="mt-2 divide-y divide-line/60 text-[15px]">{zones.map((zone) => <li key={zone} className="flex items-center py-2"><span className="min-w-0 flex-1 truncate text-ink">{zone}</span><span className={cn("rounded-[8px] px-2.5 py-0.5 text-[13.5px] font-semibold", rules.delivery ? "bg-[#e3f8e4] text-[#11891b]" : "bg-slate-100 text-slate-500")}>{rules.delivery ? "Faol" : "O'chiq"}</span></li>)}</ul> : <p className="mt-2 text-[14.5px] text-muted">Hudud yozilmagan: saytdan istalgan manzilga buyurtma beriladi.</p>}
+            <p className="mt-2 text-[13.5px] text-body">Narx: {rules.price ? som(rules.price) : "bepul"}{rules.free ? `, ${som(rules.free)} dan bepul` : ""}</p>
+            <Link href="/kabinet/sozlamalar" className={cn(plainButton, "mt-3 h-[44px] text-[15px]")}><Settings className="size-5" /> Hududlarni boshqarish</Link>
+          </Card>
+        </div>
+        {detail ? <div className={cn("xl:col-span-2 min-[93.75rem]:col-span-1 max-xl:fixed max-xl:inset-0 max-xl:z-40 max-xl:overflow-y-auto max-xl:bg-black/45 max-xl:p-3 max-md:z-[60] max-md:bg-[linear-gradient(#2a0b10_0_40px,#fff_40px)] max-md:!p-0 max-md:!pt-[10px]", !sheet && "max-xl:hidden")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}><div className="mx-auto max-w-[520px] max-md:[&>section]:min-h-[calc(100dvh-10px)] min-[93.75rem]:max-w-none">{detail}</div></div> : null}
       </div>
     </Page>
   );
@@ -214,48 +301,156 @@ function BookingForm({ start, tables, today, onClose, onSave }: { start: Booking
 
 const LOOK: Record<Role, [LucideIcon, Tone]> = { Oshpaz: [ChefHat, "orange"], Kuryer: [Motorbike, "blue"], Kassir: [Wallet, "green"], Operator: [Headset, "violet"], Menejer: [UserRoundCog, "red"] };
 
+const STAFF_TABS = [["Umumiy ko'rinish", LayoutGrid], ["Xodimlar ro'yxati", Users], ["Ish grafigi", CalendarDays], ["Davomat", Clock], ["Ish haqi", Wallet], ["Rollar va ruxsatlar", ShieldCheck]] as const;
+type StaffTab = (typeof STAFF_TABS)[number][0];
+/** What each kind of worker does in this cabinet. Separate logins for staff do not exist yet, so this only describes the job. */
+const DUTIES: Record<Role, string[]> = {
+  Oshpaz: ["Menyu va retseptlarni ko'rish", "Oshxona (KDS) bilan ishlash", "Taom tayyorligini belgilash"],
+  Kuryer: ["O'ziga berilgan buyurtmalar", "Mijoz manzili va telefoni", "Yetkazildi deb belgilash"],
+  Kassir: ["Buyurtmalarni qabul qilish", "To'lovni belgilash", "Chek chop etish"],
+  Operator: ["Qo'ng'iroqlarni qabul qilish", "Buyurtma yaratish", "Mijozlar bazasi"],
+  Menejer: ["Barcha bo'limlar", "Hisobotlar va moliya", "Xodimlarni boshqarish"],
+};
+const ROLE_TONE: Record<Role, string> = { Oshpaz: "bg-[#fff0e6] text-[#e2560a]", Kuryer: "bg-[#e8f1ff] text-[#1f6fe0]", Kassir: "bg-[#f1ebff] text-[#6d3fd6]", Operator: "bg-[#e6f6ff] text-[#0b7fb8]", Menejer: "bg-[#ffe9ea] text-[#d1141a]" };
+const hoursOf = (one: Worker) => { const span = minutes(one.to) - minutes(one.from); return Math.max(0, Math.round((span < 0 ? span + 1440 : span) / 6) / 10); };
+
+function RoleChip({ role }: { role: Role }) {
+  const [Icon] = LOOK[role];
+  return <span className={cn("inline-flex h-[28px] items-center gap-[5px] whitespace-nowrap rounded-[9px] px-[9px] text-[14px] font-medium", ROLE_TONE[role])}><Icon className="size-[16px]" />{role}</span>;
+}
+function Shift({ on }: { on: boolean }) {
+  return <span className={cn("inline-flex h-[26px] items-center gap-[6px] whitespace-nowrap rounded-full px-[9px] text-[13.5px] font-medium", on ? "bg-[#e3f8e4] text-[#11891b]" : "bg-[#fff1dc] text-[#b86100]")}><span className={cn("size-[8px] rounded-full", on ? "bg-[#16a523]" : "bg-[#f29a13]")} />{on ? "Ishda" : "Dam olishda"}</span>;
+}
+
 export function FoodStaff() {
   const { newId, toast, orders } = useApp();
   const shop = useShopId();
   const { list, write } = useTeam();
   const rides = rideStore.use()[shop] ?? {};
+  const [tab, setTab] = useState<StaffTab>("Umumiy ko'rinish");
   const [role, setRole] = useState<Role | "">("");
+  const [query, setQuery] = useState("");
+  const [pick, setPick] = useState("");
+  const [sheet, setSheet] = useState(false);
   const [form, setForm] = useState<Worker | null>(null);
   const [drop, setDrop] = useState("");
-  const shown = list.filter((one) => !role || one.role === role);
+  const text = query.trim().toLowerCase();
+  const shown = list.filter((one) => (!role || one.role === role) && (!text || one.name.toLowerCase().includes(text) || one.phone.replace(/\D/g, "").includes(text.replace(/\D/g, "") || "#")));
+  const current = list.find((one) => one.id === pick) ?? shown[0];
   const count = (name: Role) => list.filter((one) => one.role === name).length;
+  const payroll = list.reduce((sum, one) => sum + (one.salary ?? 0), 0);
+  const working = list.filter((one) => one.on).length;
+  const delivered = (one: Worker) => orders.filter((order) => rides[order.id] === one.id && order.status === "yakunlangan");
+  const update = (one: Worker, change: Partial<Worker>) => { if (!write(list.map((item) => (item.id === one.id ? { ...item, ...change } : item)))) toast("error", FULL); };
   const save = (one: Worker) => {
     const ready = { ...one, id: one.id || newId("xodim") };
     if (!write(one.id ? list.map((item) => (item.id === one.id ? ready : item)) : [...list, ready])) return FULL;
-    setForm(null); toast("success", "Xodim saqlandi");
+    setForm(null); setPick(ready.id); toast("success", "Xodim saqlandi");
     return "";
   };
-  return (
-    <Page>
-      <FoodHead icon={Users} title="Xodimlar" sub="Oshpaz, kuryer, kassir va boshqa xodimlar ro'yxati, ish vaqti bilan." />
-      <Tiles items={[["Jami xodimlar", `${list.length} ta`, Users], ["Bugun ishda", `${list.filter((one) => one.on).length} ta`, CircleCheck, undefined, "green"], ["Oshpazlar", `${count("Oshpaz")} ta`, ChefHat, undefined, "orange"], ["Kuryerlar", `${count("Kuryer")} ta`, Motorbike, undefined, "blue"]]} />
-      <Card className="mt-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {(["", ...ROLES] as const).map((name) => <button key={name} type="button" aria-pressed={role === name} onClick={() => setRole(name)} className={cn("h-[42px] rounded-[12px] px-4 text-[15.5px] font-medium", role === name ? "bg-[linear-gradient(90deg,#c40909,#5c0202)] text-white" : "bg-[#f5f3fb] text-ink")}>{name || "Barchasi"} <span className="opacity-70">({name ? count(name) : list.length})</span></button>)}
-          <button type="button" data-worker-add onClick={() => setForm({ id: "", name: "", role: role || "Oshpaz", phone: "", from: "09:00", to: "18:00", on: true })} className={cn(redButton, "ml-auto h-[42px] px-5 text-[15.5px]")}><Plus className="size-5" /> Xodim qo&apos;shish</button>
+  const add = () => setForm({ id: "", name: "", role: role || "Oshpaz", phone: "", from: "09:00", to: "18:00", on: true });
+  const open = (id: string) => { setPick(id); setSheet(true); };
+  const later = (title: string) => <Card className="mt-4"><Nothing icon={Clock} title={`${title} hali ishlamaydi`} text="Bu bo'lim uchun kelish-ketish va to'lovlarni yozadigan tizim kerak. Hozircha ish vaqti va oylik maoshni xodim kartasida yozib borasiz." /></Card>;
+
+  const table = (
+    <Card className="min-w-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none">
+      <div className="max-md:hidden [&>div]:items-center"><Title icon={Users} text={`Xodimlar ro'yxati (${list.length})`} right={<button type="button" data-worker-add onClick={add} className={cn(redButton, "h-[42px] px-5 text-[15.5px]")}><Plus className="size-5" /> Xodim qo&apos;shish</button>} /></div>
+      <div className="mt-3 flex gap-2.5 max-md:mt-0">
+        <label className={cn(box, "flex h-[42px] min-w-0 flex-1 items-center gap-2.5 max-md:h-[46px]")}><Search className="size-[18px] shrink-0 text-muted" /><input aria-label="Xodim qidirish" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Xodim nomi yoki telefoni..." className="w-full min-w-0 flex-1 bg-transparent outline-none" /></label>
+        <Choice label="Lavozim" value={role} set={(value) => setRole(value as Role | "")} options={[["", "Barcha lavozimlar"], ...ROLES.map((one) => [one, `${one} (${count(one)})`] as const)]} className="w-[200px] max-md:w-[130px]" />
+      </div>
+      <div className="mt-[14px] flex items-center gap-3 md:hidden"><Users className="size-[26px] text-[#f2170b]" /><h2 className="flex-1 text-[19px] font-bold tracking-[-0.025em] text-ink">Xodimlar ro&apos;yxati <span className="font-medium text-body">({list.length})</span></h2><button type="button" data-worker-add-phone onClick={add} className={cn(redButton, "h-[40px] px-4 text-[15px]")}><Plus className="size-[18px]" /> Xodim qo&apos;shish</button></div>
+      <div className="mt-3 hidden grid-cols-[minmax(170px,1.5fr)_120px_118px_110px_130px_40px] gap-3 border-b border-line/60 px-2 pb-2.5 text-[14px] font-medium text-ink md:grid"><span>Xodim</span><span>Lavozim</span><span>Holat</span><span>Grafik</span><span>Oylik maosh</span><span /></div>
+      <ul className="divide-y divide-line/50 max-md:mt-3 max-md:space-y-[9px] max-md:divide-y-0">
+        {shown.map((one) => (
+          <li key={one.id} data-worker={one.name} className={cn("rounded-[12px]", current?.id === one.id ? "bg-[linear-gradient(90deg,#ffe5e3,#ffeeed)]" : "max-md:bg-white max-md:shadow-[0_2px_12px_rgba(70,40,90,.06)]")}>
+            <button type="button" onClick={() => open(one.id)} className="grid w-full items-center gap-3 px-2 py-[9px] text-left text-[15px] max-md:grid-cols-[42px_minmax(0,1fr)_auto_14px] max-md:gap-x-[10px] max-md:px-[10px] max-md:py-[10px] md:grid-cols-[minmax(170px,1.5fr)_120px_118px_110px_130px_40px]">
+              <span className="flex min-w-0 items-center gap-3 max-md:contents"><Face name={one.name} size={42} /><span className="min-w-0"><b className="block truncate text-[15.5px] font-semibold text-ink">{one.name}</b><span className="block truncate text-[13.5px] text-body max-md:hidden">{one.phone || "—"}</span><span className="mt-[3px] block md:hidden [&>span]:h-[24px] [&>span]:bg-transparent [&>span]:px-0 [&>span]:text-[13.5px]"><RoleChip role={one.role} /></span></span></span>
+              <span className="max-md:hidden"><RoleChip role={one.role} /></span>
+              <span className="max-md:hidden"><Shift on={one.on} /></span>
+              <span className="whitespace-nowrap text-body max-md:hidden">{one.on ? `${one.from} – ${one.to}` : "—"}</span>
+              <span className="text-right md:contents"><span className="mb-[4px] block md:hidden"><Shift on={one.on} /></span><b className="whitespace-nowrap font-semibold text-ink max-md:text-[14px]">{one.salary ? som(one.salary) : "—"}</b><span className="block whitespace-nowrap text-[13px] text-body md:hidden">{one.from} – {one.to}</span></span>
+              <ChevronRight className="size-[18px] text-ink" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {!shown.length ? <Nothing icon={Users} title={list.length ? "Bunday xodim topilmadi" : "Hali xodim qo'shilmagan"} text="Oshpazlar oshxona ekranida, kuryerlar yetkazib berish bo'limida chiqadi." /> : null}
+      <p className="mt-3 border-t border-line/60 pt-3 text-[14.5px] text-ink max-md:border-0">Jami: <b>{shown.length} nafar xodim</b></p>
+    </Card>
+  );
+
+  const profile = current ? (
+    <Card className="min-w-0 space-y-[14px] max-md:min-h-[calc(100dvh/var(--base-ui)-10px)] max-md:rounded-b-none max-md:rounded-t-[24px] max-md:bg-[#f7f6fc] max-md:p-[14px] xl:sticky xl:top-[11px]">
+      <header className="flex items-center gap-2 md:hidden"><button type="button" aria-label="Orqaga" onClick={() => setSheet(false)} className="-ml-1 grid size-[40px] place-items-center"><ArrowLeft className="size-[26px] text-ink" /></button><span><h2 className="text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-ink">Xodim profili</h2><p className="text-[14.5px] text-body">Xodim ma&apos;lumotlari va ish vaqti.</p></span></header>
+      <div className="max-md:hidden"><Title icon={Users} text="Xodim profili" right={<button type="button" onClick={() => setForm(current)} className={cn(plainButton, "h-[38px] px-3.5 text-[14.5px]")}><Pencil className="size-4" /> Tahrirlash</button>} /></div>
+      <div className="flex items-start gap-4 rounded-[14px] max-md:bg-white max-md:p-[14px]">
+        <span className="relative"><Face name={current.name} size={92} /><span className={cn("absolute bottom-[4px] right-[4px] size-[18px] rounded-full ring-[3px] ring-white", current.on ? "bg-[#16a523]" : "bg-[#f29a13]")} /></span>
+        <div className="min-w-0 flex-1 space-y-[5px]">
+          <div className="flex flex-wrap items-center gap-2"><b className="text-[21px] font-bold tracking-[-0.02em] text-ink">{current.name}</b><Shift on={current.on} /></div>
+          <p className="text-[15.5px] font-medium text-[#e0201a]">{current.role}</p>
+          {current.phone ? <a href={`tel:${current.phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-2 text-[14.5px] text-ink"><Phone className="size-[17px]" /> {current.phone}</a> : null}
+          {current.address ? <p className="flex items-center gap-2 text-[14.5px] text-ink"><MapPin className="size-[17px]" /> {current.address}</p> : null}
         </div>
-        {shown.length ? (
-          <ul className="mt-4 grid gap-[14px] md:grid-cols-2 min-[93.75rem]:grid-cols-3">
-            {shown.map((one) => {
-              const [Icon, tone] = LOOK[one.role];
-              return (
-                <li key={one.id} data-worker={one.name} className="rounded-[14px] border border-line/70 p-4">
-                  <div className="flex items-center gap-3"><Face name={one.name} size={50} /><span className="min-w-0 flex-1"><b className="block truncate text-[17px] font-semibold text-ink">{one.name}</b><span className="text-[14.5px] text-body">{one.phone || "Telefon yozilmagan"}</span></span><ToneIcon icon={Icon} tone={tone} size={42} /></div>
-                  <div className="mt-3 flex items-center gap-2 text-[14.5px] text-body"><Clock className="size-[17px]" /> {one.from} – {one.to}<span className="ml-auto">{one.role}</span></div>
-                  {one.role === "Kuryer" ? <p className="mt-1 text-[14.5px] text-body">Yetkazgan: <b>{orders.filter((order) => rides[order.id] === one.id && order.status === "yakunlangan").length} ta</b>, <b>{som(orders.filter((order) => rides[order.id] === one.id && order.status === "yakunlangan").reduce((sum, order) => sum + paid(order), 0))}</b></p> : null}
-                  <div className="mt-3 flex items-center gap-2 border-t border-line/60 pt-3"><span className="flex-1"><Toggle on={one.on} set={(on) => { if (!write(list.map((item) => (item.id === one.id ? { ...item, on } : item)))) toast("error", FULL); }} title={one.on ? "Bugun ishda" : "Dam olmoqda"} /></span><button type="button" aria-label={`${one.name}: tahrirlash`} onClick={() => setForm(one)} className={small}><Pencil className="size-[17px]" /></button>{drop === one.id ? <button type="button" onClick={() => { write(list.filter((item) => item.id !== one.id)); setDrop(""); toast("success", `${one.name} o'chirildi`); }} className="h-[40px] rounded-[11px] bg-[#d92d20] px-3 text-[14px] font-semibold text-white">Ha, o&apos;chirish</button> : <button type="button" aria-label={`${one.name}: o'chirish`} onClick={() => setDrop(one.id)} className={cn(small, "text-[#c42b12]")}><Trash2 className="size-[17px]" /></button>}</div>
-                </li>
-              );
-            })}
-          </ul>
-        ) : <Nothing icon={Users} title={list.length ? "Bu lavozimda xodim yo'q" : "Hali xodim qo'shilmagan"} text="Oshpazlar oshxona ekranida, kuryerlar yetkazib berish bo'limida chiqadi." />}
-        <p className="mt-4 rounded-[12px] bg-[#f6f3fd] px-4 py-2.5 text-[14px] text-body">Ro&apos;yxat shu qurilmada saqlanadi. Xodimlarga alohida kirish (login) hozircha yo&apos;q.</p>
-      </Card>
+        <button type="button" aria-label="Tahrirlash" onClick={() => setForm(current)} className={cn(small, "md:hidden")}><Pencil className="size-[18px]" /></button>
+      </div>
+      <div className="grid grid-cols-4 gap-2 max-md:[&>div]:bg-white">
+        {([[CalendarDays, `${hoursOf(current)} soat`, "Kunlik ish"], [Clock, current.on ? `${current.from}` : "—", "Ish boshlanishi"], [Coins, current.salary ? som(current.salary) : "—", "Oylik maosh"], current.role === "Kuryer" ? [Motorbike, `${delivered(current).length} ta`, "Yetkazgan"] : [CircleCheck, current.on ? "Ishda" : "Dam", "Bugun"]] as [LucideIcon, string, string][]).map(([Icon, value, label]) => <div key={label} className="rounded-[13px] border border-line/70 px-1.5 py-2.5 text-center"><Icon className="mx-auto size-[22px] text-[#f2170b]" /><span className="mt-1 block text-[12.5px] text-body">{label}</span><b className="block truncate text-[15px] text-ink">{value}</b></div>)}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-[14px] border border-line/70 p-3.5 max-md:bg-white">
+          <b className="flex items-center gap-2 text-[16px] text-ink"><CalendarDays className="size-5 text-[#f2170b]" /> Ish grafigi</b>
+          <dl className="mt-2 divide-y divide-line/60 text-[14.5px]"><div className="flex justify-between py-2"><dt className="text-body">Har kuni</dt><dd className="font-medium">{current.from} – {current.to}</dd></div><div className="flex justify-between py-2"><dt className="text-body">Bugun</dt><dd className={cn("font-medium", !current.on && "text-[#e0201a]")}>{current.on ? "Ishda" : "Dam olish"}</dd></div></dl>
+        </div>
+        <div className="rounded-[14px] border border-line/70 p-3.5 max-md:bg-white">
+          <b className="flex items-center gap-2 text-[16px] text-ink"><ShieldCheck className="size-5 text-[#f2170b]" /> Rol va vazifalar</b>
+          <span className="mt-2 inline-block"><RoleChip role={current.role} /></span>
+          <ul className="mt-2 space-y-1.5 text-[14px] text-ink">{DUTIES[current.role].map((duty) => <li key={duty} className="flex items-center gap-2"><Check className="size-4 shrink-0 text-[#16a523]" strokeWidth={3} />{duty}</li>)}</ul>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2.5">
+        <a href={current.phone ? `https://t.me/+${current.phone.replace(/\D/g, "")}` : undefined} target="_blank" rel="noreferrer" aria-disabled={!current.phone} className={cn(plainButton, "h-[46px] text-[15px]", !current.phone && "pointer-events-none opacity-50")}><MessageSquareText className="size-5" /> Xabar yuborish</a>
+        <a href={current.phone ? `tel:${current.phone.replace(/[^\d+]/g, "")}` : undefined} aria-disabled={!current.phone} className={cn(plainButton, "h-[46px] text-[15px]", !current.phone && "pointer-events-none opacity-50")}><Phone className="size-5" /> Qo&apos;ng&apos;iroq qilish</a>
+        <button type="button" onClick={() => { update(current, { on: !current.on }); toast("success", current.on ? `${current.name} dam olishga chiqarildi` : `${current.name} ishga qaytdi`); }} className="col-span-2 flex h-[48px] items-center justify-center gap-2 rounded-[13px] border-2 border-[#f2170b] text-[16px] font-semibold text-[#e0201a]"><CalendarDays className="size-5" /> {current.on ? "Ta'tilga chiqarish" : "Ishga qaytarish"}</button>
+        {drop === current.id ? <button type="button" onClick={() => { write(list.filter((item) => item.id !== current.id)); setDrop(""); setSheet(false); toast("success", `${current.name} o'chirildi`); }} className="col-span-2 h-[42px] rounded-[12px] bg-[#d92d20] text-[14.5px] font-semibold text-white">Ha, ro&apos;yxatdan o&apos;chirilsin</button> : <button type="button" onClick={() => setDrop(current.id)} className="col-span-2 flex h-[38px] items-center justify-center gap-2 text-[14.5px] font-medium text-[#c42b12]"><Trash2 className="size-4" /> Xodimni o&apos;chirish</button>}
+      </div>
+    </Card>
+  ) : null;
+
+  return (
+    <Page red>
+      <FoodHead icon={Users} title="Xodimlar" sub="Jamoangizni boshqaring, rollar, grafik va ish haqini nazorat qiling." brief="Jamoangizni boshqaring va ish vaqtini kuzating." />
+      <div className="max-md:hidden"><Tabs items={STAFF_TABS} value={tab} set={setTab} /></div>
+      <div className="mt-[14px] grid grid-cols-2 gap-[10px] md:gap-[14px] xl:grid-cols-5">
+        <Tile icon={Users} label="Jami xodimlar" value={`${list.length} nafar`} />
+        <Tile icon={CalendarDays} tone="green" label="Bugun ishda" value={`${working} nafar`} more={list.length ? <span className="rounded-full bg-[#dbf8dc] px-2 py-0.5 text-[13px] font-semibold text-[#11981b]">{Math.round((working / list.length) * 100)}%</span> : undefined} />
+        <span className="contents max-md:hidden">
+          <Tile icon={ChefHat} tone="orange" label="Oshpazlar" value={`${count("Oshpaz")} nafar`} />
+          <Tile icon={Motorbike} tone="blue" label="Kuryerlar" value={`${count("Kuryer")} nafar`} />
+          <Tile icon={Coins} tone="orange" label="Oylik ish haqi" value={payroll ? som(payroll) : "—"} />
+        </span>
+      </div>
+      <div className="md:hidden"><Tabs items={STAFF_TABS.slice(0, 3)} value={tab} set={setTab} /></div>
+      {tab === "Umumiy ko'rinish" || tab === "Xodimlar ro'yxati" ? (
+        <div className={cn("mt-4 grid items-start gap-4", tab === "Umumiy ko'rinish" && "xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)]")}>
+          {table}
+          {tab === "Umumiy ko'rinish" || sheet ? <div className={cn("max-xl:fixed max-xl:inset-0 max-xl:z-40 max-xl:overflow-y-auto max-xl:bg-black/45 max-xl:p-3 max-md:z-[60] max-md:bg-[linear-gradient(#2a0b10_0_40px,#f7f6fc_40px)] max-md:!p-0 max-md:!pt-[10px]", !sheet && "max-xl:hidden", tab !== "Umumiy ko'rinish" && "xl:fixed xl:inset-0 xl:z-40 xl:grid xl:place-items-center xl:bg-black/45 xl:p-6")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}><div className="mx-auto max-w-[560px] max-md:min-h-full max-md:[&>section]:min-h-[calc(100dvh-10px)]">{profile}</div></div> : null}
+        </div>
+      ) : tab === "Ish grafigi" ? (
+        <Card className="mt-4">
+          <Title icon={CalendarDays} text="Ish grafigi" sub="Har bir xodimning ish vaqti. O'zgartirish uchun xodimni tahrirlang." />
+          <ul className="mt-3 divide-y divide-line/60">{list.map((one) => <li key={one.id} className="flex flex-wrap items-center gap-3 py-2.5"><Face name={one.name} size={38} /><b className="min-w-[150px] flex-1 text-[15px] font-semibold text-ink">{one.name}</b><RoleChip role={one.role} /><span className="relative h-[10px] w-[260px] overflow-hidden rounded-full bg-[#f1eff8] max-md:w-full"><span className="absolute inset-y-0 rounded-full bg-[linear-gradient(90deg,#ff7a1a,#f2170b)]" style={{ left: `${(minutes(one.from) / 1440) * 100}%`, width: `${(hoursOf(one) / 24) * 100}%` }} /></span><span className="w-[110px] text-[14.5px] text-body">{one.from} – {one.to}</span><Toggle on={one.on} set={(on) => update(one, { on })} title="" name={`${one.name}: bugun ishda`} /></li>)}</ul>
+          {!list.length ? <Nothing icon={Users} title="Hali xodim qo'shilmagan" text="Xodim qo'shsangiz, ish vaqti shu yerda chiqadi." /> : null}
+        </Card>
+      ) : tab === "Ish haqi" ? (
+        <Card className="mt-4">
+          <Title icon={Wallet} text="Ish haqi" sub={`Oylik jami: ${som(payroll)}. Bu siz yozgan summalar, to'lov shu yerdan o'tmaydi.`} />
+          <ul className="mt-3 divide-y divide-line/60">{list.map((one) => <li key={one.id} className="flex items-center gap-3 py-2.5"><Face name={one.name} size={38} /><span className="min-w-0 flex-1"><b className="block truncate text-[15px] text-ink">{one.name}</b><span className="text-[13.5px] text-body">{one.role}</span></span><b className="text-[15px]">{one.salary ? som(one.salary) : "Yozilmagan"}</b><button type="button" aria-label={`${one.name}: tahrirlash`} onClick={() => setForm(one)} className={small}><Pencil className="size-[17px]" /></button></li>)}</ul>
+        </Card>
+      ) : tab === "Rollar va ruxsatlar" ? (
+        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">{ROLES.map((one) => <Card key={one}><div className="flex items-center gap-3"><RoleChip role={one} /><span className="ml-auto text-[14px] text-body">{count(one)} nafar</span></div><ul className="mt-3 space-y-2 text-[14.5px]">{DUTIES[one].map((duty) => <li key={duty} className="flex items-center gap-2"><Check className="size-4 text-[#16a523]" strokeWidth={3} />{duty}</li>)}</ul></Card>)}<p className="rounded-[12px] bg-[#f6f3fd] px-4 py-3 text-[14px] text-body md:col-span-2 xl:col-span-3">Xodimlar uchun alohida kirish (login) hali yo&apos;q: panelga faqat siz kirasiz. Bu yerda har bir lavozimning vazifasi yozilgan.</p></div>
+      ) : later(tab)}
+      <p className="mt-3 text-[13px] text-muted">Xodimlar ro&apos;yxati shu qurilmada saqlanadi.</p>
       {form ? <WorkerForm start={form} onClose={() => setForm(null)} onSave={save} /> : null}
     </Page>
   );
@@ -279,6 +474,8 @@ function WorkerForm({ start, onClose, onSave }: { start: Worker; onClose: () => 
       <Field label="Telefon" hint="(ixtiyoriy)"><input name="xodim-telefon" {...phoneField(draft.phone, (phone) => patch({ phone }))} className={input} /></Field>
       <Field label="Ish boshlanishi"><input type="time" value={draft.from} onChange={(event) => patch({ from: event.target.value })} className={input} /></Field>
       <Field label="Ish tugashi"><input type="time" value={draft.to} onChange={(event) => patch({ to: event.target.value })} className={input} /></Field>
+      <Field label="Oylik maosh" hint="(so'm)"><input name="maosh" inputMode="numeric" placeholder="0" value={draft.salary ? draft.salary.toLocaleString("ru-RU").replace(/\s/g, " ") : ""} onChange={(event) => patch({ salary: Number(event.target.value.replace(/\D/g, "").slice(0, 10)) || undefined })} className={input} /></Field>
+      <Field label="Manzil" hint="(ixtiyoriy)"><input name="xodim-manzil" maxLength={120} value={draft.address ?? ""} onChange={(event) => patch({ address: event.target.value })} className={input} /></Field>
     </Sheet>
   );
 }

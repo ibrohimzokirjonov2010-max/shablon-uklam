@@ -126,7 +126,7 @@ export function FoodCategories() {
           {!rows.length ? <p className="py-14 text-center text-[15.5px] text-muted">{query ? "Bunday kategoriya topilmadi." : "Hali kategoriya yo'q. Birinchisini qo'shing."}</p> : null}
         </div>
         {current ? (
-          <div className={cn("max-xl:fixed max-xl:inset-0 max-xl:z-40 max-xl:overflow-y-auto max-xl:bg-black/45 max-xl:p-3 max-md:z-[60] max-md:bg-[#2a0b10] max-md:!p-0 max-md:!pt-[10px]", !sheet && "max-xl:hidden")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}>
+          <div className={cn("max-xl:fixed max-xl:inset-0 max-xl:z-40 max-xl:overflow-y-auto max-xl:bg-black/45 max-xl:p-3 max-md:z-[60] max-md:bg-[linear-gradient(#2a0b10_0_40px,#f7f6fc_40px)] max-md:!p-0 max-md:!pt-[10px]", !sheet && "max-xl:hidden")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}>
             <Editor key={current.title} item={current} onDone={(title) => { setPick(title); setSheet(false); }} />
           </div>
         ) : null}
@@ -150,7 +150,7 @@ function Editor({ item, onDone }: { item: Category; onDone: (title: string) => v
     onDone("");
   };
   return (
-    <Card className="mx-auto max-w-[480px] space-y-3 max-md:min-h-full max-md:max-w-none max-md:rounded-b-none max-md:rounded-t-[24px] max-md:bg-[#f7f6fc]">
+    <Card className="mx-auto max-w-[480px] space-y-3 max-md:min-h-[calc(100dvh/var(--base-ui)-10px)] max-md:max-w-none max-md:rounded-b-none max-md:rounded-t-[24px] max-md:bg-[#f7f6fc]">
       <header className="flex items-center gap-2 md:hidden"><button type="button" aria-label="Orqaga" onClick={() => onDone(item.title)} className="-ml-1 grid size-[40px] place-items-center"><ArrowLeft className="size-[26px] text-ink" /></button><h2 className="text-[26px] font-bold tracking-[-0.03em] text-ink">Kategoriya tahriri</h2></header>
       <div className="max-md:hidden"><Title icon={Layers} text="Kategoriya tahriri" right={<Toggle on={!draft.hidden} set={(on) => patch({ hidden: !on })} title="Faol" />} /></div>
       <div className="md:hidden"><Title icon={Layers} text="Asosiy ma'lumotlar" right={<Toggle on={!draft.hidden} set={(on) => patch({ hidden: !on })} title="Faol" />} /></div>
@@ -213,7 +213,7 @@ export function FoodCategoryNew() {
     <Page>
       <BackHead href="/kabinet/kategoriyalar" title="Yangi kategoriya qo'shish" sub="Menyuni tartibli va qulay ko'rsatish uchun yangi kategoriya yarating." />
       <Stepper steps={["Asosiy ma'lumotlar", "Ko'rinish sozlamalari", "Sayt sozlamalari"]} at={step} go={setStep} />
-      <div className="mt-5 grid items-stretch gap-4 max-md:mt-[12px] xl:grid-cols-[minmax(0,1.86fr)_minmax(0,1fr)]">
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] items-stretch gap-4 max-md:mt-[12px] xl:grid-cols-[minmax(0,1.86fr)_minmax(0,1fr)]">
         <Card className={cn("max-md:space-y-[10px] max-md:bg-transparent max-md:p-0 max-md:shadow-none", step === 1 && "max-md:hidden")}>
           <div className={cn(pane, only(0))}>
           <Title icon={Layers} text="Kategoriya ma'lumotlari" />
@@ -224,7 +224,7 @@ export function FoodCategoryNew() {
           </div>
           </div>
           <div className={cn(pane, only(0))}>
-          <div className="mt-4 grid gap-5 max-md:mt-0 max-md:gap-[12px] md:grid-cols-[1fr_1.3fr]">
+          <div className="mt-4 grid gap-5 max-md:mt-0 max-md:grid-cols-[minmax(0,1fr)] max-md:gap-[12px] md:grid-cols-[1fr_1.3fr]">
             <div>
               <span className="mb-2 block text-[14.5px] font-semibold text-ink">Kategoriya rasmi<span className="text-[#e11d2e]"> *</span></span>
               <Pick form={form} className="relative flex h-[194px] max-md:h-[128px] flex-col items-center justify-center overflow-hidden rounded-[14px] border border-dashed border-[color:var(--food)] bg-[#fff0ed] text-center text-[14.5px] text-muted">

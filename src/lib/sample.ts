@@ -80,9 +80,19 @@ export const sampleCosts = (now: number): Cost[] => {
 
 export const samplePosts = (now: number): Post[] => ([[0, "Yangi Cheese Burger haqida Reels", "Reels", "Instagram"], [-1, "Kombo aksiyasi (10% chegirma)", "Post", "Telegram"], [-3, "Oshxona ortidagi jarayon", "Reels", "Instagram"]] as const).map(([day, title, kind, place], index) => ({ id: `${SAMPLE}-k${index}`, date: iso(back(now, day)), title, kind, place, done: false }));
 
-export const sampleWorkers = (): Worker[] => ([["Rustam", "Oshpaz"], ["Shahzod", "Oshpaz"], ["Malika", "Oshpaz"], ["Akmal", "Kuryer"], ["Sanjar", "Kuryer"], ["Nargiza", "Kassir"], ["Timur", "Menejer"]] as const).map(([name, role], index) => ({ id: `${SAMPLE}-w${index}`, name, role, phone: phone(900 + index), from: index % 2 ? "14:00" : "09:00", to: index % 2 ? "23:00" : "18:00", on: true }));
+export const sampleWorkers = (): Worker[] => ([
+  ["Aslonbek Abdullayev", "Oshpaz", "09:00", "18:00", 6000000, true, "Toshkent, Yunusobod"],
+  ["Madina Karimova", "Kassir", "08:00", "17:00", 4200000, true, "Toshkent, Chilonzor"],
+  ["Bekzod Jo'rayev", "Kuryer", "10:00", "22:00", 5000000, true, "Toshkent, Mirzo Ulug'bek"],
+  ["Diyorbek Soliyev", "Oshpaz", "09:00", "18:00", 4800000, true, "Toshkent, Sergeli"],
+  ["Sevara Usmonova", "Operator", "09:00", "18:00", 4000000, false, "Toshkent, Olmazor"],
+  ["Rustam Aliyev", "Operator", "09:00", "18:00", 4500000, true, "Toshkent, Yakkasaroy"],
+  ["Botir To'xtayev", "Menejer", "09:00", "18:00", 7000000, true, "Toshkent, Yunusobod"],
+  ["Jasurbek Mirzayev", "Kuryer", "12:00", "23:00", 4800000, true, "Toshkent, Chilonzor"],
+  ["Oybek Rahimov", "Oshpaz", "14:00", "23:00", 4500000, true, "Toshkent, Shayxontohur"],
+] as const).map(([name, role, from, to, salary, on, address], index) => ({ id: `${SAMPLE}-w${index}`, name, role, phone: phone(900 + index), from, to, on, salary, address }));
 
 export const sampleBookings = (now: number): Booking[] => ([[2, "19:00", 4, 0], [5, "20:00", 2, 3], [7, "18:30", 6, 5], [1, "13:00", 3, 8]] as const).map(([table, time, people, who], index) => ({ id: `${SAMPLE}-b${index}`, date: iso(new Date(now)), time, people, table, name: NAMES[who], phone: phone(who), note: index ? "" : "Deraza yonida", state: index === 3 ? "keldi" : "kutilmoqda" }));
 
 /** Who brings the sample orders that are on the road. */
-export const sampleRides = (orders: Order[]): Record<string, string> => Object.fromEntries(orders.filter((order) => order.address && ["yolda", "yakunlangan"].includes(order.status)).slice(0, 60).map((order, index) => [order.id, `${SAMPLE}-w${index % 3 ? 3 : 4}`]));
+export const sampleRides = (orders: Order[]): Record<string, string> => Object.fromEntries(orders.filter((order) => order.address && ["yolda", "yakunlangan"].includes(order.status)).slice(0, 60).map((order, index) => [order.id, `${SAMPLE}-w${index % 3 ? 2 : 7}`]));

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ArrowRight, Camera, Check, CircleDollarSign, Clock, Copy, Download, Eye, EyeOff, FileText, Image as ImageIcon, LayoutGrid, List, Monitor, MoreHorizontal, Pencil, Plus, Search, Settings, Hamburger, Infinity as Endless, ShoppingBag, ShoppingCart, Soup, Trash2, Upload, X, ArrowLeft, ChevronRight, Crown, Heart, SlidersHorizontal,
+  ArrowRight, Camera, Check, CircleDollarSign, Clock, Copy, Download, Eye, EyeOff, FileText, Image as ImageIcon, LayoutGrid, List, Monitor, MoreHorizontal, Pencil, Plus, Search, Settings, Hamburger, Infinity as Endless, ShoppingBag, ShoppingCart, Soup, Trash2, Upload, X, ArrowLeft, SlidersHorizontal,
 } from "lucide-react";
 import { Card, FoodHead, Title } from "./food-admin";
 import { BackHead, Stepper, Choice, Field, Page, Toggle, box, digits, plainButton, redButton, spaced, useMenu } from "./food-kit";
@@ -207,7 +207,6 @@ export function FoodMenu() {
   const inside = false && (full || Boolean(category));
   const sold = new Map<string, number>();
   for (const order of orders) if (order.status !== "bekor") for (const item of order.items) sold.set(item.name, (sold.get(item.name) ?? 0) + item.qty);
-  const ranks = new Map([...menu.products].sort((a, b) => (sold.get(b.name) ?? 0) - (sold.get(a.name) ?? 0)).map((product, index) => [product.id, index]));
   const on = menu.products.filter((product) => product.active).length;
   const rows = menu.products.filter((product) => (!category || (product.category.trim() || "Boshqa") === category) && (state === "all" || product.active === (state === "on")) && product.name.toLowerCase().includes(query.trim().toLowerCase()));
   if (sort !== "new") rows.sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name, "uz") : sort === "cheap" ? cost(a) - cost(b) : cost(b) - cost(a)));

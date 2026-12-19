@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft, ClipboardList, ArrowRight, Bike, CalendarDays, Check, CircleCheck, Coins, Copy, MapPin, MessageSquareText, Motorbike, Phone, Printer, Search, Send, ShoppingBag,
-  ShoppingCart, Store, Truck, User, Wallet, X, ChevronDown, ChevronRight, SlidersHorizontal,
+  ShoppingCart, Store, Truck, User, X, ChevronDown, ChevronRight, SlidersHorizontal,
 } from "lucide-react";
 import { Card, Change, FoodHead, StatusChip, Tile, dayKey, foodStatus, looks, paid, useAccent } from "./food-admin";
 import { Choice, Face, Page } from "./food-kit";
@@ -162,7 +162,7 @@ export function FoodOrders() {
         </div>
 
         {current ? (
-          <div className={cn("max-xl:fixed max-xl:inset-0 max-xl:z-40 max-xl:overflow-y-auto max-xl:bg-black/40 max-xl:p-3 max-md:z-[60] max-md:bg-[#2a0b10] max-md:!p-0 max-md:!pt-[10px]", !sheet && "max-xl:hidden")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}>
+          <div className={cn("max-xl:fixed max-xl:inset-0 max-xl:z-40 max-xl:overflow-y-auto max-xl:bg-black/40 max-xl:p-3 max-md:z-[60] max-md:bg-[linear-gradient(#2a0b10_0_40px,#fff_40px)] max-md:!p-0 max-md:!pt-[10px]", !sheet && "max-xl:hidden")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}>
             <OrderCard order={current} onClose={() => setSheet(false)} />
           </div>
         ) : null}
@@ -220,7 +220,7 @@ ${order.items.map((item) => `<div class="r"><span>${escape(item.name)} × ${item
   };
 
   return (
-    <Card className="relative space-y-[14px] max-md:min-h-full max-md:space-y-[11px] max-md:rounded-b-none max-md:rounded-t-[24px] max-md:px-[14px] max-md:pb-[22px] max-md:pt-[16px] xl:sticky xl:top-[11px]">
+    <Card className="relative space-y-[14px] max-md:min-h-[calc(100dvh/var(--base-ui)-10px)] max-md:space-y-[11px] max-md:rounded-b-none max-md:rounded-t-[24px] max-md:px-[14px] max-md:pb-[22px] max-md:pt-[16px] xl:sticky xl:top-[11px]">
       <button type="button" aria-label="Yopish" onClick={onClose} className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-slate-100 max-md:hidden xl:hidden"><X className="size-4" /></button>
       <div className="flex flex-wrap items-start gap-3 pr-8 max-md:flex-nowrap max-md:pr-0 xl:pr-0">
         <button type="button" aria-label="Orqaga" onClick={onClose} className="-ml-1 grid size-[38px] shrink-0 place-items-center md:hidden"><ArrowLeft className="size-[26px] text-ink" /></button>
