@@ -404,7 +404,7 @@ function CategoriesView({ data, products }: { data: Data; products: Product[] })
             {block.goods.map((product) => (
               <div key={product.id} {...act((live) => live.add(product))} className="overflow-hidden rounded-[13px] border border-line/60 bg-white">
                 <img src={product.image} alt="" className="h-[110px] w-full bg-[#f1f2f4] object-cover" />
-                <div className="p-[9px]"><div className="truncate text-[12.5px] font-bold text-ink">{product.name}</div><div className="text-[12.5px] font-semibold text-ink">{product.price ? som(product.salePrice || product.price) : "Narxini so'rang"}</div></div>
+                <div className="p-[9px]"><div className="truncate text-[12.5px] font-bold text-ink">{product.name}</div><div className="text-[12.5px] font-semibold text-ink">{product.price && !product.hidePrice ? som(product.salePrice || product.price) : "Narxini so'rang"}</div></div>
               </div>
             ))}
           </div>
@@ -451,7 +451,7 @@ function ProductsView({ data, products, primary, teaser }: { data: Data; product
           const off = discountOf(product);
           const key = `${product.id}-${index}`;
           const like = liked.includes(key);
-          const cost = product.salePrice ?? product.price;
+          const cost = product.hidePrice ? 0 : product.salePrice ?? product.price;
           if (look === "service") {
             return (
               <div key={key} className="flex flex-col rounded-[14px] border border-line/60 bg-white p-[14px] shadow-[0_3px_14px_rgba(30,40,80,.05)]">

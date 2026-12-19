@@ -96,6 +96,8 @@ export type Product = {
   masters?: string[];
   room?: string;
   offline?: boolean;
+  /** Clinic services: the site shows "narxini so'rang" instead of the price. */
+  hidePrice?: boolean;
   /** The "new" mark is shown until this day. */
   newTill?: string;
 };

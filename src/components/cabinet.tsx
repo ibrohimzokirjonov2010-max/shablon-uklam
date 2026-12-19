@@ -12,6 +12,8 @@ import { useApp } from "@/lib/data/store";
 import { FoodShell, useFood } from "./food-admin";
 import { ChangedBar } from "./food-kit";
 import { SalonShell, useSalon } from "./salon-admin";
+import { ClinicShell, useClinic } from "./clinic-kit";
+import { VisitForm } from "./clinic-visits";
 
 const items = [
   { href: "/kabinet", label: "Saytlarim", icon: Home },
@@ -48,7 +50,9 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   const fresh = orders.filter((order) => order.status === "yangi").length;
   const food = useFood();
   const salon = useSalon();
+  const clinic = useClinic();
   if (food) return <><OrderSync /><FoodShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></FoodShell></>;
+  if (clinic) return <><OrderSync /><ClinicShell foot={<ChangedBar />} form={(start, close) => <VisitForm start={start} close={close} />}><InCabinet value={true}>{children}</InCabinet></ClinicShell></>;
   if (salon) return <><OrderSync /><SalonShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></SalonShell></>;
   return (
     <div className="flex min-h-screen max-md:flex-col">
