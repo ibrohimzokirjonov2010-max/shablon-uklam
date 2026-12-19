@@ -137,3 +137,18 @@ export function Choice({ label, value, set, options, icon: Icon, className }: { 
     </span>
   );
 }
+
+/** Phone: the steps of a long form, as drawn — a red circle for the open step, a line between them. */
+export function Stepper({ steps, at, go }: { steps: readonly string[]; at: number; go: (step: number) => void }) {
+  return (
+    <ol className="mt-[14px] grid grid-flow-col auto-cols-fr md:hidden">
+      {steps.map((label, index) => (
+        <li key={label} className="relative text-center">
+          {index ? <span aria-hidden className={cn("absolute right-1/2 top-[17px] h-[2px] w-full", index <= at ? "bg-[#f2170b]" : "bg-[#d9dbe6]")} /> : null}
+          <button type="button" onClick={() => index < at && go(index)} aria-current={index === at ? "step" : undefined} className={cn("relative z-[1] mx-auto grid size-[36px] place-items-center rounded-full border-2 text-[16px] font-semibold", index === at ? "border-[#f2170b] bg-[#f2170b] text-white shadow-[0_4px_12px_rgba(242,23,11,.35)]" : index < at ? "border-[#f2170b] bg-white text-[#f2170b]" : "border-[#b8bccd] bg-white text-body")}>{index + 1}</button>
+          <span className={cn("mt-[6px] block text-[13.5px] leading-[1.2] tracking-[-0.02em]", index === at ? "font-semibold text-ink" : "text-body")}>{label}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}

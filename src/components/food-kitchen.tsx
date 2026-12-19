@@ -51,6 +51,7 @@ export function FoodKitchen() {
   const [now, setNow] = useState(() => Date.now());
   const [cancel, setCancel] = useState("");
   const [tune, setTune] = useState(false);
+  const [only, setOnly] = useState("all");
   const cooks = useTeam().list.filter((worker) => worker.role === "Oshpaz" && worker.on);
   const box = useRef<HTMLDivElement>(null);
   const fresh = orders.filter((order) => order.status === "yangi").length;
@@ -184,31 +185,39 @@ export function FoodKitchen() {
   ];
 
   return (
-    <div ref={box} className="flex min-h-[calc(100vh/var(--base-ui))] flex-col p-4 text-white md:px-[10px] md:py-[11px] md:pb-[18px]" style={{ ["--food" as string]: accent, background: "radial-gradient(130px 34px at 63% 42px, rgba(255,160,50,.6), transparent), radial-gradient(260px 90px at 63% 50px, rgba(200,90,20,.35), transparent), radial-gradient(420px 200px at 100% 78%, rgba(150,70,25,.55), transparent), radial-gradient(300px 160px at 72% 82%, rgba(90,40,20,.6), transparent), radial-gradient(260px 60vh at 0 60%, rgba(150,16,10,.5), transparent), linear-gradient(120deg, #1c0f0c, #120a0a 60%, #24130c)" }}>
+    <div ref={box} className="relative flex min-h-[calc(100vh/var(--base-ui))] flex-col p-4 text-white max-md:px-[12px] max-md:pt-[8px] md:px-[10px] md:py-[11px] md:pb-[18px]" style={{ ["--food" as string]: accent, background: "radial-gradient(130px 34px at 63% 42px, rgba(255,160,50,.6), transparent), radial-gradient(260px 90px at 63% 50px, rgba(200,90,20,.35), transparent), radial-gradient(420px 200px at 100% 78%, rgba(150,70,25,.55), transparent), radial-gradient(300px 160px at 72% 82%, rgba(90,40,20,.6), transparent), radial-gradient(260px 60vh at 0 60%, rgba(150,16,10,.5), transparent), linear-gradient(120deg, #1c0f0c, #120a0a 60%, #24130c)" }}>
       <header className="flex flex-wrap items-center gap-[18px] max-md:gap-[14px] md:px-2">
-        <ChefHat className="size-[54px] shrink-0 text-[#ffa01f]" strokeWidth={1.5} />
-        <div className="mr-auto max-md:min-w-[70%] max-md:flex-1"><h1 className="text-[33px] font-bold leading-[1.15] tracking-[-0.035em]">Oshxona (KDS)</h1><p className="text-[17px] text-white/90">Buyurtmalarni oshxonada tayyorlash va nazorat qilish tizimi.</p></div>
-        <span className="flex h-[40px] items-center gap-2.5 rounded-full bg-white/10 px-4 text-[16px] font-medium"><span className="size-[15px] rounded-full bg-[#14a82f]" /> Oshxona faol</span>
-        <button type="button" aria-label="To'liq ekran" onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void box.current?.requestFullscreen?.().catch(() => undefined); }} className="grid size-[48px] place-items-center rounded-full bg-white/10"><Maximize className="size-6" /></button>
-        <button type="button" aria-label={kitchen.sound ? "Ovozni o'chirish" : "Ovozni yoqish"} onClick={() => { writeKitchen({ ...kitchen, sound: !kitchen.sound }); if (!kitchen.sound) beep(); }} className="grid size-[48px] place-items-center rounded-full bg-white/10">{kitchen.sound ? <Volume2 className="size-6" /> : <VolumeX className="size-6 text-white/60" />}</button>
+        <ChefHat className="size-[54px] shrink-0 text-[#ffa01f] max-md:size-[40px] max-md:self-start" strokeWidth={1.5} />
+        <div className="mr-auto max-md:min-w-0 max-md:flex-1"><h1 className="text-[33px] font-bold leading-[1.15] tracking-[-0.035em] max-md:text-[26px]">Oshxona (KDS)</h1><p className="text-[17px] text-white/90 max-md:text-[14px]">Buyurtmalarni oshxonada tayyorlash va nazorat qilish tizimi.</p></div>
+        <span className="flex h-[40px] items-center gap-2.5 rounded-full bg-white/10 px-4 text-[16px] font-medium max-md:absolute max-md:right-[14px] max-md:top-[10px] max-md:h-[32px] max-md:px-3 max-md:text-[14px]"><span className="size-[15px] rounded-full bg-[#14a82f] max-md:size-[11px]" /> Oshxona faol</span>
+        <button type="button" aria-label="To'liq ekran" onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void box.current?.requestFullscreen?.().catch(() => undefined); }} className="grid size-[48px] place-items-center rounded-full bg-white/10 max-md:hidden"><Maximize className="size-6" /></button>
+        <button type="button" aria-label={kitchen.sound ? "Ovozni o'chirish" : "Ovozni yoqish"} onClick={() => { writeKitchen({ ...kitchen, sound: !kitchen.sound }); if (!kitchen.sound) beep(); }} className="grid size-[48px] place-items-center rounded-full bg-white/10 max-md:hidden">{kitchen.sound ? <Volume2 className="size-6" /> : <VolumeX className="size-6 text-white/60" />}</button>
         <span className="contents max-md:hidden"><BellLink dark /></span>
       </header>
 
       <div className="mt-[14px] grid grid-cols-2 gap-3 md:px-2 xl:grid-cols-4 xl:gap-4">
         {tiles.map(([label, value, Icon, tone]) => (
-          <div key={label} className="flex min-h-[80px] items-center gap-[16px] rounded-[15px] bg-[linear-gradient(100deg,rgba(92,66,58,.55),rgba(60,48,46,.55))] px-[15px] py-2">
-            <span className={cn("grid size-[58px] shrink-0 place-items-center rounded-[14px]", tone)}><Icon className="size-[36px]" strokeWidth={1.8} /></span>
-            <div><div className="text-[15.5px] text-white/90">{label}</div><b className="text-[28px] font-bold leading-[1.2] tracking-[-0.03em]">{value}</b></div>
+          <div key={label} className="flex min-h-[80px] items-center gap-[16px] rounded-[15px] bg-[linear-gradient(100deg,rgba(92,66,58,.55),rgba(60,48,46,.55))] px-[15px] py-2 max-md:min-h-[66px] max-md:gap-[10px] max-md:px-[10px]">
+            <span className={cn("grid size-[58px] shrink-0 place-items-center rounded-[14px] max-md:size-[42px] max-md:rounded-[11px]", tone)}><Icon className="size-[36px] max-md:size-[26px]" strokeWidth={1.8} /></span>
+            <div className="min-w-0"><div className="text-[15.5px] text-white/90 max-md:truncate max-md:text-[13px]">{label.replace("Bugungi oshxona unumdorligi", "Bugungi unumdorlik")}</div><b className="text-[28px] font-bold leading-[1.2] tracking-[-0.03em] max-md:text-[22px]">{value}</b></div>
           </div>
         ))}
       </div>
 
-      <div className="mt-[24px] grid flex-1 items-start gap-[14px] md:grid-cols-2 min-[87.5rem]:grid-cols-[380fr_354fr_314fr_300fr]">
+      <div className="side-scroll -mx-[12px] mt-[14px] flex gap-[8px] overflow-x-auto px-[12px] md:hidden">
+        {[["all", "Barchasi", columns.reduce((sum, column) => sum + column.list.length, 0)] as const, ...columns.map((column) => [column.key, column.title.replace(" buyurtmalar", ""), column.list.length] as const)].map(([key, title, count]) => (
+          <button key={key} type="button" aria-pressed={only === key} onClick={() => setOnly(key)} className={cn("flex h-[38px] shrink-0 items-center gap-[6px] rounded-full px-[13px] text-[14.5px] font-medium", only === key ? "bg-[linear-gradient(90deg,#a50808,#e31a12)] text-white ring-1 ring-white/40" : "bg-white text-ink")}>
+            {key === "all" ? null : <span className="size-[9px] rounded-full" style={{ background: columns.find((column) => column.key === key)?.count }} />}{title} ({count})
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-[24px] grid flex-1 items-start gap-[14px] max-md:mt-[12px] max-md:gap-[10px] md:grid-cols-2 min-[87.5rem]:grid-cols-[380fr_354fr_314fr_300fr]">
         {columns.map((column) => {
           const Icon = column.icon;
           return (
-            <section key={column.key} data-column={column.key} className="min-w-0 space-y-[9px]">
-              <div className={cn("flex h-[57px] items-center gap-[8px] rounded-[15px] px-[13px]", column.tone)}>
+            <section key={column.key} data-column={column.key} className={cn("min-w-0 space-y-[9px]", only !== "all" && only !== column.key && "max-md:hidden", !column.list.length && "max-md:hidden")}>
+              <div className={cn("flex h-[57px] items-center gap-[8px] rounded-[15px] px-[13px] max-md:hidden", column.tone)}>
                 <Icon className="size-[30px] shrink-0" strokeWidth={1.8} style={{ color: column.count }} />
                 <b className={cn("min-w-0 flex-1 truncate font-semibold tracking-[-0.03em]", column.title.length > 18 ? "text-[17px]" : "text-[19.5px]")}>{column.title}</b>
                 <span className="whitespace-nowrap rounded-full px-[11px] py-[3px] text-[16.5px] font-semibold text-white" style={{ background: column.count }}>{column.list.length} ta</span>
@@ -220,7 +229,7 @@ export function FoodKitchen() {
         })}
       </div>
 
-      <footer className="mt-4 flex flex-wrap items-center gap-x-[22px] gap-y-3 rounded-[16px] bg-[linear-gradient(90deg,rgba(130,38,30,.75),rgba(58,40,38,.8)_35%,rgba(58,40,38,.8))] px-[20px] py-[13px]">
+      <footer className="mt-4 flex flex-wrap max-md:hidden items-center gap-x-[22px] gap-y-3 rounded-[16px] bg-[linear-gradient(90deg,rgba(130,38,30,.75),rgba(58,40,38,.8)_35%,rgba(58,40,38,.8))] px-[20px] py-[13px]">
         <span className="flex items-center gap-3 text-[18px] font-medium"><Users className="size-[34px]" strokeWidth={1.7} /> Oshxona jamoasi ({cooks.length}) {cooks.length ? <span className="size-[11px] rounded-full bg-[#14a82f]" /> : null}</span>
         {cooks.slice(0, 4).map((cook) => <span key={cook.id} className="flex items-center gap-3 rounded-[14px] bg-white/10 px-[18px] py-[7px]"><ChefHat className="size-[33px] text-[#ffc36b]" strokeWidth={1.6} /><span className="leading-[1.25]"><b className="block text-[16px] font-medium">{cook.name}</b><span className="flex items-center gap-1.5 text-[14px] text-white/80"><span className="size-[9px] rounded-full bg-[#14a82f]" />Faol</span></span></span>)}
         {cooks.length ? null : <Link href="/kabinet/xodimlar" className="flex h-[40px] items-center gap-2 rounded-full bg-white/10 px-4 text-[15px] font-medium"><Plus className="size-4" /> Oshpaz qo&apos;shish</Link>}

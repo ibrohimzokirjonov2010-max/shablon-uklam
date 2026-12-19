@@ -4,10 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Camera, Check, CircleDollarSign, Clock, Copy, Download, Eye, EyeOff, FileText, Image as ImageIcon, LayoutGrid, List, Monitor, MoreHorizontal, Pencil, Plus, Search, Settings, Hamburger, Infinity as Endless, ShoppingBag, ShoppingCart, Soup, Trash2, Upload, X, ArrowLeft, ChevronRight, Crown, Heart, SlidersHorizontal,
+  ArrowRight, Camera, Check, CircleDollarSign, Clock, Copy, Download, Eye, EyeOff, FileText, Image as ImageIcon, LayoutGrid, List, Monitor, MoreHorizontal, Pencil, Plus, Search, Settings, Hamburger, Infinity as Endless, ShoppingBag, ShoppingCart, Soup, Trash2, Upload, X, ArrowLeft, ChevronRight, Crown, Heart, SlidersHorizontal,
 } from "lucide-react";
 import { Card, FoodHead, Title } from "./food-admin";
-import { BackHead, Choice, Field, Page, Toggle, box, digits, plainButton, redButton, spaced, useMenu } from "./food-kit";
+import { BackHead, Stepper, Choice, Field, Page, Toggle, box, digits, plainButton, redButton, spaced, useMenu } from "./food-kit";
 import { useApp } from "@/lib/data/store";
 import { downloadTable } from "@/lib/device";
 import { iconOf, readTable } from "@/lib/goods";
@@ -203,7 +203,8 @@ export function FoodMenu() {
   const [full, setFull] = useState(false);
   const [tools, setTools] = useState(false);
   /** Phone: the second screen, one category or the whole list as cards. */
-  const inside = full || Boolean(category);
+  // Telefonda ham kategoriyalar va taomlar bitta ekranda turadi (dizayn bo'yicha).
+  const inside = false && (full || Boolean(category));
   const sold = new Map<string, number>();
   for (const order of orders) if (order.status !== "bekor") for (const item of order.items) sold.set(item.name, (sold.get(item.name) ?? 0) + item.qty);
   const ranks = new Map([...menu.products].sort((a, b) => (sold.get(b.name) ?? 0) - (sold.get(a.name) ?? 0)).map((product, index) => [product.id, index]));
@@ -238,15 +239,10 @@ export function FoodMenu() {
     <Page>
       <div className={cn(inside && "max-md:hidden")}><FoodHead icon={Hamburger} title="Menyu va taomlar" sub="Taomlaringizni qo'shing, tahrirlang va narxlarini boshqaring." brief="Taomlaringizni qo'shing, tahrirlang va boshqaring." /></div>
       {inside ? <header className="flex items-center gap-[10px] md:hidden"><button type="button" aria-label="Menyuga qaytish" onClick={() => { setCategory(""); setFull(false); setState("all"); setQuery(""); }} className="grid size-[42px] shrink-0 place-items-center"><ArrowLeft className="size-[27px]" strokeWidth={1.9} /></button><span aria-hidden className="text-[42px] leading-none">{category ? iconOf(menu.list.find((item) => item.title === category) ?? { title: category, image: "" }) : "🍽️"}</span><span className="min-w-0"><h1 className="truncate text-[29px] font-bold leading-[1.2] tracking-[-0.035em] text-ink">{category || "Barcha taomlar"}</h1><p className="text-[16px] text-[#4a4f73]">{category ? `${category} kategoriyasidagi taomlar (${menu.of(category).length} ta)` : `Menyuda ${menu.products.length} ta taom`}</p></span></header> : null}
-      <div className="mt-[14px] flex gap-[10px] md:hidden">
-        <label className={cn(box, "flex h-[48px] min-w-0 flex-1 items-center gap-2.5")}><Search className="size-[20px] shrink-0 text-muted" /><input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Taom qidirish" placeholder={category ? `${category} ichida qidirish...` : "Taom nomini qidirish..."} className="w-full min-w-0 flex-1 bg-transparent outline-none" /></label>
-        <button type="button" aria-label="Saralash va fayllar" aria-expanded={tools} onClick={() => setTools(!tools)} className={cn("grid size-[48px] place-items-center rounded-[13px] border border-line", tools ? "bg-[#ffe6e4] text-[#b30c0c]" : "bg-white text-ink")}><SlidersHorizontal className="size-[22px]" /></button>
-      </div>
-      {tools ? <div className="mt-[10px] md:hidden"><Choice label="Tartib" value={sort} set={setSort} options={[["new", "Saralash: yangi"], ["name", "Nomi bo'yicha"], ["cheap", "Avval arzon"], ["dear", "Avval qimmat"]]} className="h-[46px]" /></div> : null}
-      <div className={cn("mt-[14px] flex flex-wrap items-center gap-2.5", !inside && !tools && "max-md:hidden")}>
+      <div className="mt-[14px] flex flex-wrap items-center gap-2.5 max-md:gap-[8px]">
         {([["all", "Barcha taomlar", menu.products.length], ["on", "Faol", on], ["off", "Nofaol", menu.products.length - on]] as const).map(([key, label, count]) => (
-          <button key={key} type="button" data-state={key} aria-pressed={state === key} onClick={() => setState(key)} className={cn("flex h-[44px] items-center gap-2.5 rounded-[13px] px-4 text-[16px] font-medium max-md:flex-1 max-md:justify-center max-md:whitespace-nowrap max-md:px-2", !inside && "max-md:hidden", state === key ? "bg-[linear-gradient(90deg,#c40909,#5c0202)] text-white" : "text-ink hover:bg-white max-md:bg-white max-md:shadow-[0_2px_10px_rgba(70,40,90,.06)]")}>
-            {key === "all" ? <LayoutGrid className="size-5" /> : <span className={cn("size-3 rounded-full", key === "on" ? "bg-[#16a34a]" : "bg-[#9a9fb4]")} />}{key === "all" ? <><span className="max-md:hidden">{label}</span><span className="md:hidden">Barchasi</span></> : label}
+          <button key={key} type="button" data-state={key} aria-pressed={state === key} onClick={() => setState(key)} className={cn("flex h-[44px] items-center gap-2.5 rounded-[13px] px-4 text-[16px] font-medium max-md:h-[40px] max-md:gap-[6px] max-md:whitespace-nowrap max-md:px-[10px] max-md:text-[15px]", state === key ? "bg-[linear-gradient(90deg,#c40909,#5c0202)] text-white" : "text-ink hover:bg-white max-md:bg-white max-md:shadow-[0_2px_10px_rgba(70,40,90,.06)]")}>
+            {key === "all" ? <LayoutGrid className="size-5" /> : <span className={cn("size-3 rounded-full", key === "on" ? "bg-[#16a34a]" : "bg-[#9a9fb4]")} />}{label}
             <span className={cn("rounded-full px-2 py-0.5 text-[13.5px]", state === key ? "bg-white/20" : "bg-[#f1f1f7]")}><span className="max-md:hidden">{count}</span><span className="md:hidden">{(category ? menu.of(category) : menu.products).filter((product) => key === "all" || product.active === (key === "on")).length}</span></span>
           </button>
         ))}
@@ -256,25 +252,29 @@ export function FoodMenu() {
         <Link href="/kabinet/menyu/taom" className={cn(redButton, "h-[44px] min-w-[250px] px-6 text-[17px] font-medium max-md:hidden")}><Plus className="size-5" /> Yangi taom qo&apos;shish</Link>
       </div>
 
-      <div className="mt-[20px] grid items-start gap-4 max-md:mt-[16px] lg:grid-cols-[230px_minmax(0,1fr)] min-[93.75rem]:grid-cols-[234px_minmax(0,714fr)_minmax(0,404fr)]">
+      <div className="mt-[12px] flex gap-[10px] md:hidden">
+        <label className={cn(box, "flex h-[48px] min-w-0 flex-1 items-center gap-2.5")}><Search className="size-[20px] shrink-0 text-muted" /><input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Taom qidirish" placeholder={category ? `${category} ichida qidirish...` : "Taom nomini qidirish..."} className="w-full min-w-0 flex-1 bg-transparent outline-none" /></label>
+        <button type="button" aria-label="Saralash va fayllar" aria-expanded={tools} onClick={() => setTools(!tools)} className={cn("grid size-[48px] place-items-center rounded-[13px] border border-line", tools ? "bg-[#ffe6e4] text-[#b30c0c]" : "bg-white text-ink")}><SlidersHorizontal className="size-[22px]" /></button>
+      </div>
+      {tools ? <div className="mt-[10px] md:hidden"><Choice label="Tartib" value={sort} set={setSort} options={[["new", "Saralash: yangi"], ["name", "Nomi bo'yicha"], ["cheap", "Avval arzon"], ["dear", "Avval qimmat"]]} className="h-[46px]" /></div> : null}
+      <div className="mt-[20px] grid items-start gap-4 max-md:mt-[12px] max-md:gap-[12px] lg:grid-cols-[230px_minmax(0,1fr)] min-[93.75rem]:grid-cols-[234px_minmax(0,714fr)_minmax(0,404fr)]">
         <Card className={cn("min-w-0 bg-white/60 p-3 max-md:bg-transparent max-md:p-0 max-md:shadow-none xl:min-h-[756px]", inside && "max-md:hidden")}>
           <div className="flex items-center max-md:hidden justify-between px-1 pb-[14px] pt-1">
             <h2 className="text-[22px] font-bold tracking-[-0.03em] text-ink">Kategoriyalar</h2>
             <Link href="/kabinet/kategoriyalar/yangi" aria-label="Kategoriya qo'shish" className="grid size-[38px] place-items-center rounded-[11px] bg-[#f6f5fb]"><Plus className="size-5" /></Link>
           </div>
-          <div className="panel-scroll flex gap-2 max-md:grid max-md:grid-cols-3 max-md:gap-[12px] max-lg:overflow-x-auto max-md:overflow-visible lg:flex-col">
+          <div className="panel-scroll flex gap-2 max-lg:overflow-x-auto max-md:-mx-[14px] max-md:gap-[9px] max-md:px-[14px] max-md:pb-[4px] lg:flex-col">
             {[{ title: "", image: "" }, ...menu.list].map((item) => (
-              <button key={item.title} type="button" data-category={item.title || "hammasi"} aria-pressed={category === item.title} onClick={() => { setCategory(item.title); if (!item.title) setFull(true); }} className={cn("flex h-[59px] shrink-0 items-center gap-3 rounded-[12px] px-3 text-left text-[15.5px] font-medium max-md:h-[122px] max-md:flex-col max-md:justify-center max-md:gap-[3px] max-md:rounded-[16px] max-md:text-center max-md:text-[18px] max-md:font-semibold", category === item.title ? "bg-[#ffdede] font-semibold text-[#d10c0c] max-md:bg-[linear-gradient(160deg,#e01010,#8d0303)] max-md:text-white max-md:[&_span]:!bg-transparent max-md:[&_span]:!text-white max-md:[&_svg]:text-white" : "bg-white text-ink shadow-[0_2px_12px_rgba(70,40,90,.05)] hover:bg-[#fff6f5]")}>
-                <span aria-hidden className="grid w-[34px] place-items-center text-[28px] leading-none max-md:h-[44px] max-md:w-[50px] max-md:text-[38px]">{item.title ? iconOf(item) : <LayoutGrid className="size-[25px] text-[#ff6a0a] max-md:size-[33px]" />}</span>
+              <button key={item.title} type="button" data-category={item.title || "hammasi"} aria-pressed={category === item.title} onClick={() => setCategory(item.title)} className={cn("flex h-[59px] shrink-0 items-center gap-3 rounded-[12px] px-3 text-left text-[15.5px] font-medium max-md:h-[86px] max-md:w-[88px] max-md:flex-col max-md:justify-center max-md:gap-[1px] max-md:rounded-[14px] max-md:px-1 max-md:text-center max-md:text-[14px] max-md:leading-[1.2] max-md:font-semibold", category === item.title ? "bg-[#ffdede] font-semibold text-[#d10c0c] max-md:[&_span]:!bg-transparent" : "bg-white text-ink shadow-[0_2px_12px_rgba(70,40,90,.05)] hover:bg-[#fff6f5]")}>
+                <span aria-hidden className="grid w-[34px] place-items-center text-[28px] leading-none max-md:h-[30px] max-md:text-[24px]">{item.title ? iconOf(item) : <LayoutGrid className="size-[25px] text-[#ff6a0a] max-md:size-[22px]" />}</span>
                 <span className="min-w-0 flex-1 truncate max-md:max-w-full max-md:flex-none">{item.title || "Barchasi"}</span>
-                <span className="rounded-full bg-[#f3f1fa] px-2 text-[15px] text-ink max-md:bg-transparent max-md:text-[17px]">{item.title ? menu.of(item.title).length : menu.products.length}</span>
+                <span className="rounded-full bg-[#f3f1fa] px-2 text-[15px] text-ink max-md:bg-transparent max-md:text-[14px]">{item.title ? menu.of(item.title).length : menu.products.length}</span>
               </button>
             ))}
           </div>
         </Card>
 
         <Card className="min-w-0 p-3.5 max-md:bg-transparent max-md:p-0 max-md:shadow-none">
-          {inside ? null : <div className="mb-[12px] mt-[4px] flex items-center gap-[12px] md:hidden"><Crown className="size-[30px] text-[#ff9a0c]" fill="currentColor" fillOpacity={0.25} /><h2 className="flex-1 text-[22px] font-bold tracking-[-0.03em] text-ink">{sold.size ? "Mashhur taomlar" : "Taomlar"}</h2><button type="button" onClick={() => setFull(true)} className="flex items-center gap-1 text-[16px] font-medium text-[#7a2bd6]">Barchasini ko&apos;rish <ChevronRight className="size-[18px]" /></button></div>}
           <div className="flex flex-wrap gap-2.5 max-md:hidden">
             <label className={cn(box, "flex h-[40px] min-w-[150px] flex-1 items-center gap-2.5")}><Search className="size-[18px] shrink-0 text-muted" /><input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Taom nomini qidirish" placeholder="Taom nomini qidirish..." className="w-full min-w-0 flex-1 bg-transparent outline-none" /></label>
             <Choice label="Holat" value={state} set={(value) => setState(value as "all" | "on" | "off")} options={[["all", "Holat: barchasi"], ["on", "Holat: faol"], ["off", "Holat: nofaol"]]} className="h-[40px] w-[164px]" />
@@ -295,22 +295,20 @@ export function FoodMenu() {
               ))}
             </ul>
           ) : (
-            <div className="mt-[18px] grid grid-cols-2 gap-x-[14px] gap-y-[22px] max-md:mt-0 max-md:gap-[14px] md:grid-cols-3 xl:grid-cols-4">
+            <div className="mt-[18px] grid grid-cols-2 gap-x-[14px] gap-y-[22px] max-md:mt-0 max-md:gap-[9px] md:grid-cols-3 xl:grid-cols-4">
               {rows.map((product) => {
-                const rank = ranks.get(product.id) ?? 0;
-                const line = !inside && rank > 1;
+                const line = true;
                 return (
-                <div key={product.id} data-dish={product.name} style={{ ["--rank" as string]: inside ? 0 : rank }} className={cn("relative max-md:[order:var(--rank)]", line && "max-md:col-span-2", "rounded-[14px] border-2 max-md:border-transparent max-md:bg-white shadow-[0_4px_14px_rgba(70,40,90,.08)]", current?.id === product.id ? "border-[#f01c1c] bg-[#fff1f0]" : "border-transparent bg-white")}>
+                <div key={product.id} data-dish={product.name} className={cn("relative", line && "max-md:col-span-2", "rounded-[14px] border-2 max-md:border-transparent max-md:bg-white shadow-[0_4px_14px_rgba(70,40,90,.08)]", current?.id === product.id ? "border-[#f01c1c] bg-[#fff1f0]" : "border-transparent bg-white")}>
                   <button type="button" onClick={() => open(product.id)} className={cn("block w-full text-left", line && "max-md:flex max-md:items-center")}>
-                    <img src={product.image} alt="" className={cn("h-[116px] w-full rounded-t-[12px] bg-[#f6efe9] object-cover", line ? "max-md:h-[96px] max-md:w-[152px] max-md:rounded-[13px]" : "max-md:h-[170px] max-md:rounded-[13px]", !product.active && "opacity-55")} />
-                    <span className={cn("block min-w-0 p-3", line ? "max-md:flex-1 max-md:pl-[18px] max-md:pr-[150px]" : "max-md:px-[14px]")}>
-                      <b className="block truncate text-[16px] font-semibold text-ink max-md:text-[19px]">{product.name}</b>
-                      <span className="mt-[5px] flex flex-wrap items-center gap-x-2"><b className="whitespace-nowrap text-[16px] font-semibold text-[#c70d0d] max-md:text-[19px]">{som(cost(product))}{product.portions?.length ? " dan" : ""}</b>{product.salePrice ? <s className="text-[12.5px] text-muted max-md:hidden">{som(product.price)}</s> : <Endless aria-label="Soni cheklanmagan" className="ml-auto size-[17px] text-ink max-md:hidden" />}</span>
+                    <img src={product.image} alt="" className={cn("h-[116px] w-full rounded-t-[12px] bg-[#f6efe9] object-cover", line ? "max-md:h-[78px] max-md:w-[150px] max-md:shrink-0 max-md:rounded-[12px]" : "max-md:h-[170px] max-md:rounded-[13px]", !product.active && "opacity-55")} />
+                    <span className={cn("block min-w-0 p-3", line ? "max-md:flex-1 max-md:py-0 max-md:pl-[14px] max-md:pr-[52px]" : "max-md:px-[14px]")}>
+                      <b className="block truncate text-[16px] font-semibold text-ink max-md:text-[17px]">{product.name}</b>
+                      <span className="mt-[5px] flex flex-wrap items-center gap-x-2"><b className="whitespace-nowrap text-[16px] font-semibold text-[#c70d0d] max-md:text-[17px]">{som(cost(product))}{product.portions?.length ? " dan" : ""}</b>{product.salePrice ? <s className="text-[12.5px] text-muted max-md:hidden">{som(product.price)}</s> : <Endless aria-label="Soni cheklanmagan" className="ml-auto size-[17px] text-ink max-md:hidden" />}</span>
                     </span>
                   </button>
-                  <span className={cn("pointer-events-none absolute left-2 top-2", line && "max-md:left-auto max-md:right-[62px] max-md:top-[12px]")}><Badge product={product} /></span>
-                  <span className="absolute right-2 top-2">{actions(product)}</span>
-                  <button type="button" aria-label={`${product.name}: tavsiya etilgan`} aria-pressed={Boolean(product.featured)} title="Saytda birinchi turadi" onClick={() => menu.save({ ...product, featured: !product.featured })} className="absolute bottom-[8px] right-[8px] grid size-[38px] place-items-center text-[#c70d0d] md:hidden"><Heart className="size-[24px]" strokeWidth={1.9} fill={product.featured ? "currentColor" : "none"} /></button>
+                  <span className={cn("pointer-events-none absolute left-2 top-2", line && "max-md:left-[104px] max-md:top-[8px] max-md:[zoom:.85]")}><Badge product={product} /></span>
+                  <span className="absolute right-2 top-2 max-md:top-1/2 max-md:-translate-y-1/2">{actions(product)}</span>
                 </div>
                 );
               })}
@@ -330,7 +328,7 @@ export function FoodMenu() {
           </div>
         ) : null}
       </div>
-      <div className="pointer-events-none sticky bottom-[104px] z-20 mt-[12px] flex justify-end md:hidden"><Link href="/kabinet/menyu/taom" aria-label="Yangi taom qo'shish" className={cn(redButton, "pointer-events-auto", inside ? "h-[56px] px-[24px] text-[19px]" : "size-[66px] !rounded-full")}><Plus className={inside ? "size-[24px]" : "size-[32px]"} />{inside ? "Yangi taom qo'shish" : null}</Link></div>
+      <Link href="/kabinet/menyu/taom" className={cn(redButton, "sticky bottom-[96px] z-20 mt-[14px] h-[52px] w-full text-[18px] md:hidden")}><Plus className="size-[22px]" /> Yangi taom qo&apos;shish</Link>
     </Page>
   );
 }
@@ -399,6 +397,14 @@ function DishForm({ existing }: { existing?: Product }) {
   const router = useRouter();
   const dish = useDish(existing, list[0]?.title ?? "");
   const { draft, patch, photos } = dish;
+  // Telefonda shakl uch bosqichga bo'linadi; kompyuterda hammasi bir sahifada.
+  const [step, setStep] = useState(0);
+  const only = (at: number) => step !== at && "max-md:hidden";
+  const next = () => {
+    if (step === 0 && !draft.name.trim()) { toast("error", "Taom nomini yozing"); return; }
+    setStep(step + 1);
+    window.scrollTo({ top: 0 });
+  };
   const save = (active?: boolean) => {
     if (!dish.save(active)) return;
     toast("success", active === false ? "Qoralama saqlandi: saytda ko'rinmaydi" : existing ? "Taom saqlandi" : "Taom menyuga qo'shildi");
@@ -407,18 +413,19 @@ function DishForm({ existing }: { existing?: Product }) {
   return (
     <Page>
       <BackHead href="/kabinet/menyu" title={existing ? "Taomni tahrirlash" : "Yangi taom qo'shish"} sub="Menyuga taom qo'shing va mijozlaringizga taqdim eting." />
+      <Stepper steps={["Asosiy ma'lumotlar", "Narx va qo'shimchalar", "Sotuv sozlamalari"]} at={step} go={setStep} />
       <div className="mt-5 grid items-start gap-4 max-md:mt-[12px] max-md:gap-[10px] lg:grid-cols-2 min-[87.5rem]:grid-cols-[1.4fr_1fr_1fr]">
-        <div className="min-w-0 space-y-4">
+        <div className={cn("min-w-0 space-y-4 max-md:flex max-md:flex-col max-md:gap-[10px] max-md:space-y-0", only(0))}>
           <Card>
-            <Title icon={ShoppingBag} text="Asosiy ma'lumotlar" />
+            <span className="max-md:hidden"><Title icon={ShoppingBag} text="Asosiy ma'lumotlar" /></span>
             <div className="mt-4 grid grid-cols-[1.4fr_1fr] gap-4 md:grid-cols-[1.5fr_1fr]">
               <Field label="Taom nomi" must><input name="taom" maxLength={120} placeholder="Masalan: Klassik burger" value={draft.name} onChange={(event) => patch({ name: event.target.value })} className={cn(box, "h-[46px]")} /></Field>
               <Field label="Kategoriya" must><CategorySelect dish={dish} /></Field>
             </div>
             <Field label="Tavsif" className="mt-4"><span className="relative block"><textarea maxLength={200} placeholder="Tarkibini yozing: go'sht, pishloq, sous..." value={draft.description} onChange={(event) => patch({ description: event.target.value })} className={cn(box, "block h-[140px] resize-none py-3 pb-8")} /><span className="absolute bottom-2.5 right-3.5 text-[13px] text-muted">{draft.description.length} / 200</span></span></Field>
           </Card>
-          <Card>
-            <Title icon={ImageIcon} text="Rasmlar" />
+          <Card className="max-md:order-first">
+            <Title icon={ImageIcon} text={"Rasmlar"} />
             <div className="mt-4 grid grid-cols-3 gap-3 max-md:[&>*]:!h-[130px]">
               {photos.map((image, index) => (
                 <div key={index} className="relative h-[180px] overflow-hidden rounded-[15px] bg-[#f6efe9]">
@@ -431,7 +438,7 @@ function DishForm({ existing }: { existing?: Product }) {
             </div>
           </Card>
         </div>
-        <Card className="min-w-0 space-y-4">
+        <Card className={cn("min-w-0 space-y-4", only(1))}>
           <Title icon={CircleDollarSign} text="Narx va o'lchamlar" />
           <div className="grid grid-cols-2 gap-2">{([[false, "Oddiy narx"], [true, "O'lchamlar"]] as const).map(([value, label]) => <button key={label} type="button" aria-pressed={dish.sized === value} onClick={() => dish.setSized(value)} className={cn("h-[44px] rounded-[12px] border text-[15px] font-semibold", dish.sized === value ? "border-[color:var(--food)] text-[color:var(--food)]" : "border-transparent bg-[#f4f4fa] text-ink")}>{label}</button>)}</div>
           {dish.sized ? <Portions dish={dish} /> : <Field label="Asosiy narx" must><Money label="Asosiy narx" value={draft.price} set={(price) => patch({ price })} /></Field>}
@@ -442,7 +449,7 @@ function DishForm({ existing }: { existing?: Product }) {
           <div className="border-t border-line/60 pt-4"><Title icon={Clock} text="Tayyorlash vaqti" /><div className="mt-3"><Prep dish={dish} /></div></div>
           <div className="border-t border-line/60 pt-4"><Title icon={Plus} text="Qo'shimchalar" sub="Mijoz taomni savatga qo'shishda tanlaydi" /><div className="mt-3"><Extras dish={dish} /></div></div>
         </Card>
-        <div className="min-w-0 space-y-4 lg:max-[87.49rem]:col-span-2 lg:max-[87.49rem]:grid lg:max-[87.49rem]:grid-cols-2 lg:max-[87.49rem]:gap-4 lg:max-[87.49rem]:space-y-0">
+        <div className={cn("min-w-0 space-y-4 lg:max-[87.49rem]:col-span-2 lg:max-[87.49rem]:grid lg:max-[87.49rem]:grid-cols-2 lg:max-[87.49rem]:gap-4 lg:max-[87.49rem]:space-y-0", only(2))}>
           <Card className="max-md:hidden">
             <Title icon={Monitor} text="Saytdagi ko'rinishi" />
             <div className="mt-4">
@@ -460,7 +467,8 @@ function DishForm({ existing }: { existing?: Product }) {
           </Card>
         </div>
       </div>
-      <div className="mt-4 grid gap-3 max-md:[&>button]:h-[52px] md:grid-cols-2">
+      {step < 2 ? <button type="button" onClick={next} className={cn(redButton, "mt-4 h-[54px] w-full text-[18px] md:hidden")}>Keyingi bosqich <ArrowRight className="size-5" /></button> : null}
+      <div className={cn("mt-4 grid gap-3 max-md:[&>button]:h-[52px] md:grid-cols-2", step < 2 && "max-md:hidden")}>
         <button type="button" onClick={() => save(false)} className={cn(plainButton, "!bg-[#f5f4fb] h-[58px] text-[17px]")}><FileText className="size-5" /> Qoralama saqlash</button>
         <button type="button" data-save onClick={() => save()} className={cn(redButton, "h-[58px] text-[17px]")}><Check className="size-5" /> {existing ? "Saqlash" : "Taomni qo'shish"}</button>
       </div>
