@@ -130,7 +130,7 @@ export function FoodDelivery() {
   return (
     <Page red>
       <FoodHead icon={Motorbike} title="Yetkazib berish" sub="Kuryerlar, yetkazib berish buyurtmalari va hududlarni boshqaring." brief="Kuryerlar va yetkazib berishni boshqaring." />
-      <Tiles items={[["Yetkazib berish buyurtmalari", `${ofToday.length} ta`, Package], ["Yo'lda (aktiv)", `${road.length} ta`, Motorbike, undefined, "orange"], ["Yetkazilgan (bugun)", `${done.length} ta`, CircleCheck, undefined, "green"], ["Yetkazish puli (bugun)", som(fee), Coins]]} />
+      <Tiles items={[["Yetkazish buyurtmalari", `${ofToday.length} ta`, Package], ["Yo'lda (aktiv)", `${road.length} ta`, Motorbike, undefined, "orange"], ["Yetkazilgan (bugun)", `${done.length} ta`, CircleCheck, undefined, "green"], ["Yetkazish puli (bugun)", som(fee), Coins]]} />
       <div className="side-scroll mt-[14px] flex items-center gap-2 overflow-x-auto max-md:-mx-[14px] max-md:px-[14px]">
         {RIDE_TABS.map(([key, label]) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => { setTab(key); setPick(""); }} className={cn("flex h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[13px] px-[16px] text-[16px] font-medium max-md:h-[40px] max-md:text-[14.5px]", tab === key ? "bg-[linear-gradient(90deg,#d60b0b,#8d0303)] text-white" : "text-ink hover:bg-white max-md:bg-white")}>{key === "faol" ? <><span className="max-md:hidden">{label}</span><span className="md:hidden">Aktiv</span></> : label}<span className={cn("rounded-full px-2 text-[14px]", tab === key ? "bg-white/20" : "bg-[#f1eff8]")}>{count(key)}</span></button>)}
         <span className="flex-1" />
@@ -365,11 +365,11 @@ export function FoodStaff() {
         {shown.map((one) => (
           <li key={one.id} data-worker={one.name} className={cn("rounded-[12px]", current?.id === one.id ? "bg-[linear-gradient(90deg,#ffe5e3,#ffeeed)]" : "max-md:bg-white max-md:shadow-[0_2px_12px_rgba(70,40,90,.06)]")}>
             <button type="button" onClick={() => open(one.id)} className="grid w-full items-center gap-3 px-2 py-[9px] text-left text-[15px] max-md:grid-cols-[42px_minmax(0,1fr)_auto_14px] max-md:gap-x-[10px] max-md:px-[10px] max-md:py-[10px] md:grid-cols-[minmax(170px,1.5fr)_120px_118px_110px_130px_40px]">
-              <span className="flex min-w-0 items-center gap-3 max-md:contents"><Face name={one.name} size={42} /><span className="min-w-0"><b className="block truncate text-[15.5px] font-semibold text-ink">{one.name}</b><span className="block truncate text-[13.5px] text-body max-md:hidden">{one.phone || "—"}</span><span className="mt-[3px] block md:hidden [&>span]:h-[24px] [&>span]:bg-transparent [&>span]:px-0 [&>span]:text-[13.5px]"><RoleChip role={one.role} /></span></span></span>
+              <span className="flex min-w-0 items-center gap-3 max-md:contents"><Face name={one.name} size={46} /><span className="min-w-0"><b className="block truncate text-[15.5px] font-semibold text-ink max-md:text-[17.5px] max-md:tracking-[-0.02em]">{one.name}</b><span className="block truncate text-[13.5px] text-body max-md:hidden">{one.phone || "—"}</span><span className="mt-[3px] block md:hidden [&>span]:h-[26px] [&>span]:bg-transparent [&>span]:px-0 [&>span]:text-[15px]"><RoleChip role={one.role} /></span></span></span>
               <span className="max-md:hidden"><RoleChip role={one.role} /></span>
               <span className="max-md:hidden"><Shift on={one.on} /></span>
               <span className="whitespace-nowrap text-body max-md:hidden">{one.on ? `${one.from} – ${one.to}` : "—"}</span>
-              <span className="text-right md:contents"><span className="mb-[4px] block md:hidden"><Shift on={one.on} /></span><b className="whitespace-nowrap font-semibold text-ink max-md:text-[14px]">{one.salary ? som(one.salary) : "—"}</b><span className="block whitespace-nowrap text-[13px] text-body md:hidden">{one.from} – {one.to}</span></span>
+              <span className="text-right md:contents"><span className="mb-[4px] block md:hidden"><Shift on={one.on} /></span><b className="whitespace-nowrap font-semibold text-ink max-md:text-[16px]">{one.salary ? som(one.salary) : "—"}</b><span className="block whitespace-nowrap text-[13px] text-body md:hidden max-md:text-[14.5px]">{one.from} – {one.to}</span></span>
               <ChevronRight className="size-[18px] text-ink" />
             </button>
           </li>
@@ -387,25 +387,25 @@ export function FoodStaff() {
       <div className="flex items-start gap-4 rounded-[14px] max-md:bg-white max-md:p-[14px]">
         <span className="relative"><Face name={current.name} size={92} /><span className={cn("absolute bottom-[4px] right-[4px] size-[18px] rounded-full ring-[3px] ring-white", current.on ? "bg-[#16a523]" : "bg-[#f29a13]")} /></span>
         <div className="min-w-0 flex-1 space-y-[5px]">
-          <div className="flex flex-wrap items-center gap-2"><b className="text-[21px] font-bold tracking-[-0.02em] text-ink">{current.name}</b><Shift on={current.on} /></div>
-          <p className="text-[15.5px] font-medium text-[#e0201a]">{current.role}</p>
-          {current.phone ? <a href={`tel:${current.phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-2 text-[14.5px] text-ink"><Phone className="size-[17px]" /> {current.phone}</a> : null}
-          {current.address ? <p className="flex items-center gap-2 text-[14.5px] text-ink"><MapPin className="size-[17px]" /> {current.address}</p> : null}
+          <div className="flex flex-wrap items-center gap-2"><b className="text-[21px] font-bold tracking-[-0.02em] text-ink max-md:text-[23px]">{current.name}</b><Shift on={current.on} /></div>
+          <p className="text-[15.5px] font-medium text-[#e0201a] max-md:text-[17.5px]">{current.role}</p>
+          {current.phone ? <a href={`tel:${current.phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-2 text-[14.5px] text-ink max-md:text-[16.5px]"><Phone className="size-[17px]" /> {current.phone}</a> : null}
+          {current.address ? <p className="flex items-center gap-2 text-[14.5px] text-ink max-md:text-[16.5px]"><MapPin className="size-[17px]" /> {current.address}</p> : null}
         </div>
         <button type="button" aria-label="Tahrirlash" onClick={() => setForm(current)} className={cn(small, "md:hidden")}><Pencil className="size-[18px]" /></button>
       </div>
       <div className="grid grid-cols-4 gap-2 max-md:[&>div]:bg-white">
-        {([[CalendarDays, `${hoursOf(current)} soat`, "Kunlik ish"], [Clock, current.on ? `${current.from}` : "—", "Ish boshlanishi"], [Coins, current.salary ? som(current.salary) : "—", "Oylik maosh"], current.role === "Kuryer" ? [Motorbike, `${delivered(current).length} ta`, "Yetkazgan"] : [CircleCheck, current.on ? "Ishda" : "Dam", "Bugun"]] as [LucideIcon, string, string][]).map(([Icon, value, label]) => <div key={label} className="rounded-[13px] border border-line/70 px-1.5 py-2.5 text-center"><Icon className="mx-auto size-[22px] text-[#f2170b]" /><span className="mt-1 block text-[12.5px] text-body">{label}</span><b className="block truncate text-[15px] text-ink">{value}</b></div>)}
+        {([[CalendarDays, `${hoursOf(current)} soat`, "Kunlik ish"], [Clock, current.on ? `${current.from}` : "—", "Ish boshlanishi"], [Coins, current.salary ? som(current.salary) : "—", "Oylik maosh"], current.role === "Kuryer" ? [Motorbike, `${delivered(current).length} ta`, "Yetkazgan"] : [CircleCheck, current.on ? "Ishda" : "Dam", "Bugun"]] as [LucideIcon, string, string][]).map(([Icon, value, label]) => <div key={label} className="rounded-[13px] border border-line/70 px-1.5 py-2.5 text-center"><Icon className="mx-auto size-[22px] text-[#f2170b]" /><span className="mt-1 block text-[12.5px] text-body max-md:text-[14px]">{label}</span><b className="block text-[15px] leading-[1.2] text-ink max-md:text-[16px]">{value}</b></div>)}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-[14px] border border-line/70 p-3.5 max-md:bg-white">
-          <b className="flex items-center gap-2 text-[16px] text-ink"><CalendarDays className="size-5 text-[#f2170b]" /> Ish grafigi</b>
-          <dl className="mt-2 divide-y divide-line/60 text-[14.5px]"><div className="flex justify-between py-2"><dt className="text-body">Har kuni</dt><dd className="font-medium">{current.from} – {current.to}</dd></div><div className="flex justify-between py-2"><dt className="text-body">Bugun</dt><dd className={cn("font-medium", !current.on && "text-[#e0201a]")}>{current.on ? "Ishda" : "Dam olish"}</dd></div></dl>
+          <b className="flex items-center gap-2 text-[16px] text-ink max-md:text-[19px]"><CalendarDays className="size-5 text-[#f2170b]" /> Ish grafigi</b>
+          <dl className="mt-2 divide-y divide-line/60 text-[14.5px] max-md:text-[16.5px]"><div className="flex justify-between py-2"><dt className="text-body">Har kuni</dt><dd className="font-medium">{current.from} – {current.to}</dd></div><div className="flex justify-between py-2"><dt className="text-body">Bugun</dt><dd className={cn("font-medium", !current.on && "text-[#e0201a]")}>{current.on ? "Ishda" : "Dam olish"}</dd></div></dl>
         </div>
         <div className="rounded-[14px] border border-line/70 p-3.5 max-md:bg-white">
-          <b className="flex items-center gap-2 text-[16px] text-ink"><ShieldCheck className="size-5 text-[#f2170b]" /> Rol va vazifalar</b>
+          <b className="flex items-center gap-2 text-[16px] text-ink max-md:text-[19px]"><ShieldCheck className="size-5 text-[#f2170b]" /> Rol va vazifalar</b>
           <span className="mt-2 inline-block"><RoleChip role={current.role} /></span>
-          <ul className="mt-2 space-y-1.5 text-[14px] text-ink">{DUTIES[current.role].map((duty) => <li key={duty} className="flex items-center gap-2"><Check className="size-4 shrink-0 text-[#16a523]" strokeWidth={3} />{duty}</li>)}</ul>
+          <ul className="mt-2 space-y-1.5 text-[14px] text-ink max-md:text-[16px]">{DUTIES[current.role].map((duty) => <li key={duty} className="flex items-center gap-2"><Check className="size-4 shrink-0 text-[#16a523]" strokeWidth={3} />{duty}</li>)}</ul>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2.5">

@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BarChart3, CalendarDays, Check, ChevronDown, ChevronRight, CircleUser, Coins, Copy, Globe, Info, LayoutGrid, Link2, Megaphone, MessageSquareText, Pencil, Percent, Plus, RotateCcw, Send, Share2, ShoppingCart, Tag, Target, Trash2, Truck, Users, Wallet, X, Zap, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BarChart3, CalendarDays, TrendingUp, Check, ChevronDown, ChevronRight, CircleUser, Coins, Copy, Globe, Info, LayoutGrid, Link2, Megaphone, MessageSquareText, Pencil, Percent, Plus, RotateCcw, Send, Share2, ShoppingCart, Tag, Target, Trash2, Truck, Users, Wallet, X, Zap, type LucideIcon } from "lucide-react";
 import { InstagramIcon } from "./brand-icons";
 import { TelegramIcon } from "./icons";
-import { AreaChart, Donut } from "./charts";
+import { AreaChart, Donut, StackedBars } from "./charts";
 import { Card, Change, FoodHead, Title, paid, useAccent } from "./food-admin";
 import { Field, Page, Tabs, Tiles, Toggle, box, digits, plainButton, redButton, spaced, useTouch } from "./food-kit";
 import { isoDay } from "./food-money";
@@ -105,6 +105,8 @@ export function FoodMarketing() {
   const [text, setText] = useState("");
   const [days, setDays] = useState(30);
   const [onlyNews, setOnlyNews] = useState(true);
+  const [view, setView] = useState("");
+  const [measure, setMeasure] = useState<"count" | "value">("count");
 
   const today = isoDay(new Date());
   const since = new Date();
@@ -160,15 +162,17 @@ export function FoodMarketing() {
     const on = working(one);
     const late = flip(one.to, ".", "-") < today;
     return (
-      <li key={one.id} data-promo-row={one.code} className={cn("flex items-center gap-3", full ? "py-3" : "py-[11px]", full && "max-md:flex-wrap")}>
+      <li key={one.id} data-promo-row={one.code} role={full ? undefined : "button"} tabIndex={full ? undefined : 0} onClick={full ? undefined : () => setView(one.id)} onKeyDown={full ? undefined : (event) => { if (event.key === "Enter") setView(one.id); }} className={cn("flex items-center gap-3", full ? "py-3" : "cursor-pointer py-[11px]", full && "max-md:flex-wrap")}>
         <span className="grid size-[50px] shrink-0 place-items-center rounded-[14px] bg-[#fff0ed] text-[color:var(--food)]">{one.type === "yetkazish" ? <Truck className="size-6" /> : <Percent className="size-6" />}</span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2"><b className="truncate text-[15.5px] text-ink">{one.code}</b><span className={cn("rounded-full px-2 py-0.5 text-[12px] font-semibold", on ? "bg-[#dcf6e5] text-[#0b7431]" : "bg-[#eeeff5] text-[#555a70]")}>{on ? "Faol" : late ? "Tugagan" : one.active ? "Kutilmoqda" : "O'chiq"}</span></div>
           <span className={cn("block text-[13.5px] text-muted", !full && "truncate")}>{gives(one)}{one.minOrder ? `, ${som(one.minOrder)} dan` : ""} · {one.to.slice(0, 5)} gacha{one.newOnly ? " · yangi mijozga" : ""}</span>
           {one.limit ? <span className="mt-1.5 flex items-center gap-2.5 text-[12.5px] text-body"><span className="h-[5px] flex-1 overflow-hidden rounded-full bg-[#ececf4]"><span className="block h-full rounded-full" style={{ width: `${Math.min(100, (used / one.limit) * 100)}%`, background: accent }} /></span>{used} / {one.limit}</span> : <span className="text-[12.5px] text-body">{used} marta ishlatildi</span>}
         </div>
+        {full ? null : <ChevronRight className="size-5 shrink-0 text-ink" />}
         {full ? (
           <div className="flex items-center gap-1.5">
+            <button type="button" aria-label={`${one.code}: batafsil`} onClick={() => setView(one.id)} className="grid size-10 place-items-center rounded-[10px] hover:bg-slate-100"><BarChart3 className="size-[18px]" /></button>
             <button type="button" aria-label={`${one.code}: nusxa olish`} onClick={() => copy(one.code, `${one.code} nusxalandi`)} className="grid size-10 place-items-center rounded-[10px] hover:bg-slate-100"><Copy className="size-[18px]" /></button>
             <button type="button" aria-label={`${one.code}: tahrirlash`} onClick={() => setPromo(one)} className="grid size-10 place-items-center rounded-[10px] hover:bg-slate-100"><Pencil className="size-[18px]" /></button>
             {ask === one.id ? <button type="button" data-promo-remove onClick={() => { removePromo(one.id); touch(); setAsk(""); toast("success", `${one.code} o'chirildi`); }} className="h-10 rounded-[10px] bg-[#d92d20] px-3 text-[13.5px] font-semibold text-white">O&apos;chirilsinmi?</button> : <button type="button" aria-label={`${one.code}: o'chirish`} onClick={() => setAsk(one.id)} className="grid size-10 place-items-center rounded-[10px] text-[#b3261a] hover:bg-[#ffece8]"><Trash2 className="size-[18px]" /></button>}
@@ -207,7 +211,7 @@ export function FoodMarketing() {
 
   return (
     <Page red>
-      <FoodHead icon={Megaphone} title="Marketing" sub="Reklama, aksiyalar, kontent va mijozlar jalb qilishni bir joyda boshqaring." brief="Reklama, aksiyalar, kontent va mijozlar jalb qilishni boshqaring." />
+      <FoodHead icon={Megaphone} title="Marketing" sub="Reklama, aksiyalar, kontent va mijozlar jalb qilishni bir joyda boshqaring." brief="Reklama, aksiyalar va mijozlar jalb qilish." />
       <Tabs items={TABS} brief={["Umumiy", "Aksiyalar", "Kontent", "Tarmoqlar", "Aloqa"]} value={tab} set={setTab} />
       {tab === "Umumiy ko'rinish" ? (
         <>
@@ -288,6 +292,53 @@ export function FoodMarketing() {
           </Card>
         </div>
       ) : null}
+      {(() => {
+        const one = promos.find((item) => item.id === view);
+        if (!one) return null;
+        const mine = real.filter((order) => codeOf(order) === one.code);
+        const gain = mine.reduce((sum, order) => sum + paid(order), 0);
+        const newcomers = new Set(mine.filter((order) => first(order.phone) === dayOf(order)).map((order) => order.phone)).size;
+        const start = flip(one.from, ".", "-");
+        const end = flip(one.to, ".", "-");
+        const span = Math.max(1, Math.min(60, Math.round((new Date(end).getTime() - new Date(start).getTime()) / 86_400_000) + 1));
+        const bars = Array.from({ length: span }, (_, index) => { const date = new Date(start); date.setDate(date.getDate() + index); const key = isoDay(date); const list = mine.filter((order) => dayOf(order) === key); return { label: dayText(key), values: [measure === "count" ? list.length : list.reduce((sum, order) => sum + paid(order), 0)] }; });
+        const peakBar = Math.max(0, ...bars.map((bar) => bar.values[0]));
+        const share = one.limit ? Math.min(100, Math.round((mine.length / one.limit) * 100)) : null;
+        const picture = products.find((product) => product.image && !product.image.endsWith(".svg"))?.image;
+        const on = working(one);
+        const human = (value: string) => { const [y, m, d] = value.split("-").map(Number); return `${d}-${MONTHS[m - 1]}, ${y}`; };
+        return (
+          <div className="fixed inset-0 z-[60] overflow-y-auto bg-black/45 p-3 max-md:bg-[linear-gradient(#2a0b10_0_40px,#f7f6fc_40px)] max-md:p-0 max-md:pt-[10px]" onClick={(event) => { if (event.target === event.currentTarget) setView(""); }}>
+            <section data-campaign={one.code} className="mx-auto max-w-[560px] space-y-[12px] rounded-[20px] bg-[#f7f6fc] p-[16px] max-md:min-h-[calc(100dvh/var(--base-ui)-10px)] max-md:rounded-b-none max-md:rounded-t-[24px]">
+              <header className="flex items-start gap-2"><button type="button" aria-label="Orqaga" onClick={() => setView("")} className="-ml-1 grid size-[40px] shrink-0 place-items-center"><ArrowLeft className="size-[26px] text-ink" /></button><span className="min-w-0"><h2 className="truncate text-[27px] font-bold leading-[1.15] tracking-[-0.03em] text-ink">{one.code} aksiyasi</h2><p className="text-[15.5px] text-body">Kampaniya tafsilotlari va natijalari.</p></span></header>
+              <div className="flex items-center gap-[14px] rounded-[16px] bg-white p-[12px] shadow-[0_2px_12px_rgba(70,40,90,.06)]">
+                {picture ? <img src={picture} alt="" className="size-[92px] shrink-0 rounded-[14px] object-cover" /> : <span className="grid size-[92px] shrink-0 place-items-center rounded-[14px] bg-[#fff0ed] text-[#f2170b]"><Percent className="size-10" /></span>}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start gap-2"><b className="min-w-0 flex-1 text-[19px] font-bold leading-[1.2] text-ink">{one.code} aksiyasi</b><span className={cn("rounded-full px-3 py-1 text-[14px] font-semibold", on ? "bg-[#dcf6e5] text-[#0b7431]" : "bg-[#eeeff5] text-[#555a70]")}>{on ? "Faol" : "Faol emas"}</span></div>
+                  <p className="mt-[3px] text-[15px] text-body">{gives(one)}{one.minOrder ? `, ${som(one.minOrder)} dan` : ""}{one.newOnly ? " · yangi mijozga" : ""}</p>
+                  {share === null ? <p className="mt-2 text-[14px] text-body">{mine.length} marta ishlatildi</p> : <div className="mt-2 flex items-center gap-3"><span className="h-[8px] flex-1 overflow-hidden rounded-full bg-[#ececf4]"><span className="block h-full rounded-full bg-[#f2170b]" style={{ width: `${share}%` }} /></span><b className="text-[16px] text-ink">{share}%</b></div>}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-[10px]">
+                <div className="flex items-center gap-3 rounded-[16px] bg-white p-[12px] shadow-[0_2px_12px_rgba(70,40,90,.06)]"><CalendarDays className="size-[28px] shrink-0 text-[#f2170b]" /><span className="min-w-0"><b className="block text-[16px] text-ink">Davr</b><span className="text-[14.5px] text-body">{human(start).replace(/, \d+$/, "")} – {human(end)}</span></span></div>
+                <div className="flex items-center gap-3 rounded-[16px] bg-white p-[12px] shadow-[0_2px_12px_rgba(70,40,90,.06)]"><Target className="size-[28px] shrink-0 text-[#f2170b]" /><span className="min-w-0"><b className="block text-[16px] text-ink">Maqsad</b><span className="text-[14.5px] text-body">{one.limit ? `${one.limit.toLocaleString("ru-RU").replace(/\s/g, " ")} buyurtma` : "Cheklanmagan"}</span></span></div>
+              </div>
+              <div className="rounded-[16px] bg-white p-[14px] shadow-[0_2px_12px_rgba(70,40,90,.06)]">
+                <Title icon={BarChart3} text="Kampaniya natijalari" />
+                <ul className="mt-2 divide-y divide-line/60 text-[16px]">
+                  {([[ShoppingCart, "Jami buyurtma", `${mine.length} ta`], [Coins, "Jami tushum", som(gain)], [Users, "Yangi mijozlar", `${newcomers} ta`], [Wallet, "O'rtacha chek", mine.length ? som(Math.round(gain / mine.length / 100) * 100) : "—"]] as [LucideIcon, string, string][]).map(([Icon, label, value]) => <li key={label} className="flex items-center gap-3 py-[9px]"><Icon className="size-[22px] text-[#f2170b]" /><span className="flex-1 text-ink">{label}</span><b className="text-ink">{value}</b></li>)}
+                </ul>
+              </div>
+              <div className="rounded-[16px] bg-white p-[14px] shadow-[0_2px_12px_rgba(70,40,90,.06)]">
+                <Title icon={TrendingUp} text="Samaradorlik dinamikasi" />
+                <div className="mt-3 grid grid-cols-2 rounded-[12px] bg-[#f4f3f9] p-1">{([["count", "Buyurtmalar"], ["value", "Tushum"]] as const).map(([key, label]) => <button key={key} type="button" aria-pressed={measure === key} onClick={() => setMeasure(key)} className={cn("h-[38px] rounded-[10px] text-[15.5px] font-medium", measure === key ? "bg-[linear-gradient(90deg,#e31a12,#b10808)] text-white" : "text-ink")}>{label}</button>)}</div>
+                <div className="mt-3">{peakBar ? <StackedBars data={bars} ticks={measure === "count" ? Array.from({ length: 6 }, (_, index) => index * Math.max(1, Math.ceil(peakBar / 5))) : ticksOf(peakBar)} colors={["#ff5a52"]} format={measure === "count" ? (value) => String(value) : short} width={430} height={220} labelEvery={Math.max(1, Math.ceil(span / 5))} gap={0.3} /> : <p className="grid h-[160px] place-items-center text-center text-[15px] text-muted">Bu kod bilan hali buyurtma yo&apos;q.</p>}</div>
+              </div>
+              <button type="button" onClick={() => { setView(""); setPromo(one); }} className={cn(redButton, "h-[54px] w-full text-[19px]")}><Pencil className="size-5" /> Kampaniyani tahrirlash</button>
+            </section>
+          </div>
+        );
+      })()}
       {promo ? <PromoForm start={promo} taken={(code, id) => promos.some((one) => one.code === code && one.id !== id)} onClose={() => setPromo(null)} onSave={(next) => { keep(next); setPromo(null); toast("success", `${next.code} saqlandi`); }} /> : null}
       {post ? <PostForm onClose={() => setPost(false)} onSave={(next) => { writePosts([...posts, { ...next, id: newId("k"), done: false }]); setPost(false); toast("success", "Rejaga qo'shildi"); }} /> : null}
     </Page>

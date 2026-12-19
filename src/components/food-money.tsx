@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowLeftRight, ArrowUp, BarChart3, CalendarDays, ChevronDown, ChevronRight, Coins, CreditCard, House, Megaphone, Package, Sigma, Truck, Users, Download, FileText, Percent, Plus, ReceiptText, ShoppingBasket, Target, Trash2, TrendingUp, Wallet, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowDown, ArrowLeftRight, ArrowUp, BarChart3, CalendarDays, ChevronDown, ChevronRight, Coins, CreditCard, House, Megaphone, Package, Sigma, Truck, Users, Download, FileText, Percent, Plus, ReceiptText, ShoppingBasket, Target, Trash2, TrendingUp, Wallet, X, type LucideIcon } from "lucide-react";
 import { AreaChart, Donut } from "./charts";
 import { Change, Card, FoodHead, Title, ToneIcon, foodStatus, paid, useAccent } from "./food-admin";
 import { Field, Page, Tabs, Tiles, box, digits, plainButton, redButton, spaced } from "./food-kit";
@@ -75,6 +75,7 @@ export function FoodMoney() {
   const money = { ...none, ...all[activeSiteId] };
   const [tab, setTab] = useState<Tab>("Umumiy ko'rinish");
   const [days, setDays] = useState(30);
+  const [parts, setParts] = useState(false);
   const [form, setForm] = useState(false);
   const [ask, setAsk] = useState("");
   const write = (next: Partial<Money>) => { if (!moneyStore.write({ ...moneyStore.read(), [activeSiteId]: { ...money, ...next } })) toast("error", "Brauzerda joy qolmadi, saqlanmadi"); };
@@ -128,7 +129,7 @@ export function FoodMoney() {
 
   return (
     <Page red>
-      <FoodHead icon={Wallet} title="Moliya" sub="Daromad, xarajat, foyda va pullar harakatini to'liq nazorat qiling." />
+      <FoodHead icon={Wallet} title="Moliya" sub="Daromad, xarajat, foyda va pullar harakatini to'liq nazorat qiling." brief="Daromad, xarajat va foydani nazorat qiling." />
       <Tabs items={TABS} value={tab} set={setTab}>
         <label className="relative flex h-[50px] items-center gap-3 rounded-[12px] border border-line bg-white pl-[14px] pr-9 text-ink"><CalendarDays className="size-[22px]" /><span className="leading-[1.25]"><select aria-label="Davr" value={days} onChange={(event) => setDays(Number(event.target.value))} className="-ml-0.5 appearance-none bg-transparent text-[15px] font-medium outline-none"><option value={7}>So&apos;nggi 7 kun</option><option value={30}>So&apos;nggi 30 kun</option><option value={90}>So&apos;nggi 90 kun</option></select><span className="block text-[13.5px] text-body">{human(dates[0])} – {human(dates[days - 1])}, {dates[days - 1].slice(0, 4)}</span></span><ChevronDown className="pointer-events-none absolute right-3 size-4" /></label>
         {addButton}
@@ -150,7 +151,7 @@ export function FoodMoney() {
               {!income && !spent ? <p className="text-center text-[13.5px] text-muted">Bu davrda hali kirim ham, chiqim ham yo&apos;q.</p> : null}
             </Card>
             <Card className="min-w-0 xl:col-span-8">
-              <Title icon={ArrowLeftRight} text="Xarajatlar tarkibi" />
+              <Title icon={ArrowLeftRight} text="Xarajatlar tarkibi" right={kinds.length ? <button type="button" data-parts onClick={() => setParts(true)} className="flex items-center gap-1 pt-1 text-[14.5px] font-medium text-ink">Batafsil <ChevronRight className="size-4" /></button> : undefined} />
               {kinds.length ? (
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-4 min-[93.75rem]:flex-nowrap">
                   <Donut size={166} thickness={28} slices={kinds}><span><b className="block text-[17px] leading-tight text-ink">{som(spent, false)}</b><span className="text-[15px] text-ink">so&apos;m</span></span></Donut>
@@ -196,6 +197,28 @@ export function FoodMoney() {
         {tab === "Kassa" ? tillCard(true) : null}
       </div>
       <p className="mt-2 text-[13px] text-muted">Tushum saytdan kelgan buyurtmalardan olinadi. Xarajat va qoldiqlar shu brauzerda saqlanadi.</p>
+      {parts ? (
+        <div className="fixed inset-0 z-[60] overflow-y-auto bg-black/45 p-3 max-md:bg-[linear-gradient(#2a0b10_0_40px,#f7f6fc_40px)] max-md:p-0 max-md:pt-[10px]" onClick={(event) => { if (event.target === event.currentTarget) setParts(false); }}>
+          <section data-cost-parts className="mx-auto max-w-[560px] space-y-[12px] rounded-[20px] bg-[#f7f6fc] p-[16px] max-md:min-h-[calc(100dvh/var(--base-ui)-10px)] max-md:rounded-b-none max-md:rounded-t-[24px]">
+            <header className="flex items-start gap-2"><button type="button" aria-label="Orqaga" onClick={() => setParts(false)} className="-ml-1 grid size-[40px] shrink-0 place-items-center"><ArrowLeft className="size-[26px] text-ink" /></button><span><h2 className="text-[27px] font-bold leading-[1.15] tracking-[-0.03em] text-ink">Xarajatlar tarkibi</h2><p className="text-[15.5px] text-body">Jami xarajatlar bo&apos;yicha batafsil tahlil.</p></span></header>
+            <label className="relative flex h-[62px] items-center gap-3 rounded-[16px] bg-white pl-[16px] pr-10 text-ink shadow-[0_2px_12px_rgba(70,40,90,.06)]"><CalendarDays className="size-[26px]" /><span className="leading-[1.25]"><select aria-label="Davr" value={days} onChange={(event) => setDays(Number(event.target.value))} className="-ml-0.5 appearance-none bg-transparent text-[18px] font-semibold outline-none"><option value={7}>So&apos;nggi 7 kun</option><option value={30}>So&apos;nggi 30 kun</option><option value={90}>So&apos;nggi 90 kun</option></select><span className="block text-[15px] text-body">{human(dates[0])} – {human(dates[dates.length - 1])}, {dates[0].slice(0, 4)}</span></span><ChevronDown className="pointer-events-none absolute right-4 size-5" /></label>
+            <div className="rounded-[16px] bg-white p-[14px] shadow-[0_2px_12px_rgba(70,40,90,.06)]">
+              {kinds.length ? (
+                <div className="flex items-center gap-3">
+                  <Donut size={170} thickness={26} slices={kinds}><span><b className="block text-[18px] leading-tight text-ink">{som(spent, false)}</b><span className="text-[14px] text-ink">so&apos;m<span className="block">Jami xarajat</span></span></span></Donut>
+                  <ul className="min-w-0 flex-1 space-y-[9px] text-[14.5px]">{kinds.map((kind) => <li key={kind.id} className="flex items-center gap-2"><span className="size-[13px] shrink-0 rounded-full" style={{ background: kind.color }} /><span className="min-w-0 flex-1 leading-[1.2] tracking-[-0.02em] text-ink">{kind.label}</span><b className="font-semibold">{share(kind.value, spent)}%</b></li>)}</ul>
+                </div>
+              ) : <p className="py-10 text-center text-[15px] text-muted">Bu davrda xarajat yozilmagan.</p>}
+            </div>
+            <div className="rounded-[16px] bg-white p-[14px] shadow-[0_2px_12px_rgba(70,40,90,.06)]">
+              <Title icon={ShoppingBasket} text={`Asosiy xarajatlar (oxirgi ${days} kun)`} />
+              <ul className="mt-2 divide-y divide-line/60">{main.map((item) => { const Icon = MARKS[item.kind]; return <li key={item.name}><button type="button" onClick={() => { setParts(false); setTab("Xarajatlar"); }} className="flex w-full items-center gap-3 py-[11px] text-left text-[16px]"><Icon className="size-[24px] shrink-0 text-[#f2170b]" /><span className="min-w-0 flex-1 truncate text-ink">{item.name}</span><b className="whitespace-nowrap font-semibold text-ink">{som(item.sum)}</b><ChevronRight className="size-5 shrink-0" /></button></li>; })}</ul>
+              {!main.length ? <p className="py-6 text-center text-[15px] text-muted">Hali xarajat yo&apos;q.</p> : null}
+            </div>
+            <button type="button" onClick={report} className="flex h-[56px] w-full items-center justify-center gap-2.5 rounded-[15px] border-2 border-[#f2170b] bg-white text-[19px] font-semibold text-[#e0140c]"><Download className="size-[22px]" /> Hisobot yaratish</button>
+          </section>
+        </div>
+      ) : null}
       {form ? <CostForm onClose={() => setForm(false)} onSave={(cost) => { write({ costs: [{ ...cost, id: newId("x") }, ...money.costs] }); setForm(false); toast("success", "Xarajat qo'shildi"); }} /> : null}
     </Page>
   );

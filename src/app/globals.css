@@ -336,10 +336,10 @@ select {
 @media (min-width: 1880px) { .food-ui { --base-ui: 1.13; } }
 @media (min-width: 2400px) { .food-ui { --base-ui: 1.45; } }
 /* Telefon dizaynlari ham shu o'lchamlarda chizilgan, ekranga sig'adigan qilib kichraytiriladi. */
-@media (max-width: 767px) { .food-ui { --base-ui: 0.72; } }
-@media (max-width: 374px) { .food-ui { --base-ui: 0.65; } }
-@media (min-width: 408px) and (max-width: 767px) { .food-ui { --base-ui: 0.76; } }
-@media (min-width: 480px) and (max-width: 767px) { .food-ui { --base-ui: 0.9; } }
+@media (max-width: 767px) { .food-ui { --base-ui: 0.84; } }
+@media (max-width: 374px) { .food-ui { --base-ui: 0.78; } }
+@media (min-width: 408px) and (max-width: 767px) { .food-ui { --base-ui: 0.92; } }
+@media (min-width: 480px) and (max-width: 767px) { .food-ui { --base-ui: 0.96; } }
 @media (max-width: 767px) { :root:has(.food-nav) .ss-toasts { bottom: 78px; } }
 .side-scroll { scrollbar-width: none; }
 .side-scroll::-webkit-scrollbar { display: none; }

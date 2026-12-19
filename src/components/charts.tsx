@@ -1,6 +1,12 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useSyncExternalStore } from "react";
+
+const PHONE = "(max-width: 767px)";
+/** True on a phone: charts then draw at the phone's own width, so their letters stay readable. */
+function usePhone() {
+  return useSyncExternalStore((change) => { const list = window.matchMedia(PHONE); list.addEventListener("change", change); return () => list.removeEventListener("change", change); }, () => window.matchMedia(PHONE).matches, () => false);
+}
 
 type Point = { label: string; value: number };
 
@@ -43,8 +49,8 @@ export function AreaChart({
   ticks,
   format = (value) => String(value),
   color = "#0060FF",
-  width = 640,
-  height = 200,
+  width: wide = 640,
+  height: tall = 200,
   active,
   tip,
   labelEvery = 1,
@@ -52,7 +58,7 @@ export function AreaChart({
   more = [],
   dots,
   pill,
-  font = 11,
+  font: letters = 11,
   bars,
 }: {
   data: Point[];
@@ -75,6 +81,10 @@ export function AreaChart({
   bars?: number[];
 }) {
   const id = useId();
+  const phone = usePhone();
+  const width = phone ? Math.min(wide, 430) : wide;
+  const height = phone ? Math.max(tall, 220) : tall;
+  const font = phone ? Math.max(letters, 13) : letters;
   const left = Math.max(...ticks.map((tick) => format(tick).length)) * 6.2 * (font / 11) + 12;
   const top = 10;
   const bottom = height - 13 - font;

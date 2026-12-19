@@ -112,7 +112,7 @@ export function FoodCategories() {
                     <img src={item.image} alt="" className={cn("size-full object-cover", item.hidden && "opacity-55")} />
                     {table ? null : <><span className="absolute left-3 top-[10px] grid size-[34px] max-md:left-2 max-md:top-2 max-md:size-[28px] max-md:rounded-full place-items-center rounded-[10px] bg-white text-[16px] font-semibold">{item.at}</span><span className="absolute right-[11px] top-[12px]"><Badge item={item} /></span></>}
                   </span>
-                  <span className="flex min-w-0 flex-1 items-start gap-[9px] px-[13px] pb-[18px] pt-[14px] max-md:items-center max-md:gap-[12px] max-md:pb-[11px] max-md:pt-[9px]"><span aria-hidden className="text-[26px] leading-[1.05]">{iconOf(item)}</span><span className="min-w-0"><b className="block truncate text-[17.5px] font-semibold text-ink max-md:text-[15.5px]">{item.title}</b><span className="mt-[5px] block text-[15.5px] text-body max-md:mt-[1px] max-md:text-[13.5px]">{item.count} ta taom{item.sale ? " • Aksiya" : ""}</span></span></span>
+                  <span className="flex min-w-0 flex-1 items-start gap-[9px] px-[13px] pb-[18px] pt-[14px] max-md:items-center max-md:gap-[12px] max-md:pb-[11px] max-md:pt-[9px]"><span aria-hidden className="text-[26px] leading-[1.05]">{iconOf(item)}</span><span className="min-w-0"><b className="block truncate text-[17.5px] font-semibold text-ink max-md:text-[17px] max-md:font-bold max-md:tracking-[-0.02em]">{item.title}</b><span className="mt-[5px] block text-[15.5px] text-body max-md:mt-[1px] max-md:text-[14.5px]">{item.count} ta taom{item.sale ? " • Aksiya" : ""}</span></span></span>
                   {table ? <Badge item={item} /> : null}
                 </button>
                 <span className="absolute bottom-[14px] right-[10px]">
@@ -122,7 +122,7 @@ export function FoodCategories() {
               </div>
             ))}
           </div>
-          <Link href="/kabinet/kategoriyalar/yangi" className={cn(redButton, "mt-[18px] h-[52px] text-[18px] font-medium md:hidden")}><Plus className="size-[24px]" /> Yangi kategoriya qo&apos;shish</Link>
+          <Link href="/kabinet/kategoriyalar/yangi" className={cn(redButton, "sticky bottom-[100px] z-20 mx-auto mt-[18px] h-[52px] w-[88%] !rounded-[16px] text-[19px] font-medium md:hidden")}><Plus className="size-[24px]" /> Yangi kategoriya qo&apos;shish</Link>
           {!rows.length ? <p className="py-14 text-center text-[15.5px] text-muted">{query ? "Bunday kategoriya topilmadi." : "Hali kategoriya yo'q. Birinchisini qo'shing."}</p> : null}
         </div>
         {current ? (

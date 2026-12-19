@@ -69,7 +69,7 @@ function SampleStrip() {
   const { activeSiteId, products } = useApp();
   if (!useSample()) return null;
   return (
-    <div role="status" data-sample className="relative z-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-[#4b1fb8] px-4 py-1 text-[13.5px] text-white">
+    <div role="status" data-sample className="relative z-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-[#4b1fb8] px-4 py-1 text-[13.5px] text-white max-md:mx-[12px] max-md:mt-[10px] max-md:rounded-full max-md:py-[3px] max-md:text-[12.5px]">
       <span><b>Namuna ma&apos;lumot, haqiqiy emas.</b> <span className="max-md:hidden">Buyurtma, mijoz va pullar o&apos;ylab topilgan, saytga ta&apos;sir qilmaydi.</span></span>
       <button type="button" onClick={() => setSample(activeSiteId, false, products)} className="rounded-full bg-white px-3 py-0.5 font-semibold text-[#4b1fb8]">Namunani o&apos;chirish</button>
     </div>
@@ -148,7 +148,7 @@ function PhoneBar() {
   if (/^\/kabinet\/[^/]+\/[^/]+$/.test(pathname)) return <div aria-hidden className="h-[10px] shrink-0 md:hidden" />;
   return (
     <div className="relative z-10 flex shrink-0 items-center gap-[10px] px-[16px] pb-[12px] pt-[12px] text-white md:hidden">
-      <Link href="/" className="mr-auto flex min-w-0 items-center gap-[9px]"><span className="[zoom:.88]"><Hexagon /></span><b className="truncate text-[22px] font-semibold tracking-[-0.03em]">Sayt Studio</b></Link>
+      <Link href="/" className="mr-auto flex min-w-0 items-center gap-[9px]"><span className="[zoom:.88]"><Hexagon /></span><b className="truncate text-[24px] font-semibold tracking-[-0.03em]">Sayt Studio</b></Link>
       <Link href="/kabinet/buyurtmalar" aria-label="Buyurtmalar" className="relative grid size-[40px] shrink-0 place-items-center"><Bell className="size-[25px]" strokeWidth={1.8} />{orders.some((order) => order.status === "yangi") ? <span className="absolute right-[7px] top-[5px] size-[9px] rounded-full bg-[#fb1f1f] ring-2 ring-[#2a0b10]" /> : null}</Link>
       <Link href="/kabinet/saytlar" className="flex h-[40px] min-w-0 max-w-[176px] items-center gap-[7px] rounded-full bg-white/12 py-1 pl-[4px] pr-[10px]">
         <span className="grid size-[32px] shrink-0 place-items-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#ff9a12,#ff6a06)] text-[17px] font-bold">{logo && !logo.endsWith(".svg") ? <img src={logo} alt="" className="size-full bg-white object-contain p-0.5" /> : site.name.slice(0, 1).toUpperCase()}</span>
@@ -166,14 +166,14 @@ function PhoneNav({ pathname, fresh, more }: { pathname: string; fresh: number; 
   const fixed = ["/kabinet", "/kabinet/buyurtmalar", "/kabinet/menyu", "/kabinet/kategoriyalar", "/kabinet/analitika"].includes(now.href);
   const fourth = fixed ? stats : { ...now, label: now.label.replace(" (KDS)", "").replace("Yetkazib berish", "Yetkazish").replace("Stol band qilish", "Stollar") };
   const items = [menu[0], menu[1], { href: "/kabinet/menyu", label: "Menyu", icon: Hamburger }, fourth];
-  const look = "flex min-w-0 flex-1 flex-col items-center gap-[4px] text-[13.5px] font-medium tracking-[-0.02em]";
+  const look = "flex min-w-0 flex-1 flex-col items-center gap-[5px] text-[14.5px] font-medium tracking-[-0.02em]";
   return (
-    <nav aria-label="Asosiy bo'limlar" className="food-nav sticky bottom-0 z-30 flex shrink-0 rounded-t-[22px] bg-[#2b0b10] px-[4px] pb-[calc(10px+env(safe-area-inset-bottom))] pt-[11px] text-white shadow-[0_-4px_22px_rgba(40,0,10,.25)] md:hidden">
+    <nav aria-label="Asosiy bo'limlar" className="food-nav sticky bottom-0 z-30 flex shrink-0 rounded-t-[22px] bg-[#2b0b10] px-[4px] pb-[calc(12px+env(safe-area-inset-bottom))] pt-[13px] text-white shadow-[0_-4px_22px_rgba(40,0,10,.25)] md:hidden">
       {items.map(({ href, label, icon: Icon }) => {
         const on = href === "/kabinet/menyu" ? at(href) || at("/kabinet/kategoriyalar") : at(href);
-        return <Link key={href} href={href} aria-current={on ? "page" : undefined} className={cn(look, on ? "text-[#ffb21f]" : "text-white/92")}><span className="relative"><Icon className="size-[26px]" strokeWidth={1.7} fill={on ? "currentColor" : "none"} fillOpacity={on ? 0.25 : 0} />{href === "/kabinet/buyurtmalar" && fresh ? <span className="absolute -right-[15px] -top-[8px] grid h-[21px] min-w-[23px] place-items-center rounded-full bg-[#fb1f1f] px-1.5 text-[12.5px] font-semibold text-white">{fresh}</span> : null}</span><span className="max-w-full truncate">{label}</span></Link>;
+        return <Link key={href} href={href} aria-current={on ? "page" : undefined} className={cn(look, on ? "text-[#ffb21f]" : "text-white/92")}><span className="relative"><Icon className="size-[29px]" strokeWidth={1.7} fill={on ? "currentColor" : "none"} fillOpacity={on ? 0.25 : 0} />{href === "/kabinet/buyurtmalar" && fresh ? <span className="absolute -right-[15px] -top-[8px] grid h-[21px] min-w-[23px] place-items-center rounded-full bg-[#fb1f1f] px-1.5 text-[12.5px] font-semibold text-white">{fresh}</span> : null}</span><span className="max-w-full truncate">{label}</span></Link>;
       })}
-      <button type="button" data-drawer aria-controls="food-menu" onClick={more} className={cn(look, "text-white/92")}><MoreHorizontal className="size-[26px]" strokeWidth={1.9} />Yana</button>
+      <button type="button" data-drawer aria-controls="food-menu" onClick={more} className={cn(look, "text-white/92")}><MoreHorizontal className="size-[29px]" strokeWidth={1.9} />Yana</button>
     </nav>
   );
 }
@@ -257,8 +257,8 @@ export function Tile({ icon, tone, label, value, more, className, phone = "row",
     <Card className={cn("flex min-h-[82px] items-center gap-[14px] p-[14px]", { row: "max-md:min-h-[74px] max-md:gap-[9px] max-md:p-[10px] max-md:[&_[title]]:h-[23px] max-md:[&_[title]]:px-[6px] max-md:[&_[title]]:text-[12.5px]", stack: "max-md:min-h-[158px] max-md:flex-col max-md:items-start max-md:gap-[7px] max-md:p-[12px]", under: "max-md:items-start max-md:gap-[14px] max-md:p-[13px]", mini: "max-md:min-h-[64px] max-md:gap-[8px] max-md:p-[8px]" }[phone], className)}>
       <span className={cn("shrink-0", { row: "max-md:[zoom:.86]", stack: "max-md:[zoom:.74]", under: "", mini: "max-md:[zoom:.76]" }[phone])}><ToneIcon icon={icon} tone={tone} /></span>
       <div className={cn("min-w-0 flex-1", phone === "stack" && "max-md:flex max-md:w-full max-md:flex-col", phone === "mini" && "max-md:flex max-md:flex-col-reverse")}>
-        <div className={cn("whitespace-nowrap text-[15.5px] font-medium text-ink", { row: "max-md:text-[14.5px] max-md:tracking-[-0.02em]", stack: "max-md:min-h-[39px] max-md:whitespace-normal max-md:leading-[1.25] max-md:tracking-[-0.02em]", under: "", mini: "max-md:text-[13px] max-md:font-normal max-md:tracking-[-0.02em] max-md:text-body" }[phone])}>{brief ? <><span className="max-md:hidden">{label}</span><span className="md:hidden">{brief}</span></> : label}</div>
-        <div className={cn("flex flex-wrap items-center justify-between gap-x-1 min-[93.75rem]:flex-nowrap", { row: "", stack: "max-md:mt-[5px] max-md:flex-1 max-md:flex-col max-md:items-start max-md:gap-[5px]", under: "max-md:flex-col max-md:items-start max-md:gap-[3px]", mini: "" }[phone])}><b className={cn("whitespace-nowrap text-[24px] font-bold leading-[1.3] tracking-[-0.035em] text-ink", { row: "max-md:text-[18.5px]", stack: "max-md:whitespace-normal max-md:text-[21px] max-md:leading-[1.1]", under: "max-md:text-[22px]", mini: "max-md:text-[19px] max-md:leading-[1.15]" }[phone])}>{value}</b>{more}</div>
+        <div className={cn("whitespace-nowrap text-[15.5px] font-medium text-ink", { row: "max-md:text-[15px] max-md:font-semibold max-md:tracking-[-0.02em]", stack: "max-md:min-h-[39px] max-md:whitespace-normal max-md:leading-[1.25] max-md:tracking-[-0.02em]", under: "", mini: "max-md:text-[13px] max-md:font-normal max-md:tracking-[-0.02em] max-md:text-body" }[phone])}>{brief ? <><span className="max-md:hidden">{label}</span><span className="md:hidden">{brief}</span></> : label}</div>
+        <div className={cn("flex flex-wrap items-center justify-between gap-x-1 min-[93.75rem]:flex-nowrap", { row: "", stack: "max-md:mt-[5px] max-md:flex-1 max-md:flex-col max-md:items-start max-md:gap-[5px]", under: "max-md:flex-col max-md:items-start max-md:gap-[3px]", mini: "" }[phone])}><b className={cn("whitespace-nowrap text-[24px] font-bold leading-[1.3] tracking-[-0.035em] text-ink", { row: "max-md:text-[21px]", stack: "max-md:whitespace-normal max-md:text-[21px] max-md:leading-[1.1]", under: "max-md:text-[22px]", mini: "max-md:text-[19px] max-md:leading-[1.15]" }[phone])}>{value}</b>{more}</div>
       </div>
     </Card>
   );
@@ -373,7 +373,7 @@ export function FoodHome() {
       ) : null}
 
       <div className="mt-[14px] grid grid-cols-[minmax(0,1fr)] gap-4 max-md:contents xl:grid-cols-[minmax(0,936fr)_minmax(0,419fr)]">
-        <section className="relative h-[174px] overflow-hidden rounded-[18px] text-white max-md:order-1 max-md:h-[156px]" style={{ background: "radial-gradient(60% 120% at 62% 60%, #a3100b, transparent 75%), linear-gradient(100deg, #4a0504, #6d0806 45%, #a80f0a)" }}>
+        <section className="relative h-[174px] overflow-hidden rounded-[18px] text-white max-md:order-1 max-md:h-[180px]" style={{ background: "radial-gradient(60% 120% at 62% 60%, #a3100b, transparent 75%), linear-gradient(100deg, #4a0504, #6d0806 45%, #a80f0a)" }}>
           <img src={picture} alt="" className="absolute inset-y-0 right-0 h-full w-[56%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_22%)] max-md:bottom-0 max-md:top-auto max-md:h-[84%] max-md:w-[66%] max-md:[mask-composite:intersect] max-md:[mask-image:linear-gradient(to_right,transparent,#000_22%),linear-gradient(to_bottom,transparent,#000_30%)]" />
           <div className="relative max-w-[60%] px-[38px] py-[25px] max-md:max-w-[50%] max-md:pl-[22px] max-md:pr-0 max-md:py-[18px]">
             <h2 className="text-[34px] font-bold leading-[1.2] tracking-[-0.035em] max-md:text-[26px] max-md:leading-[1.15]">{published ? "Saytingiz tayyor! 🚀" : "Saytingiz deyarli tayyor 🚀"}</h2>
