@@ -12,7 +12,7 @@ import { shrinkImage } from "@/lib/image";
 import { cn } from "@/lib/cn";
 
 const BLANK = "/design/st/blank.svg";
-const SAMPLES = [["burger", "Burger"], ["pitsa", "Pitsa"], ["lavash", "Lavash"], ["hotdog", "Hot-dog"], ["fri", "Fri"], ["kola", "Ichimlik"], ["desert", "Desert"], ["aksiya", "Aksiya"]].map(([file, label]) => ({ label, image: file === "kola" ? "/design/art/kafe-kola.svg" : `/design/food/${file}.webp` }));
+const SAMPLES = [["burger", "Burger"], ["pizza", "Pitsa"], ["lavash", "Lavash"], ["hotdog", "Hot-dog"], ["fri", "Fri"], ["cola", "Ichimlik"], ["desert", "Desert"], ["aksiya", "Aksiya"]].map(([file, label]) => ({ label, image: `/design/food/c-${file}.jpg` }));
 
 /** A category while it is being written; `old` is the saved one, if any. */
 function useCategory(old?: Category) {

@@ -78,7 +78,7 @@ export const sampleCosts = (now: number): Cost[] => {
   return Array.from({ length: 60 }, (_, day) => list.map(([kind, sum, note], index) => ({ id: `${SAMPLE}-x${day}-${index}`, date: iso(back(now, day)), kind, sum: Math.round((sum * (36 - day * 0.42) * (0.94 + ((day * 7 + index * 3) % 11) / 90)) / 1000) * 1000, note, from: from[(day + index) % from.length] }))).flat();
 };
 
-export const samplePosts = (now: number): Post[] => ([[0, "Chizburger haqida Reels", "Reels", "Instagram"], [-1, "Kola bilan kombo aksiyasi", "Post", "Telegram"], [-3, "Oshxona ortidagi jarayon", "Reels", "Instagram"]] as const).map(([day, title, kind, place], index) => ({ id: `${SAMPLE}-k${index}`, date: iso(back(now, day)), title, kind, place, done: false }));
+export const samplePosts = (now: number): Post[] => ([[0, "Yangi Cheese Burger haqida Reels", "Reels", "Instagram"], [-1, "Kombo aksiyasi (10% chegirma)", "Post", "Telegram"], [-3, "Oshxona ortidagi jarayon", "Reels", "Instagram"]] as const).map(([day, title, kind, place], index) => ({ id: `${SAMPLE}-k${index}`, date: iso(back(now, day)), title, kind, place, done: false }));
 
 export const sampleWorkers = (): Worker[] => ([["Rustam", "Oshpaz"], ["Shahzod", "Oshpaz"], ["Malika", "Oshpaz"], ["Akmal", "Kuryer"], ["Sanjar", "Kuryer"], ["Nargiza", "Kassir"], ["Timur", "Menejer"]] as const).map(([name, role], index) => ({ id: `${SAMPLE}-w${index}`, name, role, phone: phone(900 + index), from: index % 2 ? "14:00" : "09:00", to: index % 2 ? "23:00" : "18:00", on: true }));
 

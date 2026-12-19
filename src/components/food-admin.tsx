@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BarChart3, Bell, Bike, CalendarDays, ChefHat, ChevronDown, CircleCheck, CircleHelp, ClipboardList, Clock, Coins, Crown, ExternalLink, Flame, Hamburger, Home, Layers,
-  LayoutGrid, Link2, MapPin, Megaphone, Menu, Monitor, Motorbike, Pencil, Plus, Settings, ShoppingBag, ShoppingCart, Sparkles, Store, Tag, TicketPercent, TrendingUp, Users, Utensils, Wallet, X, Zap,
+  LayoutGrid, Link2, MapPin, Megaphone, Monitor, MoreHorizontal, Motorbike, Pencil, Plus, Settings, ShoppingBag, ShoppingCart, Sparkles, Store, Tag, TicketPercent, TrendingUp, Users, Utensils, Wallet, X, Zap,
 } from "lucide-react";
 import { AreaChart, Donut } from "./charts";
 import { dishesOf, openAt, rulesOf } from "@/lib/checkout";
@@ -49,10 +49,12 @@ const menu: { href: string; label: string; icon: LucideIcon; badge?: boolean; on
 ];
 
 function Hexagon() {
+  // Har bir belgi o'z gradientini oladi: yashirin yon menyudagi nusxa telefondagi belgini o'chirib qo'ymaydi.
+  const id = `food-logo-${useId().replace(/:/g, "")}`;
   return (
     <svg viewBox="0 0 40 44" className="size-[38px] shrink-0 drop-shadow-[0_0_10px_rgba(180,60,255,.55)]" aria-hidden>
-      <defs><linearGradient id="food-logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7c3bff" /><stop offset=".55" stopColor="#b02bf0" /><stop offset="1" stopColor="#ef2fc0" /></linearGradient></defs>
-      <path d="M20 2 37 12v20L20 42 3 32V12Z" fill="url(#food-logo)" stroke="url(#food-logo)" strokeWidth="3" strokeLinejoin="round" />
+      <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7c3bff" /><stop offset=".55" stopColor="#b02bf0" /><stop offset="1" stopColor="#ef2fc0" /></linearGradient></defs>
+      <path d="M20 2 37 12v20L20 42 3 32V12Z" fill={`url(#${id})`} stroke={`url(#${id})`} strokeWidth="3" strokeLinejoin="round" />
       <text x="20" y="30.5" textAnchor="middle" fontSize="24" fontWeight="800" fill="#fff">S</text>
     </svg>
   );
@@ -84,7 +86,6 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
   // Telefonda to'liq menyu chap tomondan ochiladi va boshqa sahifaga o'tganda yopiladi.
   const [opened, setOpened] = useState("");
   const drawer = opened === pathname;
-  const home = pathname === "/kabinet";
   // iPhone kichik yozuvli maydonga bosilganda butun sahifani kattalashtirib yuboradi: shuni to'xtatamiz.
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>("meta[name=viewport]");
@@ -100,7 +101,7 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
   const plan = PLANS.find((item) => item.id === account.plan)?.name ?? "Start";
   const kind = kindOf(sections, sites.find((one) => one.id === activeSiteId)?.template);
   return (
-    <div className="food-ui flex min-h-[calc(100vh/var(--base-ui))] bg-[#4a0d0c] max-md:flex-col max-md:bg-[#f7f6fc]" style={{ ["--food" as string]: RED }}>
+    <div className="food-ui flex min-h-[calc(100vh/var(--base-ui))] bg-[#4a0d0c] max-md:flex-col max-md:bg-[linear-gradient(180deg,#2a0b10,#3d0d12_120px,#2a0b10)]" style={{ ["--food" as string]: RED }}>
       {drawer ? <button type="button" aria-label="Menyuni yopish" onClick={() => setOpened("")} className="fixed inset-0 z-40 bg-black/50 md:hidden" /> : null}
       <aside id="food-menu" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) setOpened(""); }} className={cn("top-0 flex h-[calc(100dvh/var(--base-ui))] w-[270px] shrink-0 flex-col bg-[#2b0d0b] px-[15px] pb-[30px] pt-[12px] text-white max-md:fixed max-md:left-0 max-md:z-50 max-md:w-[320px] max-md:overflow-y-auto max-md:pt-[20px] md:sticky md:z-20 md:h-[calc(100vh/var(--base-ui))]", !drawer && "max-md:hidden")} style={{ backgroundImage: "radial-gradient(30px 130px at 100% 33%, rgba(255,30,20,.7), transparent), radial-gradient(52px 190px at 100% 62%, rgba(255,20,14,.75), transparent), radial-gradient(130px 150px at 100% 100%, rgba(225,10,8,.75), transparent), radial-gradient(420px 260px at 0 0, rgba(130,60,50,.3), transparent), linear-gradient(90deg, #33150f 0, #3a1512 55%, #4a0d0c)" }}>
         <Link href="/" className="flex shrink-0 items-center gap-[11px] px-[11px] pb-[18px]">
@@ -131,49 +132,48 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
           <ArrowRight className="size-[22px]" />
         </Link>
       </aside>
-      <div className={cn("relative flex min-w-0 flex-1 flex-col overflow-x-clip md:rounded-l-[15px]", dark ? "bg-[#150a08]" : "bg-[linear-gradient(180deg,#fff,#f9f8fd_120px,#f7f6fc)]")}><SampleStrip /><PhoneBar home={home} dark={dark} logo={logo} kind={kind} open={() => setOpened(pathname)} />{home ? <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[430px] bg-[radial-gradient(60%_46%_at_88%_60%,rgba(255,44,24,.85),transparent),radial-gradient(40%_38%_at_0_78%,rgba(255,60,40,.55),transparent),linear-gradient(180deg,#270504,#4c0a07_45%,#8d100b_70%,rgba(255,120,110,.35)_90%,transparent)] md:hidden" /> : null}<div className="relative min-w-0 flex-1">{children}</div>{foot}</div>
+      <PhoneBar />
+      <div className={cn("relative flex min-w-0 flex-1 flex-col overflow-x-clip md:rounded-l-[15px] max-md:rounded-t-[24px]", dark ? "bg-[#150a08]" : "bg-[linear-gradient(180deg,#fff,#f9f8fd_120px,#f7f6fc)]")}><SampleStrip /><div className="relative min-w-0 flex-1 max-md:pt-[8px]">{children}</div>{foot}</div>
       <PhoneNav pathname={pathname} fresh={fresh} more={() => setOpened(pathname)} />
     </div>
   );
 }
 
-/** Phone: the business, the bell and the way to the whole menu. */
-function PhoneBar({ home, dark, logo, kind, open }: { home: boolean; dark: boolean; logo: string; kind: string; open: () => void }) {
+/** Phone: the brand, the bell and the business, on the dark band above the sheet. Inner screens bring their own way back. */
+function PhoneBar() {
   const site = useSite();
   const pathname = usePathname();
-  const { orders } = useApp();
-  const back = /^(\/kabinet\/[^/]+)\/[^/]+$/.exec(pathname)?.[1];
-  const light = home || dark;
+  const { orders, sections } = useApp();
+  const logo = String(sections.find((section) => section.type === "header")?.data.logoImage || "");
+  if (/^\/kabinet\/[^/]+\/[^/]+$/.test(pathname)) return <div aria-hidden className="h-[10px] shrink-0 md:hidden" />;
   return (
-    <div className={cn("relative z-10 flex items-center gap-[14px] px-[18px] pb-[6px] pt-[14px] md:hidden", light ? "text-white" : "text-ink")}>
-      {back ? <Link href={back} aria-label="Orqaga" className="-ml-2 grid size-[42px] shrink-0 place-items-center"><ArrowLeft className="size-[27px]" strokeWidth={1.9} /></Link> : <button type="button" data-drawer aria-label="Menyu" aria-controls="food-menu" onClick={open} className="-ml-2 grid size-[42px] shrink-0 place-items-center"><Menu className="size-[29px]" strokeWidth={1.9} /></button>}
-      <Link href="/kabinet/saytlar" className="flex min-w-0 flex-1 items-center gap-[13px]">
-        <span className="grid size-[44px] shrink-0 place-items-center overflow-hidden rounded-[11px] bg-[linear-gradient(135deg,#ffa02e,#ff6a0a)]">{logo ? <img src={logo} alt="" className="size-full bg-white object-contain p-1" /> : <Hamburger className="size-[30px] text-white" strokeWidth={1.9} />}</span>
-        <span className="min-w-0 leading-[1.25]"><b className="block truncate text-[20px] font-bold tracking-[-0.03em]">{site.name}</b><span className={cn("text-[15px]", light ? "text-white/90" : "text-[#4a4f73]")}>{kind}</span></span>
+    <div className="relative z-10 flex shrink-0 items-center gap-[10px] px-[16px] pb-[12px] pt-[12px] text-white md:hidden">
+      <Link href="/" className="mr-auto flex min-w-0 items-center gap-[9px]"><span className="[zoom:.88]"><Hexagon /></span><b className="truncate text-[22px] font-semibold tracking-[-0.03em]">Sayt Studio</b></Link>
+      <Link href="/kabinet/buyurtmalar" aria-label="Buyurtmalar" className="relative grid size-[40px] shrink-0 place-items-center"><Bell className="size-[25px]" strokeWidth={1.8} />{orders.some((order) => order.status === "yangi") ? <span className="absolute right-[7px] top-[5px] size-[9px] rounded-full bg-[#fb1f1f] ring-2 ring-[#2a0b10]" /> : null}</Link>
+      <Link href="/kabinet/saytlar" className="flex h-[40px] min-w-0 max-w-[176px] items-center gap-[7px] rounded-full bg-white/12 py-1 pl-[4px] pr-[10px]">
+        <span className="grid size-[32px] shrink-0 place-items-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#ff9a12,#ff6a06)] text-[17px] font-bold">{logo && !logo.endsWith(".svg") ? <img src={logo} alt="" className="size-full bg-white object-contain p-0.5" /> : site.name.slice(0, 1).toUpperCase()}</span>
+        <span className="truncate text-[15px] font-medium">{site.name}</span><ChevronDown className="size-4 shrink-0" />
       </Link>
-      <Link href="/kabinet/buyurtmalar" aria-label="Buyurtmalar" className="relative grid size-[44px] shrink-0 place-items-center"><Bell className="size-[27px]" strokeWidth={1.8} />{orders.some((order) => order.status === "yangi") ? <span className="absolute right-[4px] top-[2px] size-[11px] rounded-full bg-[#fb1f1f]" /> : null}</Link>
-      <Link href="/kabinet/sozlamalar" aria-label="Sozlamalar" className="grid size-[42px] shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#ff8f12,#ff6a06)] text-[20px] font-bold text-white">{site.name.slice(0, 1).toUpperCase()}</Link>
     </div>
   );
 }
 
-/** Phone: five places at the bottom. The last two follow the open screen, so it is always marked. */
+/** Phone: five places at the bottom, as drawn. The fourth follows the open screen; "Yana" opens the whole menu. */
 function PhoneNav({ pathname, fresh, more }: { pathname: string; fresh: number; more: () => void }) {
   const at = (href: string) => (href === "/kabinet" ? pathname === href : pathname.startsWith(href));
   const now = [...menu].reverse().find((item) => at(item.href)) ?? menu[0];
-  const kinds = menu.find((item) => item.href === "/kabinet/kategoriyalar")!;
   const stats = menu.find((item) => item.href === "/kabinet/analitika")!;
-  const main = ["/kabinet", "/kabinet/buyurtmalar", "/kabinet/analitika"].includes(now.href);
-  const food = ["/kabinet/menyu", "/kabinet/kategoriyalar"].includes(now.href);
-  const items = [menu[0], menu[1], { href: "/kabinet/menyu", label: "Menyu", icon: Utensils }, ...(main ? [stats] : food ? [kinds, stats] : [kinds, now])];
-  const look = "flex min-w-0 flex-1 flex-col items-center gap-[5px] text-[14.5px] font-medium tracking-[-0.02em]";
+  const fixed = ["/kabinet", "/kabinet/buyurtmalar", "/kabinet/menyu", "/kabinet/kategoriyalar", "/kabinet/analitika"].includes(now.href);
+  const fourth = fixed ? stats : { ...now, label: now.label.replace(" (KDS)", "").replace("Yetkazib berish", "Yetkazish").replace("Stol band qilish", "Stollar") };
+  const items = [menu[0], menu[1], { href: "/kabinet/menyu", label: "Menyu", icon: Hamburger }, fourth];
+  const look = "flex min-w-0 flex-1 flex-col items-center gap-[4px] text-[13.5px] font-medium tracking-[-0.02em]";
   return (
-    <nav aria-label="Asosiy bo'limlar" className="food-nav sticky bottom-0 z-30 flex shrink-0 rounded-t-[22px] bg-white px-[6px] pb-[calc(12px+env(safe-area-inset-bottom))] pt-[13px] shadow-[0_-4px_22px_rgba(70,40,90,.10)] md:hidden">
+    <nav aria-label="Asosiy bo'limlar" className="food-nav sticky bottom-0 z-30 flex shrink-0 rounded-t-[22px] bg-[#2b0b10] px-[4px] pb-[calc(10px+env(safe-area-inset-bottom))] pt-[11px] text-white shadow-[0_-4px_22px_rgba(40,0,10,.25)] md:hidden">
       {items.map(({ href, label, icon: Icon }) => {
-        const on = at(href);
-        return <Link key={href} href={href} aria-current={on ? "page" : undefined} className={cn(look, on ? "text-[#ff5f0a]" : "text-ink")}><span className="relative"><Icon className="size-[28px]" strokeWidth={1.8} fill={on ? "currentColor" : "none"} fillOpacity={on ? 0.2 : 0} />{href === "/kabinet/buyurtmalar" && fresh ? <span className="absolute -right-[17px] -top-[9px] grid h-[23px] min-w-[25px] place-items-center rounded-full bg-[#fb1f1f] px-1.5 text-[14px] font-semibold text-white">{fresh}</span> : null}</span><span className="max-w-full truncate">{label.replace(" (KDS)", "")}</span></Link>;
+        const on = href === "/kabinet/menyu" ? at(href) || at("/kabinet/kategoriyalar") : at(href);
+        return <Link key={href} href={href} aria-current={on ? "page" : undefined} className={cn(look, on ? "text-[#ffb21f]" : "text-white/92")}><span className="relative"><Icon className="size-[26px]" strokeWidth={1.7} fill={on ? "currentColor" : "none"} fillOpacity={on ? 0.25 : 0} />{href === "/kabinet/buyurtmalar" && fresh ? <span className="absolute -right-[15px] -top-[8px] grid h-[21px] min-w-[23px] place-items-center rounded-full bg-[#fb1f1f] px-1.5 text-[12.5px] font-semibold text-white">{fresh}</span> : null}</span><span className="max-w-full truncate">{label}</span></Link>;
       })}
-      {main ? <button type="button" onClick={more} className={cn(look, "text-ink")}><LayoutGrid className="size-[28px]" strokeWidth={1.8} />Boshqa</button> : null}
+      <button type="button" data-drawer aria-controls="food-menu" onClick={more} className={cn(look, "text-white/92")}><MoreHorizontal className="size-[26px]" strokeWidth={1.9} />Yana</button>
     </nav>
   );
 }
@@ -313,7 +313,7 @@ const SPANS = [7, 14, 30] as const;
 
 /** Home of the restaurant cabinet. Every number comes from the orders of this site. */
 export function FoodHome() {
-  const { orders, products, slug, published, activeSiteId } = useApp();
+  const { orders, products, slug, published, activeSiteId, sections, sites } = useApp();
   const site = useSite();
   const words = useWords();
   const shop = useShopId();
@@ -343,7 +343,7 @@ export function FoodHome() {
   const count = (status: OrderStatus) => ofToday.filter((order) => order.status === status).length;
   const states = (["yangi", "jarayonda", "tayyor", "yolda", "yakunlangan"] as const).filter((status) => status !== "tayyor" || count(status));
   const ownPhoto = site.image && !site.image.startsWith("/");
-  const picture = ownPhoto ? site.image : "/design/food/hero.webp";
+  const picture = ownPhoto ? site.image : "/design/food/hero.jpg";
   const yes = "rounded-full bg-[#dbf8dc] px-[11px] py-[2px] text-[14.5px] font-semibold text-[#11981b]";
   const no = "rounded-full bg-slate-100 px-[11px] py-[2px] text-[14.5px] font-semibold text-slate-600";
 
@@ -357,10 +357,10 @@ export function FoodHome() {
 
   return (
     <div className="p-4 max-md:flex max-md:flex-col max-md:gap-[12px] max-md:px-[14px] max-md:pt-[6px] md:px-[16px] md:py-[11px]">
-      <header className="flex flex-wrap items-center gap-4 max-md:px-[6px] max-md:text-white md:pl-[13px]">
-        <div className="mr-auto">
-          <h1 className="text-[30px] font-bold leading-[1.2] tracking-[-0.035em] md:text-ink">👋 Xush kelibsiz<span className="max-md:hidden">, {site.name}</span>!</h1>
-          <p className="text-[18px] leading-[1.35] text-muted max-md:text-[17px] max-md:text-white/90"><span className="max-md:hidden">Fast food biznesingizni bitta joydan boshqaring.</span><span className="md:hidden">Restoraningizning bugungi holati</span></p>
+      <header className="flex flex-wrap items-center gap-4 max-md:px-[4px] md:pl-[13px]">
+        <div className="mr-auto min-w-0">
+          <h1 className="text-[30px] font-bold leading-[1.2] tracking-[-0.035em] text-ink max-md:text-[24px]">👋 Xush kelibsiz, {site.name}!</h1>
+          <p className="text-[18px] leading-[1.35] text-muted max-md:text-[15px] max-md:pl-[36px]">{kindOf(sections, sites.find((one) => one.id === activeSiteId)?.template)} biznesingizni bitta joydan boshqaring.</p>
         </div>
         <span className="contents max-md:hidden"><BellLink /><SiteChip /></span>
       </header>
@@ -373,7 +373,7 @@ export function FoodHome() {
       ) : null}
 
       <div className="mt-[14px] grid grid-cols-[minmax(0,1fr)] gap-4 max-md:contents xl:grid-cols-[minmax(0,936fr)_minmax(0,419fr)]">
-        <section className="relative h-[174px] overflow-hidden rounded-[18px] text-white max-md:order-1 max-md:border max-md:border-white/30" style={{ background: "radial-gradient(60% 120% at 62% 60%, #a3100b, transparent 75%), linear-gradient(100deg, #4a0504, #6d0806 45%, #a80f0a)" }}>
+        <section className="relative h-[174px] overflow-hidden rounded-[18px] text-white max-md:order-1 max-md:h-[156px]" style={{ background: "radial-gradient(60% 120% at 62% 60%, #a3100b, transparent 75%), linear-gradient(100deg, #4a0504, #6d0806 45%, #a80f0a)" }}>
           <img src={picture} alt="" className="absolute inset-y-0 right-0 h-full w-[56%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_22%)] max-md:bottom-0 max-md:top-auto max-md:h-[84%] max-md:w-[66%] max-md:[mask-composite:intersect] max-md:[mask-image:linear-gradient(to_right,transparent,#000_22%),linear-gradient(to_bottom,transparent,#000_30%)]" />
           <div className="relative max-w-[60%] px-[38px] py-[25px] max-md:max-w-[50%] max-md:pl-[22px] max-md:pr-0 max-md:py-[18px]">
             <h2 className="text-[34px] font-bold leading-[1.2] tracking-[-0.035em] max-md:text-[26px] max-md:leading-[1.15]">{published ? "Saytingiz tayyor! 🚀" : "Saytingiz deyarli tayyor 🚀"}</h2>
@@ -433,26 +433,26 @@ export function FoodHome() {
       </div>
 
       <div className="mt-[14px] grid grid-cols-[minmax(0,1fr)] gap-[14px] max-md:order-4 max-md:mt-0 max-md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-md:gap-[10px] xl:grid-cols-[minmax(0,620fr)_minmax(0,365fr)_minmax(0,356fr)]">
-        <Card className="max-md:p-[12px] max-md:[&_h2]:text-[16.5px] max-md:[&_svg]:size-[23px]">
-          <Title icon={Flame} text="Eng ko'p sotilgan taomlar" />
+        <Card className="max-md:col-span-2 max-md:p-[12px] max-md:[&_h2]:text-[17px]">
+          <Title icon={Flame} text="Eng ko'p sotilgan taomlar" sub="So'nggi 7 kun" right={<Link href="/kabinet/analitika" className="flex items-center gap-1 whitespace-nowrap rounded-full bg-[#f1efff] px-2.5 py-1 text-[13.5px] font-medium text-[#5b45e0] md:hidden">Barchasini ko&apos;rish <ArrowRight className="size-3.5" /></Link>} />
           {best.length ? (
-            <div className="mt-[10px] grid grid-cols-2 gap-[11px] max-md:grid-cols-1 max-md:gap-[8px] md:grid-cols-4 max-md:[&>*:nth-child(4)]:hidden">
+            <div className="mt-[10px] grid grid-cols-2 gap-[11px] max-md:grid-cols-4 max-md:gap-[7px] md:grid-cols-4">
               {best.map(([name, { qty, image }], index) => (
-                <div key={name} className="overflow-hidden rounded-[12px] bg-white shadow-[0_2px_10px_rgba(70,40,90,.13)] max-md:flex max-md:items-center max-md:shadow-none">
-                  <div className="relative h-[97px] bg-[#f6efe9] max-md:h-[52px] max-md:w-[72px] max-md:shrink-0 max-md:overflow-hidden max-md:rounded-[11px]">{image ? <img src={image} alt="" className="size-full object-cover" /> : null}<span className="absolute right-[4px] top-0 max-md:hidden rounded-[10px] px-[10px] py-[2px] text-[15px] font-semibold text-white" style={{ background: index ? "#7476cf" : "#f08a00" }}>#{index + 1}</span></div>
-                  <div className="min-w-0 px-3 py-[7px] leading-[1.35]"><b className="block truncate text-[15.5px] font-semibold text-ink">{name}</b><span className="text-[15px] text-muted">{qty} ta</span></div>
+                <div key={name} className="overflow-hidden rounded-[12px] bg-white shadow-[0_2px_10px_rgba(70,40,90,.13)]">
+                  <div className="relative h-[97px] bg-[#f6efe9] max-md:h-[62px]">{image ? <img src={image} alt="" className="size-full object-cover" /> : null}<span className="absolute right-[4px] top-0 rounded-b-[10px] px-[10px] py-[2px] text-[15px] font-semibold text-white max-md:px-[6px] max-md:text-[12px]" style={{ background: index ? "#7476cf" : "#f08a00" }}>#{index + 1}</span></div>
+                  <div className="min-w-0 px-3 py-[7px] leading-[1.35] max-md:px-[6px] max-md:py-[5px]"><b className="block truncate text-[15.5px] font-semibold text-ink max-md:text-[12.5px]">{name}</b><span className="text-[15px] text-muted max-md:text-[12.5px]">{qty} ta</span></div>
                 </div>
               ))}
             </div>
           ) : <p className="py-12 text-center text-[15px] text-muted">Hali sotuv yo&apos;q. Taomlar buyurtma qilinganda reyting shu yerda chiqadi.</p>}
         </Card>
-        <Card className="max-md:p-[10px] max-md:[&_h2]:text-[16.5px]">
+        <Card className="max-md:col-span-2 max-md:p-[14px] max-md:[&_h2]:text-[17px]">
           <div className="flex items-center gap-3"><ClipboardList className="size-[27px] shrink-0 text-[#ff5a0a]" /><h2 className="text-[20px] font-bold tracking-[-0.025em] text-ink">{words.list} holati <span className="text-[17px] font-medium max-md:hidden">(bugun)</span></h2></div>
           <div className="mt-[14px] flex flex-wrap items-center gap-[12px] max-md:flex-nowrap max-md:gap-[7px]">
-            <span className="shrink-0 max-md:[zoom:.62]"><Donut size={147} thickness={25} slices={ofToday.length ? states.map((status) => ({ label: foodStatus[status], value: count(status), color: looks[status][0] })) : [{ label: "Bo'sh", value: 1, color: "#efeaf4" }]}>
+            <span className="shrink-0 max-md:[zoom:.8]"><Donut size={147} thickness={25} slices={ofToday.length ? states.map((status) => ({ label: foodStatus[status], value: count(status), color: looks[status][0] })) : [{ label: "Bo'sh", value: 1, color: "#efeaf4" }]}>
               <span className="text-center"><b className="block text-[27px] font-bold leading-none">{ofToday.length}</b><span className="text-[16px] font-medium">ta</span></span>
             </Donut></span>
-            <ul className={cn("min-w-0 flex-1 text-[15.5px] max-md:text-[12.5px] max-md:tracking-[-0.04em] md:min-w-[150px] max-md:[&_li]:gap-[6px] max-md:[&_li>span:first-child]:size-[9px]", states.length > 4 ? "space-y-[8px]" : "space-y-[14px]")}>
+            <ul className={cn("min-w-0 flex-1 text-[15.5px] max-md:text-[14.5px] md:min-w-[150px] max-md:[&_li]:gap-[6px] max-md:[&_li>span:first-child]:size-[9px]", states.length > 4 ? "space-y-[8px]" : "space-y-[14px]")}>
               {states.map((status) => <li key={status} className="flex items-center gap-[9px]"><span className="size-[12px] shrink-0 rounded-full" style={{ background: looks[status][0] }} /><span className="flex-1 whitespace-nowrap">{foodStatus[status]}</span><b className="whitespace-nowrap font-semibold">{count(status)} ta</b></li>)}
             </ul>
           </div>

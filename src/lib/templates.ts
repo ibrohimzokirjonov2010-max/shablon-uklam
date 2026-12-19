@@ -31,6 +31,7 @@ type Spec = {
 };
 
 const art = (name: string) => `/design/art/${name}.svg`;
+const food = (name: string) => `/design/food/${name}.jpg`;
 const hero = (name: string) => `/design/art/hero-${name}.jpg`;
 const SIZES = ["S", "M", "L", "XL"];
 const ML = ["30 ml", "50 ml", "100 ml"];
@@ -172,19 +173,24 @@ const SPECS: Record<string, Spec> = {
   medcare: clinic,
   beautylab: beauty,
   burgerhouse: {
-    ...cafe, name: "BurgerHouse", logo: "logo-burger", social: "burgerhouse", dark: true, foot: "#1B1A19",
+    ...cafe, name: "Burger House", logo: "logo-burger", social: "burgerhouse", dark: true, foot: "#1B1A19",
     look: { primary: "#D7261E", heroColor: "#1B1A19", page: "#FFFAF3", font: "Montserrat", radius: 14 },
-    hero: { eyebrow: "Issiq va tez", title: "Mazali burgerlar, tez yetkazib berish", text: "Buyurtma bering, tayyor bo'lishi bilan yo'lga chiqamiz.", button: "Buyurtma berish", second: "Menyu", image: hero("burgerhouse") },
-    categories: [["Burgerlar", art("burger-klassik")], ["Tovuqli", art("burger-tovuq")], ["Fri", art("burger-fri")], ["Batat", art("burger-batat")], ["Kola", art("kafe-kola")], ["Limonad", art("kafe-limonad")]],
+    hero: { eyebrow: "Fast Food • Burger • Pizza", title: "Eng mazali burgerlar!", text: "Premium ingredientlar, katta porsiyalar va tez yetkazib berish.", button: "Buyurtma berish", second: "Menyu", image: hero("burgerhouse") },
+    categories: [["Burgerlar", food("c-burger")], ["Pitsalar", food("c-pizza")], ["Lavash va sendvich", food("c-lavash")], ["Hot-dog", food("c-hotdog")], ["Fri va garnirlar", food("c-fri")], ["Ichimliklar", food("c-cola")], ["Desertlar", food("c-desert")]],
     goods: { ...cafe.goods, list: [
-      ["Klassik burger", "Burgerlar", 38000, art("burger-klassik"), "Mol go'shti, pomidor, salat"],
-      ["Chizburger", "Burgerlar", 42000, art("burger-chiz"), "Mol go'shti va erigan pishloq"],
-      ["Dabl burger", "Burgerlar", 58000, art("burger-dabl"), "Ikki kotlet, ikki pishloq"],
-      ["Tovuqli burger", "Tovuqli", 36000, art("burger-tovuq"), "Qarsildoq tovuq filesi"],
-      ["Fri kartoshka", "Fri", 18000, art("burger-fri"), "Tuz va sous bilan", ["Kichik", "Katta"]],
-      ["Batat fri", "Batat", 24000, art("burger-batat"), "Shirin kartoshkadan", ["Kichik", "Katta"]],
-      ["Kola", "Kola", 12000, art("kafe-kola"), "Muz bilan", ["0.4 l", "0.5 l"]],
-      ["Limonad", "Limonad", 16000, art("kafe-limonad"), "Limon va yalpiz", ["0.4 l"]],
+      ["Cheese Burger", "Burgerlar", 95000, food("cheese-burger"), "Mol go'shti kotleti, cheddar pishlog'i, salat bargi, pomidor, piyoz va maxsus sous"],
+      ["Double Burger", "Burgerlar", 135000, food("double-burger"), "Ikki kotlet, ikki qavat pishloq va maxsus sous"],
+      ["Chicken Burger", "Burgerlar", 89000, food("chicken-burger"), "Qarsildoq tovuq filesi, salat va sous"],
+      ["Big Burger", "Burgerlar", 149000, food("big-burger"), "Katta kotlet, bekon, pishloq va yangi sabzavotlar"],
+      ["Pepperoni Pizza", "Pitsalar", 145000, food("pepperoni"), "Pepperoni, motsarella va pomidor sousi", ["30 sm", "40 sm"]],
+      ["Margarita Pizza", "Pitsalar", 129000, food("margarita"), "Motsarella, pomidor va rayhon", ["30 sm", "40 sm"]],
+      ["Lavash Classic", "Lavash va sendvich", 75000, food("lavash"), "Mol go'shti, yangi sabzavotlar va sous"],
+      ["Hot-dog Original", "Hot-dog", 49000, food("hotdog"), "Sosiska, xantal va ketchup"],
+      ["Fri (Katta porsiya)", "Fri va garnirlar", 45000, food("fri"), "Qarsildoq kartoshka fri, tuz va sous bilan", ["Kichik", "O'rta", "Katta"]],
+      ["Chicken Nuggets (6 dona)", "Fri va garnirlar", 72000, food("nuggets"), "6 dona tovuq nuggets va sous"],
+      ["Coca-Cola 0.5 l", "Ichimliklar", 15000, food("cola"), "Muzdek, muz bilan"],
+      ["Milkshake (Shokolad)", "Ichimliklar", 35000, food("milkshake"), "Shokoladli sut kokteyli"],
+      ["Shokoladli tort", "Desertlar", 39000, food("c-desert"), "Bir bo'lak, qulupnay bilan"],
     ] },
     features: { title: "Nega bizdan", text: "Issiq holda yetib borishi muhim.", list: [["Yangi pishiriladi", "Burger buyurtmadan keyin tayyorlanadi.", "spark"], ["Tez yetkazish", "Yaqin manzillarga darhol yo'lga chiqamiz.", "truck"], ["Olib ketish", "Oldindan buyurtma bering, kutmasdan oling.", "bag"], payment] },
     about: { title: "{name} — issiq burger, yangi non", text: "Kotletni o'zimiz tayyorlaymiz. Achchiq, piyozsiz yoki qo'shimcha pishloq bilan bo'lsinmi — izohga yozing.", image: "/photos/burger.jpg", button: "Buyurtma berish" },
