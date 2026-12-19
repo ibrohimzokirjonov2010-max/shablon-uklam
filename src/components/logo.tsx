@@ -33,13 +33,13 @@ export function Logo({
   compact?: boolean;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
+    <span className={cn("inline-flex items-center gap-2.5 align-middle", className)}>
       <LogoMark size={size} />
       {wordmark ? (
         <span
           className={cn(
-            "font-semibold tracking-[-0.03em] leading-none",
-            compact ? "text-[15px]" : "text-[17px]",
+            "font-bold tracking-[-0.03em] leading-none",
+            compact ? "text-[16px]" : "text-[18px]",
             tone === "light" ? "text-white" : "text-ink",
           )}
         >

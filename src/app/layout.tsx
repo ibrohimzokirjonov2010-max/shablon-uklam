@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Manrope, Montserrat, Playfair_Display } from "next/font/google";
+import { Inter, Manrope, Montserrat, Playfair_Display, Roboto } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { Providers } from "@/components/providers";
@@ -24,6 +24,11 @@ const manrope = Manrope({
   variable: "--font-manrope",
 });
 
+const roboto = Roboto({
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  variable: "--font-roboto",
+});
+
 export const metadata: Metadata = {
   title: "Sayt Studio — biznesingiz uchun sayt",
   description:
@@ -34,9 +39,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="uz"
-      className={`${inter.variable} ${montserrat.variable} ${playfair.variable} ${manrope.variable} h-full antialiased`}
+      className={`${inter.variable} ${montserrat.variable} ${playfair.variable} ${manrope.variable} ${roboto.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-canvas font-sans text-body">
+      <body className="min-h-full font-sans text-body">
         <Providers>
           <Suspense fallback={null}>{children}</Suspense>
         </Providers>

@@ -1,211 +1,93 @@
 "use client";
 
-import Image from "next/image";
+import { createContext, useContext } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BarChart3,
-  Bell,
-  CircleHelp,
-  CreditCard,
-  ExternalLink,
-  Home,
-  LayoutGrid,
-  Megaphone,
-  Palette,
-  Settings,
-  ShoppingBag,
-  ShoppingCart,
-  Sparkles,
-  Store,
-  Tag,
-  Users,
-} from "lucide-react";
+import { BarChart3, ChevronDown, CircleHelp, Home, Layers, Settings, ShoppingCart, Users } from "lucide-react";
 import { Logo } from "./logo";
-import { photos } from "@/lib/data/seed";
 import { cn } from "@/lib/cn";
+import { OrderSync } from "@/lib/online";
+import { useWords } from "@/lib/own";
 import { useApp } from "@/lib/data/store";
+import { FoodShell, useFood } from "./food-admin";
+import { ChangedBar } from "./food-kit";
+import { SalonShell, useSalon } from "./salon-admin";
 
 const items = [
-  { href: "/kabinet", label: "Saytlarim", icon: LayoutGrid },
-  { href: "/studio/buyurtmalar", label: "Buyurtmalar", icon: ShoppingBag, badge: "12" },
-  { href: "/studio/mijozlar", label: "Mijozlar", icon: Users },
-  { href: "/studio/statistika", label: "Analitika", icon: BarChart3 },
-  { href: "/studio/tarif", label: "Tarif", icon: CreditCard },
-  { href: "/studio/akkaunt", label: "Sozlamalar", icon: Settings },
-  { href: "/studio/yordam", label: "Yordam", icon: CircleHelp },
+  { href: "/kabinet", label: "Saytlarim", icon: Home },
+  { href: "/kabinet/buyurtmalar", label: "Buyurtmalar", icon: ShoppingCart, badge: "12" },
+  { href: "/kabinet/mijozlar", label: "Mijozlar", icon: Users },
+  { href: "/kabinet/analitika", label: "Analitika", icon: BarChart3 },
+  { href: "/kabinet/tarif", label: "Tarif", icon: Layers },
+  { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
+  { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];
 
+/** True for screens opened from the cabinet menu: they keep that menu and drop the editor's own frame. */
+const InCabinet = createContext(false);
+export const useInCabinet = () => useContext(InCabinet);
+
+function NoSite() {
+  return (
+    <div className="grid min-h-[70vh] place-items-center px-6 text-center">
+      <div>
+        <h1 className="text-[28px] font-extrabold text-ink">Avval sayt yarating</h1>
+        <p className="mx-auto mt-2 max-w-[420px] text-[17px] leading-relaxed text-muted">Buyurtmalar, mijozlar va statistika saytingiz ochilgandan keyin shu yerda ko&apos;rinadi.</p>
+        <Link href="/boshlash" className="mt-6 inline-flex h-[50px] items-center rounded-[13px] bg-primary px-7 text-[17px] font-semibold text-white">Yangi sayt</Link>
+      </div>
+    </div>
+  );
+}
+
+/** Sidebar of the whole cabinet. It lives in the layout, so only the content on the right changes. */
 export function CabinetShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { account } = useApp();
+  const words = useWords();
+  const label = (href: string, text: string) => (href.endsWith("/buyurtmalar") ? words.list : href.endsWith("/mijozlar") ? words.people : text);
+  const { account, own, orders } = useApp();
+  const fresh = orders.filter((order) => order.status === "yangi").length;
+  const food = useFood();
+  const salon = useSalon();
+  if (food) return <><OrderSync /><FoodShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></FoodShell></>;
+  if (salon) return <><OrderSync /><SalonShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></SalonShell></>;
   return (
-    <div className="flex min-h-screen bg-[#f4f7fb]">
-      <aside className="sticky top-0 flex h-screen w-[210px] shrink-0 flex-col border-r border-line bg-white px-3 py-4">
-        <Link href="/" className="px-2 pb-4">
-          <Logo size={30} compact />
+    <div className="flex min-h-screen max-md:flex-col">
+      <aside className="cabinet-side sticky top-0 z-20 flex shrink-0 border-line bg-white/90 max-md:items-center max-md:gap-2 max-md:overflow-x-auto max-md:border-b max-md:px-3 max-md:py-2 md:h-[calc(100vh/var(--base-ui))] md:w-[240px] md:flex-col md:border-r md:px-3 md:pb-4 md:pt-[22px]">
+        <Link href="/" className="shrink-0 px-2.5 md:pb-9">
+          <Logo size={37} className="max-md:[&>span]:hidden md:[&>span]:text-[23px]" />
         </Link>
-        <nav className="space-y-1">
+        <nav className="flex gap-1 md:block md:space-y-1.5">
           {items.map((item) => {
-            const active = item.href === "/kabinet" ? pathname === "/kabinet" || pathname.startsWith("/kabinet/") : pathname.startsWith(item.href);
+            const active = item.href === "/kabinet" ? !items.some((other) => other.href !== "/kabinet" && pathname.startsWith(other.href)) : pathname.startsWith(item.href);
             const Icon = item.icon;
+            const badge = own && item.badge && fresh ? String(fresh) : "";
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex h-10 items-center gap-2.5 rounded-xl px-3 text-[14px] font-medium",
-                  active ? "bg-primary-soft text-primary" : "text-body hover:bg-slate-50",
+                  "flex h-[46px] shrink-0 items-center gap-4 rounded-xl px-4 text-[17px] font-medium",
+                  active ? "bg-[#dfeaff] text-primary" : "text-body hover:bg-slate-50",
                 )}
               >
-                <Icon className="size-[18px]" strokeWidth={1.75} />
-                <span className="flex-1">{item.label}</span>
-                {item.badge ? (
-                  <span className="rounded-full bg-primary-soft px-1.5 text-[11px] font-semibold text-primary">{item.badge}</span>
-                ) : null}
+                <Icon className="size-[23px]" strokeWidth={1.8} />
+                <span className="flex-1 max-md:hidden">{label(item.href, item.label)}</span>
+                {badge ? <span className="rounded-full bg-[#dfeaff] px-2 py-0.5 text-[14px] font-semibold text-primary max-md:hidden">{badge}</span> : null}
               </Link>
             );
           })}
         </nav>
-        <div className="mt-auto flex items-center gap-2 rounded-2xl border border-line px-2 py-2">
-          <Image src={photos.man} alt="" width={36} height={36} className="size-9 rounded-full object-cover" />
-          <div className="min-w-0">
-            <div className="truncate text-[13px] font-semibold text-ink">{account.name}</div>
-            <div className="text-[11px] text-muted">Pro tarif</div>
-          </div>
-        </div>
-      </aside>
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
-  );
-}
-
-const storeNav = [
-  { href: "/kabinet", label: "Bosh sahifa", icon: Home, exact: true },
-  { href: "/studio/buyurtmalar", label: "Buyurtmalar", icon: ShoppingBag, badge: "12" },
-  { href: "/studio/mahsulotlar", label: "Mahsulotlar", icon: ShoppingCart },
-  { href: "/studio/mijozlar", label: "Mijozlar", icon: Users },
-  { href: "/kabinet/aksiyalar?tab=aksiya", label: "Marketing", icon: Megaphone },
-  { href: "/kabinet/aksiyalar", label: "Aksiyalar", icon: Tag },
-  { href: "/studio", label: "Dizayn", icon: Palette },
-  { href: "/kabinet/telegram", label: "Sozlamalar", icon: Settings },
-];
-
-export function StoreShell({
-  title,
-  subtitle,
-  activeHref = "/kabinet/aksiyalar",
-  children,
-}: {
-  title: string;
-  subtitle?: string;
-  activeHref?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex h-screen overflow-hidden bg-[#eef3f8]">
-      <style>{`nextjs-portal{display:none!important}`}</style>
-      <aside className="flex h-screen w-[228px] shrink-0 flex-col border-r border-line bg-white px-3 py-3.5">
-        <div className="px-1.5 pb-3">
-          <Logo size={28} compact />
-        </div>
-        <div className="mb-3 flex items-center gap-2 rounded-xl border border-line bg-white px-2.5 py-2">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
-            <Store className="size-4" />
-          </span>
+        <Link href="/kabinet/sozlamalar" className="mt-auto flex items-center gap-3 border-t border-line px-2 pt-4 max-md:hidden">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#cfe0fd] text-[16px] font-bold text-[#0a2a8a]">{own ? account.name.trim().slice(0, 1).toUpperCase() || "S" : "M"}</span>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[13px] font-semibold text-ink">ModaUZ</div>
-            <div className="truncate text-[11px] text-muted">modauz.uz</div>
+            <div className="truncate text-[15px] font-semibold text-ink">{own ? account.name : "Mehmon"}</div>
+            <div className="text-[13.5px] text-muted">{own ? "Sinov, bepul" : "Hali sayt yo'q"}</div>
           </div>
-          <ExternalLink className="size-3.5 shrink-0 text-muted" />
-        </div>
-        <nav className="space-y-0.5">
-          {storeNav.map((item) => {
-            const active = item.href === activeHref;
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={cn(
-                  "flex h-9 items-center gap-2.5 rounded-xl px-2.5 text-[13px] font-medium",
-                  active ? "bg-primary-soft text-primary" : "text-body hover:bg-slate-50",
-                )}
-              >
-                <Icon className="size-[17px]" />
-                <span className="flex-1">{item.label}</span>
-                {item.badge ? (
-                  <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-white">
-                    {item.badge}
-                  </span>
-                ) : null}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="mt-auto rounded-2xl bg-[#f3f7ff] p-3">
-          <div className="flex items-center gap-2">
-            <span className="grid size-8 place-items-center rounded-lg bg-primary text-white">
-              <Sparkles className="size-4" />
-            </span>
-            <div>
-              <div className="text-[13px] font-semibold text-ink">Biznes tarifi</div>
-              <div className="text-[11px] text-muted">31.12.2026 gacha</div>
-            </div>
-          </div>
-          <div className="mt-3 space-y-2 text-[11px]">
-            <div>
-              <div className="mb-1 flex justify-between text-body">
-                <span>Mahsulotlar</span>
-                <span className="font-medium text-ink">24 / 200</span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-white">
-                <div className="h-full w-[12%] rounded-full bg-primary" />
-              </div>
-            </div>
-            <div>
-              <div className="mb-1 flex justify-between text-body">
-                <span>Rasmlar</span>
-                <span className="font-medium text-ink">1.2 / 5 GB</span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-white">
-                <div className="h-full w-[24%] rounded-full bg-primary" />
-              </div>
-            </div>
-          </div>
-          <Link
-            href="/studio/tarif"
-            className="mt-3 flex h-8 items-center justify-center gap-1.5 rounded-lg bg-white text-[12px] font-semibold text-primary ring-1 ring-primary/20"
-          >
-            <Sparkles className="size-3.5" />
-            Tarifni yangilash
-          </Link>
-        </div>
+          <ChevronDown className="size-4 text-ink" />
+        </Link>
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-white px-5">
-          <span className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary">
-            <Megaphone className="size-4" />
-          </span>
-          <div className="min-w-0">
-            <div className="text-[15px] font-semibold leading-tight text-ink">{title}</div>
-            {subtitle ? <div className="text-[12px] text-muted">{subtitle}</div> : null}
-          </div>
-          <div className="ml-auto flex items-center gap-2.5">
-            <button className="grid size-9 place-items-center rounded-full text-slate-500 hover:bg-slate-50" aria-label="Bildirishnomalar">
-              <Bell className="size-[18px]" />
-            </button>
-            <button className="grid size-9 place-items-center rounded-full text-slate-500 hover:bg-slate-50" aria-label="Yordam">
-              <CircleHelp className="size-[18px]" />
-            </button>
-            <div className="flex items-center gap-2 pl-1">
-              <span className="grid size-9 place-items-center rounded-full bg-primary text-sm font-semibold text-white">D</span>
-              <span className="text-[13px] font-medium text-ink">Do&apos;kon egasi</span>
-            </div>
-          </div>
-        </header>
-        <div className="min-h-0 flex-1">{children}</div>
-      </div>
+      <OrderSync />
+      <div className="min-w-0 flex-1"><InCabinet value={true}>{own || pathname === "/kabinet" || pathname === "/kabinet/yordam" ? children : <NoSite />}</InCabinet></div>
     </div>
   );
 }

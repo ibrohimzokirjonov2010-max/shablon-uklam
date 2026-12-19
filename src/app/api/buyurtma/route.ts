@@ -1,0 +1,108 @@
+import { db, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrigin, tooMany } from "@/lib/db";
+import { bookingOf, hoursIn, lengthOf, tashkent, timeProblem, whenOf } from "@/lib/booking";
+import { takenOn } from "@/lib/booking-db";
+import { billOf, PAYS, rulesOf } from "@/lib/checkout";
+import { priceOf } from "@/lib/goods";
+import { checkPromo } from "@/lib/promo-db";
+import { cleanPhone } from "@/lib/phone";
+import type { PaymentMethod, Product, Promo, SiteStyle } from "@/lib/data/types";
+
+/** Orders: a visitor sends one, the owner reads them and changes the status with the site's secret token. */
+
+type Site = { id: string; edit_hash: string; data: { products: Product[]; promos?: Promo[]; style?: SiteStyle; sections?: { type: string; data: Record<string, unknown> }[] } };
+type Row = { id: string; number: number };
+const STATUSES = new Set(["yangi", "jarayonda", "tayyor", "yolda", "yakunlangan", "bekor"]);
+const line = (value: unknown, limit: number) => (typeof value === "string" ? value.trim().slice(0, limit) : "");
+
+export async function POST(request: Request) {
+  if (!sameOrigin(request)) return fail("origin", 403);
+  if (!dbOn) return fail("off", 503);
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const slug = body?.slug;
+  const customer = line(body?.customer, 120);
+  const phone = cleanPhone(body?.phone);
+  const wanted = Array.isArray(body?.items) ? (body.items as ({ id?: unknown; qty?: unknown; portion?: unknown; extras?: unknown } | null)[]).slice(0, 48) : [];
+  if (!goodSlug(slug) || !customer || !phone || (!wanted.length && body?.call !== true)) return fail("input", 400);
+  if (tooMany(request, "buyurtma", 20)) return fail("limit", 429);
+  try {
+    const [site] = await db<Site>(`ss_sites?slug=eq.${slug}&published=is.true&select=id,data`);
+    if (!site) return fail("none", 404);
+    // Narx brauzerdan olinmaydi: faqat bazadagi mahsulot narxi hisoblanadi.
+    const items = wanted.flatMap((item) => {
+      const product = site.data.products.find((one) => one.id === item?.id && one.active && !one.offline);
+      const qty = Math.min(99, Math.max(1, Math.floor(Number(item?.qty)) || 1));
+      const choice = { portion: line(item?.portion, 80) || undefined, extras: Array.isArray(item?.extras) ? item.extras.slice(0, 30).map((one) => line(one, 80)) : [] };
+      const cost = product ? priceOf(product, choice) : null;
+      return product && cost ? [{ id: product.id, name: product.name, qty, price: cost.price as number, meta: cost.meta }] : [];
+    });
+    if (items.length !== wanted.length) return fail("items", 409);
+    const rules = rulesOf(site.data.style);
+    const goods = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const pickup = !rules.delivery || (rules.pickup && body?.pickup === true);
+    const zone = line(body?.zone, 80);
+    const payment: PaymentMethod = PAYS.find((one) => one === body?.payment && rules.pay.includes(one)) ?? rules.pay[0] ?? "naqd";
+    let address = line(body?.address, 200);
+    let total = 0;
+    if (!items.length) items.push({ id: "call", name: "Qayta qo'ng'iroq so'rovi", qty: 1, price: 0, meta: "" });
+    else {
+      if (!pickup && rules.zones.length && !rules.zones.includes(zone)) return fail("zone", 409);
+      if (!pickup && goods < rules.min) return fail("min", 409);
+      const found = body?.promo ? await checkPromo(site, body.promo, goods, phone) : null;
+      if (found?.problem) return Response.json({ error: "promo", text: found.problem }, { status: 409 });
+      const bill = billOf(rules, goods, pickup, found?.promo);
+      items.push(...bill.extra.map(({ name, qty, price, meta }) => ({ id: "", name, qty, price, meta })));
+      total = bill.total;
+      address = pickup ? "" : [rules.zones.length ? zone : "", address].filter(Boolean).join(", ");
+    }
+    const note = line(body?.note, 500);
+    let status = "yangi";
+    if (wanted.length && site.data.style?.booking?.on) {
+      const when = whenOf(note);
+      const rules = bookingOf(site.data.style, hoursIn(site.data.sections ?? []));
+      const minutes = lengthOf(wanted.map((item) => site.data.products.find((one) => one.id === item?.id)));
+      const text = when ? timeProblem(rules, await takenOn(site, when.date), { ...when, minutes, ...tashkent() }) : "Kun va vaqt tanlanmagan";
+      if (text) return Response.json({ error: "time", text }, { status: 409 });
+      if (rules.auto) status = "jarayonda";
+    }
+    const [row] = await db<Row>("ss_orders?select=number", {
+      method: "POST",
+      body: { site_id: site.id, customer, phone, address, payment, note, status, items, total },
+    });
+    return Response.json({ ok: true, number: String(row.number), total });
+  } catch (error) {
+    return dbFail(error);
+  }
+}
+
+async function ownSite(slug: unknown, token: unknown) {
+  if (!goodSlug(slug) || !goodToken(token)) return null;
+  const [site] = await db<Site>(`ss_sites?slug=eq.${slug}&select=id,edit_hash`);
+  return site && sameHash(site.edit_hash, hashOf(token)) ? site : null;
+}
+
+export async function GET(request: Request) {
+  if (!dbOn) return fail("off", 503);
+  try {
+    const site = await ownSite(new URL(request.url).searchParams.get("slug"), request.headers.get("x-sayt-token"));
+    if (!site) return fail("owner", 403);
+    const orders = await db(`ss_orders?site_id=eq.${site.id}&order=created_at.desc&limit=500&select=id,number,customer,phone,address,note,items,total,payment,status,created_at`);
+    return Response.json({ orders });
+  } catch (error) {
+    return dbFail(error);
+  }
+}
+
+export async function PATCH(request: Request) {
+  if (!sameOrigin(request)) return fail("origin", 403);
+  if (!dbOn) return fail("off", 503);
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  if (typeof body?.id !== "string" || !/^[0-9a-f-]{36}$/.test(body.id) || !STATUSES.has(String(body.status))) return fail("input", 400);
+  try {
+    const site = await ownSite(body.slug, request.headers.get("x-sayt-token"));
+    if (!site) return fail("owner", 403);
+    const done = await db(`ss_orders?id=eq.${body.id}&site_id=eq.${site.id}&select=id`, { method: "PATCH", body: { status: body.status } });
+    return done.length ? Response.json({ ok: true }) : fail("none", 404);
+  } catch (error) {
+    return dbFail(error);
+  }
+}

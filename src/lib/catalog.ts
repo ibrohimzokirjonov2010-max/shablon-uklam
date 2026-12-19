@@ -16,7 +16,6 @@ export const screens: Screen[] = [
   { n: 13, title: "Matn va rasm", route: "/studio/kontent", group: "Studio" },
   { n: 14, title: "Uslub — ranglar", route: "/studio/ranglar", group: "Studio" },
   { n: 15, title: "Shrift va tugmalar", route: "/studio/shrift", group: "Studio" },
-  { n: 16, title: "Sahifalar", route: "/studio/sahifalar", group: "Studio" },
   { n: 17, title: "Mahsulotlar", route: "/studio/mahsulotlar", group: "Studio" },
   { n: 18, title: "Mahsulot qo'shish", route: "/studio/mahsulot", group: "Studio" },
   { n: 19, title: "Rasmlar", route: "/studio/rasmlar", group: "Studio" },

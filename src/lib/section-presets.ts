@@ -11,7 +11,7 @@ export type HourSlot = { d: string; a: string; b: string };
 
 export const defaultFeatures: FeatureItem[] = [
   { icon: "truck", title: "Bepul yetkazish", text: "Toshkent bo'yicha bepul yetkazib berish." },
-  { icon: "shirt", title: "Kiyib ko'rish", text: "Buyurtmani qabul qilishdan oldin kiyib ko'rish imkoniyati." },
+  { icon: "hanger", title: "Kiyib ko'rish", text: "Buyurtmani qabul qilishdan oldin kiyib ko'rish imkoniyati." },
   { icon: "refresh", title: "Qaytarish 14 kun", text: "Agar mos kelmasa, 14 kun ichida qaytarish mumkin." },
   { icon: "card", title: "Onlayn to'lov", text: "Click, Payme, Uzum orqali xavfsiz to'lov qilish." },
 ];
@@ -118,7 +118,7 @@ export function canvasTitle(section: { type: string; label: string }) {
     about: "Biz haqimizda",
     gallery: "Galereya",
     contact: "Aloqa",
-    header: "Sarlavha (menyu)",
+    header: "Sarlavha",
   };
   return map[section.type] ?? section.label;
 }
@@ -147,6 +147,8 @@ export function productsForSection(products: Product[], data: Section["data"]) {
     if (sort === "name") return a.name.localeCompare(b.name, "uz");
     return 0;
   });
+  // Dishes marked as recommended stand first.
+  sorted.sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false));
   const count = Math.max(1, Number(data.count) || 8);
   if (!sorted.length) return [];
   return Array.from({ length: count }, (_, index) => sorted[index % sorted.length]);

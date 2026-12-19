@@ -46,7 +46,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap",
+        "inline-flex items-center justify-center font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap",
         buttonVariants[variant],
         buttonSizes[size],
         className,
@@ -370,7 +370,7 @@ export function Modal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
       <button className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" onClick={onClose} aria-label="Yopish" />
       <div
-        className="relative max-h-[90vh] overflow-auto rounded-[20px] bg-white shadow-lg"
+        className="relative max-h-[calc(90vh/var(--ui))] overflow-auto rounded-[20px] bg-white shadow-lg"
         style={{ width }}
         role="dialog"
         aria-modal
