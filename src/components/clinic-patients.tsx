@@ -246,14 +246,14 @@ export function ClinicPatients() {
       {!patients.length && !data.sample ? <SampleOffer text="Hali bemor yo'q. Saytdan qabulga yozilganlar shu yerga o'zi tushadi, yangi bemorni qo'lda ham kiritasiz." /> : null}
       <div className={cn("mt-[16px] grid gap-[16px]", open && "xl:grid-cols-[minmax(0,1fr)_minmax(420px,520px)]")}>
         <div className="min-w-0">
-          <div className="grid grid-cols-2 gap-[12px] lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-[12px] lg:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
             <Stat icon={Users} label="Jami bemorlar" value={patients.length.toLocaleString("ru-RU").replace(/\u00a0/g, " ")} />
             <Stat icon={CalendarCheck} label="Bugun yozilgan" value={bookedToday} />
             <Stat icon={RefreshCw} label="Faol bemorlar" value={patients.filter((one) => one.state === "faol" || one.state === "davolanmoqda").length} tone="green" />
             <Stat icon={CalendarDays} label="Qayta tashrif" value={back === null ? "—" : `${back}%`} tone="red" hint={back === null ? "hali tashrif yo'q" : undefined} />
           </div>
           <div className="mt-[16px] flex flex-wrap items-center gap-[10px]">
-            <Tabs className="min-w-0 flex-1" label="Bemor holati" value={tab} set={(next) => { setTab(next); setPage(1); }} items={tabs} />
+            <Tabs className="min-w-0 flex-1 max-md:basis-full" label="Bemor holati" value={tab} set={(next) => { setTab(next); setPage(1); }} items={tabs} />
             <label className={cn(softBtn, "relative h-[40px] px-[14px] text-[14.5px]")}><ArrowDownUp className="size-[17px]" /><span>{sort === "yangi" ? "Yozilgan sana" : sort === "tashrif" ? "Oxirgi tashrif" : "Ism bo'yicha"}</span><select aria-label="Saralash" value={sort} onChange={(event) => setSort(event.target.value as Sort)} className="absolute inset-0 cursor-pointer opacity-0"><option value="yangi">Yozilgan sana</option><option value="tashrif">Oxirgi tashrif</option><option value="ism">Ism bo&apos;yicha</option></select></label>
           </div>
           <Card className="mt-[12px] p-[8px] max-md:bg-transparent max-md:p-0 max-md:shadow-none max-md:border-0">

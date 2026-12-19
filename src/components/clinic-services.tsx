@@ -63,7 +63,7 @@ function ServiceFields({ draft, set, categories, big }: { draft: Draft; set: (pa
         </span>
         {draft.category === NEW_CATEGORY ? <input autoFocus value={draft.other} onChange={(event) => set({ other: event.target.value })} placeholder="Kategoriya nomi, masalan: Ortodontiya" className={cn(input, "mt-[8px]")} /> : null}
       </Field>
-      <div className={cn("grid gap-[12px]", big ? "contents" : "grid-cols-[1fr_1fr]")}>
+      <div className={big ? "contents" : "grid grid-cols-[1fr_1fr] gap-[12px]"}>
         <Field label="Narx" must>
           <span className="flex h-[46px] overflow-hidden rounded-[11px] border border-[#e1e6f0] focus-within:border-[#0060FF] focus-within:ring-2 focus-within:ring-[#0060FF]/15">
             {big ? <Layers className="ml-[14px] mt-[12px] size-[20px] shrink-0 text-[#2c3350]" /> : null}

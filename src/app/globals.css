@@ -114,6 +114,10 @@
 html {
   zoom: var(--ui);
 }
+/* Shifokor paneli 1672 px dizaynlarga 1:1 chizilgan: sahifa kattalashtirilmaydi, faqat katta monitorda biroz o'sadi. */
+:root:has(.clinic-ui) { --ui: 1; }
+@media (min-width: 1880px) { :root:has(.clinic-ui) { --ui: 1.12; } }
+@media (min-width: 2300px) and (min-height: 1100px) { :root:has(.clinic-ui) { --ui: 1.4; } }
 .h-screen {
   height: calc(100vh / var(--ui));
 }

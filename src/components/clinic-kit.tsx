@@ -85,7 +85,7 @@ export function Stat({ icon: Icon, label, value, tone = "blue", hint }: { icon: 
   return (
     <Card className="flex min-h-[86px] items-center gap-[14px] p-[14px] max-md:gap-[10px] max-md:p-[11px]">
       <span className={cn("grid size-[52px] shrink-0 place-items-center rounded-[14px] max-md:size-[42px]", TONES[tone])}><Icon className="size-[27px] max-md:size-[22px]" strokeWidth={1.8} /></span>
-      <div className="min-w-0"><div className="truncate text-[14.5px] font-medium text-[#2c3350] max-md:text-[13px]">{label}</div><b className="block truncate text-[25px] font-bold leading-[1.25] tracking-[-0.03em] text-ink max-md:text-[20px]">{value}</b>{hint ? <div className="truncate text-[12.5px] text-muted">{hint}</div> : null}</div>
+      <div className="min-w-0"><div className="truncate text-[14.5px] font-medium text-[#2c3350] max-md:text-[13px]">{label}</div><b className={cn("block truncate font-bold leading-[1.25] tracking-[-0.03em] text-ink", String(value).length > 10 ? "text-[21px] max-md:text-[16px]" : "text-[25px] max-md:text-[20px]")}>{value}</b>{hint ? <div className="truncate text-[12.5px] text-muted">{hint}</div> : null}</div>
     </Card>
   );
 }

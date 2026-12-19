@@ -99,10 +99,11 @@ export function setClinicSample(site: string, on: boolean, products: Product[]) 
     if (weekday === 6) continue;
     let time = 540 + roll(2) * 30;
     const end = weekday === 5 ? 1080 : 1200;
-    for (let turn = 0; turn < (day > 2 ? 2 + roll(3) : 7) && time < end; turn += 1) {
-      if (time < 840 && time + 30 > 780) time = 840;
+    for (let turn = 0; turn < (day > 2 ? 2 + roll(3) : 9) && time < end; turn += 1) {
       const product = menu[roll(menu.length)];
       const minutes = Math.min(90, minutesOf(product) || 30);
+      if (time < 840 && time + minutes > 780) time = 840;
+      if (time + minutes > end) break;
       const who = roll(people);
       const past = day < 0 || (day === 0 && time + minutes <= at);
       const left = roll(14);
@@ -112,7 +113,7 @@ export function setClinicSample(site: string, on: boolean, products: Product[]) 
         state: past ? (left === 0 ? "kelmadi" : left === 1 ? "bekor" : "keldi") : left === 0 ? "bekor" : "kutilmoqda",
         source: SOURCES[[0, 0, 1, 2, 3, 3, 4][roll(7)]], remind: [], made: new Date(now.getTime() + (Math.min(day, 1) - 2 - roll(5)) * DAY).toISOString(),
       });
-      time += minutes + 30 * roll(3);
+      time = Math.ceil((time + minutes + (roll(3) ? 0 : 30)) / 30) * 30;
     }
   }
   salonStore.write({ ...salonStore.read(), [key]: { ...EMPTY, visits } });

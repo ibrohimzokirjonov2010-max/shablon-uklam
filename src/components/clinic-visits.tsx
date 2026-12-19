@@ -164,19 +164,19 @@ function DayView({ data, iso }: { data: ClinicData; iso: string }) {
   const tall = (minutes: number) => Math.max(ROW - 4, (minutes / 30) * ROW - 6);
   return (
     <div className="relative mt-[10px] flex">
-      <div className="w-[56px] shrink-0">{Array.from({ length: rows + 1 }, (_, index) => <div key={index} className="text-[13.5px] font-medium text-[#3a4160]" style={{ height: index === rows ? 20 : ROW }}>{clock(from + index * 30)}</div>)}</div>
+      <div className="w-[56px] shrink-0">{Array.from({ length: rows + 1 }, (_, index) => <div key={index} className="text-[13.5px] font-medium leading-[20px] text-[#3a4160]" style={{ height: index === rows ? 20 : ROW }}>{clock(from + index * 30)}</div>)}</div>
       <div className="relative flex-1" style={{ height: rows * ROW + 6 }}>
         {Array.from({ length: rows }, (_, index) => {
           const time = clock(from + index * 30);
-          return <button key={index} type="button" aria-label={`${time} ga yozish`} onClick={() => openVisit({ date: iso, time })} className="absolute inset-x-0 border-t border-dashed border-[#edf0f6] hover:bg-[#f5f8ff]" style={{ top: index * ROW + 8, height: ROW }} />;
+          return <button key={index} type="button" aria-label={`${time} ga yozish`} onClick={() => openVisit({ date: iso, time })} className="absolute inset-x-0 border-t border-dashed border-[#edf0f6] hover:bg-[#f5f8ff]" style={{ top: index * ROW + 10, height: ROW }} />;
         })}
-        {lunch ? <div className="absolute inset-x-0 flex items-center gap-3 rounded-[10px] bg-[#f1f3f7] px-[14px] text-[14.5px] font-semibold text-[#3a4160]" style={{ top: top(lunch[0]) + 10, height: tall(mins(lunch[1]) - mins(lunch[0])) }}><Coffee className="size-[20px]" /> Tushlik (qabul yo&apos;q)<span className="ml-auto font-medium">{lunch[0]} – {lunch[1]}</span></div> : null}
+        {lunch ? <div className="absolute inset-x-0 flex items-center gap-3 rounded-[10px] bg-[#f1f3f7] px-[14px] text-[14.5px] font-semibold text-[#3a4160]" style={{ top: top(lunch[0]) + 1, height: tall(mins(lunch[1]) - mins(lunch[0])) }}><Coffee className="size-[20px]" /> Tushlik (qabul yo&apos;q)<span className="ml-auto font-medium">{lunch[0]} – {lunch[1]}</span></div> : null}
         {shown.map((visit) => {
           const key = lookKey(visit);
           const Icon = key === "keldi" ? CheckCircle2 : Clock;
           const small = visit.minutes < 40;
           return (
-            <button key={visit.id} type="button" onClick={() => openVisit({ edit: visit })} className={cn("absolute inset-x-0 flex items-center gap-[12px] overflow-hidden rounded-[10px] border px-[12px] text-left hover:brightness-[.98]", VISIT_LOOK[key][2])} style={{ top: top(visit.time) + 10, height: tall(visit.minutes) }}>
+            <button key={visit.id} type="button" onClick={() => openVisit({ edit: visit })} className={cn("absolute inset-x-0 flex items-center gap-[12px] overflow-hidden rounded-[10px] border px-[12px] text-left hover:brightness-[.98]", VISIT_LOOK[key][2])} style={{ top: top(visit.time) + 1, height: tall(visit.minutes) }}>
               <Icon className={cn("size-[22px] shrink-0", key === "keldi" ? "text-[#16a34a]" : key === "kelmadi" ? "text-[#ea7a0c]" : "text-[#0060FF]")} strokeWidth={2} />
               <span className="min-w-0 flex-1 leading-[1.3]"><b className="block truncate text-[14.5px] font-semibold">{visit.name}</b>{small ? null : <span className="block truncate text-[13.5px] text-[#3a4160]">{nameOf(visit)}</span>}</span>
               <span className="shrink-0 text-[14px] font-medium text-[#2c3350] max-sm:hidden">{visit.time} – {until(visit)}</span>
@@ -276,7 +276,7 @@ export function ClinicVisits() {
       <div className="mt-[16px] grid gap-[16px] xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         <Card className="min-w-0">
           <div className="flex flex-wrap items-center gap-[10px]">
-            <div className="flex min-w-0 flex-1 items-center gap-[6px]">
+            <div className="flex min-w-0 flex-1 items-center gap-[6px] max-sm:basis-full">
               <button type="button" aria-label="Oldingi" onClick={() => move(-1)} className="grid size-[40px] shrink-0 place-items-center rounded-[11px] border border-[#e3e8f2] hover:bg-[#f4f7fc]"><ChevronLeft className="size-[20px]" /></button>
               <h2 className="min-w-0 flex-1 truncate text-center text-[17px] font-semibold tracking-[-0.02em]">{title}</h2>
               <button type="button" aria-label="Keyingi" onClick={() => move(1)} className="grid size-[40px] shrink-0 place-items-center rounded-[11px] border border-[#e3e8f2] hover:bg-[#f4f7fc]"><ChevronRight className="size-[20px]" /></button>

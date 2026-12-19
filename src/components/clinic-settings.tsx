@@ -203,7 +203,7 @@ export function ClinicSettings() {
             </section>
           </div>
           {error ? <p role="alert" className="mt-[14px] text-right text-[14.5px] font-medium text-[#d61f3a]">{error}</p> : null}
-          <div className="sticky bottom-0 z-10 mt-[16px] flex justify-end gap-[14px] bg-[#f6f8fc]/95 py-[10px] backdrop-blur max-md:bottom-[72px]">
+          <div className="mt-[16px] flex justify-end gap-[14px] py-[6px] max-md:sticky max-md:bottom-[72px] max-md:z-10 max-md:bg-[#f6f8fc]/95 max-md:backdrop-blur">
             {dirty ? <span className="mr-auto self-center text-[14px] text-[#4a5272] max-md:hidden">Saqlanmagan o&apos;zgarishlar bor</span> : null}
             <button type="button" onClick={reset} disabled={!dirty} className={cn(softBtn, "h-[54px] px-[40px] text-[16.5px] max-md:flex-1 max-md:px-4")}>Bekor qilish</button>
             <button type="button" onClick={save} className={cn(mainBtn, "h-[54px] px-[40px] text-[16.5px] max-md:flex-1 max-md:px-4")}><Check className="size-[21px]" /> Saqlash</button>
