@@ -11,12 +11,13 @@ export type PublishResult = { state: "online" | "local"; token: string } | { sta
 
 /** Puts the open site on the server. "local" means the database is not connected yet. */
 export async function publishSite(app: AppState, slug: string, name: string): Promise<PublishResult> {
+  const site = app.sites.find((one) => one.id === app.activeSiteId);
   const token = app.token || [...crypto.getRandomValues(new Uint8Array(24))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
   try {
     const response = await fetch("/api/sayt", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug, oldSlug: app.online ? app.slug : undefined, token, name, data: { sections: app.sections, style: app.style, products: app.products, promos: app.promos } }),
+      body: JSON.stringify({ slug, oldSlug: app.online ? app.slug : undefined, token, name, data: { sections: app.sections, style: app.style, products: app.products, promos: app.promos, niche: site?.niche, template: site?.template } }),
     });
     if (response.ok) return { state: "online", token };
     if (response.status === 503) return { state: "local", token };

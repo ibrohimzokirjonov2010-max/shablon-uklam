@@ -50,6 +50,7 @@ type Action =
   | { type: "support"; support: AppState["support"] }
   | { type: "set-plan"; plan: PlanId }
   | { type: "add-site"; niche: NicheId; name: string }
+  | { type: "restore-sites"; sites: ServerSite[]; phone: string }
   | { type: "apply-template"; id: string; title: string; info: TemplateInfo; primary?: string };
 
 function uid(prefix: string) {
@@ -70,6 +71,28 @@ function cleanOld(state: AppState): AppState {
   return {
     ...state, own: true, sites: [mine], saved: {}, orders: [], customers: [], promos: [], domain: "", domainStatus: "idle",
     account: { ...state.account, name: mine.name, phone: state.onboarding.phone, email: "", plan: "start" },
+  };
+}
+
+/** A site the owner published from another device, as the login answer gives it. */
+export type ServerSite = { slug: string; name: string; token: string; data: { sections?: Section[]; style?: SiteStyle; products?: Product[]; promos?: Promo[]; niche?: NicheId; template?: string } };
+
+/** After an SMS login: the owner's published sites that this browser does not have yet are added; nothing here is overwritten. */
+function restoreSites(state: AppState, list: ServerSite[], phone: string): AppState {
+  const missing = list.filter((one) => one.data?.sections && one.data.style && one.data.products && !(state.own && state.sites.some((site) => site.slug === one.slug && site.status === "published")));
+  if (!missing.length) return state;
+  const base: AppState = state.own ? state : { ...state, own: true, sites: [], saved: {}, orders: [], customers: [], promos: [], domain: "", domainStatus: "idle" };
+  const cards = missing.map((one) => ({ id: uid("site"), name: one.name, slug: one.slug, status: "published" as const, niche: one.data.niche ?? "boshqa", template: one.data.template ?? "Shablon" }));
+  const contents: Record<string, SiteContent> = Object.fromEntries(missing.map((one, index) => [cards[index].id, {
+    sections: one.data.sections!, style: one.data.style!, products: one.data.products!, promos: one.data.promos ?? [], orders: [],
+    published: true, slug: one.slug, domain: "", domainStatus: "idle" as const, online: true, token: one.token,
+  }]));
+  if (state.own) return { ...base, sites: [...base.sites, ...cards], saved: { ...base.saved, ...contents } };
+  const [first] = cards;
+  const rest = Object.fromEntries(Object.entries(contents).filter(([id]) => id !== first.id));
+  return {
+    ...base, ...contents[first.id], sites: cards, saved: rest, activeSiteId: first.id, selectedSectionId: "hero",
+    account: { ...base.account, name: first.name, phone, email: "" },
   };
 }
 
@@ -261,6 +284,8 @@ function reducer(state: AppState, action: Action): AppState {
         published: false,
       };
     }
+    case "restore-sites":
+      return restoreSites(state, action.sites, action.phone);
     case "add-site": {
       const id = uid("site");
       return {
@@ -344,6 +369,7 @@ export type Store = AppState & {
   setSupport: (support: AppState["support"]) => void;
   setPlan: (plan: PlanId) => void;
   addSite: (niche: NicheId, name: string) => void;
+  restoreSites: (sites: ServerSite[], phone: string) => void;
   applyTemplate: (id: string, title: string, info: TemplateInfo, primary?: string) => void;
   newId: (prefix: string) => string;
 };
@@ -441,6 +467,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setSupport: (support) => dispatch({ type: "support", support }),
       setPlan: (plan) => dispatch({ type: "set-plan", plan }),
       addSite: (niche, name) => dispatch({ type: "add-site", niche, name }),
+      restoreSites: (sites, phone) => dispatch({ type: "restore-sites", sites, phone }),
       applyTemplate: (id, title, info, primary) => dispatch({ type: "apply-template", id, title, info, primary }),
       newId: uid,
     }),

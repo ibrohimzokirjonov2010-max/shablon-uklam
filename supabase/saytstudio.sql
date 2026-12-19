@@ -41,3 +41,30 @@ alter table public.ss_sites enable row level security;
 alter table public.ss_orders enable row level security;
 revoke all on public.ss_sites, public.ss_orders from anon, authenticated;
 grant select, insert, update on public.ss_sites, public.ss_orders to service_role;
+
+-- SMS bilan kirish: sayt egasining telefon raqamiga bog'lanadi, boshqa qurilmada ham ochiladi.
+alter table public.ss_sites add column if not exists owner_phone text check (owner_phone is null or owner_phone ~ '^\+998[0-9]{9}$');
+alter table public.ss_sites add column if not exists edit_token_enc text;
+create index if not exists ss_sites_owner on public.ss_sites (owner_phone, updated_at desc) where owner_phone is not null;
+
+create table if not exists public.ss_owners (
+  phone text primary key check (phone ~ '^\+998[0-9]{9}$'),
+  created_at timestamptz not null default now(),
+  last_login timestamptz not null default now()
+);
+
+create table if not exists public.ss_login_codes (
+  id uuid primary key default gen_random_uuid(),
+  phone text not null check (phone ~ '^\+998[0-9]{9}$'),
+  code_hash text not null,
+  tries smallint not null default 0,
+  used boolean not null default false,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists ss_login_codes_phone on public.ss_login_codes (phone, created_at desc);
+
+alter table public.ss_owners enable row level security;
+alter table public.ss_login_codes enable row level security;
+revoke all on public.ss_owners, public.ss_login_codes from anon, authenticated;
+grant select, insert, update on public.ss_owners, public.ss_login_codes to service_role;

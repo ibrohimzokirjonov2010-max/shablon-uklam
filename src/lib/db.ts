@@ -11,10 +11,10 @@ export class DbError extends Error {
   }
 }
 
-export async function db<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T[]> {
+export async function db<T>(path: string, init: { method?: string; body?: unknown; upsert?: boolean } = {}): Promise<T[]> {
   const response = await fetch(`${BASE}/rest/v1/${path}`, {
     method: init.method ?? "GET",
-    headers: { apikey: KEY!, "Content-Type": "application/json", Prefer: "return=representation" },
+    headers: { apikey: KEY!, "Content-Type": "application/json", Prefer: init.upsert ? "resolution=merge-duplicates,return=representation" : "return=representation" },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     cache: "no-store",
   });

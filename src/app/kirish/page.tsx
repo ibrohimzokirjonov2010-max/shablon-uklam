@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BarChart3, ChevronDown, Layers, Zap } from "lucide-react";
@@ -8,7 +8,7 @@ import { Logo } from "@/components/logo";
 import { Brush, GoogleIcon, Laptop, TelegramIcon } from "@/components/icons";
 import { StorePreview } from "@/components/site-preview";
 import { cleanPhone, groupPhone, typePhone } from "@/lib/phone";
-import { useApp } from "@/lib/data/store";
+import { useApp, type ServerSite } from "@/lib/data/store";
 
 const perks = [
   { icon: Zap, title: "Tez va oson", text: "Saytingizni 10 daqiqada yarating." },
@@ -17,10 +17,54 @@ const perks = [
 ];
 
 export default function AuthPage() {
-  const { auth, patchAuth, patchOnboarding, own, toast } = useApp();
+  const { auth, patchAuth, patchOnboarding, own, toast, restoreSites } = useApp();
   const router = useRouter();
   const [error, setError] = useState("");
+  // SMS ulangan bo'lsa: raqam -> kod -> kirish. Ulanmagan bo'lsa eski oddiy yo'l ishlaydi.
+  const [sms, setSms] = useState(false);
+  const [step, setStep] = useState<"phone" | "code">("phone");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [wait, setWait] = useState(0);
   const register = auth.mode === "register";
+
+  useEffect(() => {
+    fetch("/api/kirish").then((response) => (response.ok ? response.json() : null)).then((answer) => setSms(Boolean(answer?.sms))).catch(() => undefined);
+  }, []);
+  useEffect(() => {
+    if (!wait) return;
+    const timer = window.setTimeout(() => setWait(wait - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [wait]);
+
+  function goOn(found: number) {
+    if (own || found) { router.push("/kabinet"); return; }
+    if (!register) toast("info", "Bu raqamga bog'langan sayt topilmadi. Yangi sayt ochamiz.");
+    patchOnboarding({ name: "", about: "", social: "", address: "", phone: typePhone(auth.phone) });
+    router.push("/boshlash");
+  }
+
+  async function sendCode() {
+    setBusy(true);
+    const response = await fetch("/api/kirish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: auth.phone }) }).catch(() => null);
+    setBusy(false);
+    if (response?.ok) { setStep("code"); setCode(""); setWait(60); return; }
+    setError(response?.status === 429 ? "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring." : "Kod yuborilmadi. Raqamni tekshirib qayta bosing.");
+  }
+
+  async function checkCode() {
+    if (code.replace(/\D/g, "").length !== 6) { setError("SMS dagi 6 xonali kodni kiriting"); return; }
+    setBusy(true);
+    const response = await fetch("/api/kirish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: auth.phone, code }) }).catch(() => null);
+    setBusy(false);
+    if (!response?.ok) {
+      setError(response?.status === 401 ? "Kod noto'g'ri. Qayta tekshiring." : response?.status === 410 ? "Kod eskirgan. Yangi kod oling." : "Tekshirib bo'lmadi. Qayta urinib ko'ring.");
+      return;
+    }
+    const answer = (await response.json()) as { phone: string; sites: ServerSite[] };
+    if (answer.sites.length) restoreSites(answer.sites, answer.phone);
+    goOn(answer.sites.length);
+  }
 
   function submit() {
     if (!cleanPhone(auth.phone)) {
@@ -28,11 +72,9 @@ export default function AuthPage() {
       return;
     }
     setError("");
+    if (sms) { void (step === "phone" ? sendCode() : checkCode()); return; }
     // SMS xizmati ulanmagan: yolg'on "kod yuborildi" o'rniga to'g'ridan-to'g'ri davom etadi.
-    if (own) { router.push("/kabinet"); return; }
-    if (!register) toast("info", "Bu brauzerda saqlangan sayt topilmadi. Yangi sayt ochamiz.");
-    patchOnboarding({ name: "", about: "", social: "", address: "", phone: typePhone(auth.phone) });
-    router.push("/boshlash");
+    goOn(0);
   }
 
   return (
@@ -59,14 +101,34 @@ export default function AuthPage() {
               id="phone"
               inputMode="tel"
               value={auth.phone}
-              onChange={(event) => patchAuth({ phone: groupPhone(event.target.value) })}
+              onChange={(event) => { patchAuth({ phone: groupPhone(event.target.value) }); if (step === "code") setStep("phone"); }}
               placeholder="90 123 45 67"
               className="min-w-0 flex-1 px-4 text-[18px] text-ink outline-none placeholder:text-muted"
             />
           </div>
+          {step === "code" ? (
+            <>
+              <label htmlFor="code" className="mt-5 block text-[16px] font-medium text-ink">SMS kod</label>
+              <input
+                id="code"
+                autoFocus
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={code}
+                onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="______"
+                className="mt-2.5 h-[56px] w-full rounded-[13px] border border-[#cfd9ea] px-4 text-center text-[24px] font-semibold tracking-[0.4em] text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+              <p className="mt-2 text-[14px] text-muted">
+                Kod +998 {auth.phone} raqamiga yuborildi.{" "}
+                {wait ? `Qayta yuborish: ${wait} s` : <button type="button" className="font-semibold text-primary" onClick={() => void sendCode()}>Qayta yuborish</button>}
+              </p>
+            </>
+          ) : null}
           {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
-          <button type="submit" className="mt-6 inline-flex h-[57px] items-center justify-center gap-4 rounded-[13px] bg-primary text-[19px] font-semibold text-white">
-            Davom etish <ArrowRight className="size-6" />
+          <button type="submit" disabled={busy} className="mt-6 inline-flex h-[57px] items-center justify-center gap-4 rounded-[13px] bg-primary text-[19px] font-semibold text-white disabled:opacity-60">
+            {sms && step === "phone" ? "Kod olish" : sms ? "Kirish" : "Davom etish"} <ArrowRight className="size-6" />
           </button>
         </form>
         <div className="my-7 flex items-center gap-5 text-[16px] text-muted">

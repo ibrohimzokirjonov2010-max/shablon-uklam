@@ -1,9 +1,11 @@
+import { sealToken, sessionPhone } from "@/lib/session";
 import { db, DbError, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrigin, tooMany } from "@/lib/db";
 
 /** Publishes a site and gives it to visitors. The owner is whoever holds the secret token made at the first publish. */
 
-type Row = { id: string; slug: string; name: string; edit_hash: string; data: unknown };
-type Body = { slug?: unknown; oldSlug?: unknown; token?: unknown; name?: unknown; data?: { sections?: unknown; style?: unknown; products?: unknown; promos?: unknown } };
+type Row = { id: string; slug: string; name: string; edit_hash: string; owner_phone: string | null; data: unknown };
+const NICHES = new Set(["kiyim", "atir", "kafe", "klinika", "salon", "boshqa"]);
+type Body = { slug?: unknown; oldSlug?: unknown; token?: unknown; name?: unknown; data?: { sections?: unknown; style?: unknown; products?: unknown; promos?: unknown; niche?: unknown; template?: unknown } };
 const LIMIT = 4_000_000;
 const RESERVED = new Set(["admin", "www", "api", "saytstudio", "moda-uz", "aromalux", "coffeebox", "medlife", "beautylab"]);
 
@@ -15,7 +17,8 @@ export async function GET(request: Request) {
     const [row] = await db<Row>(`ss_sites?slug=eq.${slug}&published=is.true&select=name,data`);
     if (!row) return fail("none", 404);
     // Promokodlar mehmonga yuborilmaydi: faqat bitta kod /api/promo orqali tekshiriladi.
-    const { promos, ...data } = row.data as Record<string, unknown>;
+    const { promos, template: _template, ...data } = row.data as Record<string, unknown>;
+    void _template;
     return Response.json({ name: row.name, data: { ...data, promo: Array.isArray(promos) && promos.some((one) => one?.active) } });
   } catch (error) {
     return dbFail(error);
@@ -38,14 +41,29 @@ export async function POST(request: Request) {
   if (tooMany(request, "sayt", 60)) return fail("limit", 429);
 
   const edit_hash = hashOf(token);
-  const row = { slug, name, data: { sections: data.sections, style: data.style, products: data.products, promos: Array.isArray(data.promos) ? data.promos.slice(0, 200) : [] }, published: true, updated_at: new Date().toISOString() };
+  // Kirgan egasi: sayt uning telefon raqamiga bog'lanadi, boshqa qurilmada ham ochiladi.
+  const phone = sessionPhone(request);
+  const niche = typeof data.niche === "string" && NICHES.has(data.niche) ? data.niche : undefined;
+  const template = typeof data.template === "string" ? data.template.slice(0, 80) : undefined;
+  const row = {
+    slug, name, published: true, updated_at: new Date().toISOString(),
+    data: { sections: data.sections, style: data.style, products: data.products, promos: Array.isArray(data.promos) ? data.promos.slice(0, 200) : [], niche, template },
+    ...(phone ? { owner_phone: phone, edit_token_enc: sealToken(token) } : {}),
+  };
   try {
     const old = goodSlug(body?.oldSlug) && body.oldSlug !== slug ? body.oldSlug : null;
-    const found = await db<Row>(`ss_sites?slug=in.(${[slug, old].filter(Boolean).join(",")})&select=id,slug,edit_hash`);
+    const found = await db<Row>(`ss_sites?slug=in.(${[slug, old].filter(Boolean).join(",")})&select=id,slug,edit_hash,owner_phone`);
+    // Saytni tokeni bor brauzer yoki saytga bog'langan egasi o'zgartira oladi; boshqa egasining saytiga yozib bo'lmaydi.
+    const allowed = (item: Row) => sameHash(item.edit_hash, edit_hash) || Boolean(phone && item.owner_phone === phone);
     const taken = found.find((item) => item.slug === slug);
-    if (taken && !sameHash(taken.edit_hash, edit_hash)) return fail("band", 409);
-    const mine = taken ?? found.find((item) => sameHash(item.edit_hash, edit_hash));
-    if (mine) await db(`ss_sites?id=eq.${mine.id}&select=id`, { method: "PATCH", body: row });
+    if (taken && (!allowed(taken) || (taken.owner_phone && phone && taken.owner_phone !== phone))) return fail("band", 409);
+    const mine = taken ?? found.find(allowed);
+    if (mine) {
+      // Telefon orqali kirgan, lekin eski tokeni yo'q qurilma: eski token o'z kuchida qoladi.
+      const sameToken = sameHash(mine.edit_hash, edit_hash);
+      const { edit_token_enc, ...rest } = row as typeof row & { edit_token_enc?: string };
+      await db(`ss_sites?id=eq.${mine.id}&select=id`, { method: "PATCH", body: sameToken ? { ...rest, ...(edit_token_enc ? { edit_token_enc } : {}) } : rest });
+    }
     else await db("ss_sites?select=id", { method: "POST", body: { ...row, edit_hash } });
     return Response.json({ ok: true, slug });
   } catch (error) {
