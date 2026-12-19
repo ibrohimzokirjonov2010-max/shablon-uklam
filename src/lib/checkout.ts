@@ -1,0 +1,70 @@
+import { som } from "@/lib/format";
+import type { Checkout, Order, OrderItem, PaymentMethod, Promo } from "@/lib/data/types";
+
+/** How a site takes orders: delivery, payment, hours and promo codes. The site and the server count with the same code. */
+
+export const PAY: Record<PaymentMethod, string> = { naqd: "Naqd pul", click: "Click", payme: "Payme", uzum: "Uzum Pay", karta: "Karta" };
+export const PAYS = Object.keys(PAY) as PaymentMethod[];
+
+export const plainRules: Checkout = { delivery: true, pickup: false, price: 0, min: 0, free: 0, zones: [], pay: ["naqd"], hours: [] };
+export const rulesOf = (style: { checkout?: Checkout } | undefined): Checkout => ({ ...plainRules, ...style?.checkout });
+
+const FEE = "Yetkazib berish";
+const CODE = "Promokod: ";
+/** False for the delivery and promo-code lines of an order. */
+export const isDish = (item: Pick<OrderItem, "name">) => item.name !== FEE && !item.name.startsWith(CODE);
+export const dishesOf = (order: Order) => order.items.filter(isDish);
+export const codeOf = (order: Order) => order.items.find((item) => item.name.startsWith(CODE))?.name.slice(CODE.length) ?? "";
+export const codeLine = (code: string) => CODE + code;
+
+export const cleanCode = (value: unknown) => (typeof value === "string" ? value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 24) : "");
+
+const dayNumber = (text: string) => Number(text.split(".").reverse().join("")) || 0;
+/** Today in Tashkent as 20261218, whatever clock the server has. */
+export const todayNumber = (now = new Date()) => Number(new Date(now.getTime() + 5 * 3_600_000).toISOString().slice(0, 10).replace(/-/g, ""));
+
+/** Why the code cannot be used now; "" when it can. */
+export function promoProblem(promo: Promo | undefined, { goods, used, orders, today }: { goods: number; used: number; orders: number; today: number }) {
+  if (!promo || !promo.active) return "Bunday promokod yo'q";
+  if (dayNumber(promo.from) > today) return `Promokod ${promo.from} dan ishlaydi`;
+  if (dayNumber(promo.to) < today) return "Promokod muddati tugagan";
+  if (promo.limit > 0 && used >= promo.limit) return "Promokod tugagan";
+  if (goods < promo.minOrder) return `Promokod ${som(promo.minOrder)} dan ishlaydi`;
+  if (promo.newOnly && orders > 0) return "Promokod faqat birinchi buyurtma uchun";
+  return "";
+}
+
+/** The delivery and discount lines that follow the dishes, and the sum to pay. */
+export function billOf(rules: Checkout, goods: number, pickup: boolean, promo?: Promo | null) {
+  const off = !promo || promo.type === "yetkazish" ? 0 : promo.type === "foiz" ? Math.min(goods, Math.round((goods * promo.value) / 10_000) * 100) : Math.min(goods, promo.value);
+  const ride = pickup || !goods || (rules.free > 0 && goods >= rules.free) || promo?.type === "yetkazish" ? 0 : rules.price;
+  const extra: OrderItem[] = [];
+  if (ride) extra.push({ name: FEE, qty: 1, price: ride, image: "", meta: "" });
+  if (promo) extra.push({ name: codeLine(promo.code), qty: 1, price: -off, image: "", meta: promo.type === "yetkazish" ? "Bepul yetkazish" : "" });
+  return { off, ride, extra, total: goods - off + ride };
+}
+
+export const DAYS = ["Dushanba – Juma", "Shanba", "Yakshanba"] as const;
+/** "Dush–Jum 09:00 – 23:00, Shan 09:00 – 24:00, Yak yopiq" for the contact section. */
+export function hoursText(hours: [string, string][]) {
+  if (hours.length !== 3) return "";
+  const text = ([from, to]: [string, string]) => (from && to ? `${from} – ${to}` : "yopiq");
+  const [work, sat, sun] = hours.map(text);
+  if (work === sat && sat === sun) return `Har kuni, ${work}`;
+  if (work === sat) return `Dush–Shan ${work}, Yak ${sun}`;
+  if (sat === sun) return `Dush–Jum ${work}, Shan–Yak ${sat}`;
+  return `Dush–Jum ${work}, Shan ${sat}, Yak ${sun}`;
+}
+
+/** Null when the hours are not set by day. */
+export function openAt(hours: [string, string][], now = new Date()) {
+  if (hours.length !== 3) return null;
+  const minutes = (text: string) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5));
+  const of = (day: number) => hours[day === 6 ? 1 : day === 0 ? 2 : 0];
+  const at = now.getHours() * 60 + now.getMinutes();
+  const [from, to] = of(now.getDay());
+  if (from && to && at >= minutes(from) && (minutes(to) <= minutes(from) || at < minutes(to))) return true;
+  // Kechagi ish kuni yarim tundan oshgan bo'lishi mumkin.
+  const [late, end] = of((now.getDay() + 6) % 7);
+  return Boolean(late && end && minutes(end) < minutes(late) && at < minutes(end));
+}

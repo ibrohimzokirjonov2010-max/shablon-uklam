@@ -1,7 +1,8 @@
 export type PlanId = "start" | "biznes" | "pro";
 export type NicheId = "kiyim" | "atir" | "kafe" | "klinika" | "salon" | "boshqa";
-export type OrderStatus = "yangi" | "jarayonda" | "yolda" | "yakunlangan" | "bekor";
-export type PaymentMethod = "click" | "payme" | "uzum" | "naqd";
+export type OrderStatus = "yangi" | "jarayonda" | "tayyor" | "yolda" | "yakunlangan" | "bekor";
+export type PaymentMethod = "click" | "payme" | "uzum" | "naqd" | "karta";
+export type ProductGroup = "erkak" | "ayol" | "poyabzal" | "aksessuar" | "sumka" | "bosh";
 export type SectionType =
   | "header"
   | "hero"
@@ -38,13 +39,30 @@ export type SiteStyle = {
   radius: number;
   buttonStyle: "solid" | "outline" | "pill";
   density: "compact" | "normal" | "wide";
-  heroLayout: "right" | "left" | "full" | "center" | "slider" | "video";
+  heroLayout: "right" | "left" | "full" | "center" | "slider" | "video" | "art";
   heroOverlay: number;
   heroHeight: "small" | "mid" | "screen";
   heroAlign: "left" | "center";
   heroBg: "color" | "image" | "gradient";
   heroColor: string;
   heroAnim: string;
+  /** Page background, set by the ready-made templates. */
+  page?: string;
+  /** Delivery, payment and working hours, set in the cabinet. */
+  checkout?: Checkout;
+};
+
+export type Checkout = {
+  delivery: boolean;
+  pickup: boolean;
+  /** Delivery price, the smallest order to deliver and the sum from which delivery is free; 0 = none. */
+  price: number;
+  min: number;
+  free: number;
+  zones: string[];
+  pay: PaymentMethod[];
+  /** Mon–Fri, Saturday, Sunday; empty strings = closed. */
+  hours: [string, string][];
 };
 
 export type Product = {
@@ -52,6 +70,8 @@ export type Product = {
   name: string;
   sku: string;
   category: string;
+  /** Admin catalogue group, used by the product list in the studio. */
+  group?: ProductGroup;
   price: number;
   salePrice?: number;
   stock: number;
@@ -60,7 +80,16 @@ export type Product = {
   description: string;
   sizes: string[];
   colors: string[];
+  /** Cafe dishes: portions with their own price, paid extras, cooking time, more photos and marks. */
+  portions?: Extra[];
+  extras?: Extra[];
+  prep?: string;
+  images?: string[];
+  featured?: boolean;
+  promo?: boolean;
 };
+
+export type Extra = { name: string; price: number };
 
 export type OrderItem = { name: string; qty: number; price: number; image: string; meta: string };
 
@@ -75,6 +104,9 @@ export type Order = {
   status: OrderStatus;
   time: string;
   address: string;
+  note?: string;
+  /** ISO time, only on real orders. */
+  at?: string;
 };
 
 export type Customer = {
@@ -138,7 +170,17 @@ export type AdminClient = {
   trialEnds: string;
 };
 
+/** Everything that belongs to one site; kept for the sites that are not open right now. */
+export type SiteContent = Pick<AppState, "sections" | "style" | "products" | "orders" | "promos" | "published" | "slug" | "domain" | "domainStatus" | "online" | "token">;
+
 export type AppState = {
+  /** True once the owner made a site of their own: the sample shop's orders, customers and names are gone. */
+  own: boolean;
+  /** The site is in the database, so everyone can open it. */
+  online: boolean;
+  /** Secret that proves the ownership of the published site. */
+  token: string;
+  saved: Record<string, SiteContent>;
   account: {
     name: string;
     phone: string;
@@ -154,6 +196,7 @@ export type AppState = {
     phone: string;
     social: string;
     address: string;
+    logo?: string;
     template: string;
     color: string;
   };

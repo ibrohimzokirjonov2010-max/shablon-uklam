@@ -2,25 +2,25 @@
 
 :root {
   --background: #f8fafc;
-  --foreground: #0f172a;
+  --foreground: #0b1233;
   --primary: #0060ff;
   --primary-hover: #0050d6;
   --primary-press: #0044b8;
   --primary-soft: #e8f1ff;
-  --ink: #0f172a;
-  --body: #334155;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --canvas: #f8fafc;
-  --app: #f4f7fb;
+  --ink: #0b1233;
+  --body: #36415f;
+  --muted: #5d6a89;
+  --line: #dde5f2;
+  --canvas: #f5f8fe;
+  --app: #f3f6fd;
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
   --purple: #7c3aed;
   --navy: #071428;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 10px 24px rgba(15, 23, 42, 0.12);
+  --shadow-sm: 0 1px 3px rgba(22, 45, 106, 0.07);
+  --shadow-md: 0 6px 20px rgba(22, 45, 106, 0.08);
+  --shadow-lg: 0 18px 44px rgba(22, 45, 106, 0.14);
 }
 
 @theme inline {
@@ -31,25 +31,109 @@
   --color-primary-hover: #0050d6;
   --color-primary-press: #0044b8;
   --color-primary-soft: #e8f1ff;
-  --color-ink: #0f172a;
-  --color-body: #334155;
-  --color-muted: #64748b;
-  --color-line: #e2e8f0;
-  --color-canvas: #f8fafc;
-  --color-app: #f4f7fb;
+  --color-ink: #0b1233;
+  --color-body: #36415f;
+  --color-muted: #5d6a89;
+  --color-line: #dde5f2;
+  --color-canvas: #f5f8fe;
+  --color-app: #f3f6fd;
   --color-success: #16a34a;
   --color-warning: #d97706;
   --color-danger: #dc2626;
   --color-purple: #7c3aed;
   --color-gold: #b45309;
   --color-navy: #071428;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 10px 24px rgba(15, 23, 42, 0.12);
+  --shadow-sm: 0 1px 3px rgba(22, 45, 106, 0.07);
+  --shadow-md: 0 6px 20px rgba(22, 45, 106, 0.08);
+  --shadow-lg: 0 18px 44px rgba(22, 45, 106, 0.14);
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* Tailwind 4 uses currentColor for bare "border"; every hairline in the design is the line token. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.028em;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* The designs are drawn at 1568–1672 px. --ui scales the interface so it keeps the same
+   proportions on real screens. Heights based on the viewport must be divided by it. */
+:root {
+  --ui: 1;
+  --base-ui: 1;
+}
+@media (min-width: 1360px) {
+  :root {
+    --ui: 1.1;
+    --base-ui: 1.1;
+  }
+}
+@media (min-width: 1500px) {
+  :root {
+    --ui: 1.22;
+    --base-ui: 1.22;
+  }
+}
+@media (min-width: 1640px) {
+  :root {
+    --ui: 1.28;
+    --base-ui: 1.28;
+  }
+}
+@media (min-width: 1880px) {
+  :root {
+    --ui: 1.4;
+    --base-ui: 1.4;
+  }
+}
+/* 2K va kattaroq monitorlar: interfeys kichrayib, pastda bo'sh joy qolmasin. */
+@media (min-width: 2300px) and (min-height: 1100px) {
+  :root {
+    --ui: 1.75;
+    --base-ui: 1.75;
+  }
+  :root:has(.admin-ui) { --ui: 1.68; }
+  :root:has(.store-ui) { --ui: 1.42; }
+}
+:root:has(.no-ui-zoom) {
+  --ui: 1;
+}
+html {
+  zoom: var(--ui);
+}
+.h-screen {
+  height: calc(100vh / var(--ui));
+}
+.min-h-screen {
+  min-height: calc(100vh / var(--ui));
+}
+
+/* Primary actions carry the blue gradient of the design. */
+a.bg-primary,
+button.bg-primary {
+  background-image: linear-gradient(180deg, #1f7bff 0%, #0060ff 48%, #0052ee 100%);
+  box-shadow: 0 4px 12px rgba(0, 96, 255, 0.22);
+}
+a.bg-primary:hover,
+button.bg-primary:hover {
+  filter: brightness(0.94);
+}
+a.bg-primary:active,
+button.bg-primary:active {
+  filter: brightness(0.87);
 }
 
 html,
@@ -58,10 +142,11 @@ body {
 }
 
 body {
-  background: var(--canvas);
+  background: linear-gradient(180deg, #f8fbff 0%, #f1f5fd 100%) fixed;
   color: var(--body);
   font-family: var(--font-inter), Inter, ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "cv11", "ss01";
+  letter-spacing: -0.015em;
 }
 
 button,
@@ -136,3 +221,123 @@ select {
     opacity: 0;
   }
 }
+
+/* Super-admin ekranlari zichroq: dizayndagi kabi ko'proq ustun sig'adi. */
+.admin-ui { letter-spacing: -0.022em; }
+@media (min-width: 1360px) { :root:has(.admin-ui) { --ui: 1.04; } }
+@media (min-width: 1500px) { :root:has(.admin-ui) { --ui: 1.13; } }
+@media (min-width: 1640px) { :root:has(.admin-ui) { --ui: 1.2; } }
+@media (min-width: 1880px) { :root:has(.admin-ui) { --ui: 1.34; } }
+
+/* Range input with a filled blue track. The filled width is set inline with background-size. */
+.range-blue {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  cursor: pointer;
+  border-radius: 999px;
+  background-color: #dbe2ef;
+  background-image: linear-gradient(90deg, #0060ff, #0a5cf5);
+  background-repeat: no-repeat;
+}
+.range-blue::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #0060ff;
+  border-radius: 999px;
+  background: #fff;
+}
+.range-blue::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #0060ff;
+  border-radius: 999px;
+  background: #fff;
+}
+
+/* The storefront is drawn at editor size; the published page shows it larger. */
+[data-act] { cursor: pointer; }
+[data-act]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.store-public { max-width: 820px; margin: 0 auto; }
+@media (min-width: 900px) { .store-public { zoom: 1.3; } }
+
+@keyframes ss-wave { 50% { transform: scaleY(0.45); } }
+.ss-wave { animation: ss-wave 0.9s ease-in-out infinite; }
+@keyframes ss-orb { 50% { transform: scale(1.06); } }
+.ss-orb { animation: ss-orb 1.2s ease-in-out infinite; }
+@keyframes ss-dot { 50% { transform: translateY(-4px); } }
+.ss-dot { animation: ss-dot 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ss-wave, .ss-orb, .ss-dot { animation: none; } }
+
+/* Phone boards: three mock-up phones side by side, stacked on a small screen. */
+.phone-board { zoom: var(--board, 1.1); }
+@media (max-width: 1480px) { .phone-board { zoom: 0.92; } }
+@media (max-width: 1240px) { .phone-board { zoom: 0.72; } }
+@media (max-width: 980px) { .phone-board { zoom: 0.85; flex-direction: column; align-items: center; } }
+.real-phone .fake-bar { display: none; }
+.real-phone .phone-top { padding-top: 12px; }
+.phone { letter-spacing: -0.012em; color: #0b1233; }
+.phone .scroll { overflow-y: auto; scrollbar-width: none; }
+.phone .scroll::-webkit-scrollbar { display: none; }
+
+.phone-pair { zoom: 0.906; }
+@media (max-width: 480px) { .phone-pair { zoom: 0.86; } }
+
+/* Do'kon kabineti (80, 82) 1672 px da chizilgan: kichik ekranda butun ish stoli sig'adi. */
+@media (min-width: 1024px) { :root:has(.store-ui) { --ui: 0.8; } }
+@media (min-width: 1360px) { :root:has(.store-ui) { --ui: 0.84; } }
+@media (min-width: 1500px) { :root:has(.store-ui) { --ui: 0.92; } }
+@media (min-width: 1640px) { :root:has(.store-ui) { --ui: 1; } }
+@media (min-width: 1880px) { :root:has(.store-ui) { --ui: 1.13; } }
+@media (min-width: 1024px) { .store-fit { height: calc(100vh / var(--ui)); min-height: 0; } }
+@media (min-width: 1280px) { .tg-fit { height: calc(100vh / var(--ui)); min-height: 0; } }
+
+/* UI kit varag'i (79) 1568 px da chizilgan. */
+@media (min-width: 1024px) { .kit-board { zoom: 0.653; } }
+@media (min-width: 1280px) { .kit-board { zoom: 0.8; } }
+@media (min-width: 1440px) { .kit-board { zoom: 0.9; } }
+@media (min-width: 1590px) { .kit-board { zoom: 1; } }
+@media (min-width: 1880px) { .kit-board { zoom: 1.18; } }
+
+/* Telefonda admin ustunlari ekran kengligidan oshmasin. */
+@media (max-width: 1023px) {
+  .admin-ui .grid > * { min-width: 0; }
+  .admin-ui .flex:has(> button) { max-width: 100%; }
+}
+
+/* Ovozli savollar paneli pastda: xabarlar mikrofon va tugmalarni to'smasin. */
+:root:has(.voice-bar) .ss-toasts { bottom: auto; top: 64px; }
+
+/* Kabinet menyusi hamma sahifada bir xil o'lchamda turadi, sahifaning o'z masshtabi unga ta'sir qilmaydi. */
+.cabinet-side { zoom: calc(var(--base-ui) / var(--ui)); }
+
+/* Telegram (82): kabinet menyusi yonida oyna va ikkita telefon to'liq sig'sin. */
+@media (min-width: 1280px) { :root:has(.store-ui.tg-fit) { --ui: 0.61; } }
+@media (min-width: 1360px) { :root:has(.store-ui.tg-fit) { --ui: 0.66; } }
+@media (min-width: 1500px) { :root:has(.store-ui.tg-fit) { --ui: 0.73; } }
+@media (min-width: 1640px) { :root:has(.store-ui.tg-fit) { --ui: 0.8; } }
+@media (min-width: 1880px) { :root:has(.store-ui.tg-fit) { --ui: 0.93; } }
+@media (min-width: 2300px) and (min-height: 1100px) { :root:has(.store-ui.tg-fit) { --ui: 1.31; } }
+
+/* Ready-made templates: the photo melts into the hero colour; serif only for headings. */
+.site-art { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 26%); mask-image: linear-gradient(to bottom, transparent, #000 26%); }
+@container (min-width: 560px) { .site-art { -webkit-mask-image: linear-gradient(to right, transparent, #000 30%); mask-image: linear-gradient(to right, transparent, #000 30%); } }
+@container (min-width: 560px) { .site-art-left { -webkit-mask-image: linear-gradient(to left, transparent, #000 30%); mask-image: linear-gradient(to left, transparent, #000 30%); } }
+.site-ink .text-ink { color: var(--site-ink); }
+.site-text p { zoom: var(--site-text); }
+.site-serif :is(h2, h3) { font-family: var(--font-playfair), "Playfair Display", serif; letter-spacing: -0.015em; }
+
+/* The restaurant cabinet is drawn 1:1 with its 1672 px designs, so it takes back the page zoom and grows only on big screens. */
+.food-ui { --base-ui: 1; font-family: var(--font-roboto), var(--font-sans), sans-serif; zoom: calc(var(--base-ui) / var(--ui)); }
+@media (min-width: 768px) and (max-width: 1440px) { .food-ui { --base-ui: 0.9; } }
+@media (min-width: 1880px) { .food-ui { --base-ui: 1.13; } }
+@media (min-width: 2400px) { .food-ui { --base-ui: 1.45; } }
+/* Telefon dizaynlari ham shu o'lchamlarda chizilgan, ekranga sig'adigan qilib kichraytiriladi. */
+@media (max-width: 767px) { .food-ui { --base-ui: 0.72; } }
+@media (max-width: 374px) { .food-ui { --base-ui: 0.65; } }
+@media (min-width: 408px) and (max-width: 767px) { .food-ui { --base-ui: 0.76; } }
+@media (min-width: 480px) and (max-width: 767px) { .food-ui { --base-ui: 0.9; } }
+@media (max-width: 767px) { :root:has(.food-nav) .ss-toasts { bottom: 78px; } }
+.side-scroll { scrollbar-width: none; }
+.side-scroll::-webkit-scrollbar { display: none; }

@@ -13,14 +13,14 @@ function Toasts() {
     info: "bg-primary",
   };
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[80] flex w-[320px] flex-col gap-2">
+    <div className="ss-toasts pointer-events-none fixed bottom-4 right-4 z-[80] flex w-[320px] flex-col gap-2">
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className={`pointer-events-auto flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm text-white shadow-lg ${tones[toast.tone]}`}
+          className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm text-white shadow-lg ${tones[toast.tone]}`}
         >
           <span>{toast.text}</span>
-          <button onClick={() => dismissToast(toast.id)} aria-label="Yopish">
+          <button className="pointer-events-auto" onClick={() => dismissToast(toast.id)} aria-label="Yopish">
             <X className="size-4" />
           </button>
         </div>

@@ -1,1351 +1,579 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  AlertTriangle,
+  ArrowLeft,
   ArrowRight,
-  AudioLines,
   Camera,
   Check,
   ChevronDown,
-  Clock,
-  Copy,
-  Ellipsis,
   Eye,
-  EyeOff,
   Heart,
   Keyboard,
   Layers,
-  MapPin,
   Mic,
   Pencil,
   Phone,
   Plus,
-  RotateCcw,
-  Send,
-  Settings,
-  ShoppingBag,
-  Sparkles,
+  RotateCw,
   Tag,
   Trash2,
-  User,
+  UserRound,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { EditorTop } from "./editor-shell";
-import { photos } from "@/lib/data/seed";
+import { Advisor, MiniWave, Orb, SiteBar, Spark, hush, say, speaking, StageContacts, StageFrame, StageHero, useSpeech, Waves } from "./voice-kit";
+import { LogoDialog } from "./site-logo";
+import { SectionView, siteVars } from "./storefront";
 import { useApp } from "@/lib/data/store";
+import type { Section } from "@/lib/data/types";
+import { askAi } from "@/lib/answer-ai";
+import { allKnown, fixAnswer, needsCheck, readPayments } from "@/lib/answer-fix";
+import { defaultColumns, defaultFaqs, defaultFeatures, readJson, type FaqItem, type FeatureItem, type FooterColumn } from "@/lib/section-presets";
 import { som } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-const primaryBtn =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover";
-const ghostBtn =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-medium text-ink transition-colors hover:bg-slate-50";
-
-type VoiceStep = {
-  id: string;
-  title: string;
-  ask: string;
-  transcript: string;
-  skipped?: boolean;
-};
+type VoiceStep = { id: string; title: string; ask: string; hint: string; skipped?: boolean; picks?: string[] };
 
 const STEPS: VoiceStep[] = [
-  { id: "name", title: "Biznes nomi", ask: "Biznesingiz nomi nima?", transcript: "ModaUZ" },
-  { id: "sell", title: "Nima sotasiz", ask: "Nima sotasiz?", transcript: "Kiyim, aksessuarlar" },
-  { id: "phone", title: "Telefon", ask: "Telefon raqamingiz qanday?", transcript: "+998 90 123 45 67" },
-  {
-    id: "address",
-    title: "Manzil",
-    ask: "Do'koningiz qayerda? Tuman, ko'cha, mo'ljal.",
-    transcript: "Chilonzor tumani, 9-kvartal, Makro yonida . . .",
-  },
-  { id: "hours", title: "Ish vaqti", ask: "Ish vaqtingiz qachon?", transcript: "Har kuni 09:00 dan 21:00 gacha" },
-  { id: "logo", title: "Logo", ask: "Logotipingiz bormi?", transcript: "Hozircha logotip yo'q" },
-  { id: "color", title: "Rang", ask: "Saytingiz qanday rangda bo'lsin?", transcript: "Ko'k rang" },
-  { id: "delivery", title: "Yetkazish", ask: "Yetkazib berish qanday ishlaydi?", transcript: "Toshkent bo'ylab bepul" },
-  { id: "pay", title: "To'lov", ask: "Qanday to'lov qabul qilasiz?", transcript: "Click, Payme va naqd" },
-  { id: "products", title: "Mahsulotlar", ask: "Mahsulotlarni keyinroq qo'shamizmi?", transcript: "Keyinroq qo'shaman", skipped: true },
+  { id: "name", title: "Biznes nomi", ask: "Biznesingiz nomi nima?", hint: "ModaUZ" },
+  { id: "sell", title: "Nima sotasiz", ask: "Nima sotasiz?", hint: "Kiyim, aksessuarlar" },
+  { id: "phone", title: "Telefon", ask: "Telefon raqamingiz qanday?", hint: "+998 90 123 45 67" },
+  { id: "address", title: "Manzil", ask: "Do'koningiz qayerda? Tuman, ko'cha, mo'ljal.", hint: "Chilonzor tumani, 9-kvartal, Makro yonida" },
+  { id: "hours", title: "Ish vaqti", ask: "Ish vaqtingiz qanday?", hint: "Har kuni 09:00 dan 21:00 gacha" },
+  { id: "logo", title: "Logo", ask: "Logotipingiz bormi?", hint: "Bor", picks: ["Bor, yuklayman", "Hozircha yo'q"] },
+  { id: "color", title: "Rang", ask: "Saytingiz qanday rangda bo'lsin?", hint: "Ko'k rang", picks: ["Ko'k", "Yashil", "Qizil", "Pushti", "Qora"] },
+  { id: "delivery", title: "Yetkazish", ask: "Yetkazib berish qanday ishlaydi?", hint: "Toshkent bo'ylab bepul", picks: ["Toshkent bo'ylab", "Butun O'zbekiston", "Olib ketish"] },
+  { id: "pay", title: "To'lov", ask: "Qanday to'lov qabul qilasiz?", hint: "Click, Payme va naqd", picks: ["Click, Payme va naqd", "Karta va naqd", "Faqat naqd"] },
+  { id: "products", title: "Mahsulotlar", ask: "Mahsulotlarni keyinroq qo'shamizmi?", hint: "Keyinroq qo'shaman", skipped: true, picks: ["Hozir qo'shaman", "Keyinroq"] },
 ];
 
-const SHOWCASE = [
-  { name: "Qora kechki ko'ylak", price: 350000, image: photos.dress },
-  { name: "Palto (klassik)", price: 890000, image: photos.woman },
-  { name: "Sviter", price: 290000, image: photos.hoodie },
-  { name: "Ko'ylak", price: 420000, image: photos.bag },
+const TOTAL = STEPS.length;
+
+/** Colours the owner may name, as the main colour of the site. */
+const COLORS: [RegExp, string][] = [
+  [/to['‘’ʻ`]?q sariq|olovrang/i, "#F26A00"], [/ko['‘’ʻ`]?k|moviy|havorang/i, "#0060FF"], [/yashil/i, "#0A9F45"], [/qizil/i, "#E11D2E"], [/sariq|oltin/i, "#D99A00"],
+  [/pushti/i, "#E8438C"], [/binafsha|siyoh/i, "#7A3FF2"], [/jigar/i, "#8A5A34"], [/qora/i, "#0B1220"],
 ];
 
-const VOICE_DRAFT = {
-  name: "Qora kechki ko'ylak",
-  priceText: "350 000 so'm",
-  sizes: ["S", "M", "L"],
-  category: "Ko'ylaklar",
-  description:
-    "Zamonaviy qora kechki ko'ylak. Elegant dizayn, tanaga chiroyli o'tiradi. To'y, tadbir va maxsus kechalar uchun mukammal tanlov. O'lchamlar: S, M, L.",
-};
-
-type AddedProduct = {
-  id: string;
-  name: string;
-  price: number;
-  image: string;
-  description: string;
-  sizes: string[];
-  category: string;
-};
-
-const INITIAL_ADDED: AddedProduct[] = [
-  {
-    id: "voice-1",
-    name: "Qora kechki ko'ylak",
-    price: 350000,
-    image: photos.dress,
-    description: VOICE_DRAFT.description,
-    sizes: ["S", "M", "L"],
-    category: "Ko'ylaklar",
-  },
-  {
-    id: "voice-2",
-    name: "Palto (klassik)",
-    price: 890000,
-    image: photos.woman,
-    description: "Klassik bej palto, kuz-qish mavsumi uchun.",
-    sizes: ["S", "M"],
-    category: "Kostyumlar",
-  },
-  {
-    id: "voice-3",
-    name: "Sviter",
-    price: 290000,
-    image: photos.hoodie,
-    description: "Yumshoq trikotaj sviter.",
-    sizes: ["M", "L"],
-    category: "Ko'ylaklar",
-  },
-];
-
-function spokenText(value: string) {
-  return value.replace(/\s*\.\s*\.\s*\.\s*$/, "").trim();
+/** Answers given so far live next to the site data, so a reload keeps them. */
+function readAnswers(raw: unknown): Record<string, string> {
+  try { return raw ? JSON.parse(String(raw)) as Record<string, string> : {}; } catch { return {}; }
 }
 
-function displayAddress(value: string) {
-  if (!value) return "Manzil kiritilmagan";
-  if (value === "Chilonzor tumani, 9-kvartal, Makro yonida") {
-    return "Toshkent sh., Chilonzor tumani, 9-kvartal, Makro yonida";
+/** Writes one answer into the sections of the site where a visitor looks for it. */
+function siteChanges(id: string, value: string, answers: Record<string, string>, sections: Section[]): [string, Section["data"]][] {
+  const data = (section: string) => sections.find((item) => item.id === section)?.data ?? {};
+  const features = (icon: string, title: string) => JSON.stringify(readJson<FeatureItem[]>(data("features").items, defaultFeatures).map((item) => (item.icon === icon ? { ...item, title, text: value } : item)));
+  // Shablonda shu mavzudagi savol bo'lmasa, yangi savol qo'shiladi: javob yo'qolib ketmasin.
+  const faqs = (topic: RegExp, ask: string) => {
+    const list = readJson<FaqItem[]>(data("faq").items, defaultFaqs);
+    return JSON.stringify(list.some((item) => topic.test(item.q)) ? list.map((item) => (topic.test(item.q) ? { ...item, a: value } : item)) : [...list, { q: ask, a: value }]);
+  };
+  const footer = (start: string, link: { label: string; href: string }) => JSON.stringify(readJson<FooterColumn[]>(data("footer").columns, defaultColumns).map((column) => ({ ...column, links: column.links.map((item) => (item.href.startsWith(start) ? link : item)) })));
+  if (id === "name" || id === "sell") {
+    const name = id === "name" ? value : answers.name ?? String(data("header").logoText ?? "");
+    const sell = id === "sell" ? value : answers.sell;
+    const changes: [string, Section["data"]][] = [
+      ["header", { logoText: name }],
+      ["footer", { copyright: `© ${new Date().getFullYear()} ${name}. Barcha huquqlar himoyalangan.`, ...(sell ? { text: `${name} — ${sell}` } : {}) }],
+      // Namunadagi "12 000+ mijoz" kabi raqamlar haqiqiy do'kon nomi bilan chiqmasin.
+      ["about", { title: `${name} haqida`, text: sell ? `${name} — ${sell}. Buyurtma va savollar uchun biz bilan bog'laning.` : `${name} haqida qisqacha yozing.`, showStats: false }],
+    ];
+    if (sell) changes.push(["hero", { title: sell, text: `${name}: onlayn buyurtma bering` }]);
+    return changes;
   }
-  return value;
+  if (id === "phone") return [["contact", { phone: value }], ["header", { phone: value }], ["footer", { columns: footer("tel:", { label: value, href: `tel:${value.replace(/\s/g, "")}` }) }]];
+  if (id === "address") return [["contact", { voiceAddress: value, address: value }], ["footer", { columns: footer("/manzil", { label: value, href: "/manzil" }) }]];
+  if (id === "hours") return [["contact", { voiceHours: value, hours: value }]];
+  if (id === "delivery") return [["features", { items: features("truck", "Yetkazib berish") }], ["faq", { items: faqs(/yetkaz/i, "Yetkazib berish bormi?") }]];
+  if (id === "pay") return [["footer", { payments: readPayments(value).join("|") }], ["features", { items: features("card", "To'lov") }], ["faq", { items: faqs(/to.lov/i, "To'lovni qanday qilsa bo'ladi?") }]];
+  return [];
 }
 
-function displayHours(value: string) {
-  if (!value || value === "Har kuni 09:00–21:00") return "Har kuni: 09:00 – 21:00";
-  return value;
+/** Free-text answers: the rules fix known words, the AI takes the rest. */
+const FREE = ["sell", "address", "delivery"];
+
+const AGAIN: Record<string, string> = {
+  phone: "Kechirasiz, raqam to'liq emas. Masalan: 90 123 45 67",
+  hours: "Kechirasiz, soatlarni tushunmadim. Masalan: 9 dan 21 gacha",
+  pay: "Iltimos, to'lov turini ayting. Masalan: Click, Payme va naqd",
+  color: "Kechirasiz, bu rangni tanimadim. Masalan: ko'k, yashil, pushti, qora",
+};
+
+const STAGE = "bg-[radial-gradient(circle_at_50%_30%,#f8faff,#edf3ff_75%)]";
+
+/** Contacts as the stage shows them. Sample address until the owner answers. */
+function useContacts() {
+  const app = useApp();
+  const data = app.sections.find((section) => section.id === "contact")?.data ?? {};
+  return { ...app, phone: String(data.phone ?? "+998 90 123 45 67"), address: String(data.voiceAddress || "Toshkent sh., Chilonzor tumani, 9-kvartal, Makro yonida"), hours: String(data.voiceHours || "Har kuni: 09:00 – 21:00") };
 }
 
-function parseSom(value: string) {
-  const digits = value.replace(/[^\d]/g, "");
-  return digits ? Number(digits) : 0;
-}
+const pill = "inline-flex items-center justify-center rounded-full border border-[#9fb9f0] bg-white font-medium text-[#0a3fd0]";
 
-function Advisor({ size = 48, badge = true }: { size?: number; badge?: boolean }) {
-  const gid = useId().replace(/[^a-zA-Z0-9]/g, "");
+/* ------------------------------------------------------------------ 46 */
+
+export function VoiceStart() {
+  const { patchSection, sections, toast } = useApp();
+  const router = useRouter();
+  const [typing, setTyping] = useState(false);
+  const [name, setName] = useState("");
+  const question = "Assalomu alaykum! Biznesingiz nomi nima?";
+  const answer = (value: string) => {
+    const text = fixAnswer("name", value);
+    if (!text) { toast("info", "Biznes nomini yozing"); return; }
+    siteChanges("name", text, {}, sections).forEach(([id, data]) => patchSection(id, data));
+    patchSection("header", { voiceAnswers: JSON.stringify({ name: text }), voiceTyping: typing });
+    toast("success", `Yozib oldim: ${text}`);
+    router.push("/ovoz/savol");
+  };
+  const speech = useSpeech(answer);
   return (
-    <span className="relative inline-block shrink-0" style={{ width: size, height: size }} aria-hidden>
-      <svg viewBox="0 0 80 80" className="size-full">
-        <defs>
-          <linearGradient id={`${gid}-bg`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#F7FAFF" />
-            <stop offset="100%" stopColor="#D7E6FF" />
-          </linearGradient>
-          <linearGradient id={`${gid}-skin`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FFD8C4" />
-            <stop offset="100%" stopColor="#E8B294" />
-          </linearGradient>
-        </defs>
-        <circle cx="40" cy="40" r="39" fill={`url(#${gid}-bg)`} />
-        <path d="M16 74c6-16 14-22 24-22s18 6 24 22" fill="#fff" />
-        <path d="M33 56l7 9 7-9" fill="#E4EEFF" />
-        <circle cx="40" cy="18" r="8" fill="#1B1614" />
-        <path d="M18 44c2-16 9-26 22-26s20 10 22 26c-4-9-10-13-22-13S22 35 18 44z" fill="#231C19" />
-        <ellipse cx="40" cy="43" rx="14.5" ry="16" fill={`url(#${gid}-skin)`} />
-        <path d="M25 36c2.5-11 8-16 15-16s12.5 5 15 16c-3.5-6-8-8.5-15-8.5S28.5 30 25 36z" fill="#231C19" />
-        <ellipse cx="34.2" cy="43" rx="1.7" ry="2" fill="#2A211C" />
-        <ellipse cx="45.8" cy="43" rx="1.7" ry="2" fill="#2A211C" />
-        <path d="M33.5 50.5c2.4 2.2 10.2 2.2 12.8 0" stroke="#C57B6C" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+    <div className={cn("relative flex min-h-screen flex-col overflow-hidden tracking-[-0.035em] text-ink", STAGE)}>
+      <svg viewBox="0 0 1400 330" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] w-full" aria-hidden>
+        <defs><linearGradient id="vw1" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#cfe2ff" stopOpacity=".8" /><stop offset="1" stopColor="#f3f7ff" stopOpacity=".2" /></linearGradient><linearGradient id="vw2" x1="1" y1="0" x2="0" y2="1"><stop stopColor="#bcd6ff" stopOpacity=".9" /><stop offset="1" stopColor="#f3f7ff" stopOpacity=".2" /></linearGradient></defs>
+        <path d="M0 45c140 20 200 150 330 230 60 35 120 50 190 55H0z" fill="url(#vw1)" /><path d="M0 195c120-10 190 70 290 135H0z" fill="url(#vw2)" opacity=".7" /><path d="M1400 115c-130 30-190 130-320 190-40 15-80 22-120 25h440z" fill="url(#vw1)" /><path d="M1400 195c-90 20-150 90-230 135h230z" fill="url(#vw2)" opacity=".8" />
       </svg>
-      {badge ? (
-        <span className="absolute -right-0.5 -top-0.5 grid size-[18px] place-items-center rounded-full bg-primary text-white shadow ring-2 ring-white">
-          <Sparkles className="size-2.5" />
-        </span>
-      ) : null}
-    </span>
-  );
-}
-
-function UserFace({ size = 32 }: { size?: number }) {
-  return (
-    <span className="inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-[#d9e4f2]" style={{ width: size, height: size }} aria-hidden>
-      <svg viewBox="0 0 40 40" className="size-full">
-        <circle cx="20" cy="20" r="20" fill="#D5E2F4" />
-        <circle cx="20" cy="16" r="7" fill="#F3C2A8" />
-        <path d="M8 36c2-8 7-12 12-12s10 4 12 12" fill="#8AA4C8" />
-        <path d="M13 15c1-6 4-8 7-8s6 2 7 8c-2-3-4-4-7-4s-5 1-7 4z" fill="#3A2E28" />
-      </svg>
-    </span>
-  );
-}
-
-function Waveform({
-  count = 22,
-  className,
-  bar = "bg-primary",
-}: {
-  count?: number;
-  className?: string;
-  bar?: string;
-}) {
-  const pattern = [0.35, 0.55, 0.85, 0.45, 1, 0.6, 0.4, 0.9, 0.5, 0.78, 1, 0.42, 0.66, 0.36, 0.9, 0.52, 0.72, 0.4, 0.96, 0.48, 0.62, 0.34, 0.8, 0.5];
-  return (
-    <span className={cn("inline-flex h-8 items-center gap-[3px]", className)} aria-hidden>
-      {Array.from({ length: count }, (_, index) => (
-        <span
-          key={index}
-          className={cn("w-[3px] rounded-full", bar)}
-          style={{ height: `${Math.round(6 + pattern[index % pattern.length] * 22)}px` }}
-        />
-      ))}
-    </span>
-  );
-}
-
-function InstagramIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function SiteHeader({ phone, active = "" }: { phone: string; active?: string }) {
-  const nav = ["Bosh sahifa", "Katalog", "Biz haqimizda", "Aksiyalar", "Aloqa"];
-  return (
-    <div className="flex items-center gap-4 border-b border-line bg-white px-4 py-2.5">
-      <div className="flex shrink-0 items-center gap-2">
-        <span className="grid size-8 place-items-center rounded-[10px] bg-[#111827] text-white">
-          <ShoppingBag className="size-4" />
-        </span>
-        <span className="text-[15px] font-bold tracking-tight text-ink">ModaUZ</span>
-      </div>
-      <nav className="flex min-w-0 items-center gap-4 text-[13px] text-slate-600">
-        {nav.map((item) => (
-          <span
-            key={item}
-            className={cn(
-              "inline-flex items-center gap-0.5 whitespace-nowrap",
-              item === active && "border-b-2 border-primary font-semibold text-primary",
-            )}
-          >
-            {item}
-            {item === "Katalog" ? <ChevronDown className="size-3.5 opacity-70" /> : null}
-          </span>
-        ))}
-      </nav>
-      <div className="ml-auto flex shrink-0 items-center gap-3 text-[13px] text-slate-600">
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <Phone className="size-3.5" />
-          {phone}
-        </span>
-        <Heart className="size-4" />
-        <span className="relative">
-          <ShoppingBag className="size-4" />
-          <span className="absolute -right-2 -top-2 grid size-4 place-items-center rounded-full bg-primary text-[9px] font-bold text-white">2</span>
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function HeroBanner({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className={cn("relative grid grid-cols-[1.15fr_0.85fr] bg-[#071425]", compact ? "h-[158px]" : "h-[186px]")}>
-      <div className="relative z-10 flex flex-col justify-center px-7 text-white">
-        <h2 className={cn("font-bold leading-[1.12] tracking-tight", compact ? "text-[24px]" : "text-[28px]")}>
-          Zamonaviy kiyimlar
-          <br />
-          har doim olamda
-        </h2>
-        <p className="mt-1.5 text-[13px] leading-snug text-white/75">
-          Sifatli, qulay va uslubiy kiyimlar
-          <br />
-          endi onlayn do&apos;konda
-        </p>
-        <span className="mt-3 inline-flex h-8 w-fit items-center rounded-full bg-white px-4 text-[13px] font-semibold text-ink">
-          Katalogni ko&apos;rish →
-        </span>
-      </div>
-      <div className="relative">
-        <Image src={photos.woman} alt="" fill className="object-cover object-[center_42%]" sizes="680px" priority />
-        <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#071425] to-transparent" />
-      </div>
-      <div className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
-        <span className="size-1.5 rounded-full bg-white" />
-        <span className="size-1.5 rounded-full bg-white/50" />
-        <span className="size-1.5 rounded-full bg-white/50" />
-      </div>
-    </div>
-  );
-}
-
-function SelectionFrame({ label, children, fill = false }: { label: string; children: ReactNode; fill?: boolean }) {
-  const { toast } = useApp();
-  const handles = [
-    "left-0 top-0 -translate-x-1/2 -translate-y-1/2",
-    "left-1/2 top-0 -translate-x-1/2 -translate-y-1/2",
-    "right-0 top-0 translate-x-1/2 -translate-y-1/2",
-    "left-0 top-1/2 -translate-x-1/2 -translate-y-1/2",
-    "right-0 top-1/2 translate-x-1/2 -translate-y-1/2",
-    "left-0 bottom-0 -translate-x-1/2 translate-y-1/2",
-    "left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2",
-    "right-0 bottom-0 translate-x-1/2 translate-y-1/2",
-  ];
-  return (
-    <div className={cn("relative mx-3", fill ? "mb-3 flex min-h-0 flex-1 flex-col pt-9" : "mb-3 mt-9")}>
-      <div className="absolute bottom-[calc(100%+8px)] right-0 z-20 flex items-center gap-0.5 rounded-full border border-line bg-white px-1.5 py-1 text-[12px] text-slate-600 shadow-sm">
-        <button type="button" className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 hover:bg-slate-50" onClick={() => toast("info", "Sozlash")}>
-          <Settings className="size-3.5" /> Sozlash
-        </button>
-        <button type="button" className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 hover:bg-slate-50" onClick={() => toast("info", "Nusxa olindi")}>
-          <Copy className="size-3.5" /> Nusxa
-        </button>
-        <button type="button" className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 hover:bg-slate-50" onClick={() => toast("info", "Yashirildi")}>
-          <EyeOff className="size-3.5" /> Yashirish
-        </button>
-        <button type="button" className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-red-500 hover:bg-red-50" onClick={() => toast("error", "O'chirish bekor qilindi")}>
-          <Trash2 className="size-3.5" /> O&apos;chirish
-        </button>
-        <button type="button" className="grid size-6 place-items-center rounded-full hover:bg-slate-50" aria-label="Yana" onClick={() => toast("info", "Boshqa amallar")}>
-          <Ellipsis className="size-4" />
-        </button>
-      </div>
-      <span className="absolute -top-2.5 left-3 z-20 rounded-md bg-primary px-2 py-0.5 text-[11px] font-semibold text-white">{label}</span>
-      <div className={cn("relative rounded-[14px] border-2 border-primary bg-white", fill && "min-h-0 flex-1")}>
-        {handles.map((place) => (
-          <span key={place} className={cn("absolute z-20 size-2.5 rounded-[2px] border-2 border-primary bg-white", place)} />
-        ))}
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function MiniMap({ label }: { label: string }) {
-  const [zoom, setZoom] = useState(1);
-  return (
-    <div className="relative h-full min-h-[168px] overflow-hidden rounded-xl bg-[#e4ecee]">
-      <svg viewBox="0 0 320 220" className="h-full w-full origin-center" style={{ transform: `scale(${zoom})` }} aria-hidden>
-        <rect width="320" height="220" fill="#e7eeef" />
-        <g stroke="#f7fbfb" strokeWidth="14">
-          <path d="M0 36h320M0 92h320M0 154h320M48 0v220M128 0v220M214 0v220M276 0v220" />
-        </g>
-        <path d="M0 118h320" stroke="#f6c453" strokeWidth="7" />
-        <rect x="58" y="48" width="58" height="34" rx="3" fill="#d5e0e3" />
-        <rect x="150" y="128" width="78" height="36" rx="3" fill="#d0dbdf" />
-        <rect x="230" y="48" width="36" height="52" rx="3" fill="#d7e3df" />
-        <rect x="16" y="164" width="90" height="34" rx="3" fill="#cfdbe0" />
-      </svg>
-      <div className="pointer-events-none absolute left-1/2 top-[46%] w-[190px] -translate-x-1/2 -translate-y-full text-center">
-        <div className="rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-medium leading-snug text-ink shadow-md">{label}</div>
-        <div className="mx-auto -mt-1 size-2 rotate-45 bg-white" />
-      </div>
-      <svg viewBox="0 0 24 36" className="absolute left-1/2 top-1/2 h-8 w-6 -translate-x-1/2 -translate-y-full drop-shadow" aria-hidden>
-        <path fill="#0060FF" d="M12 0C5.4 0 0 5.3 0 11.8 0 20.6 12 36 12 36s12-15.4 12-24.2C24 5.3 18.6 0 12 0zm0 16.2a4.4 4.4 0 1 1 0-8.8 4.4 4.4 0 0 1 0 8.8z" />
-        <circle cx="12" cy="11.8" r="2.2" fill="white" />
-      </svg>
-      <div className="absolute bottom-2 right-2 flex flex-col overflow-hidden rounded-md bg-white shadow">
-        <button type="button" className="grid size-6 place-items-center text-sm text-slate-600 hover:bg-slate-50" onClick={() => setZoom((value) => Math.min(1.4, value + 0.1))} aria-label="Yaqinlashtirish">+</button>
-        <button type="button" className="grid size-6 place-items-center border-t border-line text-sm text-slate-600 hover:bg-slate-50" onClick={() => setZoom((value) => Math.max(1, value - 0.1))} aria-label="Uzoqlashtirish">−</button>
-      </div>
-    </div>
-  );
-}
-
-function ContactBlock({
-  phone,
-  address,
-  hours,
-  highlightPhone,
-}: {
-  phone: string;
-  address: string;
-  hours: string;
-  highlightPhone?: boolean;
-}) {
-  const { toast } = useApp();
-  return (
-    <div className="grid h-full grid-cols-[1.05fr_1.15fr_0.95fr] gap-4 p-4">
-      <div>
-        <h3 className="text-[16px] font-bold text-ink">Aloqa</h3>
-        <div className="mt-3 space-y-2.5">
-          <div className="flex items-center gap-2">
-            <span className={cn("grid size-7 shrink-0 place-items-center rounded-full", highlightPhone ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-500")}>
-              <Phone className="size-3.5" />
-            </span>
-            <span className={cn("text-[13px] font-semibold text-ink", highlightPhone && "rounded-full bg-emerald-50 px-2 py-1 text-emerald-700")}>{phone}</span>
-            {highlightPhone ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-semibold text-white">
-                <Sparkles className="size-3" /> Hozir qo&apos;shildi
-              </span>
-            ) : null}
-          </div>
-          <div className="flex items-center gap-2 text-[13px] text-ink">
-            <span className="grid size-7 place-items-center rounded-full bg-slate-100 text-slate-500"><Send className="size-3.5" /></span>
-            @modauz_uz
-          </div>
-          <div className="flex items-center gap-2 text-[13px] text-ink">
-            <span className="grid size-7 place-items-center rounded-full bg-slate-100 text-slate-500"><InstagramIcon className="size-3.5" /></span>
-            @modauz
-          </div>
-          <div className="flex items-start gap-2 text-[13px] leading-snug text-ink">
-            <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500"><MapPin className="size-3.5" /></span>
-            {address}
-          </div>
-          <div className="flex items-center gap-2 text-[13px] text-ink">
-            <span className="grid size-7 place-items-center rounded-full bg-slate-100 text-slate-500"><Clock className="size-3.5" /></span>
-            {hours}
-          </div>
+      <EditorTop onSave={() => toast("success", "O'zgarishlar saqlandi")} />
+      <div className="relative flex flex-1 flex-col items-center px-4 pb-[18px] pt-[25px]">
+        <Link href="/studio" className="absolute left-4 top-[25px] flex h-[35px] items-center gap-[11px] rounded-[10px] border border-line/70 bg-white/80 px-[18px] text-[14px] font-medium shadow-[0_2px_8px_rgba(20,50,120,.04)] lg:left-[28px]"><ArrowLeft className="size-[19px]" /> Orqaga</Link>
+        <div className="ml-24 flex h-[35px] items-center rounded-[11px] bg-white/85 px-[20px] text-[14.5px] font-semibold shadow-[0_2px_12px_rgba(20,50,120,.06)] md:ml-0">Savol 1 / {TOTAL}<span className="ml-[25px] hidden items-center gap-[16px] md:flex"><span className="size-[15px] rounded-full bg-[#1f8fff]" />{Array.from({ length: TOTAL - 1 }, (_, index) => <span key={index} className="size-[8px] rounded-full bg-[#c3cee9]" />)}</span></div>
+        <h1 className="relative mt-[22px] text-center text-[38px] font-bold leading-[1.2] tracking-[-0.05em] sm:text-[56px]">Gapirib sayt yarating<span className="absolute -right-[46px] top-[6px] hidden text-[#0a4bf0] sm:block"><Spark className="size-[22px]" /><Spark className="ml-[15px] -mt-[9px] size-[29px] text-[#15b9ee]" /></span></h1>
+        <p className="mt-[5px] text-center text-[16px] text-body sm:text-[19px]">Savollarga ovoz bilan javob bering — saytingizni o&apos;zimiz to&apos;ldiramiz. Taxminan 5 daqiqa.</p>
+        <div className="mt-[46px] flex items-center justify-center gap-[94px]">
+          <Waves count={26} height={80} gap={5.5} fade="left" moving={speech.listening} className="hidden md:inline-flex" />
+          <Orb size={141} rings={3} active={speech.listening} onHold={speech.start} onRelease={speech.stop} label="Bosing va gapiring" />
+          <Waves count={26} height={80} gap={5.5} fade="right" moving={speech.listening} className="hidden md:inline-flex" />
         </div>
+        <div className="relative mt-[15px] flex h-[39px] items-center rounded-full border border-white/80 bg-[#dbe8ff] px-[23px] text-[17.5px] font-medium text-[#0a3fd0]">{speech.listening ? speech.live || (speech.ready ? "Tinglayapman..." : "Mikrofonga ruxsat bering") : "Bosing va gapiring"}</div>
+        <div className="mt-[9px] flex items-center gap-[20px]">
+          <Advisor size={130} />
+          <div className="relative w-[min(60vw,505px)] rounded-[18px] border border-line/60 bg-white/85 p-[13px_30px_14px] shadow-[0_5px_22px_rgba(20,50,120,.07)]"><span className="absolute -left-[15px] bottom-[14px] h-[22px] w-[24px] bg-white/85 [clip-path:polygon(100%_0,100%_100%,0_100%)]" /><div className="text-[18px] font-semibold sm:text-[21px]">{question}</div><button type="button" onClick={async () => { if (!(await say("start"))) toast("info", "Bu brauzerda o'zbekcha ovoz yo'q. Microsoft Edge'da eshitiladi"); }} className="mt-[7px] flex h-[31px] items-center gap-[14px] rounded-full border border-[#c9dafa] bg-[#eaf1ff] px-[15px] text-[14px] font-medium text-[#0a3fd0]"><Volume2 className="size-[21px]" strokeWidth={1.7} /> Qayta eshitish</button></div>
+        </div>
+        {typing ? (
+          <form onSubmit={(event) => { event.preventDefault(); answer(name); }} className="mt-[12px] flex gap-2"><input autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder="Masalan: ModaUZ" aria-label="Biznes nomi" className="h-[41px] w-[230px] rounded-full border border-primary bg-white px-5 text-[15px] outline-none" /><button type="submit" className="h-[41px] rounded-full bg-primary px-6 text-[15px] font-medium text-white">Davom etish</button></form>
+        ) : <button type="button" onClick={() => setTyping(true)} className={cn(pill, "mt-[10px] h-[41px] gap-[15px] px-[40px] text-[16px]")}><Keyboard className="size-[28px]" strokeWidth={1.6} /> Yozib javob berish</button>}
+        <div className="mt-[17px] flex h-[32px] items-center gap-[12px] rounded-full bg-[#e8effd] px-[20px] text-[14px]"><Mic className="size-[19px]" strokeWidth={1.8} /> Mikrofonga ruxsat so&apos;raladi</div>
       </div>
-      <MiniMap label="Chilonzor tumani, 9-kvartal, Makro yonida" />
-      <form
-        className="flex flex-col"
-        onSubmit={(event) => {
-          event.preventDefault();
-          toast("success", "So'rov yuborildi");
-        }}
-      >
-        <h3 className="text-[16px] font-bold text-ink">Qayta qo&apos;ng&apos;iroq</h3>
-        <p className="mt-1 text-[12px] leading-snug text-muted">Ma&apos;lumot qoldiring, biz sizga tez orada qo&apos;ng&apos;iroq qilamiz.</p>
-        <label className="mt-3 flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-[13px] text-muted">
-          <User className="size-3.5" />
-          <input name="name" placeholder="Ismingiz" className="w-full bg-transparent text-ink outline-none placeholder:text-muted" />
-        </label>
-        <label className="mt-2 flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-[13px] text-muted">
-          <Phone className="size-3.5" />
-          <input name="phone" placeholder="Telefon raqamingiz" className="w-full bg-transparent text-ink outline-none placeholder:text-muted" />
-        </label>
-        <button type="submit" className="mt-2.5 h-10 rounded-xl bg-primary text-sm font-semibold text-white hover:bg-primary-hover">
-          Yuborish →
-        </button>
-      </form>
     </div>
   );
 }
 
-function QuestionsPanel({
-  active,
-  doneBefore,
-  progress,
-  answers,
-  showActiveValue = false,
-  onPick,
-}: {
-  active: number;
-  doneBefore: number;
-  progress: number;
-  answers: Record<string, string>;
-  showActiveValue?: boolean;
-  onPick?: (index: number) => void;
-}) {
+/* --------------------------------------------------------------- 47, 48 */
+
+function QuestionsPanel({ active, progress, answers, showValue, onPick }: { active: number; progress: number; answers: Record<string, string>; showValue?: boolean; onPick?: (index: number) => void }) {
   return (
-    <aside className="flex h-full min-h-0 flex-col rounded-[20px] bg-white p-4 shadow-sm ring-1 ring-slate-200/70">
-      <div className="flex items-center gap-2">
-        <span className="grid size-8 place-items-center rounded-full bg-primary-soft text-primary">
-          <Mic className="size-4" />
-        </span>
-        <h1 className="text-[16px] font-bold text-ink">Savollar</h1>
-      </div>
-      <p className="mt-2 text-[12px] leading-snug text-muted">
-        Ovozli yordamchi bilan sayt ma&apos;lumotlarini bosqichma-bosqich to&apos;ldiramiz.
-      </p>
-      <div className="mt-3 space-y-0.5">
-        {STEPS.map((step, index) => {
-          const done = index < doneBefore && !step.skipped;
-          const isActive = index === active;
-          const value = answers[step.id];
-          if (step.skipped && !isActive) {
-            return (
-              <div key={step.id} className="flex items-center gap-2.5 rounded-xl px-1.5 py-2 text-[13px] text-slate-500">
-                <span className="size-5 shrink-0 rounded-full border-2 border-slate-200" />
-                <span className="flex-1">{step.title}</span>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">Keyinroq</span>
-              </div>
-            );
-          }
-          return (
-            <button
-              key={step.id}
-              type="button"
-              onClick={() => onPick?.(index)}
-              className={cn(
-                "flex w-full items-center gap-2.5 rounded-xl px-1.5 py-1.5 text-left",
-                isActive && "bg-primary-soft",
-              )}
-            >
-              {done ? (
-                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-emerald-500 text-white">
-                  <Check className="size-3" strokeWidth={3} />
-                </span>
-              ) : isActive ? (
-                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary">
-                  <span className="size-2 rounded-full bg-white" />
-                </span>
-              ) : (
-                <span className="size-5 shrink-0 rounded-full border-2 border-slate-200" />
-              )}
-              <span className="min-w-0 flex-1">
-                <span className={cn("block text-[13px] font-semibold", isActive ? "text-primary" : "text-ink")}>{step.title}</span>
-                {done || (isActive && showActiveValue && value) ? (
-                  <span className="block truncate text-[12px] text-muted">{value}</span>
-                ) : null}
-              </span>
-              {isActive ? <Waveform count={5} className="h-4 shrink-0 gap-[2px]" /> : null}
-              {step.skipped ? <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-500">Keyinroq</span> : null}
-            </button>
-          );
-        })}
-      </div>
-      <div className="mt-auto border-t border-line pt-3">
-        <div className="mb-1.5 flex items-center justify-between text-[12px] text-muted">
-          <span>
-            Jarayon: <span className="font-semibold text-ink">{progress}/10</span>
-          </span>
-          <span>{progress * 10}%</span>
-        </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${progress * 10}%` }} />
-        </div>
-      </div>
+    <aside className="hidden h-full w-[280px] shrink-0 flex-col overflow-auto rounded-[15px] bg-white p-[13px_17px_15px_20px] text-ink shadow-[0_4px_20px_rgba(20,50,120,.07)] lg:flex">
+      <div className="flex items-center gap-[11px]"><span className="-ml-[4px] grid size-[29px] place-items-center rounded-full bg-[#e0ebff] text-primary"><Mic className="size-[20px]" strokeWidth={1.8} /></span><h1 className="text-[21.5px] font-bold leading-none tracking-[-0.055em]">Savollar</h1></div>
+      <p className="mt-[7px] border-b border-line/70 pb-[13px] pl-[35px] text-[11.5px] leading-[1.3] text-body">Ovozli yordamchi bilan sayt ma&apos;lumotlarini bosqichma-bosqich to&apos;ldiramiz.</p>
+      {STEPS.map((step, index) => {
+        const done = index !== active && Boolean(answers[step.id]);
+        const now = index === active;
+        const value = answers[step.id];
+        return (
+          <button key={step.id} type="button" onClick={() => onPick?.(index)} aria-current={now} className={cn("flex shrink-0 items-center text-left", now ? "-mx-[9px] my-[7px] h-[41px] rounded-[9px] bg-[#dfeaff] px-[9px]" : "border-b border-line/60", done ? "h-[48.5px]" : !now && "h-[39px]")}>
+            {done ? <span className="grid size-[24px] shrink-0 place-items-center rounded-full bg-[#09b23c] text-white"><Check className="size-[15px]" strokeWidth={2.8} /></span> : now ? <span className="ml-[1px] grid size-[20px] shrink-0 place-items-center rounded-full border-[2px] border-primary"><span className="size-[10px] rounded-full bg-primary" /></span> : <span className="ml-[3px] size-[18px] shrink-0 rounded-full border-[1.5px] border-[#b5c0da]" />}
+            <span className="ml-[16px] min-w-0 flex-1 tracking-[-0.045em]"><span className={cn("block text-[15.5px] font-semibold leading-[1.2]", now && "text-[#0a3fd0]")}>{step.title}</span>{done || (now && showValue && value) ? <span className="block truncate text-[13px] leading-[1.25] text-[#33416b]">{value}</span> : null}</span>
+            {now ? <MiniWave className="mr-[8px]" /> : null}
+            {step.skipped && !now ? <span className="rounded-[10px] bg-[#e8eefb] px-[11px] py-[3px] text-[12.5px] font-medium">Keyinroq</span> : null}
+          </button>
+        );
+      })}
+      <div className="mt-auto border-t border-line/70 pt-[8px] text-[13.5px] font-medium">Jarayon: {progress} / 10<div className="mt-[7px] flex items-center gap-[10px]"><span className="h-[10px] flex-1 overflow-hidden rounded-full bg-[#dfe6f5]"><span className="block h-full rounded-full bg-[linear-gradient(90deg,#2a8bff,#0a5cff)]" style={{ width: `${progress * 10}%` }} /></span>{progress * 10}%</div></div>
     </aside>
   );
 }
 
-function useContactView() {
-  const app = useApp();
-  const contact = app.sections.find((section) => section.id === "contact");
-  return {
-    ...app,
-    phone: String(contact?.data.phone ?? "+998 90 123 45 67"),
-    address: displayAddress(String(contact?.data.address ?? "")),
-    hours: displayHours(String(contact?.data.hours ?? "")),
-  };
-}
-
-export function VoiceStart() {
-  const [holding, setHolding] = useState(false);
+function Shell({ panel, children }: { panel?: React.ReactNode; children: React.ReactNode }) {
   const { toast } = useApp();
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#eef5ff,_#f7f9fc_55%)]">
-      <EditorTop variant="v2" />
-      <div className="mx-auto max-w-3xl px-6 py-8 text-center">
-        <div className="flex items-center justify-between">
-          <Link href="/studio" className="rounded-full border bg-white px-3 py-1 text-sm">← Orqaga</Link>
-          <div className="rounded-full bg-white px-4 py-1 text-sm shadow-sm">Savol 1 / 14 <span className="ml-2 inline-block size-2 rounded-full bg-primary" /></div>
-          <span />
-        </div>
-        <h1 className="mt-8 text-[44px] font-bold tracking-tight text-ink"><Sparkles className="mr-2 inline size-8 text-primary" />Gapirib sayt yarating</h1>
-        <p className="mt-2 text-body">Savollarga ovoz bilan javob bering — saytingizni o&apos;zimiz to&apos;ldiramiz. Taxminan 5 daqiqa.</p>
-        <div className="mt-8 flex items-center justify-center gap-6">
-          <div className="h-10 w-24 rounded-full bg-primary/10" />
-          <button
-            onMouseDown={() => setHolding(true)}
-            onMouseUp={() => { setHolding(false); toast("success", "Eshitildi: ModaUZ"); }}
-            className="relative grid size-[120px] place-items-center rounded-full bg-primary text-white shadow-lg"
-          >
-            <span className="ss-pulse absolute inset-0 rounded-full bg-primary" />
-            <Mic className="relative size-10" />
-          </button>
-          <div className="h-10 w-24 rounded-full bg-primary/10" />
-        </div>
-        <div className="mt-3 text-sm text-primary">{holding ? "Tinglayapman..." : "Bosib turing va gapiring"}</div>
-        <div className="mx-auto mt-6 flex max-w-lg items-start gap-3 text-left">
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[#f6d7c4] text-lg">A</span>
-          <div className="rounded-2xl rounded-tl-sm bg-white px-4 py-3 shadow-sm">
-            Assalomu alaykum! Biznesingiz nomi nima?
-            <button className="mt-1 block text-xs text-primary" onClick={() => toast("info", "Savol qayta eshitildi")}>Qayta eshitish</button>
-          </div>
-        </div>
-        <Link href="/ovoz/savol" className="mt-5 inline-flex items-center gap-2 rounded-full border bg-white px-4 py-2 text-sm"><Keyboard className="size-4" /> Yozib javob berish</Link>
-        <p className="mt-3 text-xs text-muted">Mikrofonga ruxsat so&apos;raladi</p>
-      </div>
+    <div className={cn("flex h-screen flex-col overflow-hidden tracking-[-0.035em] text-ink", STAGE)}>
+      <EditorTop onSave={() => toast("success", "O'zgarishlar saqlandi")} />
+      <div className="flex min-h-0 flex-1 gap-[12px] p-[8px_10px_17px_9px]">{panel}{children}</div>
+    </div>
+  );
+}
+
+function Picks({ step, small, onPick }: { step: VoiceStep; small?: boolean; onPick: (pick: string) => void }) {
+  return (
+    <div className={cn("flex flex-wrap items-center justify-center", small ? "mt-[7px] gap-[6px]" : "mt-[14px] gap-[9px]")}>
+      {step.picks?.map((pick) => <button key={pick} type="button" onClick={() => onPick(pick)} className={cn("flex items-center gap-[8px] whitespace-nowrap rounded-full border border-[#9fb9f0] bg-white font-medium text-[#0a3fd0] hover:bg-[#eaf1ff]", small ? "h-[26px] px-[12px] text-[12.5px]" : "h-[36px] px-[18px] text-[14.5px]")}>{step.id === "color" ? <span className="size-[13px] rounded-full" style={{ background: COLORS.find(([words]) => words.test(pick))?.[1] }} /> : null}{pick}</button>)}
     </div>
   );
 }
 
 export function VoiceQuestions() {
-  const [current, setCurrent] = useState(3);
-  const [composing, setComposing] = useState(false);
-  const [typed, setTyped] = useState("");
-  const [answers, setAnswers] = useState<Record<string, string>>({
-    name: "ModaUZ",
-    sell: "Kiyim, aksessuarlar",
-    phone: "+998 90 123 45 67",
+  const { phone, address, hours, sections, style, patchSection, patchStyle, toast } = useContacts();
+  const stage = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const header = sections.find((section) => section.id === "header")?.data ?? {};
+  const answers = readAnswers(header.voiceAnswers);
+  const [current, setCurrent] = useState(() => {
+    const next = STEPS.findIndex((item) => !answers[item.id]);
+    return next < 0 ? TOTAL - 1 : next;
   });
-  const inputRef = useRef<HTMLInputElement>(null);
-  const { phone, address, hours, patchSection, toast } = useContactView();
+  const [last, setLast] = useState("");
+  const [upload, setUpload] = useState(false);
+  const [sound, setSound] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const request = useRef(0);
+  const refused = useRef("");
+  useEffect(() => () => { request.current += 1; }, []);
+  const [check, setCheck] = useState<{ said: string; fixed: string } | null>(null);
+  const [typing, setTyping] = useState(Boolean(header.voiceTyping));
+  const [typed, setTyped] = useState("");
   const step = STEPS[current];
-
-  useEffect(() => {
-    if (composing) inputRef.current?.focus();
-  }, [composing, current]);
-
-  function commit(raw: string) {
-    const value = spokenText(raw || step.transcript || "Ha");
-    if (step.id === "address") patchSection("contact", { address: value });
-    if (step.id === "phone") patchSection("contact", { phone: value });
-    if (step.id === "hours") patchSection("contact", { hours: value });
-    if (step.id === "name") patchSection("header", { logoText: value });
-    setAnswers((prev) => ({ ...prev, [step.id]: value }));
+  const go = (index: number) => { request.current += 1; setBusy(false); setCurrent(index); setCheck(null); setLast(""); setTyped(answers[STEPS[index].id] ?? ""); };
+  const record = (value: string, extra: Record<string, string> = {}) => {
+    const all = { ...answers, [step.id]: value };
+    siteChanges(step.id, value, all, sections).forEach(([id, data]) => patchSection(id, data));
+    patchSection("header", { voiceAnswers: JSON.stringify(all), voiceTyping: typing, ...extra });
+    const next = STEPS.findIndex((item, index) => index > current && !all[item.id]);
+    const target = next < 0 ? TOTAL - 1 : next;
+    setLast(step.id);
+    setTyped(all[STEPS[target].id] ?? "");
     toast("success", "Yozib oldim");
-    setComposing(false);
-    setTyped("");
-    setCurrent((index) => Math.min(STEPS.length - 1, index + 1));
-  }
-
-  function skip() {
-    setComposing(false);
-    setTyped("");
-    setCurrent((index) => Math.min(STEPS.length - 1, index + 1));
-  }
-
+    setCurrent(target);
+  };
+  const accept = (value: string) => {
+    setCheck(null);
+    if (step.id === "color") patchStyle({ primary: COLORS.find(([words]) => words.test(value))?.[1] ?? "#0060FF" });
+    record(value);
+  };
+  /** `exact`: a ready-made choice, nothing to tidy. */
+  const commit = async (raw: string, exact = false) => {
+    if (busy) return;
+    const said = raw.trim();
+    if (!said) { toast("info", "Javobni yozing yoki o'tkazib yuboring"); return; }
+    if (check) {
+      if (/^(ha|xa|to.?g.?ri)(?![a-z])/i.test(said)) { accept(check.fixed); return; }
+      if (/^yo.?q(?![a-z])/i.test(said)) { edit(); return; }
+    }
+    if (step.id === "products") {
+      const later = /^(ha|xa|keyin)/i.test(said);
+      toast("success", later ? "Tayyor! Mahsulotlarni keyin qo'shasiz" : "Endi mahsulotlarni qo'shamiz");
+      router.push(later ? "/studio" : "/ovoz/mahsulot");
+      return;
+    }
+    if (step.id === "logo" && /^(ha|xa|bor)(?![a-z])/i.test(said)) { setTyped(""); setUpload(true); return; }
+    const usable = (value: string) => Boolean(value) && (step.id !== "color" || COLORS.some(([words]) => words.test(value)));
+    const free = FREE.includes(step.id);
+    let fixed = fixAnswer(step.id, said);
+    let unclear = !usable(fixed);
+    if (!exact && !["name", "phone", "hours"].includes(step.id) && (unclear || (free && !allKnown(fixed)))) {
+      const mine = (request.current += 1);
+      setCheck(null);
+      setBusy(true);
+      const better = await askAi(step.id, said);
+      if (mine !== request.current) return;
+      setBusy(false);
+      if (better?.clear) {
+        const value = free ? better.value : fixAnswer(step.id, better.value);
+        if (usable(value)) { fixed = value; unclear = false; }
+      } else if (better && free && refused.current !== said) {
+        // Ikkinchi marta xuddi shunday yozilsa, egasining aytgani bo'ladi.
+        refused.current = said;
+        unclear = true;
+      }
+    }
+    if (unclear) {
+      setCheck(null); setTyping(true); setTyped(said);
+      toast("info", AGAIN[step.id] ?? "Kechirasiz, tushunolmadim. Iltimos, boshqacharoq yozib ko'ring");
+      if (sound) void say("again");
+      return;
+    }
+    if (!exact && needsCheck(step.id, said, fixed)) { setCheck({ said, fixed }); return; }
+    accept(fixed);
+  };
+  const edit = () => { setTyped(check?.fixed ?? ""); setCheck(null); setTyping(true); };
+  const speech = useSpeech(commit);
+  // O'zgargan joy ko'rinib tursin.
+  const place = ["delivery", "pay", "color"].includes(step.id) || ["delivery", "pay"].includes(last) ? "features" : "";
+  useEffect(() => {
+    const box = stage.current;
+    if (!box) return;
+    const target = place ? box.querySelector<HTMLElement>(`#stage-${place}`) : null;
+    box.scrollTo({ top: target ? target.offsetTop - box.offsetTop : 0, behavior: "smooth" });
+  }, [place]);
+  const line = check ? "check" : step.id;
+  const words = check ? `Men shunday yozib oldim: ${check.fixed}. To'g'rimi?` : undefined;
+  useEffect(() => {
+    if (sound) void say(line, words);
+    return hush;
+  }, [line, words, sound]);
+  const listening = speech.listening;
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#eef3f9]">
-      <div className="shrink-0">
-        <EditorTop />
-      </div>
-      <div className="grid min-h-0 flex-1 grid-cols-[252px_minmax(0,1fr)] gap-2.5 p-2.5">
-        <QuestionsPanel
-          active={current}
-          doneBefore={current}
-          progress={current}
-          answers={answers}
-          onPick={(index) => {
-            if (index <= current) {
-              setCurrent(index);
-              setComposing(false);
-            }
-          }}
-        />
-        <div className="relative h-full min-h-0 overflow-hidden rounded-[20px] bg-[#f7f9fc] shadow-sm ring-1 ring-slate-200/60">
-          <div className="absolute inset-0 flex min-h-0 flex-col overflow-hidden bg-white">
-            <SiteHeader phone={phone} active="Aloqa" />
-            <HeroBanner compact />
-            <div className="flex min-h-0 flex-1 flex-col pb-[78px]">
-              <SelectionFrame label="Aloqa" fill>
-                <ContactBlock phone={phone} address={address} hours={hours} highlightPhone={current === 3} />
-              </SelectionFrame>
+    <Shell panel={<QuestionsPanel active={current} progress={Object.keys(answers).length} answers={answers} onPick={go} />}>
+      <div className="panel-scroll voice-bar relative min-w-0 flex-1 overflow-x-auto overflow-y-hidden">
+        <div className="flex h-full min-w-[900px] flex-col">
+          <SiteBar phone={phone} active="Aloqa" />
+          <div ref={stage} className="panel-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-[14px]">
+          <StageHero />
+          <StageFrame label="Aloqa" className="mx-[17px]"><StageContacts phone={phone} address={address} hours={hours} added={last === "phone" || last === "address" || last === "hours" ? last : undefined} /></StageFrame>
+          {sections.filter((section) => ["features", "footer"].includes(section.id)).map((section) => (
+            <div key={section.id} id={`stage-${section.id}`} style={siteVars(style)} className={cn("@container mx-[17px] mt-[16px] rounded-[12px] border-[2px]", section.id === "features" && "bg-white/80", section.id === "features" && ["delivery", "pay"].includes(last) ? "border-[#1bb84c]" : "border-transparent")}>
+              <SectionView section={section} header={sections.find((item) => item.id === "header")} products={[]} style={style} selected={false} short={false} peek={false} compact={false} teaser={false} />
             </div>
+          ))}
           </div>
-          <form
-            className="absolute inset-x-3 bottom-3 z-30 flex items-center gap-3 rounded-[22px] bg-white px-3 py-2.5 shadow-[0_12px_32px_rgba(15,23,42,0.12)] ring-1 ring-slate-200/80"
-            onSubmit={(event: FormEvent) => {
-              event.preventDefault();
-              commit(typed);
-            }}
-          >
-            <Advisor size={54} />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-[15px] font-semibold text-ink">{step.ask}</div>
-              {composing ? (
-                <input
-                  ref={inputRef}
-                  value={typed}
-                  onChange={(event) => setTyped(event.target.value)}
-                  placeholder={spokenText(step.transcript)}
-                  className="mt-1 h-8 w-full rounded-full border border-line px-3 text-sm outline-none focus:border-primary"
-                  aria-label="Javob"
-                />
-              ) : (
-                <p className="mt-0.5 truncate text-[13px] italic text-slate-500">&quot;{step.transcript}&quot;</p>
-              )}
+          <form onSubmit={(event) => { event.preventDefault(); commit(typed); }} className="mx-[3px] mt-[6px] flex h-[132px] shrink-0 items-center rounded-[58px] border border-white bg-white/95 pl-[22px] pr-[25px] shadow-[0_8px_30px_rgba(30,80,180,.14)]">
+            <Advisor size={97} />
+            <span className="ml-[20px] h-[68px] w-px bg-[#cfd9ec]" />
+            <div className="flex min-w-0 flex-1 flex-col items-center px-[14px]">
+              <div className="text-center text-[17px] font-semibold leading-tight"><span className="mr-[8px] font-medium text-[#0a3fd0]">{current + 1}/{TOTAL}</span>{busy ? "Bir soniya, tekshiryapman..." : check ? "Shunday yozdim, to'g'rimi?" : step.ask}<button type="button" aria-label={sound ? "Savolni o'qishni o'chirish" : "Savolni ovoz chiqarib o'qish"} aria-pressed={sound} onClick={async () => { if (sound && !speaking()) { if (!(await say(line, words))) toast("info", "Bu brauzerda o'zbekcha ovoz yo'q. Microsoft Edge'da eshitiladi"); return; } setSound(!sound); }} className={cn("ml-[10px] inline-grid size-[26px] place-items-center rounded-full align-middle", sound ? "bg-[#e3edff] text-primary" : "bg-[#eef1f7] text-[#8b96b3]")}>{sound ? <Volume2 className="size-[16px]" /> : <VolumeX className="size-[16px]" />}</button></div>
+              {busy ? <span role="status" className="mt-[12px] flex h-[38px] items-center gap-[14px] rounded-full bg-[#eaf1ff] px-[22px] text-[14.5px] text-[#0a3fd0]"><MiniWave className="ss-wave" /><span className="max-w-[340px] truncate">{typed || speech.live}</span></span> : check ? (
+                <div className="mt-[8px] flex max-w-full flex-col items-center gap-[8px]">
+                  <div className="flex max-w-full items-center gap-[10px] text-[14px]"><span className="max-w-[240px] truncate text-[#8b96b3] line-through">{check.said}</span><ArrowRight className="size-[15px] shrink-0 text-[#8b96b3]" /><b className="max-w-[360px] truncate rounded-[9px] bg-[#e3fbea] px-[12px] py-[4px] text-[15.5px] font-semibold text-[#067a3c]">{check.fixed}</b></div>
+                  <div className="flex gap-[9px] text-[14px] font-medium">
+                    <button type="button" onClick={() => accept(check.fixed)} className="flex h-[33px] items-center gap-[7px] rounded-full bg-primary px-[18px] text-white"><Check className="size-[16px]" /> Ha, to&apos;g&apos;ri</button>
+                    <button type="button" onClick={edit} className="flex h-[33px] items-center gap-[7px] rounded-full border border-[#9fb9f0] px-[16px] text-[#0a3fd0]"><Pencil className="size-[14px]" /> Tuzatish</button>
+                    {FREE.includes(step.id) ? <button type="button" onClick={() => accept(check.said)} className="h-[33px] rounded-full border border-[#bccbe8] px-[16px]">O&apos;zim yozgandek</button> : null}
+                  </div>
+                </div>
+              ) : typing && !listening ? (
+                <>
+                  <input autoFocus value={typed} onChange={(event) => setTyped(event.target.value)} placeholder={step.hint} aria-label="Javob" className="mt-[9px] h-[36px] w-full max-w-[380px] rounded-full border border-primary bg-white px-5 text-[14.5px] outline-none" />
+                  {step.picks ? <Picks step={step} small onPick={(pick) => commit(pick, true)} /> : null}
+                </>
+              ) : step.picks && !listening ? <Picks step={step} onPick={(pick) => commit(pick, true)} /> : <><Waves count={43} height={38} gap={3.6} width={3} fade="both" tone="#3f8dff" moving={speech.listening} className="mt-[7px]" /><p className="mt-[5px] max-w-full truncate text-[14.5px] italic text-[#33416b]">{speech.live && speech.listening ? `“${speech.live}”` : answers[step.id] ? `Javobingiz: “${answers[step.id]}”` : `Masalan: “${step.hint}”`}</p></>}
             </div>
-            <Waveform count={16} className="hidden shrink-0 xl:inline-flex" />
-            <button
-              type="button"
-              onClick={() => commit(typed)}
-              className="grid size-[52px] shrink-0 place-items-center rounded-full bg-[#ff3b30] text-white shadow-[0_8px_18px_rgba(255,59,48,0.35)]"
-              aria-label="Javobni yuborish"
-            >
-              <Mic className="size-6" />
-            </button>
-            <span className="hidden items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-[#ff3b30] sm:inline-flex">
-              <span className="size-1.5 rounded-full bg-[#ff3b30]" /> Tinglayapman...
-            </span>
-            <button type="button" onClick={skip} className="whitespace-nowrap px-1 text-[13px] font-medium text-slate-600 hover:text-ink">
-              O&apos;tkazib yuborish
-            </button>
-            <button
-              type="button"
-              onClick={() => setComposing((value) => !value)}
-              className={cn("grid size-10 shrink-0 place-items-center rounded-xl border", composing ? "border-primary text-primary" : "border-line text-slate-500")}
-              aria-label="Yozib javob berish"
-              aria-pressed={composing}
-            >
-              <Keyboard className="size-4" />
-            </button>
+            <div className="flex w-[145px] shrink-0 flex-col items-center"><Orb size={61} red={listening} rings={2} active={speech.listening} onClick={() => { if (speech.listening) { speech.stop(); return; } setTyping(false); speech.start(); }} label="Ovoz bilan javob berish" /><span className={cn("mt-[17px] flex items-center gap-[8px] whitespace-nowrap text-[14px] font-medium", listening ? "text-[#f3142f]" : "text-[#0a3fd0]")}>{listening ? <span className="size-[11px] rounded-full bg-[#f3142f]" /> : null}{listening ? (speech.ready ? "Tinglayapman..." : "Ruxsat bering") : "Bosib gapiring"}</span></div>
+            <span className="mx-[14px] h-[46px] w-px bg-[#b9c7e2]" />
+            <button type={typing ? "submit" : "button"} onClick={typing ? undefined : () => go(Math.min(STEPS.length - 1, current + 1))} className="h-[35px] whitespace-nowrap rounded-full border border-[#bccbe8] bg-white px-[26px] text-[14px] font-medium">{typing ? "Yuborish" : "O'tkazib yuborish"}</button>
+            <button type="button" aria-label="Yozib javob berish" aria-pressed={typing} onClick={() => setTyping(!typing)} className={cn("ml-[12px] grid h-[40px] w-[65px] shrink-0 place-items-center rounded-[16px] border bg-white", typing ? "border-primary text-primary" : "border-[#bccbe8]")}><Keyboard className="size-[28px]" strokeWidth={1.6} /></button>
           </form>
         </div>
       </div>
-    </div>
+      <LogoDialog open={upload} onClose={() => setUpload(false)} onDone={(image) => { setUpload(false); record("Yuklandi", { logoImage: image }); }} />
+    </Shell>
   );
 }
 
 export function VoiceConfirm() {
-  const { phone: savedPhone, address, hours, patchSection, toast } = useContactView();
+  const { phone: saved, address, hours, patchSection, toast } = useContacts();
   const [phone, setPhone] = useState("+998 91 123 45 67");
   const [editing, setEditing] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
-  const [choice, setChoice] = useState<string | null>(null);
-  const [showToast, setShowToast] = useState(true);
-
-  function confirmPhone() {
+  const [choice, setChoice] = useState("350 000 so'm");
+  const [note, setNote] = useState(true);
+  const confirm = () => {
+    if (phone.replace(/\D/g, "").length !== 12) { toast("error", "Raqam +998 bilan 12 ta raqamdan iborat bo'lsin"); return; }
     patchSection("contact", { phone });
-    setConfirmed(true);
     setEditing(false);
     toast("success", "Telefon yozildi");
-  }
-
+  };
+  const speech = useSpeech((text) => {
+    const digits = text.replace(/\D/g, "");
+    if (/^\s*ha\b/i.test(text)) confirm();
+    else if (digits.length >= 2 && digits.length <= 4) { setPhone((value) => value.slice(0, -2) + digits.slice(-2)); setEditing(true); toast("info", "Oxirgi raqamlar o'zgartirildi, tekshiring"); }
+    else { setEditing(true); toast("info", `Eshitildi: “${text}”. Raqamni tekshiring`); }
+  });
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#eef3f9]">
-      <div className="shrink-0">
-        <EditorTop />
-      </div>
-      <div className="grid min-h-0 flex-1 grid-cols-[252px_minmax(0,1fr)] gap-2.5 p-2.5">
-        <QuestionsPanel
-          active={3}
-          doneBefore={3}
-          progress={4}
-          showActiveValue
-          answers={{
-            name: "ModaUZ",
-            sell: "Kiyim, aksessuarlar",
-            phone: "+998 90 123 45 67",
-            address: "Chilonzor tumani, ...",
-          }}
-        />
-        <div className="relative h-full min-h-0 overflow-hidden rounded-[20px] bg-[#f7f9fc] shadow-sm ring-1 ring-slate-200/60">
-          <div className="absolute inset-0 flex min-h-0 flex-col overflow-hidden bg-white">
-            <SiteHeader phone={savedPhone} active="Aloqa" />
-            <HeroBanner compact />
-            <div className="flex min-h-0 flex-1 flex-col">
-              <SelectionFrame label="Aloqa" fill>
-                <ContactBlock phone={savedPhone} address={address} hours={hours} />
-              </SelectionFrame>
-            </div>
+    <Shell panel={<QuestionsPanel active={3} progress={4} showValue answers={{ name: "ModaUZ", sell: "Kiyim, aksessuarlar", phone, address: "Chilonzor tumani, ..." }} />}>
+      <div className="panel-scroll relative min-w-0 flex-1 overflow-auto">
+        <div className="relative min-h-[650px] min-w-[700px]">
+          <SiteBar phone={saved} active="Aloqa" />
+          <StageHero />
+          <div className="pointer-events-none select-none opacity-75 blur-[1.2px]"><StageFrame label="Manzil" className="mx-[17px]"><StageContacts phone={saved} address={address} hours={hours} added="phone" /></StageFrame></div>
+
+          {note ? <div className="absolute right-[7px] top-[62px] z-30 flex h-[46px] items-center gap-[11px] rounded-[11px] border border-[#8fe3aa] bg-[#e9fcf0] pl-[14px] pr-[14px] text-[14.5px] font-medium shadow-[0_6px_20px_rgba(20,90,50,.12)]"><span className="grid size-[22px] place-items-center rounded-full bg-[#0aa63a] text-white"><Check className="size-[14px]" strokeWidth={2.8} /></span> Manzil yozildi <span>·</span> <button type="button" onClick={() => { patchSection("contact", { voiceAddress: "" }); setNote(false); toast("info", "Manzil qaytarildi"); }} className="text-[#0a3fd0]">Orqaga qaytarish</button><button type="button" aria-label="Yopish" onClick={() => setNote(false)} className="ml-[16px]"><X className="size-[19px]" /></button></div> : null}
+
+          <div className="absolute left-[188px] top-[118px] z-20 w-[406px] rounded-[22px] bg-white p-[14px_15px_18px] shadow-[0_14px_40px_rgba(20,50,130,.2)]">
+            <div className="flex items-center justify-end gap-[8px]"><span className="flex h-[35px] items-center gap-[10px] rounded-full bg-[#e4edff] px-[16px] text-[14.5px] font-medium"><MiniWave className="h-[18px]" /> 350 ming</span><span className="grid size-[36px] place-items-end justify-center overflow-hidden rounded-full bg-[#ccdaf8] text-white"><UserRound className="size-[30px] fill-white" strokeWidth={1} /></span></div>
+            <div className="mt-[16px] flex items-center gap-[10px]"><Advisor size={59} badge={false} /><div className="flex-1"><div className="flex h-[35px] items-center justify-center rounded-full border border-line/70 text-[14.5px] font-semibold tracking-[-0.045em]">350 000 so&apos;mmi yoki 3 500 000 so&apos;mmi?</div><div className="mt-[7px] grid grid-cols-2 gap-[10px]">{["350 000 so'm", "3 500 000 so'm"].map((label) => <button key={label} type="button" aria-pressed={choice === label} onClick={() => { setChoice(label); toast("success", `${label} deb yozildi`); }} className={cn("h-[35px] rounded-full border text-[14.5px] font-medium", choice === label ? "border-transparent bg-[#d8e6ff] text-[#0a3fd0]" : "border-[#aebfe4]")}>{label}</button>)}</div></div></div>
           </div>
 
-          {showToast ? (
-            <div className="absolute right-4 top-[62px] z-40 flex items-center gap-2 rounded-full bg-emerald-50 py-1.5 pl-1.5 pr-2 text-[13px] text-emerald-800 shadow-md ring-1 ring-emerald-100">
-              <span className="grid size-5 place-items-center rounded-full bg-emerald-500 text-white">
-                <Check className="size-3" strokeWidth={3} />
-              </span>
-              <span className="font-medium">Manzil yozildi</span>
-              <span className="text-emerald-300">·</span>
-              <button
-                type="button"
-                className="font-semibold text-emerald-700 hover:underline"
-                onClick={() => {
-                  patchSection("contact", { address: "" });
-                  setShowToast(false);
-                  toast("info", "Manzil qaytarildi");
-                }}
-              >
-                Orqaga qaytarish
-              </button>
-              <button type="button" aria-label="Yopish" className="grid size-6 place-items-center text-emerald-700" onClick={() => setShowToast(false)}>
-                <X className="size-3.5" />
-              </button>
-            </div>
-          ) : null}
-
-          <div className="absolute left-1/2 top-[78px] z-30 w-[min(460px,86%)] -translate-x-1/2 rounded-[20px] bg-white p-4 shadow-[0_16px_40px_rgba(15,23,42,0.14)] ring-1 ring-slate-200/80">
-            <div className="mb-3 flex justify-end">
-              <div className="flex items-center gap-2">
-                <Waveform count={7} className="h-5" />
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-[13px] font-medium text-ink">350 ming</span>
-                <UserFace size={32} />
+          <div className="absolute left-[84px] top-[294px] z-20 w-[643px] rounded-[26px] bg-white p-[25px_31px_23px_18px] shadow-[0_18px_50px_rgba(30,70,190,.25)]">
+            <div className="flex gap-[15px]">
+              <Advisor size={107} />
+              <span className="mt-[5px] h-[104px] w-px bg-[#b8c9ea]" />
+              <div className="flex-1 text-center">
+                <p className="text-[18px] font-semibold leading-tight tracking-[-0.05em]">Telefon raqamingiz: {phone} — to&apos;g&apos;rimi?</p>
+                {editing ? <input autoFocus value={phone} onChange={(event) => setPhone(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") confirm(); }} aria-label="Telefon raqami" className="ml-[30px] mt-[12px] h-[54px] w-[425px] rounded-[12px] border border-primary bg-[#eef4ff] text-center text-[29px] font-bold text-[#0b0b66] outline-none" /> : <div className="ml-[30px] mt-[12px] flex h-[54px] items-center justify-center gap-[33px] rounded-[12px] bg-[#e8f0ff] text-[31px] font-bold tracking-[-0.055em] text-[#0b0b66]"><Phone className="size-[31px]" strokeWidth={1.6} /> {phone}</div>}
               </div>
             </div>
-            <div className="flex items-start gap-2.5">
-              <Advisor size={40} />
-              <div className="rounded-2xl rounded-tl-md bg-[#f3f6fb] px-3 py-2 text-[13px] font-medium leading-snug text-ink">
-                350 000 so&apos;mmi yoki 3 500 000 so&apos;mmi?
-              </div>
-            </div>
-            <div className="mt-3 flex gap-2 pl-[52px]">
-              {[
-                ["350 000 so'm", "350000"],
-                ["3 500 000 so'm", "3500000"],
-              ].map(([label, value]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => {
-                    setChoice(value);
-                    toast("info", `${label} deb olindi`);
-                  }}
-                  className={cn(
-                    "h-9 flex-1 rounded-full border px-3 text-[13px] font-medium",
-                    choice === value ? "border-primary bg-primary-soft text-primary" : "border-line bg-white text-ink hover:bg-slate-50",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="absolute left-1/2 top-[292px] z-30 w-[min(680px,94%)] -translate-x-1/2 rounded-[24px] bg-white p-5 shadow-[0_18px_50px_rgba(15,23,42,0.16)] ring-1 ring-slate-200/80">
-            <div className="flex gap-4">
-              <Advisor size={68} />
-              <div className="min-w-0 flex-1">
-                <p className="text-[16px] font-semibold leading-snug text-ink">
-                  Telefon raqamingiz: {phone} — to&apos;g&apos;rimi?
-                </p>
-                {editing ? (
-                  <input
-                    value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
-                    className="mt-3 h-16 w-full rounded-2xl border border-primary bg-[#f4f7fb] px-4 text-center text-[26px] font-bold tracking-wide text-ink outline-none"
-                    aria-label="Telefon raqami"
-                  />
-                ) : (
-                  <div className="mt-3 flex h-16 items-center justify-center gap-3 rounded-2xl bg-[#f4f7fb] text-[28px] font-bold tracking-wide text-ink">
-                    <Phone className="size-5 text-primary" />
-                    {phone}
-                  </div>
-                )}
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <button type="button" onClick={confirmPhone} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-white hover:bg-primary-hover">
-                    <Check className="size-4" /> {confirmed ? "Yozildi" : "Ha, to'g'ri"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditing((value) => !value)}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-white text-sm font-semibold text-ink hover:bg-slate-50"
-                  >
-                    <Pencil className="size-4" /> Tuzatish
-                  </button>
-                </div>
-                <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[12px] text-muted">
-                  <Mic className="size-3.5" />
-                  Yoki ovoz bilan ayting: &quot;ha&quot; yoki &quot;yo&apos;q, oxiri 68&quot;
-                </p>
-              </div>
-            </div>
-            <div className="mt-3 flex items-center justify-center gap-5">
-              <Waveform count={14} />
-              <button
-                type="button"
-                onClick={confirmPhone}
-                className="grid size-16 place-items-center rounded-full bg-primary text-white shadow-[0_10px_24px_rgba(0,96,255,0.35)]"
-                aria-label="Ha deb tasdiqlash"
-              >
-                <Mic className="size-7" />
-              </button>
-              <Waveform count={14} />
-            </div>
+            <div className="ml-[144px] mt-[16px] grid grid-cols-[222px_1fr] gap-[14px] text-[17px] font-medium"><button type="button" onClick={confirm} className="flex h-[46px] items-center justify-center gap-[15px] rounded-[18px] bg-primary text-white"><Check className="size-[23px]" /> Ha, to&apos;g&apos;ri</button><button type="button" onClick={() => setEditing(!editing)} className="flex h-[46px] items-center justify-center gap-[15px] rounded-[18px] border border-[#9fb9f0]"><Pencil className="size-[21px] text-[#0a3fd0]" strokeWidth={1.7} /> Tuzatish</button></div>
+            <div className="mx-auto mt-[16px] flex h-[31px] w-fit items-center gap-[12px] rounded-full bg-[#edf3ff] px-[20px] text-[14.5px]"><Mic className="size-[19px] text-[#0a3fd0]" /> {speech.listening ? speech.live || "Tinglayapman..." : <span>Yoki ovoz bilan ayting: <b className="font-semibold">“ha”</b> yoki <b className="font-semibold">“yo&apos;q, oxiri 68”</b></span>}</div>
+            <div className="mt-[26px] flex items-center justify-center gap-[33px]"><Waves count={22} height={42} gap={4} fade="left" tone="#6fb2fb" moving={speech.listening} /><Orb size={70} rings={1} active={speech.listening} onClick={speech.listening ? speech.stop : speech.start} label="Ovoz bilan tasdiqlash" /><Waves count={22} height={42} gap={4} fade="right" tone="#6fb2fb" moving={speech.listening} /></div>
           </div>
         </div>
       </div>
-    </div>
+    </Shell>
   );
+}
+
+/* ------------------------------------------------------------------ 49 */
+
+type Added = { id: string; name: string; price: number; image: string; description: string; sizes: string[]; category: string };
+const DRAFT_TEXT = "Zamonaviy qora kechki ko'ylak. Elegant dizayn, tanaga chiroyli o'tiradi. To'y, tadbir va maxsus kechalar uchun mukammal tanlov. O'lchamlar: S, M, L.";
+const START: Added[] = [
+  { id: "voice-1", name: "Qora kechki ko'ylak", price: 350000, image: "/design/st/v-dress.jpg", description: DRAFT_TEXT, sizes: ["S", "M", "L"], category: "Ko'ylaklar" },
+  { id: "voice-2", name: "Palto (klassik)", price: 890000, image: "/design/st/v-coat.jpg", description: "Klassik bej palto, kuz-qish mavsumi uchun.", sizes: ["S", "M"], category: "Kostyumlar" },
+  { id: "voice-3", name: "Sviter", price: 290000, image: "/design/st/v-sweater.jpg", description: "Yumshoq trikotaj sviter.", sizes: ["M", "L"], category: "Ko'ylaklar" },
+];
+const LAST: Added = { id: "voice-4", name: "Ko'ylak", price: 420000, image: "/design/st/v-shirt.jpg", description: "", sizes: ["M", "L"], category: "Ko'ylaklar" };
+
+/** "Qora ko'ylak, 350 ming, S, M" → draft fields. */
+function parseProduct(text: string) {
+  const price = /(\d[\d\s]*)\s*(ming|mln|million)?/i.exec(text);
+  const unit = price?.[2]?.toLowerCase();
+  const value = price ? Number(price[1].replace(/\s/g, "")) * (unit === "ming" ? 1000 : unit ? 1000000 : 1) : 0;
+  const name = (price ? text.slice(0, price.index) : text).replace(/[,\s]+$/, "").trim();
+  const sizes = ["XS", "S", "M", "L", "XL", "XXL"].filter((size) => new RegExp(`(^|[\\s,])${size}(?=$|[\\s,.])`, "i").test(price ? text.slice(price.index + price[0].length) : ""));
+  return { name: name ? name[0].toUpperCase() + name.slice(1) : "", price: value, sizes };
 }
 
 export function VoiceProduct() {
-  const { upsertProduct, removeProduct, newId, toast } = useApp();
+  const { upsertProduct, removeProduct, newId, toast, sections } = useApp();
+  const phone = String(sections.find((section) => section.id === "contact")?.data.phone ?? "+998 90 123 45 67");
   const [open, setOpen] = useState(true);
-  const [added, setAdded] = useState<AddedProduct[]>(INITIAL_ADDED);
-  const [editingId, setEditingId] = useState<string | null>(INITIAL_ADDED[0].id);
-  const [name, setName] = useState(VOICE_DRAFT.name);
-  const [priceText, setPriceText] = useState(VOICE_DRAFT.priceText);
-  const [sizes, setSizes] = useState<string[]>(VOICE_DRAFT.sizes);
-  const [category, setCategory] = useState(VOICE_DRAFT.category);
-  const [description, setDescription] = useState(VOICE_DRAFT.description);
-  const [preview, setPreview] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  function load(product: AddedProduct) {
-    setEditingId(product.id);
-    setName(product.name);
-    setPriceText(som(product.price));
-    setSizes(product.sizes);
-    setCategory(product.category);
-    setDescription(product.description);
-    setPreview(product.image.startsWith("blob:") ? product.image : null);
+  const [added, setAdded] = useState(START);
+  const [editing, setEditing] = useState<string | null>(START[0].id);
+  const [draft, setDraft] = useState({ name: START[0].name, price: som(START[0].price), sizes: START[0].sizes, category: START[0].category, description: DRAFT_TEXT, image: "" });
+  const [liked, setLiked] = useState<string[]>([]);
+  const [said, setSaid] = useState("");
+  const [seconds, setSeconds] = useState(0);
+  const text = useRef<HTMLTextAreaElement>(null);
+  const blank = () => { setEditing(null); setDraft({ name: "", price: "", sizes: ["S", "M", "L"], category: "Ko'ylaklar", description: "", image: "" }); setOpen(true); };
+  const load = (item: Added) => { setEditing(item.id); setDraft({ name: item.name, price: som(item.price), sizes: item.sizes, category: item.category, description: item.description, image: item.image.startsWith("data:") ? item.image : "" }); setOpen(true); };
+  const speech = useSpeech((heard) => {
+    setSaid(heard);
+    if (/bo['‘’ʻ]?ldi/i.test(heard)) { toast("success", "Mahsulotlar saqlandi"); return; }
+    const parsed = parseProduct(heard);
+    setEditing(null);
     setOpen(true);
-  }
-
-  function resetDraft() {
-    setEditingId(INITIAL_ADDED[0].id);
-    setName(VOICE_DRAFT.name);
-    setPriceText(VOICE_DRAFT.priceText);
-    setSizes(VOICE_DRAFT.sizes);
-    setCategory(VOICE_DRAFT.category);
-    setDescription(VOICE_DRAFT.description);
-    setPreview(null);
-  }
-
-  function startNew() {
-    setEditingId(null);
-    setName("");
-    setPriceText("");
-    setSizes(["S", "M", "L"]);
-    setCategory("Ko'ylaklar");
-    setDescription("");
-    setPreview(null);
-    setOpen(true);
-  }
-
-  function addSize() {
-    const pool = ["XS", "S", "M", "L", "XL", "XXL"];
-    const next = pool.find((size) => !sizes.includes(size));
-    if (next) setSizes((current) => [...current, next]);
-  }
-
-  function save() {
-    const price = parseSom(priceText);
-    if (!name.trim()) {
-      toast("error", "Mahsulot nomini kiriting");
-      return;
-    }
-    const id = editingId ?? newId("p");
-    const image = preview || added.find((item) => item.id === id)?.image || photos.dress;
-    const product = {
-      id,
-      name: name.trim(),
-      sku: "MD-VOICE",
-      category,
-      price,
-      stock: 3,
-      active: true,
-      image,
-      description,
-      sizes,
-      colors: ["Qora"],
-    };
-    upsertProduct(product);
-    const row: AddedProduct = { id, name: product.name, price, image, description, sizes, category };
-    setAdded((rows) => (rows.some((item) => item.id === id) ? rows.map((item) => (item.id === id ? row : item)) : [row, ...rows]));
-    setEditingId(id);
-    toast("success", "Mahsulot qo'shildi");
-  }
-
-  function remove(id: string) {
-    removeProduct(id);
-    setAdded((rows) => rows.filter((item) => item.id !== id));
-    if (editingId === id) startNew();
-    toast("success", "Mahsulot o'chirildi");
-  }
-
+    setDraft({ name: parsed.name, price: parsed.price ? som(parsed.price) : "", sizes: parsed.sizes, category: "Ko'ylaklar", description: "", image: "" });
+    toast("info", "Ovozdan to'ldirildi. Tekshirib, saqlang");
+  });
+  const listening = speech.listening;
+  useEffect(() => {
+    if (!listening) return;
+    const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [listening]);
+  const listen = () => { if (listening) speech.stop(); else { setSeconds(0); speech.start(); } };
+  const save = () => {
+    const price = Number(draft.price.replace(/\D/g, ""));
+    if (!draft.name.trim() || !price) { toast("error", "Mahsulot nomi va narxini kiriting"); return; }
+    const id = editing ?? newId("p");
+    const image = draft.image || added.find((item) => item.id === id)?.image || "/design/p/hoodie.jpg";
+    upsertProduct({ id, name: draft.name.trim(), sku: "MD-VOICE", category: draft.category, price, stock: 3, active: true, image, description: draft.description, sizes: draft.sizes, colors: ["Qora"] });
+    const row: Added = { id, name: draft.name.trim(), price, image, description: draft.description, sizes: draft.sizes, category: draft.category };
+    setAdded(added.some((item) => item.id === id) ? added.map((item) => (item.id === id ? row : item)) : [row, ...added]);
+    setEditing(id);
+    toast("success", "Mahsulot saqlandi");
+  };
+  const upload = (file?: File) => {
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { toast("error", "Rasm 10 MB dan oshmasin"); return; }
+    const reader = new FileReader();
+    reader.onload = () => setDraft((value) => ({ ...value, image: String(reader.result) }));
+    reader.readAsDataURL(file);
+  };
+  const box = "h-[32px] w-full min-w-0 rounded-[8px] border border-[#cdd9f0] bg-white px-[9px] text-[12.5px] tracking-[-0.045em] outline-none focus:border-primary";
+  const showcase = [...added, LAST].slice(0, 4);
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#eef3f9]">
-      <div className="shrink-0">
-        <EditorTop />
-      </div>
-      <div className={cn("grid min-h-0 flex-1 gap-2.5 p-2.5", open ? "grid-cols-[minmax(0,1fr)_400px]" : "grid-cols-1")}>
-        <div className="relative min-h-0 overflow-hidden rounded-[20px] bg-[#f7f9fc] shadow-sm ring-1 ring-slate-200/60">
-          <div className="overflow-hidden rounded-[16px] bg-white">
-            <SiteHeader phone="+998 90 123 45 67" />
-            <HeroBanner compact />
-            <SelectionFrame label="Mahsulotlar">
-              <div className="px-4 pb-4 pt-3">
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-[20px] font-bold tracking-tight text-ink">Ommabop mahsulotlar</h3>
-                  <Link href="/studio/mahsulotlar" className="text-[13px] font-medium text-primary">Barchasini ko&apos;rish →</Link>
-                </div>
-                <div className="grid grid-cols-5 gap-3">
-                  {SHOWCASE.map((product) => (
-                    <article key={product.name}>
-                      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-slate-100">
-                        <Image src={product.image} alt="" fill className="object-cover" sizes="180px" />
-                        <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/90 text-slate-400">
-                          <Heart className="size-3.5" />
-                        </span>
-                      </div>
-                      <div className="mt-2 truncate text-[13px] font-medium text-ink">{product.name}</div>
-                      <div className="text-[13px] text-slate-500">{som(product.price)}</div>
-                    </article>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={startNew}
-                    className="grid place-items-center rounded-2xl border border-dashed border-primary/40 bg-primary-soft/40 text-center text-primary"
-                  >
-                    <Plus className="size-6" />
-                    <span className="mt-2 px-3 text-[13px] font-medium leading-snug">Yangi mahsulot qo&apos;shish</span>
-                  </button>
-                </div>
-              </div>
-            </SelectionFrame>
-          </div>
-
-          <div className="absolute inset-x-3 bottom-3 z-30">
-            <div className="mb-2 flex items-end gap-2">
-              <Advisor size={44} />
-              <div className="max-w-[420px] rounded-2xl rounded-bl-md bg-white px-3.5 py-2.5 text-[13px] leading-snug text-ink shadow-md ring-1 ring-slate-200/80">
-                Qo&apos;shdim. Rasmini yuklaysizmi?
-                <br />
-                Keyingisini ayting yoki &quot;bo&apos;ldi&quot; deng.
+    <Shell>
+      <div className="panel-scroll relative min-w-0 flex-1 overflow-auto">
+        <div className="flex h-full min-h-[650px] min-w-[780px] flex-col">
+          <SiteBar phone={phone} narrow />
+          <StageHero narrow />
+          <StageFrame label="Mahsulotlar" className="mx-[13px] ml-[19px]">
+            <div className="p-[15px_23px_17px_27px]">
+              <div className="flex items-center justify-between"><h3 className="text-[21px] font-bold leading-none tracking-[-0.055em]">Ommabop mahsulotlar</h3><Link href="/studio/mahsulotlar" className="flex items-center gap-[8px] text-[13.5px] font-medium text-[#0a3fd0]">Barchasini ko&apos;rish <ArrowRight className="size-[16px]" /></Link></div>
+              <div className="mt-[17px] grid grid-cols-[165fr_143fr_131fr_141fr_138fr] gap-[16px]">
+                {showcase.map((item) => <article key={item.id}><div className="relative h-[113px] overflow-hidden rounded-[10px] bg-[#efedec]"><img src={item.image} alt="" className="size-full object-cover" /><button type="button" aria-label="Yoqtirish" onClick={() => setLiked(liked.includes(item.id) ? liked.filter((id) => id !== item.id) : [...liked, item.id])} className="absolute right-[6px] top-[5px] grid size-[24px] place-items-center rounded-[7px] bg-white/85"><Heart className={cn("size-[19px]", liked.includes(item.id) && "fill-[#e11d2e] text-[#e11d2e]")} strokeWidth={1.8} /></button></div><div className="mt-[7px] truncate text-[13.5px] font-semibold leading-tight">{item.name}</div><div className="text-[13.5px]">{som(item.price)}</div></article>)}
+                <button type="button" onClick={blank} className="flex h-[157px] flex-col items-center justify-center gap-[10px] rounded-[10px] border-[1.4px] border-dashed border-[#7fa8f7] text-[13.5px] font-medium leading-[1.3]"><Plus className="size-[24px] text-primary" /><span className="max-w-[90px]">Yangi mahsulot qo&apos;shish</span></button>
               </div>
             </div>
-            <div className="flex items-center gap-3 rounded-full bg-white px-4 py-2 shadow-[0_12px_32px_rgba(15,23,42,0.12)] ring-1 ring-slate-200/80">
-              <AudioLines className="size-4 shrink-0 text-primary" />
-              <p className="min-w-0 flex-1 truncate text-[13px] italic text-slate-500">
-                &quot;Qora kechki ko&apos;ylak, 350 ming, o&apos;lchamlari S, M, L&quot;
-              </p>
-              <Waveform count={16} className="shrink-0" />
-              <button
-                type="button"
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white shadow-md"
-                aria-label="Tinglash"
-                onClick={() => toast("info", "Tinglayapman...")}
-              >
-                <Mic className="size-5" />
-              </button>
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-[#ff3b30]">
-                <span className="size-1.5 rounded-full bg-[#ff3b30]" /> Tinglayapman...
-              </span>
-              <span className="text-[13px] tabular-nums text-muted">0:04</span>
-            </div>
-          </div>
-          {!open ? (
-            <button type="button" onClick={() => setOpen(true)} className="absolute right-3 top-3 z-30 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-primary shadow ring-1 ring-slate-200">
-              Yangi mahsulot
-            </button>
-          ) : null}
+          </StageFrame>
+          <div className="mt-auto flex items-center gap-[15px] pl-[52px]"><Advisor size={78} /><div className="relative -mt-[16px] rounded-[18px] border border-line/60 bg-white px-[19px] py-[9px] text-[16px] leading-[1.35] shadow-[0_5px_20px_rgba(20,50,120,.08)]"><b className="font-semibold">Qo&apos;shdim. Rasmini yuklaysizmi?</b><br />Keyingisini ayting yoki <b className="font-semibold">“bo&apos;ldi”</b> deng.</div></div>
+          <div className="mx-[13px] mt-[-2px] flex h-[65px] shrink-0 items-center rounded-full border border-white bg-white/95 pl-[19px] pr-[20px] shadow-[0_8px_30px_rgba(30,80,180,.14)]"><span className="grid h-[34px] w-[44px] place-items-center rounded-full bg-[#eaf1ff]"><MiniWave className="h-[21px]" /></span><p className="ml-[14px] min-w-0 flex-1 truncate text-[14.5px] italic tracking-[-0.05em]">{listening && speech.live ? `“${speech.live}”` : said ? `“${said}”` : "Masalan: “Qora kechki ko'ylak, 350 ming, o'lchamlari S, M, L”"}</p><Waves count={26} height={32} gap={2.6} width={2.6} fade="both" tone="#3f97ff" moving={listening} className="mx-[16px]" /><Orb size={54} rings={1} active={listening} onClick={listen} label="Mahsulotni ovoz bilan aytish" /><span className={cn("ml-[25px] flex w-[110px] items-center gap-[7px] whitespace-nowrap text-[14px] font-medium", listening ? "text-[#f3142f]" : "text-[#0a3fd0]")}>{listening ? <span className="size-[10px] rounded-full bg-[#f3142f]" /> : null}{listening ? "Tinglayapman..." : "Bosib gapiring"}</span><span className="ml-[12px] text-[14px] font-medium tabular-nums">0:{String(seconds % 60).padStart(2, "0")}</span></div>
+          {!open ? <button type="button" onClick={() => setOpen(true)} className="absolute right-3 top-[64px] z-30 h-[34px] rounded-[9px] bg-white px-4 text-[13px] font-medium text-primary shadow-lg">Yangi mahsulot</button> : null}
         </div>
-
-        {open ? (
-          <aside className="flex min-h-0 flex-col overflow-hidden rounded-[20px] bg-white shadow-sm ring-1 ring-slate-200/70">
-            <div className="flex items-center justify-between border-b border-line px-4 py-3">
-              <h2 className="flex items-center gap-2 text-[15px] font-bold text-ink">
-                <Tag className="size-4 text-primary" /> Yangi mahsulot (ovozdan)
-              </h2>
-              <button type="button" aria-label="Yopish" onClick={() => setOpen(false)} className="grid size-7 place-items-center rounded-lg text-slate-400 hover:bg-slate-100">
-                <X className="size-4" />
-              </button>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-              <div className="grid grid-cols-[108px_minmax(0,1fr)] gap-3">
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className="relative grid min-h-[128px] place-items-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 px-2 text-center text-slate-500 hover:border-primary hover:text-primary"
-                >
-                  {preview ? <Image src={preview} alt="" fill className="object-cover" sizes="120px" /> : null}
-                  <span className={cn("relative", preview && "rounded-lg bg-white/85 px-1 py-1")}>
-                    <Camera className="mx-auto size-5" />
-                    <span className="mt-1 block text-[12px] font-semibold">Rasm yuklash</span>
-                    <span className="mt-0.5 block text-[10px] leading-tight text-muted">JPG, PNG (maks. 10 MB)</span>
-                  </span>
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (!file) return;
-                      setPreview(URL.createObjectURL(file));
-                    }}
-                  />
-                </button>
-                <div className="grid grid-cols-2 gap-2">
-                  <label className="block">
-                    <span className="mb-1 block text-[11px] font-medium text-muted">Mahsulot nomi</span>
-                    <input value={name} onChange={(event) => setName(event.target.value)} className="h-9 w-full rounded-lg border border-line px-2.5 text-[13px] outline-none focus:border-primary" />
-                  </label>
-                  <label className="block">
-                    <span className="mb-1 block text-[11px] font-medium text-muted">Narx</span>
-                    <input value={priceText} onChange={(event) => setPriceText(event.target.value)} className="h-9 w-full rounded-lg border border-line px-2.5 text-[13px] outline-none focus:border-primary" />
-                  </label>
-                  <div>
-                    <span className="mb-1 block text-[11px] font-medium text-muted">O&apos;lchamlar</span>
-                    <div className="flex flex-wrap items-center gap-1">
-                      {sizes.map((size) => (
-                        <span key={size} className="inline-flex h-7 items-center gap-0.5 rounded-lg border border-line bg-white px-1.5 text-[12px] font-medium text-ink">
-                          {size}
-                          <button type="button" aria-label={`${size} ni olib tashlash`} onClick={() => setSizes((current) => current.filter((item) => item !== size))} className="text-slate-400">
-                            <X className="size-3" />
-                          </button>
-                        </span>
-                      ))}
-                      <button type="button" aria-label="O'lcham qo'shish" onClick={addSize} className="grid size-7 place-items-center rounded-lg border border-dashed border-line text-slate-500 hover:border-primary hover:text-primary">
-                        <Plus className="size-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                  <label className="block">
-                    <span className="mb-1 block text-[11px] font-medium text-muted">Kategoriya</span>
-                    <span className="relative block">
-                      <select value={category} onChange={(event) => setCategory(event.target.value)} className="h-9 w-full appearance-none rounded-lg border border-line bg-white px-2.5 pr-7 text-[13px] outline-none focus:border-primary">
-                        {["Ko'ylaklar", "Kostyumlar", "Aksessuar", "Sumkalar"].map((item) => (
-                          <option key={item}>{item}</option>
-                        ))}
-                      </select>
-                      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
-                    </span>
-                  </label>
-                </div>
-              </div>
-
-              <div className="mt-3">
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-medium text-muted">Mahsulot tavsifi</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-medium text-primary">
-                    <Sparkles className="size-3" /> AI yozdi — tahrirlash mumkin
-                  </span>
-                </div>
-                <textarea
-                  value={description}
-                  onChange={(event) => setDescription(event.target.value)}
-                  rows={3}
-                  className="w-full resize-none rounded-xl border border-line px-3 py-2 text-[13px] leading-snug outline-none focus:border-primary"
-                />
-              </div>
-
-              <div className="mt-3 flex gap-2">
-                <button type="button" onClick={save} className={cn(primaryBtn, "flex-1")}>
-                  <Check className="size-4" /> Saqlash
-                </button>
-                <button type="button" onClick={resetDraft} className={ghostBtn}>
-                  <X className="size-4" /> Bekor qilish
-                </button>
-              </div>
-
-              <div className="mt-4 border-t border-line pt-3">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
-                    <Layers className="size-4 text-slate-400" /> Qo&apos;shilgan mahsulotlar ({added.length})
-                  </h3>
-                  <Link href="/studio/mahsulotlar" className="shrink-0 text-[12px] font-medium text-primary">Barchasini ko&apos;rish →</Link>
-                </div>
-                <ul className="space-y-2">
-                  {added.map((item) => (
-                    <li key={item.id} className="flex items-center gap-2">
-                      <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-                        <Image src={item.image} alt="" fill className="object-cover" sizes="40px" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-[13px] font-medium text-ink">{item.name}</div>
-                        <div className="text-[12px] text-muted">{som(item.price)}</div>
-                      </div>
-                      <button type="button" aria-label="Tahrirlash" onClick={() => load(item)} className="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-ink">
-                        <Pencil className="size-4" />
-                      </button>
-                      <button type="button" aria-label="O'chirish" onClick={() => remove(item.id)} className="grid size-8 place-items-center rounded-lg text-red-400 hover:bg-red-50">
-                        <Trash2 className="size-4" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </aside>
-        ) : null}
       </div>
-    </div>
+
+      {open ? (
+        <aside className="panel-scroll w-[412px] shrink-0 overflow-auto">
+          <section className="rounded-[13px] bg-white p-[11px_12px_14px] shadow-[0_4px_20px_rgba(20,50,120,.07)]">
+            <div className="flex items-center border-b border-line/60 pb-[12px] pl-[5px]"><Tag className="size-[25px] text-[#0b2a8a]" strokeWidth={1.6} /><h2 className="ml-[17px] text-[17.5px] font-bold tracking-[-0.055em]">Yangi mahsulot (ovozdan)</h2><button type="button" aria-label="Yopish" onClick={() => setOpen(false)} className="ml-auto mr-[5px]"><X className="size-[20px]" strokeWidth={1.7} /></button></div>
+            <div className="mt-[12px] grid grid-cols-[128px_1fr] gap-[14px]">
+              <label className="relative grid h-[148px] cursor-pointer place-items-center overflow-hidden rounded-[11px] border-[1.5px] border-dashed border-[#5d8cf5] bg-[#edf3ff] text-center">{draft.image ? <img src={draft.image} alt="" className="absolute inset-0 size-full object-cover" /> : <span className="pt-[18px]"><Camera className="mx-auto size-[28px] text-[#0a3fd0]" strokeWidth={1.6} /><span className="mt-[7px] block text-[14px] font-medium text-[#0a3fd0]">Rasm yuklash</span><span className="mt-[7px] block text-[10.5px] text-body">JPG, PNG (maks. 10 MB)</span></span>}<input type="file" accept="image/jpeg,image/png" className="hidden" onChange={(event) => upload(event.target.files?.[0])} /></label>
+              <div className="grid grid-cols-[1.32fr_1fr] content-start gap-x-[13px] gap-y-[13px] text-[11.5px] font-medium tracking-[-0.045em]">
+                <label>Mahsulot nomi<input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} className={cn(box, "mt-[4px]")} /></label>
+                <label>Narx<input value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} className={cn(box, "mt-[4px]")} /></label>
+                <div>O&apos;lchamlar<div className="mt-[4px] flex min-h-[32px] flex-wrap items-center gap-[4px] rounded-[8px] border border-[#cdd9f0] p-[3px_4px]">{draft.sizes.map((size) => <button key={size} type="button" aria-label={`${size} ni olib tashlash`} onClick={() => setDraft({ ...draft, sizes: draft.sizes.filter((item) => item !== size) })} className="flex h-[22px] items-center gap-[2px] rounded-[6px] bg-[#eaf1ff] px-[5px] text-[12px]">{size}<X className="size-[11px]" /></button>)}<button type="button" aria-label="O'lcham qo'shish" onClick={() => { const next = ["XS", "S", "M", "L", "XL", "XXL"].find((size) => !draft.sizes.includes(size)); if (next) setDraft({ ...draft, sizes: [...draft.sizes, next] }); }} className="ml-auto grid size-[18px] place-items-center"><Plus className="size-[14px]" /></button></div></div>
+                <label>Kategoriya<span className="relative mt-[4px] block"><select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })} className={cn(box, "appearance-none pr-[22px]")}>{["Ko'ylaklar", "Kostyumlar", "Aksessuar", "Sumkalar"].map((item) => <option key={item}>{item}</option>)}</select><ChevronDown className="pointer-events-none absolute right-[6px] top-[8px] size-[16px]" /></span></label>
+              </div>
+            </div>
+            <div className="mt-[7px] flex items-end justify-between"><label htmlFor="voice-text" className="pl-[2px] text-[13px] font-medium">Mahsulot tavsifi</label><span className="flex h-[25px] items-center gap-[9px] rounded-full bg-[#f0eaff] px-[12px] text-[12px] font-medium tracking-[-0.045em] text-[#3223c5]"><Spark className="size-[14px]" /> AI yozdi — tahrirlash mumkin</span></div>
+            <div className="relative mt-[5px]"><textarea id="voice-text" ref={text} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} className="block h-[73px] w-full resize-none rounded-[10px] border border-[#cdd9f0] py-[8px] pl-[13px] pr-[36px] text-[12.5px] leading-[1.37] outline-none focus:border-primary" /><button type="button" aria-label="Tavsifni tahrirlash" onClick={() => text.current?.focus()} className="absolute right-[10px] top-[9px]"><Pencil className="size-[15px]" strokeWidth={1.7} /></button></div>
+            <div className="mt-[14px] grid grid-cols-[1.1fr_1fr] gap-[11px] text-[15px] font-medium"><button type="button" onClick={save} className="flex h-[36px] items-center justify-center gap-[12px] rounded-[9px] bg-primary text-white"><Check className="size-[20px]" /> Saqlash</button><button type="button" onClick={() => load(added[0] ?? START[0])} className="flex h-[36px] items-center justify-center gap-[12px] rounded-[9px] border border-[#9fb9f0]"><X className="size-[19px]" /> Bekor qilish</button></div>
+          </section>
+          <section className="mt-[7px] min-h-[269px] rounded-[13px] bg-white p-[13px_12px_14px] shadow-[0_4px_20px_rgba(20,50,120,.07)]">
+            <div className="flex items-center pl-[2px]"><Layers className="size-[24px]" strokeWidth={1.6} /><h3 className="ml-[11px] text-[16px] font-bold tracking-[-0.055em]">Qo&apos;shilgan mahsulotlar ({added.length})</h3><Link href="/studio/mahsulotlar" className="ml-auto flex items-center gap-[6px] text-[12.5px] font-medium text-[#0a3fd0]">Barchasini ko&apos;rish <ArrowRight className="size-[14px]" /></Link></div>
+            <div className="mt-[10px]">{added.map((item) => <div key={item.id} className="flex h-[58.5px] items-center border-b border-line/60 text-[13px] font-medium"><img src={item.image} alt="" className="h-[45px] w-[59px] rounded-[8px] bg-[#efedec] object-cover" /><span className="ml-[13px] min-w-0 flex-1 truncate">{item.name}</span><span className="w-[84px]">{som(item.price)}</span><button type="button" aria-label="Tahrirlash" onClick={() => load(item)} className="ml-[26px]"><Pencil className="size-[19px]" strokeWidth={1.7} /></button><button type="button" aria-label="O'chirish" onClick={() => { removeProduct(item.id); setAdded(added.filter((row) => row.id !== item.id)); if (editing === item.id) blank(); toast("success", "Mahsulot o'chirildi"); }} className="ml-[17px] text-[#e0182f]"><Trash2 className="size-[19px]" strokeWidth={1.7} /></button></div>)}</div>
+          </section>
+        </aside>
+      ) : null}
+    </Shell>
   );
 }
 
-export function VoiceStates() {
-  const [permission, setPermission] = useState<"ask" | "granted" | "denied">("ask");
-  const [typing, setTyping] = useState<null | "perm" | "miss" | "noise">(null);
-  const [retry, setRetry] = useState<null | "miss" | "noise">(null);
-  const [note, setNote] = useState("");
+/* ------------------------------------------------------------------ 51 */
 
+function StateCard({ n, title, className, children }: { n: number; title: string; className?: string; children: React.ReactNode }) {
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[radial-gradient(circle_at_top,#f8fbff,#e7f0fb_72%)] px-5 pb-4 pt-4">
-      <p className="mb-3 shrink-0 text-center text-[15px] text-slate-500">
-        Ovozli rejimda uchraydigan asosiy holatlar va foydalanuvchi ko&apos;radigan ekranlar.
-      </p>
-      <div className="grid min-h-0 flex-1 grid-cols-3 grid-rows-2 gap-4">
-        <article className="flex min-h-0 flex-col rounded-[22px] bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)]">
-          <header className="mb-3 flex items-center gap-2">
-            <span className="grid size-7 place-items-center rounded-full bg-primary text-[13px] font-semibold text-white">1</span>
-            <h2 className="text-[16px] font-semibold text-ink">Mikrofonga ruxsat</h2>
-          </header>
-          <div className="grid min-h-0 flex-1 grid-cols-[1.15fr_0.9fr] items-center gap-3">
-            <div className="rounded-xl border border-line bg-white p-3 shadow-sm">
-              <div className="mb-2 flex gap-1.5">
-                <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-                <span className="size-2.5 rounded-full bg-[#febc2e]" />
-                <span className="size-2.5 rounded-full bg-[#28c840]" />
-              </div>
-              <div className="px-1 text-center">
-                <Mic className="mx-auto size-5 text-primary" />
-                <p className="mt-1 text-[12px] font-medium leading-snug text-ink">
-                  {permission === "granted"
-                    ? "Mikrofondan foydalanishga ruxsat berildi"
-                    : permission === "denied"
-                      ? "Mikrofon bloklandi"
-                      : "saytstudio.uz sizning mikrofoningizdan foydalanmoqchi"}
-                </p>
-                <div className="mt-2 flex justify-center gap-1.5">
-                  <button type="button" onClick={() => setPermission("denied")} className="h-7 rounded-md bg-slate-100 px-2.5 text-[11px] font-medium text-slate-600">Bloklash</button>
-                  <button type="button" onClick={() => setPermission("granted")} className="h-7 rounded-md bg-primary px-2.5 text-[11px] font-semibold text-white">Ruxsat berish</button>
-                </div>
-              </div>
-            </div>
-            <p className="text-[12px] leading-snug text-muted">
-              Ovoz bilan javob berish uchun mikrofon ruxsat bering. Bu faqat sizning javobingizni eshitish uchun kerak.
-            </p>
-          </div>
-          <div className="mt-3 flex gap-2">
-            <button type="button" onClick={() => setPermission("granted")} className={cn(primaryBtn, "flex-1")}>
-              <Check className="size-4" /> {permission === "granted" ? "Ruxsat berildi" : "Ruxsat berish"}
-            </button>
-            <button type="button" onClick={() => setTyping((value) => (value === "perm" ? null : "perm"))} className={cn(ghostBtn, "flex-1")}>
-              <Keyboard className="size-4" /> Yozib javob berish
-            </button>
-          </div>
-          {typing === "perm" ? (
-            <input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Javobingizni yozing" className="mt-2 h-9 rounded-lg border border-line px-3 text-sm outline-none focus:border-primary" />
-          ) : null}
-        </article>
+    <section className={cn("flex min-h-[286px] flex-col rounded-[22px] border border-white bg-white/90 p-[10px_26px_18px] max-sm:px-[14px] shadow-[0_5px_24px_rgba(40,90,190,.1)]", className)}>
+      <h2 className="flex items-center gap-[16px] text-[21px] font-bold tracking-[-0.05em]"><span className="grid size-[31px] place-items-center rounded-full bg-[linear-gradient(135deg,#0a9bff,#3b21f0)] text-[17px] font-semibold text-white">{n}</span>{title}</h2>
+      {children}
+    </section>
+  );
+}
 
-        <article className="flex min-h-0 flex-col rounded-[22px] bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)]">
-          <header className="mb-3 flex items-center gap-2">
-            <span className="grid size-7 place-items-center rounded-full bg-primary text-[13px] font-semibold text-white">2</span>
-            <h2 className="text-[16px] font-semibold text-ink">Tinglayapman</h2>
-          </header>
-          <div className="grid flex-1 place-items-center">
-            <div className="text-center">
-              <div className="flex items-center justify-center gap-4">
-                <Waveform count={10} />
-                <span className="grid size-[84px] place-items-center rounded-full bg-primary text-white shadow-[0_12px_28px_rgba(0,96,255,0.35)]">
-                  <Mic className="size-9" />
-                </span>
-                <Waveform count={10} />
-              </div>
-              <p className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-medium text-[#ff3b30]">
-                <span className="size-1.5 rounded-full bg-[#ff3b30]" /> Tinglayapman...
-              </p>
-            </div>
-          </div>
-        </article>
+const solid = "flex h-[42px] items-center justify-center gap-[10px] whitespace-nowrap rounded-full bg-primary px-[14px] text-[15.5px] font-medium text-white";
+const line = "flex h-[42px] items-center justify-center gap-[10px] whitespace-nowrap rounded-full border border-[#9fb9f0] bg-white px-[14px] text-[15px] font-medium text-[#0a3fd0]";
 
-        <article className="flex min-h-0 flex-col rounded-[22px] bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)]">
-          <header className="mb-3 flex items-center gap-2">
-            <span className="grid size-7 place-items-center rounded-full bg-primary text-[13px] font-semibold text-white">3</span>
-            <h2 className="text-[16px] font-semibold text-ink">O&apos;ylayapman</h2>
-          </header>
-          <div className="grid flex-1 place-items-center text-center">
-            <div>
-              <div className="flex items-center justify-center gap-3">
-                <Advisor size={72} />
-                <div className="rounded-2xl rounded-bl-md bg-[#f3f6fb] px-4 py-3 shadow-sm">
-                  <span className="flex gap-1.5">
-                    <span className="size-2.5 rounded-full bg-primary" />
-                    <span className="size-2.5 rounded-full bg-primary/70" />
-                    <span className="size-2.5 rounded-full bg-primary/40" />
-                  </span>
-                </div>
-              </div>
-              <p className="mt-4 text-[13px] text-muted">Javobingizni yozyapman...</p>
-            </div>
+export function VoiceStates() {
+  const { toast } = useApp();
+  const [access, setAccess] = useState<"ask" | "yes" | "no">("ask");
+  const [writing, setWriting] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const [heard, setHeard] = useState("");
+  const speech = useSpeech((text) => { setHeard(text); toast("success", `Eshitildi: “${text}”`); });
+  const allow = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+      setAccess("yes");
+      toast("success", "Mikrofonga ruxsat berildi");
+    } catch {
+      setAccess("no");
+      toast("error", "Brauzer mikrofonga ruxsat bermadi");
+    }
+  };
+  const write = (id: string) => writing === id ? <form onSubmit={(event) => { event.preventDefault(); if (!note.trim()) return; toast("success", "Javob yozildi"); setNote(""); setWriting(null); }} className="mt-[10px] flex gap-2"><input autoFocus value={note} onChange={(event) => setNote(event.target.value)} placeholder="Javobingizni yozing" aria-label="Javob" className="h-[38px] min-w-0 flex-1 rounded-full border border-primary bg-white px-4 text-[14px] outline-none" /><button type="submit" className="rounded-full bg-primary px-4 text-[14px] font-medium text-white">Yuborish</button></form> : null;
+  const again = (id: string) => <div className="mt-auto"><div className="grid grid-cols-[1.06fr_1fr] max-sm:grid-cols-1 gap-[12px]"><button type="button" onClick={speech.listening ? speech.stop : speech.start} className={solid}><RotateCw className="size-[20px]" strokeWidth={1.8} /> {speech.listening ? "Tinglayapman" : "Qayta gapirish"}</button><button type="button" onClick={() => setWriting(writing === id ? null : id)} className={line}><Keyboard className="size-[25px]" strokeWidth={1.6} /> Yozib yuborish</button></div>{write(id)}</div>;
+  return (
+    <div className="min-h-screen bg-[radial-gradient(circle_at_50%_100%,#d3e3fe,transparent_45%),linear-gradient(180deg,#f0f5ff,#e6eeff)] px-4 pb-[40px] pt-[6px] tracking-[-0.035em] text-ink lg:px-[12px]">
+      <div className="flex items-center justify-center text-center text-[17px] text-body sm:text-[20px]"><Link href="/ovoz" aria-label="Orqaga" className="absolute left-4 top-[8px] grid size-[30px] place-items-center rounded-full bg-white/70 text-ink"><ArrowLeft className="size-[17px]" /></Link>Ovozli rejimda uchraydigan asosiy holatlar va foydalanuvchi ko&apos;radigan ekranlar.</div>
+      <div className="mt-[20px] grid grid-cols-[minmax(0,1fr)] gap-[16px] md:grid-cols-2 xl:grid-cols-[438fr_396fr_420fr]">
+        <StateCard n={1} title="Mikrofonga ruxsat">
+          <div className="mt-[18px] flex gap-[11px] max-sm:flex-wrap">
+            <div className="w-[243px] shrink-0 max-sm:w-full overflow-hidden rounded-[10px] border border-line/60 bg-white shadow-[0_4px_16px_rgba(20,50,120,.1)]"><div className="flex h-[24px] items-center gap-[6px] bg-[#dfe8fb] px-[14px]">{["#ff3b30", "#ffbd16", "#25b34b"].map((color) => <span key={color} className="size-[9px] rounded-full" style={{ background: color }} />)}</div><div className="relative p-[3px_8px_8px] text-center text-[13.5px] font-medium leading-[1.22]"><span className="mx-auto mb-[3px] grid size-[29px] place-items-center rounded-full bg-[#eaf1ff] text-primary"><Mic className="size-[19px]" /></span>{access === "yes" ? "Mikrofondan foydalanishga ruxsat berildi" : access === "no" ? "Mikrofon bloklandi. Brauzer sozlamasidan oching" : <>saytstudio.uz sizning<br />mikrofoningizdan<br />foydalanmoqchi</>}<svg viewBox="0 0 30 24" className="absolute right-[14px] top-[12px] w-[25px]" stroke="#0a5cff" strokeWidth="3" strokeLinecap="round" aria-hidden><path d="m5 11 5 8M15 4l3 12M27 17l-8 3" /></svg><div className="mt-[8px] grid grid-cols-2 gap-[8px] text-[13px]"><button type="button" onClick={() => setAccess("no")} className="h-[27px] rounded-[6px] bg-[#eef3fd]">Bloklash</button><button type="button" onClick={allow} className="h-[27px] rounded-[6px] bg-primary text-white">Ruxsat berish</button></div></div></div>
+            <div className="border-l border-line/70 pl-[17px] text-[15px] max-sm:border-0 max-sm:pl-0 leading-[1.22]"><b className="font-semibold">Ovoz bilan javob berish uchun mikrofonga ruxsat bering.</b><p className="mt-[8px] text-[14px] text-body">Bu faqat sizning javobingizni eshitish uchun kerak.</p></div>
           </div>
-        </article>
-
-        <article className="flex min-h-0 flex-col rounded-[22px] bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)]">
-          <header className="mb-3 flex items-center gap-2">
-            <span className="grid size-7 place-items-center rounded-full bg-primary text-[13px] font-semibold text-white">4</span>
-            <h2 className="text-[16px] font-semibold text-ink">Tushunmadim</h2>
-          </header>
-          <div className="flex flex-1 items-center gap-3">
-            <Advisor size={64} />
-            <div className="rounded-2xl rounded-tl-md bg-[#f3f6fb] px-3.5 py-3 text-[13px] leading-snug text-ink">
-              {retry === "miss"
-                ? "Yana eshityapman. Qisqaroq ayting."
-                : "Kechirasiz, yaxshi eshitmadim. Yana bir bor ayta olasizmi?"}
-            </div>
-          </div>
-          <div className="mt-3 flex gap-2">
-            <button type="button" onClick={() => setRetry("miss")} className={cn(primaryBtn, "flex-1 rounded-full")}>
-              <RotateCcw className="size-4" /> Qayta gapirish
-            </button>
-            <button type="button" onClick={() => setTyping((value) => (value === "miss" ? null : "miss"))} className={cn(ghostBtn, "flex-1 rounded-full")}>
-              <Keyboard className="size-4" /> Yozib yuborish
-            </button>
-          </div>
-          {typing === "miss" ? (
-            <input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Javobingizni yozing" className="mt-2 h-9 rounded-lg border border-line px-3 text-sm outline-none focus:border-primary" />
-          ) : null}
-        </article>
-
-        <article className="flex min-h-0 flex-col rounded-[22px] bg-[#fff8ee] p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)] ring-1 ring-amber-100">
-          <header className="mb-3 flex items-center gap-2">
-            <span className="grid size-7 place-items-center rounded-full bg-primary text-[13px] font-semibold text-white">5</span>
-            <h2 className="text-[16px] font-semibold text-ink">Shovqin ko&apos;p</h2>
-          </header>
-          <div className="grid flex-1 place-items-center text-center">
-            <div>
-              <div className="relative mx-auto grid h-16 w-40 place-items-center">
-                <Waveform count={12} bar="bg-amber-500" className="opacity-90" />
-                <span className="absolute grid size-10 place-items-center rounded-full bg-amber-100 text-amber-600 ring-4 ring-[#fff8ee]">
-                  <AlertTriangle className="size-5" />
-                </span>
-              </div>
-              <p className="mx-auto mt-3 max-w-[280px] text-[14px] font-medium leading-snug text-ink">
-                {retry === "noise"
-                  ? "Yana urinib ko'ring — tinchroq joyda gapiring."
-                  : "Atrofda shovqin ko'p — tinchroq joyda gapiring yoki yozib yuboring."}
-              </p>
-            </div>
-          </div>
-          <div className="mt-3 flex gap-2">
-            <button type="button" onClick={() => setRetry("noise")} className={cn(primaryBtn, "flex-1 rounded-full")}>
-              <RotateCcw className="size-4" /> Qayta gapirish
-            </button>
-            <button type="button" onClick={() => setTyping((value) => (value === "noise" ? null : "noise"))} className={cn(ghostBtn, "flex-1 rounded-full")}>
-              <Keyboard className="size-4" /> Yozib yuborish
-            </button>
-          </div>
-          {typing === "noise" ? (
-            <input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Javobingizni yozing" className="mt-2 h-9 rounded-lg border border-line bg-white px-3 text-sm outline-none focus:border-primary" />
-          ) : null}
-        </article>
-
-        <article className="flex min-h-0 flex-col rounded-[22px] bg-[#f1fbf4] p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)] ring-1 ring-emerald-100">
-          <header className="mb-3 flex items-center gap-2">
-            <span className="grid size-7 place-items-center rounded-full bg-primary text-[13px] font-semibold text-white">6</span>
-            <h2 className="text-[16px] font-semibold text-ink">Tugadi</h2>
-          </header>
-          <div className="grid flex-1 place-items-center text-center">
-            <div>
-              <div className="relative mx-auto size-16">
-                <Sparkles className="absolute -left-3 -top-1 size-4 text-emerald-500" />
-                <Sparkles className="absolute -right-3 top-2 size-3.5 text-emerald-400" />
-                <span className="grid size-16 place-items-center rounded-full bg-emerald-500 text-white shadow-[0_10px_24px_rgba(22,163,74,0.35)]">
-                  <Check className="size-8" strokeWidth={3} />
-                </span>
-              </div>
-              <h3 className="mt-3 text-[20px] font-bold text-ink">Saytingiz tayyor!</h3>
-              <p className="mt-1 text-[13px] text-muted">12 ta savolga javob berildi, 2 tasi qoldi.</p>
-            </div>
-          </div>
-          <div className="mt-3 flex gap-2">
-            <Link href="/studio" className={cn(primaryBtn, "flex-1 rounded-full")}>
-              <Eye className="size-4" /> Ko&apos;rib chiqish
-            </Link>
-            <Link href="/ovoz/savol" className={cn(ghostBtn, "flex-1 rounded-full")}>
-              <ArrowRight className="size-4" /> Qolganlarini to&apos;ldirish
-            </Link>
-          </div>
-        </article>
+          <div className="mt-[15px] grid grid-cols-2 gap-[13px] max-sm:grid-cols-1"><button type="button" onClick={allow} className={solid}><Check className="size-[20px]" /> {access === "yes" ? "Ruxsat berildi" : "Ruxsat berish"}</button><button type="button" onClick={() => setWriting(writing === "access" ? null : "access")} className={cn(line, "text-[14.5px]")}><Keyboard className="size-[25px]" strokeWidth={1.6} /> Yozib javob berish</button></div>{write("access")}
+        </StateCard>
+        <StateCard n={2} title="Tinglayapman"><div className="flex flex-1 flex-col items-center justify-center"><div className="flex items-center gap-[31px]"><Waves count={12} height={55} gap={4.6} fade="left" tone="#2f8fff" moving={speech.listening} /><Orb size={108} rings={2} active={speech.listening} onClick={speech.listening ? speech.stop : speech.start} label="Tinglashni boshlash" /><Waves count={12} height={55} gap={4.6} fade="right" tone="#2f8fff" moving={speech.listening} /></div><div className="mt-[28px] flex h-[43px] max-w-full items-center gap-[17px] truncate rounded-full bg-[#ffe4e9] px-[28px] text-[19px] font-medium text-[#f3142f]"><span className="size-[15px] shrink-0 rounded-full bg-[#f3142f]" /> {speech.live && speech.listening ? speech.live : heard || "Tinglayapman..."}</div></div></StateCard>
+        <StateCard n={3} title="O'ylayapman"><div className="flex flex-1 flex-col items-center justify-center pb-[26px]"><div className="flex items-center gap-[18px]"><Advisor size={121} /><span className="relative flex h-[46px] items-center gap-[8px] rounded-[18px] bg-white px-[24px] shadow-[0_5px_18px_rgba(40,90,190,.13)]"><span className="absolute -left-[9px] bottom-[-3px] h-[14px] w-[18px] bg-white [clip-path:polygon(100%_0,100%_100%,0_100%)]" />{[0.65, 1, 1].map((value, index) => <span key={index} className="ss-dot size-[10px] rounded-full bg-primary" style={{ opacity: value, animationDelay: `${index * 160}ms` }} />)}</span></div><div className="mt-[17px] flex h-[38px] items-center rounded-full bg-[#e6eefd] px-[32px] text-[18px] text-body">Javobingizni yozyapman...</div></div></StateCard>
+        <StateCard n={4} title="Tushunmadim" className="min-h-[318px] pb-[34px]"><div className="mt-[30px] flex items-center gap-[15px]"><Advisor size={119} /><div className="relative rounded-[17px] bg-white p-[12px_16px_12px_20px] text-[18px] font-semibold leading-[1.28] shadow-[0_5px_20px_rgba(40,90,190,.1)]"><span className="absolute -left-[13px] bottom-[12px] h-[18px] w-[20px] bg-white [clip-path:polygon(100%_0,100%_100%,0_100%)]" />Kechirasiz, yaxshi eshitmadim. Yana bir bor ayta olasizmi?</div></div>{again("miss")}</StateCard>
+        <StateCard n={5} title="Shovqin ko'p" className="min-h-[318px] bg-[linear-gradient(180deg,#fefaf2,#fbf5ea)] px-[17px] pb-[34px]"><div className="flex flex-1 flex-col items-center pt-[4px] text-center"><div className="relative grid size-[104px] place-items-center rounded-full bg-[#ffedc1]"><Waves count={9} height={56} gap={4.5} width={5} fade="none" tone="#f9a60c" /><svg viewBox="0 0 40 36" className="absolute -bottom-[2px] -right-[7px] w-[41px]" aria-hidden><path d="M17 3.5a3.5 3.5 0 0 1 6 0l15 26a3.5 3.5 0 0 1-3 5.2H5a3.5 3.5 0 0 1-3-5.2z" fill="#f9a60c" /><path d="M20 12v10M20 27.5v.2" stroke="#2a1c00" strokeWidth="4" strokeLinecap="round" /></svg><svg viewBox="0 0 30 26" className="absolute -right-[22px] -top-[6px] w-[27px]" stroke="#f9a60c" strokeWidth="3.4" strokeLinecap="round" aria-hidden><path d="M6 14 12 3M14 22l12-6" /></svg></div><p className="mt-[9px] text-[19.5px] font-semibold leading-[1.28] tracking-[-0.05em]">Atrofda shovqin ko&apos;p — tinchroq joyda gapiring yoki yozib yuboring.</p></div>{again("noise")}</StateCard>
+        <StateCard n={6} title="Tugadi" className="min-h-[318px] bg-[linear-gradient(170deg,#fbfffc,#e9faf3)] px-[17px] pb-[34px]"><div className="flex flex-1 flex-col items-center pt-[14px] text-center"><div className="relative grid size-[63px] place-items-center rounded-full bg-[linear-gradient(180deg,#14c832,#05a91c)] text-white shadow-[0_0_0_11px_rgba(30,200,80,.2),0_0_0_24px_rgba(30,200,80,.1)]"><Check className="size-[40px]" strokeWidth={3} /><svg viewBox="0 0 180 60" className="absolute -left-[59px] -top-[14px] w-[181px] max-w-none" stroke="#12b53a" strokeWidth="4" strokeLinecap="round" aria-hidden><path d="m3 40 10 4M4 57l9-2M160 14l5-11M167 24l11-6" /></svg></div><h3 className="mt-[21px] text-[26px] font-bold leading-tight tracking-[-0.05em]">Saytingiz tayyor!</h3><p className="mt-[7px] text-[18px] text-body">12 ta savolga javob berildi, 2 tasi qoldi.</p></div><div className="mt-auto grid grid-cols-[1fr_1.2fr] gap-[12px] max-sm:grid-cols-1"><Link href="/studio/korish" className={solid}><Eye className="size-[23px]" strokeWidth={1.8} /> Ko&apos;rib chiqish</Link><Link href="/ovoz/savol" className={cn(line, "text-[14.5px]")}><ArrowRight className="size-[21px]" /> Qolganlarini to&apos;ldirish</Link></div></StateCard>
       </div>
     </div>
   );

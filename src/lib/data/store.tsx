@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  Fragment,
   useEffect,
   useMemo,
   useReducer,
@@ -10,9 +11,10 @@ import {
   type ReactNode,
 } from "react";
 import { createSeed } from "./seed";
-import type { AppState, NicheId, OrderStatus, PlanId, Product, Promo, Section, SiteStyle } from "./types";
+import { buildTemplate, type TemplateInfo } from "@/lib/templates";
+import type { AppState, NicheId, Order, OrderStatus, PlanId, Product, Promo, Section, SiteContent, SiteStyle } from "./types";
 
-const KEY = "saytstudio-state-v1";
+const KEY = "saytstudio-state-v5";
 
 type Action =
   | { type: "hydrate"; state: AppState }
@@ -34,17 +36,41 @@ type Action =
   | { type: "remove-product"; id: string }
   | { type: "toggle-product"; id: string }
   | { type: "customer-note"; id: string; note: string }
+  | { type: "note"; id: string; note: string }
   | { type: "upsert-promo"; promo: Promo }
   | { type: "toggle-promo"; id: string }
   | { type: "remove-promo"; id: string }
-  | { type: "publish"; slug: string }
+  | { type: "publish"; slug: string; online?: boolean; token?: string }
+  | { type: "open-site"; id: string }
+  | { type: "delete-site"; id: string }
+  | { type: "rename-site"; name: string }
+  | { type: "add-order"; order: Order }
+  | { type: "set-orders"; siteId: string; orders: Order[] }
   | { type: "domain"; domain: string; status: AppState["domainStatus"] }
   | { type: "support"; support: AppState["support"] }
   | { type: "set-plan"; plan: PlanId }
-  | { type: "add-site"; niche: NicheId; name: string };
+  | { type: "add-site"; niche: NicheId; name: string }
+  | { type: "apply-template"; id: string; title: string; info: TemplateInfo; primary?: string };
 
 function uid(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+const LAST = "saytstudio-mening-saytim";
+
+const contentOf = (state: AppState): SiteContent => ({
+  sections: state.sections, style: state.style, products: state.products, orders: state.orders, promos: state.promos,
+  published: state.published, slug: state.slug, domain: state.domain, domainStatus: state.domainStatus, online: state.online, token: state.token,
+});
+
+/** Older saved states mixed the sample shops with the owner's own sites; only the open own site had its content. */
+function cleanOld(state: AppState): AppState {
+  const mine = state.sites.find((site) => site.id === state.activeSiteId && site.id.startsWith("site-"));
+  if (state.own || !mine) return state;
+  return {
+    ...state, own: true, sites: [mine], saved: {}, orders: [], customers: [], promos: [], domain: "", domainStatus: "idle",
+    account: { ...state.account, name: mine.name, phone: state.onboarding.phone, email: "", plan: "start" },
+  };
 }
 
 function reducer(state: AppState, action: Action): AppState {
@@ -142,6 +168,10 @@ function reducer(state: AppState, action: Action): AppState {
           customer.id === action.id ? { ...customer, note: action.note } : customer,
         ),
       };
+    case "note": {
+      const rest = state.customers.filter((customer) => customer.id !== action.id);
+      return { ...state, customers: [...rest, { id: action.id, name: "", phone: action.id, orders: 0, spent: 0, lastOrder: "", tags: [], note: action.note }] };
+    }
     case "upsert-promo": {
       const exists = state.promos.some((promo) => promo.id === action.promo.id);
       return {
@@ -162,17 +192,75 @@ function reducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         published: true,
+        online: action.online ?? state.online,
+        token: action.token ?? state.token,
         slug: action.slug,
         sites: state.sites.map((site) =>
           site.id === state.activeSiteId ? { ...site, slug: action.slug, status: "published" } : site,
         ),
       };
+    case "open-site": {
+      const next = state.saved[action.id];
+      if (action.id === state.activeSiteId || !next) return state;
+      return { ...state, ...next, saved: { ...state.saved, [state.activeSiteId]: contentOf(state) }, activeSiteId: action.id, selectedSectionId: "hero" };
+    }
+    case "delete-site": {
+      const sites = state.sites.filter((site) => site.id !== action.id);
+      const saved = { ...state.saved };
+      delete saved[action.id];
+      if (action.id !== state.activeSiteId) return { ...state, sites, saved };
+      const next = sites.find((site) => saved[site.id]);
+      // Oxirgi sayt o'chirilsa, kabinet yana bo'sh holatga qaytadi.
+      if (!next) return { ...createSeed(), toasts: state.toasts };
+      return { ...state, ...saved[next.id], sites, saved, activeSiteId: next.id, selectedSectionId: "hero" };
+    }
+    case "rename-site":
+      return { ...state, sites: state.sites.map((site) => (site.id === state.activeSiteId ? { ...site, name: action.name } : site)) };
+    case "add-order":
+      return { ...state, orders: [action.order, ...state.orders] };
+    case "set-orders":
+      return action.siteId === state.activeSiteId && JSON.stringify(state.orders) !== JSON.stringify(action.orders) ? { ...state, orders: action.orders } : state;
     case "domain":
       return { ...state, domain: action.domain, domainStatus: action.status };
     case "support":
       return { ...state, support: action.support };
     case "set-plan":
       return { ...state, account: { ...state.account, plan: action.plan } };
+    case "apply-template": {
+      // Tayyor shablon: yangi sayt ochiladi va muharrir shu shablon bilan to'ladi.
+      const pack = buildTemplate(action.id, action.info);
+      const id = uid("site");
+      const name = action.info.name?.trim() || action.title;
+      const base = name.toLowerCase().replace(/['‘’ʻ`]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 36).replace(/-$/, "");
+      const wanted = base.length < 3 ? `${base || "sayt"}-${id.slice(-4)}` : base;
+      // Namuna saytlar faqat dizayn uchun: egasining birinchi sayti ochilganda ular yo'qoladi.
+      // Shu nomdagi chop etilmagan qoralama almashtiriladi, nusxasi ko'paymaydi.
+      const twin = (site: AppState["sites"][number]) => site.status === "draft" && site.name === name;
+      const mine = state.own ? state.sites.filter((site) => !twin(site)) : [];
+      const kept = Object.fromEntries(Object.entries(state.saved).filter(([key]) => mine.some((site) => site.id === key)));
+      const slug = mine.some((site) => site.slug === wanted) ? `${wanted}-${mine.length + 1}` : wanted;
+      return {
+        ...state,
+        own: true,
+        online: false,
+        token: "",
+        saved: mine.some((site) => site.id === state.activeSiteId) ? { ...kept, [state.activeSiteId]: contentOf(state) } : kept,
+        orders: [],
+        customers: [],
+        promos: [],
+        domain: "",
+        domainStatus: "idle",
+        account: state.own ? state.account : { ...state.account, name, phone: action.info.phone ?? "", email: "", plan: "start" },
+        sections: pack.sections,
+        style: action.primary ? { ...pack.style, primary: action.primary } : pack.style,
+        products: pack.products,
+        selectedSectionId: "hero",
+        sites: [{ id, name, slug, status: "draft", niche: pack.niche, template: action.title }, ...mine],
+        activeSiteId: id,
+        slug,
+        published: false,
+      };
+    }
     case "add-site": {
       const id = uid("site");
       return {
@@ -196,7 +284,33 @@ function reducer(state: AppState, action: Action): AppState {
   }
 }
 
-type Store = AppState & {
+/** What "Orqaga" brings back: the site itself, never orders or notices. */
+type Snap = Pick<AppState, "sections" | "style" | "products">;
+type History = { now: AppState; past: Snap[]; future: Snap[]; last: string };
+const snap = ({ sections, style, products }: AppState): Snap => ({ sections, style, products });
+
+function timeline(old: History, action: Action | { type: "undo" } | { type: "redo" }): History {
+  if (action.type === "undo" || action.type === "redo") {
+    const back = action.type === "undo";
+    const from = back ? old.past : old.future;
+    const target = from.at(-1);
+    if (!target) return old;
+    const rest = from.slice(0, -1);
+    const other = [...(back ? old.future : old.past), snap(old.now)];
+    return { now: { ...old.now, ...target }, past: back ? rest : other, future: back ? other : rest, last: "" };
+  }
+  const now = reducer(old.now, action);
+  if (now === old.now) return old;
+  if (["hydrate", "open-site", "delete-site", "apply-template"].includes(action.type)) return { now, past: [], future: [], last: "" };
+  if (now.sections === old.now.sections && now.style === old.now.style && now.products === old.now.products) return { ...old, now };
+  // Bitta maydonga yozish yoki bitta surgichni surish bitta qadam hisoblanadi.
+  const key = action.type === "patch-section" ? `${action.id}:${Object.keys(action.data)}` : action.type === "style" ? `style:${Object.keys(action.patch)}` : "";
+  return { now, past: key && key === old.last ? old.past : [...old.past, snap(old.now)].slice(-50), future: [], last: key };
+}
+
+export type Store = AppState & {
+  undo: () => void;
+  redo: () => void;
   toast: (tone: "success" | "error" | "info", text: string) => void;
   dismissToast: (id: string) => void;
   patchAuth: (patch: Partial<AppState["auth"]>) => void;
@@ -215,39 +329,65 @@ type Store = AppState & {
   removeProduct: (id: string) => void;
   toggleProduct: (id: string) => void;
   setCustomerNote: (id: string, note: string) => void;
+  /** Saves a note about a customer, sample or real. */
+  upsertNote: (id: string, note: string) => void;
   upsertPromo: (promo: Promo) => void;
   togglePromo: (id: string) => void;
   removePromo: (id: string) => void;
-  publish: (slug: string) => void;
+  publish: (slug: string, server?: { online: boolean; token: string }) => void;
+  openSite: (id: string) => void;
+  deleteSite: (id: string) => void;
+  renameSite: (name: string) => void;
+  addOrder: (order: Order) => void;
+  setOrders: (siteId: string, orders: Order[]) => void;
   setDomain: (domain: string, status: AppState["domainStatus"]) => void;
   setSupport: (support: AppState["support"]) => void;
   setPlan: (plan: PlanId) => void;
   addSite: (niche: NicheId, name: string) => void;
+  applyTemplate: (id: string, title: string, info: TemplateInfo, primary?: string) => void;
   newId: (prefix: string) => string;
 };
 
 const Ctx = createContext<Store | null>(null);
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, createSeed);
-  const hydrated = useRef(false);
+  const [{ now: state, past, future }, dispatch] = useReducer(timeline, undefined, (): History => ({ now: createSeed(), past: [], future: [], last: "" }));
+  const canUndo = past.length > 0;
+  const canRedo = future.length > 0;
+  const seed = useRef(state);
+  const full = useRef(false);
+  const [restored, markRestored] = useReducer(() => true, false);
 
   useEffect(() => {
     try {
-      const raw = sessionStorage.getItem(KEY);
+      const raw = sessionStorage.getItem(KEY) ?? localStorage.getItem(LAST);
       if (raw) {
         const parsed = JSON.parse(raw) as AppState;
-        if (parsed?.sections && parsed?.products) dispatch({ type: "hydrate", state: { ...createSeed(), ...parsed } });
+        if (parsed?.sections && parsed?.products) {
+          dispatch({ type: "hydrate", state: cleanOld({ ...createSeed(), ...parsed }) });
+          // Daraxt saqlangan ma'lumot bilan qayta o'rnatiladi: kech ulanadigan qismlar server HTML bilan to'qnashmaydi.
+          markRestored();
+        }
       }
     } catch {
       /* ignore broken session */
     }
-    hydrated.current = true;
   }, []);
 
   useEffect(() => {
-    if (!hydrated.current) return;
-    sessionStorage.setItem(KEY, JSON.stringify(state));
+    if (state === seed.current) return;
+    const text = JSON.stringify({ ...state, toasts: [] });
+    try {
+      sessionStorage.setItem(KEY, text);
+      // Egasining sayti brauzer yopilsa ham qoladi; namuna do'kon esa faqat shu oynada.
+      if (state.own) localStorage.setItem(LAST, text);
+      else localStorage.removeItem(LAST);
+      full.current = false;
+    } catch {
+      if (full.current) return;
+      full.current = true;
+      dispatch({ type: "toast", tone: "error", text: "Brauzer xotirasi to'ldi: oxirgi o'zgarish saqlanmadi. Bir nechta rasmni o'chiring." });
+    }
   }, [state]);
 
   useEffect(() => {
@@ -261,6 +401,14 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const api = useMemo<Store>(
     () => ({
       ...state,
+      undo: () => {
+        dispatch({ type: "undo" });
+        dispatch({ type: "toast", tone: "info", text: canUndo ? "Oxirgi o'zgarish qaytarildi" : "Qaytaradigan o'zgarish yo'q" });
+      },
+      redo: () => {
+        dispatch({ type: "redo" });
+        dispatch({ type: "toast", tone: "info", text: canRedo ? "Qayta qo'llandi" : "Qayta qo'llaydigan o'zgarish yo'q" });
+      },
       toast: (tone, text) => dispatch({ type: "toast", tone, text }),
       dismissToast: (id) => dispatch({ type: "dismiss-toast", id }),
       patchAuth: (patch) => dispatch({ type: "auth", patch }),
@@ -279,20 +427,34 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       removeProduct: (id) => dispatch({ type: "remove-product", id }),
       toggleProduct: (id) => dispatch({ type: "toggle-product", id }),
       setCustomerNote: (id, note) => dispatch({ type: "customer-note", id, note }),
+      upsertNote: (id, note) => dispatch(state.own ? { type: "note", id, note } : { type: "customer-note", id, note }),
       upsertPromo: (promo) => dispatch({ type: "upsert-promo", promo }),
       togglePromo: (id) => dispatch({ type: "toggle-promo", id }),
       removePromo: (id) => dispatch({ type: "remove-promo", id }),
-      publish: (slug) => dispatch({ type: "publish", slug }),
+      publish: (slug, server) => dispatch({ type: "publish", slug, ...server }),
+      openSite: (id) => dispatch({ type: "open-site", id }),
+      deleteSite: (id) => dispatch({ type: "delete-site", id }),
+      renameSite: (name) => dispatch({ type: "rename-site", name }),
+      addOrder: (order) => dispatch({ type: "add-order", order }),
+      setOrders: (siteId, orders) => dispatch({ type: "set-orders", siteId, orders }),
       setDomain: (domain, status) => dispatch({ type: "domain", domain, status }),
       setSupport: (support) => dispatch({ type: "support", support }),
       setPlan: (plan) => dispatch({ type: "set-plan", plan }),
       addSite: (niche, name) => dispatch({ type: "add-site", niche, name }),
+      applyTemplate: (id, title, info, primary) => dispatch({ type: "apply-template", id, title, info, primary }),
       newId: uid,
     }),
-    [state],
+    [state, canUndo, canRedo],
   );
 
-  return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={api}><Fragment key={restored ? "saved" : "seed"}>{children}</Fragment></Ctx.Provider>;
+}
+
+/** Shows other orders or promo codes to the screens inside, without touching the saved state. */
+export function AppLayer({ patch, children }: { patch: Partial<Store> | null; children: ReactNode }) {
+  const base = useContext(Ctx);
+  const value = useMemo(() => (base && patch ? { ...base, ...patch } : base), [base, patch]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
 export function useApp() {
