@@ -5,6 +5,8 @@ import { ClinicPatients } from "@/components/clinic-patients";
 import { FoodHome, useFood } from "@/components/food-admin";
 import { SalonHome, useSalon } from "@/components/salon-admin";
 import { SitesPage } from "@/components/sites-list";
+import { useAtir } from "@/components/atir-kit";
+import { AtirSites } from "@/components/atir-sites";
 
 function Other() {
   // Kafe egasi kabinetga kirganda avval restoran paneli ochiladi; saytlar ro'yxati alohida sahifada.
@@ -14,5 +16,6 @@ function Other() {
 
 export default function CabinetHome() {
   // Klinika egasi kirganda shifokor paneli ochiladi.
-  return useClinic() ? <ClinicPatients /> : <Other />;
+  const [atir, clinic] = [useAtir(), useClinic()];
+  return atir ? <AtirSites /> : clinic ? <ClinicPatients /> : <Other />;
 }

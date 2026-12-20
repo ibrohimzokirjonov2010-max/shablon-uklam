@@ -7,6 +7,8 @@ import { useSalon } from "@/components/salon-admin";
 import { SalonServices } from "@/components/salon-services";
 import { FoodMenu } from "@/components/food-menu";
 import { ProductsScreen } from "@/components/studio-products";
+import { useAtir } from "@/components/atir-kit";
+import { AtirGoods } from "@/components/atir-goods";
 
 function Other() {
   const [food, salon] = [useFood(), useSalon()];
@@ -15,5 +17,6 @@ function Other() {
 
 export default function Page() {
   // Klinika egasi kirganda shifokor paneli ochiladi.
-  return useClinic() ? <ClinicServices /> : <Other />;
+  const [atir, clinic] = [useAtir(), useClinic()];
+  return atir ? <AtirGoods /> : clinic ? <ClinicServices /> : <Other />;
 }

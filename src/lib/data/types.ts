@@ -100,6 +100,16 @@ export type Product = {
   hidePrice?: boolean;
   /** The "new" mark is shown until this day. */
   newTill?: string;
+  /** Perfume shops: brand, bottle size, concentration, the stock that warns, search tags, the badge and an unfinished card. */
+  brand?: string;
+  volume?: string;
+  concentration?: string;
+  minStock?: number;
+  /** Hide the card from the site by itself once the stock runs out. */
+  autoOut?: boolean;
+  tags?: string[];
+  badge?: string;
+  draft?: boolean;
 };
 
 export type Extra = { name: string; price: number };

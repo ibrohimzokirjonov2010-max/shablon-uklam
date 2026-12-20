@@ -4,6 +4,8 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Database, Copy, EllipsisVertical, Megaphone, Pencil, Percent, Plus, RefreshCw, Tag, Trash2, Truck, UserRound, X } from "lucide-react";
 import { useFood } from "@/components/food-admin";
+import { useAtir } from "@/components/atir-kit";
+import { AtirMarketing } from "@/components/atir-marketing";
 import { FoodMarketing } from "@/components/food-marketing";
 import { useSalon } from "@/components/salon-admin";
 import { SalonMarketing } from "@/components/salon-marketing";
@@ -165,6 +167,6 @@ function Promos() {
 }
 
 export default function PromosPage() {
-  const [food, salon] = [useFood(), useSalon()];
-  return food ? <FoodMarketing /> : salon ? <SalonMarketing /> : <Suspense fallback={null}><Promos /></Suspense>;
+  const [food, salon, atir] = [useFood(), useSalon(), useAtir()];
+  return atir ? <AtirMarketing /> : food ? <FoodMarketing /> : salon ? <SalonMarketing /> : <Suspense fallback={null}><Promos /></Suspense>;
 }

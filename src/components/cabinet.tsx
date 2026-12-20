@@ -14,6 +14,7 @@ import { ChangedBar } from "./food-kit";
 import { SalonShell, useSalon } from "./salon-admin";
 import { ClinicShell, useClinic } from "./clinic-kit";
 import { VisitForm } from "./clinic-visits";
+import { AtirShell, useAtir } from "./atir-kit";
 
 const items = [
   { href: "/kabinet", label: "Saytlarim", icon: Home },
@@ -51,6 +52,8 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   const food = useFood();
   const salon = useSalon();
   const clinic = useClinic();
+  const atir = useAtir();
+  if (atir) return <><OrderSync /><AtirShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></AtirShell></>;
   if (food) return <><OrderSync /><FoodShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></FoodShell></>;
   if (clinic) return <><OrderSync /><ClinicShell foot={<ChangedBar />} form={(start, close) => <VisitForm start={start} close={close} />}><InCabinet value={true}>{children}</InCabinet></ClinicShell></>;
   if (salon) return <><OrderSync /><SalonShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></SalonShell></>;

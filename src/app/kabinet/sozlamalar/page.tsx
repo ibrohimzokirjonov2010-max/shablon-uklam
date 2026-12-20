@@ -8,6 +8,8 @@ import { useSalon } from "@/components/salon-admin";
 import { SalonSettings } from "@/components/salon-settings";
 import { Mine, OwnAccount } from "@/components/studio-own";
 import { AccountScreen } from "@/components/studio-account";
+import { useAtir } from "@/components/atir-kit";
+import { AtirSettings } from "@/components/atir-account";
 
 function Other() {
   const [food, salon] = [useFood(), useSalon()];
@@ -18,5 +20,6 @@ function Other() {
 
 export default function Page() {
   // Klinika egasi kirganda shifokor paneli ochiladi.
-  return useClinic() ? <ClinicSettings /> : <Other />;
+  const [atir, clinic] = [useAtir(), useClinic()];
+  return atir ? <AtirSettings /> : clinic ? <ClinicSettings /> : <Other />;
 }
