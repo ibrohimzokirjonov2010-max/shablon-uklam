@@ -218,7 +218,7 @@ ${order.items.map((item) => `<div class="r"><span>${escape(item.name)} × ${item
   };
 
   return (
-    <Card className="relative space-y-[14px] max-md:min-h-[calc(100dvh/var(--base-ui)-10px)] max-md:space-y-[11px] max-md:rounded-b-none max-md:rounded-t-[24px] max-md:px-[14px] max-md:pb-[22px] max-md:pt-[16px] xl:sticky xl:top-[11px]">
+    <Card className="@container relative space-y-[14px] max-md:min-h-[calc(100dvh/var(--base-ui)-10px)] max-md:space-y-[11px] max-md:rounded-b-none max-md:rounded-t-[24px] max-md:px-[14px] max-md:pb-[22px] max-md:pt-[16px] xl:sticky xl:top-[11px]">
       <button type="button" aria-label="Yopish" onClick={onClose} className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-slate-100 max-md:hidden xl:hidden"><X className="size-4" /></button>
       <div className="flex flex-wrap items-start gap-3 pr-8 max-md:flex-nowrap max-md:pr-0 xl:pr-0">
         <button type="button" aria-label="Orqaga" onClick={onClose} className="-ml-1 grid size-[38px] shrink-0 place-items-center md:hidden"><ArrowLeft className="size-[26px] text-ink" /></button>
@@ -250,7 +250,7 @@ ${order.items.map((item) => `<div class="r"><span>${escape(item.name)} × ${item
         </div>
       ) : null}
 
-      <div className="grid gap-4 border-t border-line/60 pt-[14px] max-md:gap-[11px] max-md:border-0 max-md:pt-0 md:grid-cols-[1.72fr_1fr]">
+      <div className="grid gap-4 border-t border-line/60 pt-[14px] max-md:gap-[11px] max-md:border-0 max-md:pt-0 md:@min-[500px]:grid-cols-[minmax(0,1.72fr)_minmax(0,1fr)]">
         <div className="max-md:contents">
         <div className="max-md:rounded-[15px] max-md:border max-md:border-line/70 max-md:p-[14px]">
           <div className="flex items-center justify-between"><b className="flex items-center gap-2 text-[16px] text-ink max-md:text-[20px]"><ShoppingBag className="size-5 max-md:size-6" style={{ color: accent }} /> Buyurtma tarkibi</b><span className="rounded-full bg-slate-100 px-2 py-0.5 text-[12px] text-muted">{count} ta</span></div>

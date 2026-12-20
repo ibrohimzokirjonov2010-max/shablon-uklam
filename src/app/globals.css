@@ -336,7 +336,11 @@ select {
 .food-ui { --base-ui: 1; font-family: var(--font-roboto), var(--font-sans), sans-serif; zoom: calc(var(--base-ui) / var(--ui)); }
 .salon-ui { font-family: var(--font-sans), sans-serif; }
 .salon-ui [data-publish] { background: linear-gradient(90deg, #a3208d, #861073); }
-@media (min-width: 768px) and (max-width: 1440px) { .food-ui { --base-ui: 0.9; } }
+/* Noutbuklarda (1280-1600 px) dizayn proporsional kichrayadi, kartalar va jadvallar kesilmaydi. */
+@media (min-width: 768px) and (max-width: 1279px) { .food-ui { --base-ui: 0.8; } }
+@media (min-width: 1280px) and (max-width: 1439px) { .food-ui { --base-ui: 0.82; } }
+@media (min-width: 1440px) and (max-width: 1599px) { .food-ui { --base-ui: 0.88; } }
+@media (min-width: 1600px) and (max-width: 1679px) { .food-ui { --base-ui: 0.95; } }
 @media (min-width: 1880px) { .food-ui { --base-ui: 1.13; } }
 @media (min-width: 2400px) { .food-ui { --base-ui: 1.45; } }
 /* Telefon dizaynlari ham shu o'lchamlarda chizilgan, ekranga sig'adigan qilib kichraytiriladi. */

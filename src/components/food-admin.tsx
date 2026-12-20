@@ -43,7 +43,6 @@ const menu: { href: string; label: string; icon: LucideIcon; badge?: boolean; on
   { href: "/kabinet/aksiyalar", label: "Marketing", icon: Megaphone },
   { href: "/kabinet/moliya", label: "Moliya", icon: Wallet },
   { href: "/kabinet/sayt", label: "Sayt", icon: Monitor, only: true },
-  { href: "/kabinet/xodimlar", label: "Xodimlar", icon: Users },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];

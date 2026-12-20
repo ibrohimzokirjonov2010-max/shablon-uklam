@@ -22,7 +22,7 @@ const SECTIONS: [string, string, string, LucideIcon][] = [
   ["yetkaz", "Yetkazib berish sozlamalari", "Narxlar, hududlar va minimal buyurtma", Truck],
   ["tolov", "To'lov usullari", "Naqd pul, Click, Payme, Uzum Pay va boshqalar", CreditCard],
   ["bildir", "Bildirishnomalar", "Tovush, brauzer va Telegram xabarlari", Bell],
-  ["rol", "Rollar va ruxsatlar", "Xodimlar rollari va ish joylari", Users],
+  ["rol", "Ish joylari", "Oshxona, buyurtma va yetkazish oynalari", Users],
   ["tizim", "Tizim sozlamalari", "Til, valyuta va vaqt zonasi", Settings],
   ["akk", "Akkaunt", "Ismingiz va telefoningiz", UserRound],
 ];
@@ -141,13 +141,13 @@ export function FoodSettings() {
           {SECTIONS.map(([key, title, text, Icon]) => <li key={key}><button type="button" data-section={key} onClick={() => { if (key === "akk") setTab("Akkaunt"); setOpen(key); window.scrollTo({ top: 0 }); }} className={cn("flex w-full items-center gap-[16px] rounded-[16px] px-[16px] py-[13px] text-left shadow-[0_2px_12px_rgba(70,40,90,.06)]", key === "biz" ? "bg-[#ffeceb]" : "bg-white")}><Icon className="size-[32px] shrink-0 text-[#f2170b]" strokeWidth={1.8} /><span className="min-w-0 flex-1"><b className="block text-[19px] font-semibold tracking-[-0.02em] text-ink">{title}</b><span className="block truncate text-[15px] text-body">{text}</span></span><ChevronRight className="size-5 shrink-0 text-ink" /></button></li>)}
         </ul>
       )}
-      <span className="contents max-md:hidden"><Tabs items={TABS} value={tab} set={setTab}><Link href="/kabinet/xodimlar" className="flex h-[44px] items-center gap-2.5 rounded-[13px] bg-white/70 px-[15px] text-[16px] font-medium text-ink hover:bg-white"><Users className="size-5" strokeWidth={1.9} />Rollar va xodimlar</Link></Tabs></span>
+      <span className="contents max-md:hidden"><Tabs items={TABS} value={tab} set={setTab} /></span>
       {error ? <p role="alert" className="mt-4 rounded-[12px] bg-[#ffe1dc] px-4 py-3 text-[15px] font-semibold text-[#a81d0b]">{error}</p> : null}
 
-      <div className="mt-4 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2 xl:grid-cols-[repeat(24,minmax(0,1fr))]" style={{ ["--toggle" as string]: "var(--food)" }}>
+      <div className="mt-4 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2 min-[93.75rem]:grid-cols-[repeat(24,minmax(0,1fr))]" style={{ ["--toggle" as string]: "var(--food)" }}>
         {tab === "Umumiy sozlamalar" ? (
           <>
-            <Card className={cn("space-y-[9px] xl:col-span-8 [&_input]:text-[15px] [&_label>span:first-child]:mb-[3px]", ph("biz"))}>
+            <Card className={cn("space-y-[9px] min-[93.75rem]:col-span-8 [&_input]:text-[15px] [&_label>span:first-child]:mb-[3px]", ph("biz"))}>
               <Title icon={Store} text="Biznes ma'lumotlari" />
               <div className="grid gap-x-4 gap-y-[9px] sm:grid-cols-2">
                 <Field label="Korxona nomi" must><input name="korxona" maxLength={60} value={form.name} onChange={(event) => change({ name: event.target.value })} className={cn(box, "h-[37px]")} /></Field>
@@ -161,7 +161,7 @@ export function FoodSettings() {
               <Field label="Manzil"><input name="manzil" maxLength={200} value={form.address} onChange={(event) => change({ address: event.target.value })} className={cn(box, "h-[37px]")} /></Field>
               <Field label="Qisqacha tavsif"><textarea name="tavsif" title="Saytning birinchi ekranida chiqadi" maxLength={240} value={form.about} onChange={(event) => change({ about: event.target.value })} className={cn(box, "block h-[54px] resize-none py-1.5 !text-[15px] leading-[1.35]")} /></Field>
             </Card>
-            <Card className={cn("xl:col-span-9", ph("brend"))}>
+            <Card className={cn("min-[93.75rem]:col-span-9", ph("brend"))}>
               <Title icon={Brush} text="Brend va dizayn" />
               <div className="mt-3 flex flex-wrap gap-5 min-[93.75rem]:flex-nowrap">
                 <div className="shrink-0">
@@ -182,9 +182,9 @@ export function FoodSettings() {
                 </div>
               </div>
             </Card>
-            <Card className={cn("lg:col-span-2 xl:col-span-7", ph("vaqt"))}>
+            <Card className={cn("lg:col-span-2 min-[93.75rem]:col-span-7", ph("vaqt"))}>
               <Title icon={Clock} text="Ish vaqti" />
-              <div className="mt-2.5 divide-y divide-line/60">
+              <div className="mt-2.5 divide-y divide-line/60 lg:max-[93.7rem]:grid lg:max-[93.7rem]:grid-cols-2 lg:max-[93.7rem]:gap-x-10 lg:max-[93.7rem]:divide-y-0">
                 {DAYS.map((day, index) => {
                   const [from, to] = rules.hours[index] ?? ["", ""];
                   const none = rules.hours.length === 3 ? "Yopiq" : "—";
@@ -198,7 +198,7 @@ export function FoodSettings() {
         ) : null}
 
         {see("Yetkazib berish") ? (
-          <Card className={cn("xl:col-span-10", ph("yetkaz"))}>
+          <Card className={cn("min-[93.75rem]:col-span-10", ph("yetkaz"))}>
             <Title icon={Truck} text="Yetkazib berish sozlamalari" />
             <div className="mt-2.5 grid gap-4 pb-2 sm:grid-cols-2">
               <Toggle on={rules.delivery} set={(delivery) => rule({ delivery })} title="Yetkazib berish" />
@@ -221,7 +221,7 @@ export function FoodSettings() {
           </Card>
         ) : null}
         {see("To'lovlar") ? (
-          <Card className={cn("xl:col-span-7", ph("tolov"))}>
+          <Card className={cn("min-[93.75rem]:col-span-7", ph("tolov"))}>
             <Title icon={CreditCard} text="To'lov usullari" />
             <ul className="mt-2 divide-y divide-line/60">
               {PAYS.map((id) => {
@@ -233,7 +233,7 @@ export function FoodSettings() {
           </Card>
         ) : null}
         {see("Bildirishnomalar") ? (
-          <Card className={cn("lg:col-span-2 xl:col-span-7", ph("bildir"))}>
+          <Card className={cn("lg:col-span-2 min-[93.75rem]:col-span-7", ph("bildir"))}>
             <Title icon={Bell} text="Bildirishnomalar" />
             <div className="mt-2 divide-y divide-line/60">
               <div className="flex items-center gap-4 py-[9px]"><Volume2 className="size-6 text-[color:var(--food)]" /><span className="flex-1 text-[15px] text-ink">Yangi buyurtma tovushi</span><Toggle on={alerts.sound} set={(sound) => { alertStore.write({ ...alerts, sound }); if (sound) ring(); }} title="" name="Yangi buyurtma tovushi" /></div>
@@ -245,18 +245,18 @@ export function FoodSettings() {
         ) : null}
         {tab === "Umumiy sozlamalar" ? (
           <>
-            <Card className={cn("xl:col-span-13", ph("rol"))}>
-              <Title icon={Users} text="Rollar va ish joylari" sub="Har bir xodim o'z oynasini ochib ishlaydi. Alohida login hali yo'q." right={<Link href="/kabinet/xodimlar" className="flex h-[38px] items-center gap-2.5 whitespace-nowrap rounded-[12px] border border-[#f9b6b3] bg-[#fff3f2] px-4 text-[15px] font-medium text-[#c40909]"><Settings className="size-[19px]" /> Xodimlar</Link>} />
+            <Card className={cn("min-[93.75rem]:col-span-13", ph("rol"))}>
+              <Title icon={Users} text="Ish joylari" sub="Har bir ish joyi o'z oynasini ochadi: oshxona, buyurtmalar va yetkazib berish." />
               <div className="mt-2.5 flex flex-wrap gap-[14px]">{places.map(([label, href, Icon]) => <Link key={label} href={href} className="flex h-[48px] items-center gap-2.5 rounded-full bg-[#f5f5f6] px-[19px] text-[16px] text-ink hover:bg-[#ffece6]"><Icon className="size-[24px]" strokeWidth={1.8} /> {label}</Link>)}</div>
             </Card>
-            <Card className={cn("lg:col-span-2 xl:col-span-11", ph("tizim"))}>
+            <Card className={cn("min-[93.75rem]:col-span-11", ph("tizim"))}>
               <Title icon={Settings} text="Tizim sozlamalari" />
               <dl className="mt-2 grid grid-cols-3 gap-4">{([["Til", "O'zbekcha", Globe], ["Valyuta", "so'm (UZS)", Coins], ["Vaqt zonasi", "(GMT+5) Toshkent", Clock]] as const).map(([label, value, Icon]) => <div key={label}><dt className="flex items-center gap-2 text-[15.5px] text-ink"><Icon className="size-[21px]" strokeWidth={1.8} /> {label}</dt><dd className="mt-2 flex min-h-[37px] items-center rounded-[10px] border border-line bg-[#faf9fd] px-3.5 text-[15.5px] font-medium text-ink">{value}</dd></div>)}</dl>
             </Card>
           </>
         ) : null}
         {tab === "Akkaunt" ? (
-          <Card className={cn("space-y-3.5 xl:col-span-10", ph("akk"))}>
+          <Card className={cn("space-y-3.5 min-[93.75rem]:col-span-10", ph("akk"))}>
             <Title icon={UserRound} text="Akkaunt" sub="Faqat sizga ko'rinadi, saytda chiqmaydi" />
             <Field label="Ismingiz"><input name="egasi" maxLength={80} value={me.name} onChange={(event) => { setMe({ ...me, name: event.target.value }); setDirty(true); }} className={cn(box, "h-[46px]")} /></Field>
             <Field label="Telefon raqamingiz"><input name="egasi-telefon" {...phoneField(me.phone, (phone) => { setMe((old) => ({ ...old, phone })); setDirty(true); })} className={cn(box, "h-[46px]")} /></Field>

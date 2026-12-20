@@ -195,7 +195,7 @@ export function FoodStats() {
         {tab === "Kuryerlar" ? (
           <Card className="min-w-0 max-md:col-span-2 lg:col-span-2 xl:col-span-full">
             <Title icon={Motorbike} text="Kuryerlar" sub="Kim nechta buyurtma yetkazgani" />
-            {team.some((one) => one.role === "Kuryer") ? <ul className="mt-2 divide-y divide-line/60">{team.filter((one) => one.role === "Kuryer").map((one) => { const mine = now.filter((order) => rides[order.id] === one.id && order.status === "yakunlangan"); return <li key={one.id} className="flex items-center gap-4 py-3 text-[15.5px]"><Motorbike className="size-6 text-[color:var(--food)]" /><b className="flex-1 font-medium text-ink">{one.name}</b><span>{mine.length} ta yetkazdi</span><b className="w-[150px] text-right font-semibold">{som(sum(mine))}</b></li>; })}</ul> : <Empty text="Kuryerlarni «Xodimlar» bo'limida qo'shing va «Yetkazib berish» da buyurtmaga biriktiring." />}
+            {team.some((one) => one.role === "Kuryer") ? <ul className="mt-2 divide-y divide-line/60">{team.filter((one) => one.role === "Kuryer").map((one) => { const mine = now.filter((order) => rides[order.id] === one.id && order.status === "yakunlangan"); return <li key={one.id} className="flex items-center gap-4 py-3 text-[15.5px]"><Motorbike className="size-6 text-[color:var(--food)]" /><b className="flex-1 font-medium text-ink">{one.name}</b><span>{mine.length} ta yetkazdi</span><b className="w-[150px] text-right font-semibold">{som(sum(mine))}</b></li>; })}</ul> : <Empty text="Kuryerlarni «Yetkazib berish» bo'limida qo'shing va buyurtmaga biriktiring." />}
           </Card>
         ) : null}
         {tab === "Hududlar" ? (

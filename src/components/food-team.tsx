@@ -66,9 +66,22 @@ export function FoodDelivery() {
   const shop = useShopId();
   const imageOf = useImageOf();
   const kitchen = useSyncExternalStore(subscribe, readKitchen, () => EMPTY);
-  const { list: team } = useTeam();
+  const { list: team, write: writeTeam } = useTeam();
+  const { newId } = useApp();
   const rides = rideStore.use()[shop] ?? {};
   const setStatus = useOrderStatus();
+  /** Couriers are added right here: the panel has no separate staff page. */
+  const [rider, setRider] = useState<{ name: string; phone: string } | null>(null);
+  const addRider = () => {
+    if (!rider) return;
+    const name = rider.name.trim();
+    const phone = cleanPhone(rider.phone);
+    if (!name) { toast("error", "Kuryer ismini yozing"); return; }
+    if (rider.phone.trim() && !phone) { toast("error", "Telefon raqamini to'liq yozing"); return; }
+    if (!writeTeam([...team, { id: newId("xodim"), name, role: "Kuryer", phone: phone || "", from: "09:00", to: "22:00", on: true }])) { toast("error", FULL); return; }
+    setRider(null); toast("success", "Kuryer qo'shildi");
+  };
+  const changeRider = (id: string, change: Partial<Worker> | null) => { if (!writeTeam(change ? team.map((one) => (one.id === id ? { ...one, ...change } : one)) : team.filter((one) => one.id !== id))) toast("error", FULL); };
   const rules = rulesOf(style);
   const [tab, setTab] = useState<RideTab>("faol");
   const [query, setQuery] = useState("");
@@ -136,7 +149,7 @@ export function FoodDelivery() {
         <span className="flex-1" />
         <Link href="/kabinet/sozlamalar" className={cn(plainButton, "h-[44px] shrink-0 px-4 text-[15px] max-md:hidden")}><MapPin className="size-5" /> Hududlar</Link>
       </div>
-      <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px] min-[93.75rem]:grid-cols-[minmax(0,640fr)_minmax(0,290fr)_minmax(0,420fr)]">
+      <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,270px)_minmax(0,390px)] min-[93.75rem]:grid-cols-[minmax(0,640fr)_minmax(0,290fr)_minmax(0,420fr)]">
         <Card className="min-w-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none">
           <div className="flex gap-2.5">
             <label className={cn(box, "flex h-[44px] min-w-0 flex-1 items-center gap-2.5")}><Search className="size-[18px] shrink-0 text-muted" /><input aria-label="Qidirish" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buyurtma raqami, mijoz yoki manzil..." className="w-full min-w-0 flex-1 bg-transparent outline-none" /></label>
@@ -163,9 +176,10 @@ export function FoodDelivery() {
         </Card>
         <div className="min-w-0 space-y-4">
           <Card>
-            <Title icon={Users} text="Kuryerlar" right={<Link href="/kabinet/xodimlar" className="flex items-center gap-1 pt-1 text-[14.5px] font-medium text-ink">Barchasi <ChevronRight className="size-4" /></Link>} />
-            {couriers.length ? <ul className="mt-2 divide-y divide-line/60">{couriers.map((one) => <li key={one.id} className="flex items-center gap-3 py-2.5"><span className="relative"><Face name={one.name} size={42} /><span className={cn("absolute bottom-0 right-0 size-[11px] rounded-full ring-2 ring-white", one.on ? "bg-[#16a523]" : "bg-slate-300")} /></span><span className="min-w-0 flex-1 leading-[1.3]"><b className="block truncate text-[15.5px] font-semibold text-ink">{one.name}</b><span className={cn("flex items-center gap-1 text-[13.5px]", one.on ? "text-[#11891b]" : "text-muted")}><span className={cn("size-2 rounded-full", one.on ? "bg-[#16a523]" : "bg-slate-300")} />{one.on ? "Ishda" : "Dam olmoqda"}</span></span><span className="flex items-center gap-1.5 text-[14.5px] font-semibold text-ink" title="Hozir yo'ldagi buyurtmalari"><Motorbike className="size-[18px] text-[#e4161a]" /> {busy(one.id)} ta</span></li>)}</ul>
-              : <div className="mt-3 rounded-[13px] bg-[#f6f3fd] p-4 text-[15px] text-body">Kuryer qo&apos;shsangiz, buyurtmani kimga berganingiz ko&apos;rinib turadi.<Link href="/kabinet/xodimlar" className={cn(redButton, "mt-3 h-[42px] text-[15px]")}><Plus className="size-5" /> Kuryer qo&apos;shish</Link></div>}
+            <Title icon={Users} text="Kuryerlar" right={rider ? null : <button type="button" data-rider-add onClick={() => setRider({ name: "", phone: "" })} className="flex items-center gap-1 pt-1 text-[14.5px] font-medium text-[#c40909]"><Plus className="size-4" /> Qo&apos;shish</button>} />
+            {rider ? <form onSubmit={(event) => { event.preventDefault(); addRider(); }} className="mt-3 space-y-2.5 rounded-[13px] bg-[#f6f3fd] p-3"><input aria-label="Kuryer ismi" autoFocus maxLength={60} placeholder="Kuryer ismi" value={rider.name} onChange={(event) => setRider({ ...rider, name: event.target.value })} className={cn(box, "h-[44px] bg-white")} /><input aria-label="Kuryer telefoni" {...phoneField(rider.phone, (phone) => setRider((old) => (old ? { ...old, phone } : old)))} className={cn(box, "h-[44px] bg-white")} /><div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setRider(null)} className={cn(plainButton, "h-[42px] text-[15px]")}>Bekor qilish</button><button type="submit" className={cn(redButton, "h-[42px] text-[15px]")}><Check className="size-5" /> Saqlash</button></div></form> : null}
+            {couriers.length ? <ul className="mt-2 divide-y divide-line/60">{couriers.map((one) => <li key={one.id} className="flex items-center gap-3 py-2.5"><span className="relative"><Face name={one.name} size={42} /><span className={cn("absolute bottom-0 right-0 size-[11px] rounded-full ring-2 ring-white", one.on ? "bg-[#16a523]" : "bg-slate-300")} /></span><span className="min-w-0 flex-1 leading-[1.3]"><b className="block truncate text-[15.5px] font-semibold text-ink">{one.name}</b><button type="button" title="Ishda yoki dam olmoqda" onClick={() => changeRider(one.id, { on: !one.on })} className={cn("flex items-center gap-1 text-[13.5px]", one.on ? "text-[#11891b]" : "text-muted")}><span className={cn("size-2 rounded-full", one.on ? "bg-[#16a523]" : "bg-slate-300")} />{one.on ? "Ishda" : "Dam olmoqda"}</button></span><span className="flex items-center gap-1.5 text-[14.5px] font-semibold text-ink" title="Hozir yo'ldagi buyurtmalari"><Motorbike className="size-[18px] text-[#e4161a]" /> {busy(one.id)} ta</span>{busy(one.id) ? null : <button type="button" aria-label={`${one.name}ni o'chirish`} onClick={() => changeRider(one.id, null)} className="grid size-8 place-items-center rounded-[9px] text-muted hover:bg-slate-100 hover:text-[#c40909]"><Trash2 className="size-4" /></button>}</li>)}</ul>
+              : (rider ? null : <div className="mt-3 rounded-[13px] bg-[#f6f3fd] p-4 text-[15px] text-body">Kuryer qo&apos;shsangiz, buyurtmani kimga berganingiz ko&apos;rinib turadi.<button type="button" onClick={() => setRider({ name: "", phone: "" })} className={cn(redButton, "mt-3 h-[42px] w-full text-[15px]")}><Plus className="size-5" /> Kuryer qo&apos;shish</button></div>)}
           </Card>
           <Card>
             <Title icon={MapPin} text="Yetkazib berish hududlari" />
@@ -174,7 +188,7 @@ export function FoodDelivery() {
             <Link href="/kabinet/sozlamalar" className={cn(plainButton, "mt-3 h-[44px] text-[15px]")}><Settings className="size-5" /> Hududlarni boshqarish</Link>
           </Card>
         </div>
-        {detail ? <div className={cn("xl:col-span-2 min-[93.75rem]:col-span-1 max-xl:fixed max-xl:inset-0 max-xl:z-40 max-xl:overflow-y-auto max-xl:bg-black/45 max-xl:p-3 max-md:z-[60] max-md:bg-[linear-gradient(#2a0b10_0_40px,#fff_40px)] max-md:!p-0 max-md:!pt-[10px]", !sheet && "max-xl:hidden")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}><div className="mx-auto max-w-[520px] max-md:[&>section]:min-h-[calc(100dvh-10px)] min-[93.75rem]:max-w-none">{detail}</div></div> : null}
+        {detail ? <div className={cn("max-xl:fixed max-xl:inset-0 max-xl:z-40 max-xl:overflow-y-auto max-xl:bg-black/45 max-xl:p-3 max-md:z-[60] max-md:bg-[linear-gradient(#2a0b10_0_40px,#fff_40px)] max-md:!p-0 max-md:!pt-[10px]", !sheet && "max-xl:hidden")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}><div className="mx-auto max-w-[520px] max-md:[&>section]:min-h-[calc(100dvh-10px)] min-[93.75rem]:max-w-none">{detail}</div></div> : null}
       </div>
     </Page>
   );

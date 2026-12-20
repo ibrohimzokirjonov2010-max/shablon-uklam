@@ -93,11 +93,11 @@ export function FoodCategories() {
   return (
     <Page>
       <FoodHead icon={Layers} title="Kategoriyalar" sub="Menyuni qulay boshqarish uchun taomlarni kategoriyalarga ajrating." brief="Menyudagi taomlarni kategoriyalarga ajrating." />
-      <div className="mt-[14px] flex flex-wrap items-center gap-3 max-md:grid max-md:grid-cols-2 max-md:gap-[10px] md:gap-[18px]">
-        {tiles.map(([label, value, Icon, tone]) => <Tile key={label} className="md:min-w-[230px]" icon={Icon} tone={tone} label={label} value={`${value} ta`} />)}
-        <Link href="/kabinet/kategoriyalar/yangi" className={cn(redButton, "ml-auto h-[54px] min-w-[300px] px-7 text-[18.5px] font-medium max-md:hidden")}><Plus className="size-5" /> Yangi kategoriya qo&apos;shish</Link>
+      <div className="mt-[14px] grid grid-cols-2 items-center gap-[10px] md:grid-cols-4 md:gap-[16px] xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
+        {tiles.map(([label, value, Icon, tone]) => <Tile key={label} className="min-w-0 [&_.whitespace-nowrap]:truncate" icon={Icon} tone={tone} label={label} value={`${value} ta`} />)}
+        <Link href="/kabinet/kategoriyalar/yangi" className={cn(redButton, "h-[54px] whitespace-nowrap px-7 text-[18px] font-medium max-md:hidden md:col-span-4 md:justify-self-end xl:col-span-1")}><Plus className="size-5" /> Yangi kategoriya qo&apos;shish</Link>
       </div>
-      <div className="mt-[22px] grid items-start gap-[24px] max-md:mt-[16px] xl:grid-cols-[minmax(0,884fr)_minmax(400px,464fr)]">
+      <div className="mt-[18px] grid items-start gap-[24px] max-md:mt-[16px] xl:grid-cols-[minmax(0,884fr)_minmax(400px,464fr)]">
         <div className="min-w-0">
           <Card className="flex flex-wrap items-center gap-[16px] p-[10px] pr-[14px] max-md:gap-[10px] max-md:bg-transparent max-md:p-0 max-md:shadow-none">
             <label className={cn(box, "flex h-[46px] min-w-[200px] flex-1 items-center gap-2.5")}><Search className="size-[18px] shrink-0 text-muted" /><input aria-label="Kategoriya qidirish" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Kategoriya nomini qidiring..." className="w-full min-w-0 flex-1 bg-transparent outline-none" /></label>

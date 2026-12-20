@@ -2,11 +2,9 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { LucideIcon } from "lucide-react";
-import { ArrowLeft, CalendarDays, Package, StickyNote, BarChart3, Bike, Check, ChefHat, CircleCheck, Clock, Flame, Footprints, Inbox, Maximize, Minus, Play, Plus, Settings, ShoppingBag, SquareCheck, Target, User, Users, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, CalendarDays, Package, StickyNote, BarChart3, Bike, Check, ChefHat, CircleCheck, Clock, Flame, Footprints, Inbox, Maximize, Minus, Play, Plus, Settings, ShoppingBag, SquareCheck, Target, User, Volume2, VolumeX, X } from "lucide-react";
 import { delivery, useImageOf } from "./food-orders";
-import Link from "next/link";
 import { BellLink, dayKey, useAccent } from "./food-admin";
-import { useTeam } from "./food-team";
 import { dishesOf } from "@/lib/checkout";
 import { useApp } from "@/lib/data/store";
 import { useOrderStatus } from "@/lib/online";
@@ -53,7 +51,6 @@ export function FoodKitchen() {
   const [tune, setTune] = useState(false);
   const [only, setOnly] = useState("all");
   const [open, setOpen] = useState("");
-  const cooks = useTeam().list.filter((worker) => worker.role === "Oshpaz" && worker.on);
   const box = useRef<HTMLDivElement>(null);
   const fresh = orders.filter((order) => order.status === "yangi").length;
   const seen = useRef(fresh);
@@ -282,10 +279,7 @@ export function FoodKitchen() {
       })()}
 
       <footer className="mt-4 flex flex-wrap max-md:hidden items-center gap-x-[22px] gap-y-3 rounded-[16px] bg-[linear-gradient(90deg,rgba(130,38,30,.75),rgba(58,40,38,.8)_35%,rgba(58,40,38,.8))] px-[20px] py-[13px]">
-        <span className="flex items-center gap-3 text-[18px] font-medium"><Users className="size-[34px]" strokeWidth={1.7} /> Oshxona jamoasi ({cooks.length}) {cooks.length ? <span className="size-[11px] rounded-full bg-[#14a82f]" /> : null}</span>
-        {cooks.slice(0, 4).map((cook) => <span key={cook.id} className="flex items-center gap-3 rounded-[14px] bg-white/10 px-[18px] py-[7px]"><ChefHat className="size-[33px] text-[#ffc36b]" strokeWidth={1.6} /><span className="leading-[1.25]"><b className="block text-[16px] font-medium">{cook.name}</b><span className="flex items-center gap-1.5 text-[14px] text-white/80"><span className="size-[9px] rounded-full bg-[#14a82f]" />Faol</span></span></span>)}
-        {cooks.length ? null : <Link href="/kabinet/xodimlar" className="flex h-[40px] items-center gap-2 rounded-full bg-white/10 px-4 text-[15px] font-medium"><Plus className="size-4" /> Oshpaz qo&apos;shish</Link>}
-        <span className="ml-auto flex items-center gap-[14px]"><Clock className="size-[36px] text-[#c9b3ff]" strokeWidth={1.7} /><span className="leading-[1.25]"><span className="block text-[15px] text-white/90">O&apos;rtacha tayyorlash vaqti</span><b className="text-[21px] font-bold">{average === null ? "Hali o'lchanmagan" : `${average} daqiqa`}</b></span></span>
+        <span className="flex items-center gap-[14px]"><Clock className="size-[36px] text-[#c9b3ff]" strokeWidth={1.7} /><span className="leading-[1.25]"><span className="block text-[15px] text-white/90">O&apos;rtacha tayyorlash vaqti</span><b className="text-[21px] font-bold">{average === null ? "Hali o'lchanmagan" : `${average} daqiqa`}</b></span></span>
         <span className="flex items-center gap-[14px]"><Target className="size-[36px] text-[#ffa51f]" strokeWidth={1.8} /><span className="leading-[1.25]"><span className="block text-[15px] text-white/90">Maqsad vaqti</span><b className="text-[21px] font-bold">≤ {kitchen.target} daqiqa</b></span>
           {tune ? <span className="ml-1 flex gap-1.5">
             <button type="button" aria-label="Kamaytirish" onClick={() => writeKitchen({ ...kitchen, target: Math.max(3, kitchen.target - 1) })} className="grid size-9 place-items-center rounded-full bg-white/15"><Minus className="size-4" /></button>
