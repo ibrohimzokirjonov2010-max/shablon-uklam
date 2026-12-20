@@ -122,7 +122,7 @@ function OrderList({ app }: { app: AtirApp }) {
         </label>
       </PageHead>
       {!orders.length ? <SampleOffer text="Hali buyurtma yo'q. Mijoz saytdan atir buyurtma qilsa, shu yerda chiqadi. Panel qanday ishlashini namunada ko'ring." /> : null}
-      <div className="grid grid-cols-[255fr_145fr_150fr_160fr_630fr] gap-[12px] max-xl:grid-cols-3 max-md:grid-cols-2 max-md:gap-[10px]">
+      <div className="grid grid-cols-[255fr_145fr_150fr_160fr_630fr] gap-[12px] min-[1280px]:max-[1700px]:grid-cols-[1.3fr_1fr_1.1fr_1.1fr_2fr] max-xl:grid-cols-3 max-md:grid-cols-2 max-md:gap-[10px]">
         <Stat icon={Box} label="Jami buyurtmalar" value={`${now.length} ta`} grow={growth(now.length, before.length)} />
         <Stat icon={Zap} label="Yangi" value={`${count(["yangi"])} ta`} />
         <Stat icon={RefreshCw} label="Jarayonda" value={`${count(["jarayonda", "tayyor"])} ta`} className="max-md:hidden" />
@@ -134,7 +134,7 @@ function OrderList({ app }: { app: AtirApp }) {
         </Card>
       </div>
       <div className={cn("grid items-start gap-[18px]", current ? "grid-cols-[minmax(0,1fr)_380px] max-xl:grid-cols-1" : "grid-cols-1")}>
-        <div className="min-w-0 space-y-[14px]">
+        <div className="@container min-w-0 space-y-[14px]">
           <Chips small label="Buyurtma holati" value={tab} set={reset(setTab)} items={[["all", `Hammasi (${orders.length})`], ["yangi", `Yangi (${count(["yangi"])})`, <span key="d" className="size-[10px] rounded-full bg-[#a29bb0]" />], ["jarayonda", `Tasdiqlangan (${count(["jarayonda", "tayyor"])})`, Check], ["yolda", `Yetkazilmoqda (${count(["yolda"])})`, Truck], ["yakunlangan", `Yakunlangan (${count(["yakunlangan"])})`, Check], ["bekor", `Bekor qilingan (${count(["bekor"])})`, X]]} />
           <div className="relative flex gap-[12px] max-md:gap-[8px]">
             <label className="relative flex h-[50px] min-w-0 flex-1 items-center"><Search className="pointer-events-none absolute left-[16px] size-[21px]" /><input type="search" aria-label="Qidirish" value={query} onChange={(event) => reset(setQuery)(event.target.value)} placeholder="Buyurtma raqami, mijoz ismi yoki telefoni..." className="h-full w-full rounded-[13px] border border-[#ebe2f3] bg-white pl-[48px] pr-3 text-[15.5px] outline-none placeholder:text-[#6f6880] focus:border-[#8a3db0]" /></label>
@@ -158,19 +158,19 @@ function OrderList({ app }: { app: AtirApp }) {
             </div>
           ) : null}
           <Card className="overflow-hidden max-md:border-0 max-md:bg-transparent max-md:shadow-none">
-            <div className="grid grid-cols-[34px_100px_minmax(150px,1fr)_minmax(190px,1.15fr)_86px_104px_148px_38px] items-center gap-x-[8px] border-b border-[#f3edf8] px-[12px] py-[12px] text-[14.5px] font-semibold max-md:hidden">
+            <div className="grid grid-cols-[34px_100px_minmax(150px,1fr)_minmax(190px,1.15fr)_86px_104px_148px_38px] @max-[1000px]:@min-[600px]:grid-cols-[34px_92px_minmax(140px,1fr)_50px_96px_100px_140px_38px] items-center gap-x-[8px] border-b border-[#f3edf8] px-[12px] py-[12px] text-[14.5px] font-semibold max-md:hidden">
               <input type="checkbox" aria-label="Hammasini tanlash" checked={Boolean(shown.length) && shown.every((order) => marked.includes(order.id))} onChange={(event) => setMarked(event.target.checked ? [...new Set([...marked, ...shown.map((order) => order.id)])] : marked.filter((id) => !shown.some((order) => order.id === id)))} className="size-[20px] accent-[#6b2190]" />
-              <span>Buyurtma №</span><span>Mijoz</span><span>Mahsulotlar</span><span>Summa</span><span>To&apos;lov holati</span><span>Buyurtma holati</span><span className="text-right">Amallar</span>
+              <span>Buyurtma №</span><span>Mijoz</span><span className="@max-[1000px]:hidden">Mahsulotlar</span><span className="hidden @max-[1000px]:@min-[600px]:block" aria-hidden></span><span>Summa</span><span>To&apos;lov holati</span><span>Buyurtma holati</span><span className="justify-self-end whitespace-nowrap">Amallar</span>
             </div>
             {shown.map((order) => {
               const goods = goodsOf(order);
               const on = current?.id === order.id;
               return (
-                <div key={order.id} className={cn("relative grid cursor-pointer grid-cols-[34px_100px_minmax(150px,1fr)_minmax(190px,1.15fr)_86px_104px_148px_38px] items-center gap-x-[8px] border-b border-[#f6f1fa] px-[12px] py-[10px] last:border-0 max-md:mb-[10px] max-md:grid-cols-[22px_42px_minmax(0,1fr)_auto] max-md:gap-x-[10px] max-md:gap-y-[6px] max-md:px-[10px] max-md:rounded-[18px] max-md:border max-md:border-[#f0e8f6] max-md:bg-white max-md:py-[12px] max-md:shadow-[0_4px_16px_rgba(90,40,130,.06)]", on ? "bg-[#f6edfc] max-md:bg-[#faf4fe]" : "hover:bg-[#fcf9fe]")} onClick={() => { if (window.matchMedia("(max-width: 767px)").matches) { go({ raqam: order.id }); return; } setPick(order.id); setClosed(false); setSheet(true); }}>
+                <div key={order.id} className={cn("relative grid cursor-pointer grid-cols-[34px_100px_minmax(150px,1fr)_minmax(190px,1.15fr)_86px_104px_148px_38px] @max-[1000px]:@min-[600px]:grid-cols-[34px_92px_minmax(140px,1fr)_50px_96px_100px_140px_38px] items-center gap-x-[8px] border-b border-[#f6f1fa] px-[12px] py-[10px] last:border-0 max-md:mb-[10px] max-md:grid-cols-[22px_42px_minmax(0,1fr)_auto] max-md:gap-x-[10px] max-md:gap-y-[6px] max-md:px-[10px] max-md:rounded-[18px] max-md:border max-md:border-[#f0e8f6] max-md:bg-white max-md:py-[12px] max-md:shadow-[0_4px_16px_rgba(90,40,130,.06)]", on ? "bg-[#f6edfc] max-md:bg-[#faf4fe]" : "hover:bg-[#fcf9fe]")} onClick={() => { if (window.matchMedia("(max-width: 767px)").matches) { go({ raqam: order.id }); return; } setPick(order.id); setClosed(false); setSheet(true); }}>
                   <input type="checkbox" aria-label={`${numberOf(order, site.initials)} ni tanlash`} checked={marked.includes(order.id)} onClick={(event) => event.stopPropagation()} onChange={(event) => setMarked(event.target.checked ? [...marked, order.id] : marked.filter((id) => id !== order.id))} className="size-[20px] accent-[#6b2190] max-md:col-start-1 max-md:row-start-1" />
                   <div className="max-md:col-span-2 max-md:col-start-2 max-md:row-start-1 max-md:flex max-md:min-w-0 max-md:items-baseline max-md:gap-x-[8px]"><b className="block text-[15.5px] font-semibold max-md:shrink-0 max-md:text-[15px]">{numberOf(order, site.initials)}</b><span className="text-[14px] text-[#4f4860] max-md:truncate max-md:text-[13px]">{whenText(order.at) || order.time}</span></div>
                   <div className="min-w-0 max-md:col-span-2 max-md:col-start-3 max-md:row-start-2 max-md:self-end"><b className="block truncate text-[15.5px] font-semibold">{order.customer}</b><span className="flex items-center gap-[6px] truncate text-[14px] text-[#4f4860] max-md:overflow-visible max-md:whitespace-nowrap"><Phone className="size-[14px] shrink-0" />{order.phone}</span></div>
-                  <div className="flex min-w-0 items-center gap-[10px] max-md:col-span-2 max-md:col-start-1 max-md:row-span-2 max-md:row-start-2 max-md:self-center max-md:justify-self-center"><Bottle src={goods[0]?.image} size={44} className="max-md:!size-[54px] max-md:!rounded-[12px]" /><span className="min-w-0 flex-1 text-[14.5px] leading-[1.3] max-md:hidden"><span className="block truncate">{goods[0]?.name.replace(/ (EDP|EDT|Parfum|EDC).*$/, "") ?? "—"}</span><span className="block truncate text-[#4f4860]">{goods[0]?.meta.replace(" • ", " ")}</span></span>{goods.length > 1 ? <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-[#f4ecfb] text-[13px] font-semibold max-md:hidden">+{goods.length - 1}</span> : null}</div>
+                  <div className="flex min-w-0 items-center gap-[10px] max-md:col-span-2 max-md:col-start-1 max-md:row-span-2 max-md:row-start-2 max-md:self-center max-md:justify-self-center"><Bottle src={goods[0]?.image} size={44} className="max-md:!size-[54px] max-md:!rounded-[12px]" /><span className="min-w-0 flex-1 text-[14.5px] leading-[1.3] max-md:hidden @max-[1000px]:hidden"><span className="block truncate">{goods[0]?.name.replace(/ (EDP|EDT|Parfum|EDC).*$/, "") ?? "—"}</span><span className="block truncate text-[#4f4860]">{goods[0]?.meta.replace(" • ", " ")}</span></span>{goods.length > 1 ? <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-[#f4ecfb] text-[13px] font-semibold max-md:hidden @max-[1000px]:hidden">+{goods.length - 1}</span> : null}</div>
                   <b className="text-[15.5px] font-semibold leading-[1.3] max-md:col-start-4 max-md:row-start-1 max-md:justify-self-end max-md:whitespace-nowrap max-md:text-right max-md:text-[15px] max-md:text-[#6b2190]">{spaced(order.total)}<br className="max-md:hidden" /><span className="md:hidden"> </span>so&apos;m</b>
                   <div className="max-md:hidden"><PayCell order={order} card={app.data.orders[order.id]} /></div>
                   <div className="max-md:col-start-3 max-md:row-start-3 max-md:self-center"><StatusPill status={order.status} className="max-md:h-[28px] max-md:px-[9px] max-md:text-[12.5px]" /></div>
@@ -316,7 +316,7 @@ function OrderPage({ app, id }: { app: AtirApp; id: string }) {
           <button type="button" onClick={() => telegramTo(app, order, number, site.name)} className={cn(mainBtn, "h-[50px] px-[22px] text-[16.5px]", stickyPhone, "max-md:h-[54px] max-md:text-[18px]")}><Send className="size-[20px]" />Telegramga yuborish</button>
         </div>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_500px] items-start gap-[22px] max-xl:grid-cols-1 max-md:gap-[12px] max-md:pb-[70px]">
+      <div className="grid grid-cols-[minmax(0,1fr)_500px] items-start gap-[22px] min-[1280px]:max-[1600px]:grid-cols-[minmax(0,1fr)_410px] max-xl:grid-cols-1 max-md:gap-[12px] max-md:pb-[70px]">
         <div className="space-y-[18px] max-md:space-y-[12px]">
           <Card className="p-[20px] max-md:p-[14px]">
             <Title icon={Box} title="Buyurtma tarkibi" />

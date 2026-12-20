@@ -69,9 +69,9 @@ function People({ app }: { app: AtirApp }) {
     <div className="space-y-[16px] max-md:space-y-[12px] max-md:pb-[64px]">
       <PageHead icon={Users} title="Mijozlar" sub={`${site.name} mijozlar bazasi. Mijozlar bilan aloqani saqlang va ularning sodiqligini oshiring.`} />
       {!all.length ? <SampleOffer text="Hali mijoz yo'q. Saytdan birinchi buyurtma kelgach, mijoz shu yerda o'zi paydo bo'ladi. Panelni namunada ko'ring." /> : null}
-      <div className="grid grid-cols-[minmax(0,1fr)_400px] items-start gap-[18px] max-xl:grid-cols-1">
-        <div className="min-w-0 space-y-[14px]">
-          <div className="grid grid-cols-[1fr_1fr_1.05fr_1.08fr] gap-[12px] max-md:grid-cols-2 max-md:gap-[10px]">
+      <div className={cn("grid items-start gap-[18px]", current ? "grid-cols-[minmax(0,1fr)_400px] max-xl:grid-cols-1" : "grid-cols-1")}>
+        <div className="@container min-w-0 space-y-[14px]">
+          <div className="grid grid-cols-4 gap-[12px] @max-[860px]:grid-cols-2 max-md:grid-cols-2 max-md:gap-[10px]">
             <Stat icon={Users} label="Jami mijozlar" value={all.length.toLocaleString("ru-RU")} grow={growth(all.length, before)} />
             <Stat icon={Bolt} label="Faol mijozlar" value={active.length.toLocaleString("ru-RU")} grow={growth(active.length, activeBefore)} />
             <Stat icon={ShoppingBag} label="Qayta xarid qilganlar" value={again.toLocaleString("ru-RU")} grow={growth(again, againBefore)} />
@@ -95,19 +95,19 @@ function People({ app }: { app: AtirApp }) {
             </div>
           ) : null}
           <Card className="overflow-hidden max-md:border-0 max-md:bg-transparent max-md:shadow-none">
-            <div className="grid grid-cols-[34px_minmax(170px,1.4fr)_150px_88px_140px_104px_minmax(120px,1fr)_38px] items-center gap-x-[8px] border-b border-[#f3edf8] px-[12px] py-[12px] text-[14.5px] font-semibold max-md:hidden">
+            <div className="grid grid-cols-[34px_minmax(170px,1.4fr)_150px_88px_140px_104px_minmax(120px,1fr)_38px] @max-[980px]:@min-[600px]:grid-cols-[34px_minmax(150px,1.4fr)_150px_96px_130px_38px] items-center gap-x-[8px] border-b border-[#f3edf8] px-[12px] py-[12px] text-[14.5px] font-semibold max-md:hidden">
               <input type="checkbox" aria-label="Hammasini tanlash" checked={Boolean(shown.length) && shown.every((one) => marked.includes(one.phone))} onChange={(event) => setMarked(event.target.checked ? [...new Set([...marked, ...shown.map((one) => one.phone)])] : [])} className="size-[20px] accent-[#6b2190]" />
-              <span className="pl-[50px]">Mijoz</span><span>Telefon raqami</span><span>Buyurtmalar</span><span>Jami xarajat</span><span>Oxirgi tashrif</span><span>Teglar</span><span />
+              <span className="pl-[50px]">Mijoz</span><span>Telefon raqami</span><span>Buyurtmalar</span><span>Jami xarajat</span><span className="@max-[980px]:hidden">Oxirgi tashrif</span><span className="@max-[980px]:hidden">Teglar</span><span />
             </div>
             {shown.map((one) => (
-              <div key={one.phone} onClick={() => { if (window.matchMedia("(max-width: 767px)").matches) { go({ mijoz: one.phone }); return; } setPick(one.phone); setClosed(false); setSheet(true); }} className={cn("grid cursor-pointer grid-cols-[34px_minmax(170px,1.4fr)_150px_88px_140px_104px_minmax(120px,1fr)_38px] items-center gap-x-[8px] border-b border-[#f6f1fa] px-[12px] py-[8px] last:border-0 max-md:mb-[10px] max-md:grid-cols-[minmax(0,1fr)_auto_20px] max-md:gap-y-[2px] max-md:rounded-[18px] max-md:border max-md:border-[#f0e8f6] max-md:bg-white max-md:p-[12px] max-md:shadow-[0_4px_16px_rgba(90,40,130,.06)]", current?.phone === one.phone ? "bg-[#f6edfc]" : "hover:bg-[#fcf9fe]")}>
+              <div key={one.phone} onClick={() => { if (window.matchMedia("(max-width: 767px)").matches) { go({ mijoz: one.phone }); return; } setPick(one.phone); setClosed(false); setSheet(true); }} className={cn("grid cursor-pointer grid-cols-[34px_minmax(170px,1.4fr)_150px_88px_140px_104px_minmax(120px,1fr)_38px] @max-[980px]:@min-[600px]:grid-cols-[34px_minmax(150px,1.4fr)_150px_96px_130px_38px] items-center gap-x-[8px] border-b border-[#f6f1fa] px-[12px] py-[8px] last:border-0 max-md:mb-[10px] max-md:grid-cols-[minmax(0,1fr)_auto_20px] max-md:gap-y-[2px] max-md:rounded-[18px] max-md:border max-md:border-[#f0e8f6] max-md:bg-white max-md:p-[12px] max-md:shadow-[0_4px_16px_rgba(90,40,130,.06)]", current?.phone === one.phone ? "bg-[#f6edfc]" : "hover:bg-[#fcf9fe]")}>
                 <input type="checkbox" aria-label={`${one.name}ni tanlash`} checked={marked.includes(one.phone)} onClick={(event) => event.stopPropagation()} onChange={(event) => setMarked(event.target.checked ? [...marked, one.phone] : marked.filter((phone) => phone !== one.phone))} className="size-[20px] accent-[#6b2190] max-md:hidden" />
                 <div className="flex min-w-0 items-center gap-[12px] max-md:row-span-2"><span className="max-md:hidden"><Face name={one.name} photo={one.card.photo} size={40} /></span><span className="md:hidden"><Face name={one.name} photo={one.card.photo} size={58} /></span><span className="min-w-0 leading-[1.25]"><b className="block truncate text-[15.5px] font-semibold max-md:text-[17px]">{one.name}</b><span className="text-[14px] text-[#4f4860] max-md:hidden">{one.kind}</span><span className="flex items-center gap-[6px] text-[14px] md:hidden"><Phone className="size-[14px]" />{one.phone}</span><span className="flex items-center gap-[6px] text-[14px] text-[#4f4860] md:hidden"><MapPin className="size-[14px]" />{(one.card.address || one.address || "Toshkent").split(",")[0].replace(/ shahri$/, "")}</span></span></div>
                 <span className="flex items-center gap-[7px] whitespace-nowrap text-[14.5px] max-md:hidden"><Phone className="size-[15px]" />{one.phone}</span>
                 <b className="text-[15.5px] font-semibold max-md:hidden">{one.orders} ta</b>
                 <b className="whitespace-nowrap text-[15.5px] font-semibold max-md:hidden">{somText(one.spent)}</b>
-                <span className="text-[14.5px] text-[#3d3650] max-md:hidden">{dateText(one.lastAt || one.firstAt)}</span>
-                <span className="max-md:hidden"><Tags tags={one.tags} max={2} /></span><span className="col-start-2 row-start-1 self-start md:hidden"><Tags tags={one.tags} max={1} /></span>
+                <span className="text-[14.5px] text-[#3d3650] max-md:hidden @max-[980px]:hidden">{dateText(one.lastAt || one.firstAt)}</span>
+                <span className="max-md:hidden @max-[980px]:hidden"><Tags tags={one.tags} max={2} /></span><span className="col-start-2 row-start-1 self-start md:hidden"><Tags tags={one.tags} max={1} /></span>
                 <ChevronDown className="size-[20px] -rotate-90 md:hidden max-md:col-start-3 max-md:row-span-2 max-md:row-start-1" />
                 <Link href={`/kabinet/mijozlar?mijoz=${encodeURIComponent(one.phone)}`} onClick={(event) => event.stopPropagation()} aria-label={`${one.name} profili`} className={cn(softBtn, "size-[36px] rounded-[10px] px-0 max-md:hidden")}><MoreHorizontal className="size-[19px]" /></Link>
               </div>
@@ -282,7 +282,7 @@ function Profile({ app, person }: { app: AtirApp; person: Person }) {
         <Stat icon={Tag} label="O'rtacha chek" value={somText(paid.length ? person.spent / paid.length : 0)} />
         <Stat icon={CalendarDays} label="Oxirgi xarid" value={dateText(person.lastAt)} />
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_540px] items-start gap-[18px] max-xl:grid-cols-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_540px] items-start gap-[18px] min-[1280px]:max-[1600px]:grid-cols-[minmax(0,1fr)_430px] max-xl:grid-cols-1">
         <div className="min-w-0 space-y-[14px]">
           <div className="grid grid-cols-3 gap-[10px]">
             {([["tarix", "Buyurtmalar tarixi", ShoppingCart, "Buyurtmalar"], ["sevimli", "Sevimli atirlar", Heart, "Sevimli"], ["manzil", "Manzillar", MapPin, "Manzil"]] as const).map(([key, text, Icon, brief]) => <button key={key} type="button" aria-pressed={part === key} onClick={() => setPart(key)} className={cn("flex h-[50px] items-center justify-center gap-[12px] rounded-[13px] border text-[18px] font-medium max-md:h-[44px] max-md:gap-[6px] max-md:text-[14px]", part === key ? "border-transparent bg-[linear-gradient(90deg,#7a2a9b,#561874)] text-white" : "border-[#eee5f5] bg-white")}><Icon className="size-[23px] max-md:size-[18px]" strokeWidth={1.7} /><span className="max-md:hidden">{text}</span><span className="md:hidden">{brief}</span></button>)}

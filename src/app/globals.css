@@ -351,7 +351,10 @@ select {
 /* Atir do'koni paneli ham 1672 px dizaynlarga 1:1 chizilgan. */
 .atir-ui { --base-ui: 1; --food: #6b2190; zoom: calc(var(--base-ui) / var(--ui)); }
 .atir-ui [data-publish] { background: linear-gradient(90deg, #7a2a9b, #561874); }
-@media (min-width: 768px) and (max-width: 1440px) { .atir-ui { --base-ui: 0.9; } }
+@media (min-width: 768px) and (max-width: 1279px) { .atir-ui { --base-ui: 0.8; } }
+@media (min-width: 1280px) and (max-width: 1439px) { .atir-ui { --base-ui: 0.82; } }
+@media (min-width: 1440px) and (max-width: 1599px) { .atir-ui { --base-ui: 0.88; } }
+@media (min-width: 1600px) and (max-width: 1679px) { .atir-ui { --base-ui: 0.95; } }
 @media (min-width: 1880px) { .atir-ui { --base-ui: 1.13; } }
 @media (min-width: 2400px) { .atir-ui { --base-ui: 1.45; } }
 @media (max-width: 767px) { .atir-ui { --base-ui: 0.92; } }

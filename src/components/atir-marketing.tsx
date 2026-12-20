@@ -88,7 +88,7 @@ export function AtirMarketing() {
     );
   });
   const promoRows = app.promos.map((one) => (
-    <div key={one.id} className="grid grid-cols-[150px_80px_126px_150px_86px_110px_80px] items-center gap-x-[10px] border-b border-[#f6f1fa] px-[10px] py-[6px] text-[15px] last:border-0 max-md:grid-cols-[1fr_auto] max-md:gap-y-1">
+    <div key={one.id} className="grid grid-cols-[minmax(110px,1.2fr)_80px_minmax(100px,1fr)_minmax(124px,1.2fr)_86px_100px_80px] items-center gap-x-[10px] border-b border-[#f6f1fa] px-[10px] py-[6px] text-[15px] last:border-0 max-md:grid-cols-[1fr_auto] max-md:gap-y-1">
       <button type="button" onClick={() => { void navigator.clipboard?.writeText(one.code).catch(() => undefined); app.toast("success", `${one.code} nusxalandi`); }} className="w-fit"><Pill tone="purple" className="h-[32px] px-[14px] text-[15.5px] font-bold">{one.code}</Pill></button>
       <Pill tone="pink" className="justify-self-center max-md:justify-self-end">{one.type === "foiz" ? `${one.value}%` : one.type === "summa" ? `-${spaced(one.value)}` : "Bepul yetkazish"}</Pill>
       <span className="text-center max-md:hidden">{one.minOrder ? somText(one.minOrder) : "—"}</span>
@@ -108,7 +108,7 @@ export function AtirMarketing() {
   const promosCard = (
     <Card className="p-[14px]">
       <Title icon={Tag} title="Promokodlar" sub="Mijozlar uchun maxsus promokodlar (chegirmalar)."><button type="button" onClick={() => setPromo({ type: "foiz", value: 10 })} className="flex items-center gap-1 text-[15.5px] font-semibold text-[#6b2190]"><Plus className="size-[17px]" />Yangi promokod</button></Title>
-      <div className="mt-[10px]">{head(["Promokod", "Chegirma", "Minimal summa", "Amal qilish muddati", "Ishlatilgan", "Holat", "Amallar"], "grid-cols-[150px_80px_126px_150px_86px_110px_80px]")}{promoRows}{!app.promos.length ? <p className="py-6 text-center text-[15px] text-[#7d7590]">Hali promokod yo&apos;q.</p> : null}</div>
+      <div className="mt-[10px]">{head(["Promokod", "Chegirma", "Minimal summa", "Amal qilish muddati", "Ishlatilgan", "Holat", "Amallar"], "grid-cols-[minmax(110px,1.2fr)_80px_minmax(100px,1fr)_minmax(124px,1.2fr)_86px_100px_80px]")}{promoRows}{!app.promos.length ? <p className="py-6 text-center text-[15px] text-[#7d7590]">Hali promokod yo&apos;q.</p> : null}</div>
     </Card>
   );
   return (

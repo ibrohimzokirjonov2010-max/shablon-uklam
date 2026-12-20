@@ -120,9 +120,9 @@ export function Growth({ value }: { value: number }) {
 export const growth = (now: number, before: number) => (before ? ((now - before) / before) * 100 : 0);
 export function Stat({ icon, label, value, grow, className, tone }: { icon: LucideIcon; label: string; value: React.ReactNode; grow?: number; className?: string; tone?: string }) {
   return (
-    <Card className={cn("flex min-h-[90px] items-center gap-[14px] px-[16px] py-[12px] max-md:min-h-[74px] max-md:gap-[10px] max-md:px-[11px]", className)}>
+    <Card className={cn("@container flex min-h-[90px] min-w-0 items-center gap-[14px] px-[16px] py-[12px] max-md:min-h-[74px] max-md:gap-[10px] max-md:px-[11px]", className)}>
       <IconTile icon={icon} size={52} className={cn("max-md:!size-[40px]", tone)} />
-      <div className="min-w-0 flex-1"><div className="truncate text-[14.5px] font-medium text-ink max-md:text-[13px]">{label}</div><div className="flex flex-wrap items-center gap-x-[10px]"><b className={cn("whitespace-nowrap font-bold tracking-[-0.03em] text-ink", String(value).length > 12 ? "text-[23px] max-md:text-[14px] max-md:tracking-[-0.04em]" : "text-[26px] max-md:text-[19px]")}>{value}</b>{grow ? <Growth value={grow} /> : null}</div></div>
+      <div className="min-w-0 flex-1"><div className="truncate text-[14.5px] font-medium text-ink max-md:text-[13px]">{label}</div><div className="flex flex-wrap items-center gap-x-[10px]"><b className={cn("whitespace-nowrap font-bold tracking-[-0.03em] text-ink", String(value).length > 12 ? "text-[23px] @max-[260px]:text-[18px] max-md:text-[14px] max-md:tracking-[-0.04em]" : "text-[26px] max-md:text-[19px]")}>{value}</b>{grow ? <Growth value={grow} /> : null}</div></div>
     </Card>
   );
 }
