@@ -366,3 +366,4 @@ select {
 @media (min-width: 480px) and (max-width: 767px) { .atir-ui { --base-ui: 0.96; } }
 @media (max-width: 767px) { :root:has(.atir-ui) .ss-toasts { bottom: 96px; } }
 @media (max-width: 767px) { .atir-ui:has([data-phone-top]) [data-phone-bar] { display: none; } }
+@keyframes sheet-up { from { transform: translateY(40%); opacity: 0.4; } to { transform: none; opacity: 1; } }

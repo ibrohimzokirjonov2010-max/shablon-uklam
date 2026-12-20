@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Bell, CalendarCheck, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Coffee, Download, Hourglass, Plus, Scissors, Search, Tag, User, Users, X, BarChart3, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Choice, Face } from "./food-kit";
-import { Box, Head, Name, Offer, Owner, StateChip, VisitMenu, field, lookOf, mainButton, softButton } from "./salon-admin";
+import { AddButton, Box, Head, Name, Offer, Owner, StateChip, VisitMenu, field, lookOf, mainButton, softButton } from "./salon-admin";
 import { VisitDialog } from "./salon-visit";
 import { downloadTable } from "@/lib/device";
 import { som } from "@/lib/format";
@@ -60,12 +60,13 @@ export function SalonCalendar() {
 
   return (
     <>
-      <Head icon={CalendarDays} title="Kalendar" sub="Ustalar bandligi, yozilishlar va mijozlar tashrifini boshqaring.">
-        <div role="group" aria-label="Ko'rinish" className="flex h-[46px] overflow-hidden rounded-[12px] border border-[#f3e2f1] bg-white md:mr-[150px]">{VIEWS.map((one) => <button key={one} type="button" aria-pressed={view === one} onClick={() => setView(one)} className={cn("min-w-[78px] px-4 text-[15.5px] font-medium", view === one ? "rounded-[11px] bg-[linear-gradient(90deg,#b03a9d,#8c1478)] text-white" : "text-ink hover:bg-[#fdf3fc]")}>{one}</button>)}</div>
-        <button type="button" data-new onClick={() => setOpen({ date: date < today ? today : date, master: who })} className={cn(mainButton, "h-[48px] px-[30px] text-[16px] max-md:w-full")}><Plus className="size-[21px]" /> Yangi yozilish</button>
+      <Head icon={CalendarDays} title="Kalendar" sub="Ustalar bandligi, yozilishlar va mijozlar tashrifini boshqaring." action={<span className="md:hidden"><AddButton label="Yangi yozilish" onClick={() => setOpen({ date: date < today ? today : date, master: who })} /></span>}>
+        <div role="group" aria-label="Ko'rinish" className="flex h-[46px] overflow-hidden rounded-[12px] border border-[#f3e2f1] bg-white max-md:hidden md:mr-[150px]">{VIEWS.map((one) => <button key={one} type="button" aria-pressed={view === one} onClick={() => setView(one)} className={cn("min-w-[78px] px-4 text-[15.5px] font-medium", view === one ? "rounded-[11px] bg-[linear-gradient(90deg,#b03a9d,#8c1478)] text-white" : "text-ink hover:bg-[#fdf3fc]")}>{one}</button>)}</div>
+        <button type="button" data-new onClick={() => setOpen({ date: date < today ? today : date, master: who })} className={cn(mainButton, "h-[48px] px-[30px] text-[16px] max-md:hidden")}><Plus className="size-[21px]" /> Yangi yozilish</button>
       </Head>
       {!visits.length && !sample ? <Offer /> : null}
-      <div className="mt-[14px] grid grid-cols-[minmax(0,1fr)] items-start gap-[14px] xl:grid-cols-[minmax(0,1fr)_468px]">
+      <PhoneDay data={data} date={date} setDate={setDate} who={who} setWho={setWho} add={setOpen} show={setOpen} />
+      <div className="mt-[14px] grid grid-cols-[minmax(0,1fr)] items-start gap-[14px] max-md:hidden xl:grid-cols-[minmax(0,1fr)_468px]">
         <Box className="p-[8px]">
           <div className="flex flex-wrap gap-[14px] p-[4px] pb-[18px] max-md:gap-[10px] max-md:pb-[12px]">
             <div className="flex h-[46px] flex-1 items-center rounded-[12px] border border-[#f3e2f1] text-[15.5px] font-medium text-ink"><button type="button" aria-label="Oldingi" onClick={() => jump(-1)} className="grid h-full w-[44px] place-items-center"><ChevronLeft className="size-5" /></button><label className="relative flex flex-1 cursor-pointer items-center justify-center gap-[11px] whitespace-nowrap border-x border-[#f3e2f1] px-2"><CalendarDays className="size-[21px]" /><span data-day>{label}</span><input type="date" aria-label="Kunni tanlash" value={date} onChange={(event) => { if (event.target.value) setDate(event.target.value); }} onClick={(event) => event.currentTarget.showPicker?.()} className="absolute inset-0 cursor-pointer opacity-0" /></label><button type="button" aria-label="Keyingi" onClick={() => jump(1)} className="grid h-full w-[44px] place-items-center"><ChevronRight className="size-5" /></button></div>
@@ -125,6 +126,104 @@ export function SalonCalendar() {
   );
 }
 
+const MONTHS = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
+const LETTERS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
+/** One hour on the phone day sheet. */
+const HOUR = 64;
+
+/** Side by side columns for visits that overlap in time. */
+function lanes(list: Visit[]) {
+  const placed: { visit: Visit; lane: number; of: number }[] = [];
+  let group: { visit: Visit; lane: number; of: number }[] = [];
+  let end = -1;
+  const close = () => { const of = Math.max(1, ...group.map((one) => one.lane + 1)); for (const one of group) one.of = of; placed.push(...group); group = []; };
+  for (const visit of list) {
+    const from = mins(visit.time);
+    if (group.length && from >= end) close();
+    const busy = group.filter((one) => mins(one.visit.time) + one.visit.minutes > from).map((one) => one.lane);
+    let lane = 0;
+    while (busy.includes(lane)) lane += 1;
+    group.push({ visit, lane, of: 1 });
+    end = Math.max(end, from + visit.minutes);
+  }
+  close();
+  return placed;
+}
+
+/** The calendar on a phone, drawn like the phone's own calendar: a week of days, the masters, then the hours of the chosen day. */
+function PhoneDay({ data, date, setDate, who, setWho, add, show }: { data: ReturnType<typeof useSalonData>; date: string; setDate: (iso: string) => void; who: string; setWho: (id: string) => void; add: (visit: Partial<Visit>) => void; show: (visit: Visit) => void }) {
+  const { visits, masters, today, now } = data;
+  const [touch, setTouch] = useState<number | null>(null);
+  const monday = shift(date, -((dateOf(date).getDay() + 6) % 7));
+  const week = Array.from({ length: 7 }, (_, index) => shift(monday, index));
+  const live = visits.filter((visit) => visit.state !== "bekor" && (!who || visit.master === who));
+  const list = live.filter((visit) => visit.date === date && visit.time).sort((a, b) => a.time.localeCompare(b.time) || b.minutes - a.minutes);
+  const loose = live.filter((visit) => visit.date === date && !visit.time);
+  const mine = who ? masters.filter((one) => one.id === who) : masters;
+  const first = Math.floor(Math.min(540, ...mine.map((one) => mins(one.from)), ...list.map((visit) => mins(visit.time))) / 60) * 60;
+  const last = Math.ceil(Math.max(1140, ...mine.map((one) => mins(one.to)), ...list.map((visit) => mins(visit.time) + visit.minutes)) / 60) * 60;
+  const hours = (last - first) / 60;
+  const y = (minute: number) => ((minute - first) / 60) * HOUR;
+  const clockNow = new Date(now).getHours() * 60 + new Date(now).getMinutes();
+  const master = (id: string) => masters.find((one) => one.id === id)?.name;
+  const day = dateOf(date);
+  const swipe = (end: number) => { if (touch !== null && Math.abs(end - touch) > 45) setDate(shift(date, end < touch ? 7 : -7)); setTouch(null); };
+  return (
+    <section className="mt-[14px] overflow-hidden rounded-[18px] border border-[#f6e6f3] bg-white text-ink shadow-[0_4px_20px_rgba(150,60,140,.06)] md:hidden">
+      <div className="flex items-center gap-2 px-[10px] pt-[10px]">
+        <button type="button" aria-label="Oldingi hafta" onClick={() => setDate(shift(date, -7))} className="flex h-[38px] items-center gap-1 rounded-full pl-1 pr-3 text-[17px] font-semibold text-[#9c1c86]"><ChevronLeft className="size-[22px]" strokeWidth={2.4} />{MONTHS[day.getMonth()]}{day.getFullYear() !== dateOf(today).getFullYear() ? ` ${day.getFullYear()}` : ""}</button>
+        <span className="flex-1" />
+        <label className="relative grid size-[38px] place-items-center rounded-full bg-[#fdf1fb] text-[#9c1c86]"><CalendarDays className="size-[19px]" /><input type="date" aria-label="Kunni tanlash" value={date} onChange={(event) => { if (event.target.value) setDate(event.target.value); }} onClick={(event) => event.currentTarget.showPicker?.()} className="absolute inset-0 opacity-0" /></label>
+        <button type="button" aria-label="Keyingi hafta" onClick={() => setDate(shift(date, 7))} className="grid size-[38px] place-items-center rounded-full bg-[#fdf1fb] text-[#9c1c86]"><ChevronRight className="size-[20px]" strokeWidth={2.2} /></button>
+      </div>
+      <div className="mt-[6px] grid grid-cols-7 px-[4px]" onTouchStart={(event) => setTouch(event.touches[0].clientX)} onTouchEnd={(event) => swipe(event.changedTouches[0].clientX)}>
+        {week.map((iso, index) => {
+          const on = iso === date;
+          const has = live.some((visit) => visit.date === iso);
+          return (
+            <button key={iso} type="button" data-date={iso} aria-pressed={on} aria-label={`${WEEK[dateOf(iso).getDay()]}, ${shortDate(iso)}`} onClick={() => setDate(iso)} className="flex flex-col items-center pb-[8px] pt-[2px]">
+              <span className={cn("text-[12px] font-semibold uppercase", index > 4 ? "text-[#9a8ea0]" : "text-[#4a4f73]")}>{LETTERS[index]}</span>
+              <span className={cn("mt-[4px] grid size-[38px] place-items-center rounded-full text-[19px] font-semibold", on ? "bg-[linear-gradient(160deg,#c451b2,#a3208d)] text-white shadow-[0_4px_10px_rgba(163,32,141,.3)]" : iso === today ? "text-[#a3208d]" : "text-ink")}>{Number(iso.slice(8))}</span>
+              <span className={cn("mt-[3px] size-[5px] rounded-full", has && !on ? "bg-[#d676c6]" : "bg-transparent")} />
+            </button>
+          );
+        })}
+      </div>
+      <p className="border-y border-[#f6e8f4] py-[9px] text-center text-[15px] font-semibold">{WEEK[day.getDay()]} — {shortDate(date)}, {day.getFullYear()}</p>
+      {masters.length ? (
+        <div className="side-scroll flex gap-[8px] overflow-x-auto px-[10px] py-[10px]">
+          <button type="button" aria-pressed={!who} onClick={() => setWho("")} className={cn("flex h-[40px] shrink-0 items-center gap-[7px] rounded-full px-[14px] text-[14.5px] font-medium", who ? "border border-[#f0dcec] bg-white" : "bg-[linear-gradient(90deg,#b03a9d,#8c1478)] text-white")}><Users className="size-[17px]" />Barcha ustalar</button>
+          {masters.map((one) => <button key={one.id} type="button" aria-pressed={who === one.id} onClick={() => setWho(who === one.id ? "" : one.id)} className={cn("flex h-[40px] shrink-0 items-center gap-[7px] rounded-full pl-[4px] pr-[14px] text-[14.5px] font-medium", who === one.id ? "bg-[linear-gradient(90deg,#b03a9d,#8c1478)] text-white" : "border border-[#f0dcec] bg-white")}><Face name={one.name} size={30} />{one.name}</button>)}
+        </div>
+      ) : <p className="mx-[10px] my-[10px] rounded-[12px] bg-[#fdeefb] px-4 py-3 text-[14.5px]">Ustalarni kiriting, kalendar ular bo&apos;yicha ochiladi. <Link href="/kabinet/sozlamalar?bolim=xodimlar" className="font-semibold text-[#9c1c86] underline">Ustalarni qo&apos;shish</Link></p>}
+      {loose.length ? <div className="mx-[10px] mb-[8px] space-y-[6px]">{loose.map((visit) => <button key={visit.id} type="button" onClick={() => show(visit)} className="flex w-full items-center gap-2 rounded-[10px] border border-dashed border-[#d98bcb] px-3 py-2 text-left text-[14px]"><Clock className="size-[16px] text-[#a3208d]" /><b className="font-semibold">{visit.name}</b><span className="truncate text-muted">vaqt belgilanmagan</span></button>)}</div> : null}
+      <div className="relative ml-[58px] mr-[10px] mb-[14px]" style={{ height: hours * HOUR + 12 }}>
+        {Array.from({ length: hours + 1 }, (_, index) => (
+          <div key={index} className="absolute inset-x-0 flex items-start" style={{ top: index * HOUR }}>
+            <span className="-ml-[52px] -mt-[8px] w-[44px] text-right text-[12.5px] font-medium text-[#8a8099]">{clock(first + index * 60)}</span>
+            <span className="ml-[8px] mt-[1px] h-px flex-1 bg-[#f2e5ef]" />
+          </div>
+        ))}
+        {Array.from({ length: hours * 2 }, (_, index) => <button key={index} type="button" aria-label={`${clock(first + index * 30)}: yozish`} onClick={() => add({ date, time: clock(first + index * 30), master: who })} className="absolute inset-x-0 active:bg-[#fdf1fc]" style={{ top: index * (HOUR / 2), height: HOUR / 2 }} />)}
+        {lanes(list).map(({ visit, lane, of }) => {
+          const look = lookOf(visit, today, now);
+          const tall = (visit.minutes / 60) * HOUR;
+          return (
+            <button key={visit.id} type="button" data-visit={visit.id} onClick={() => show(visit)} className={cn("absolute overflow-hidden rounded-[9px] border-l-[3px] px-[8px] text-left shadow-[0_1px_4px_rgba(80,20,70,.08)]", TINT[look], tall < 44 ? "py-[2px]" : "py-[5px]")} style={{ top: y(mins(visit.time)) + 1, height: Math.max(26, tall - 2), left: `calc(${(lane / of) * 100}% + 2px)`, width: `calc(${100 / of}% - 4px)` }}>
+              <b className="block truncate text-[13.5px] font-semibold leading-[1.25]">{visit.name}</b>
+              {tall >= 44 ? <span className="block truncate text-[12.5px] leading-[1.3] text-[#3d3f5e]">{visit.time} – {until(visit)}{of < 3 ? ` · ${nameOf(visit)}` : ""}</span> : null}
+              {tall >= 60 && !who && master(visit.master) ? <span className="block truncate text-[12px] font-medium leading-[1.3] text-[#9c1c86]">{master(visit.master)}</span> : null}
+            </button>
+          );
+        })}
+        {date === today && clockNow > first && clockNow < last ? <span aria-hidden className="pointer-events-none absolute -left-[6px] right-0 flex items-center" style={{ top: y(clockNow) - 4 }}><span className="size-[9px] rounded-full bg-[#d81b8c]" /><span className="h-[2px] flex-1 bg-[#d81b8c]" /></span> : null}
+        {!list.length ? <p className="pointer-events-none absolute inset-x-0 top-[34%] text-center text-[14.5px] text-muted">Bu kunga yozilish yo&apos;q.<br />Vaqtni bosib yozishingiz mumkin.</p> : null}
+      </div>
+      {date !== today ? <div className="sticky bottom-[96px] flex justify-start px-[10px] pb-[12px]"><button type="button" onClick={() => setDate(today)} className="h-[40px] rounded-full bg-white px-[18px] text-[15px] font-semibold text-[#9c1c86] shadow-[0_4px_16px_rgba(120,40,110,.18)]">Bugun</button></div> : null}
+    </section>
+  );
+}
+
 const TABS = [["hammasi", "Barchasi"], ["yangi", "Yangi"], ["kutilmoqda", "Kutilmoqda"], ["keldi", "Keldi"], ["kelmadi", "Kelmadi"], ["bekor", "Bekor qilingan"]] as const;
 const PERIODS = [["keyin", "Bugun va keyin"], ["bugun", "Bugun"], ["hafta", "So'nggi 7 kun"], ["oy", "So'nggi 30 kun"], ["", "Barcha davr"]] as const;
 const PER = 12;
@@ -150,7 +249,7 @@ export function SalonVisits() {
   const save = () => downloadTable(`yozilishlar-${today}.csv`, [["Sana", "Vaqt", "Mijoz", "Telefon", "Xizmat", "Usta", "Narx", "Holat", "Manba", "Izoh"], ...rows.map((visit) => [visit.date, visit.time, visit.name, visit.phone, nameOf(visit), masters.find((one) => one.id === visit.master)?.name ?? "", visit.price, visit.fresh ? "yangi" : visit.state, visit.source, visit.note])]);
   return (
     <>
-      <Head icon={CalendarCheck} title="Yozilishlar" sub="Saytdan va telefondan kelgan barcha yozilishlar."><button type="button" data-new onClick={() => setOpen("new")} className={cn(mainButton, "h-[48px] px-[28px] text-[16px] max-md:w-full")}><Plus className="size-[21px]" /> Yangi yozilish</button><Owner /></Head>
+      <Head icon={CalendarCheck} title="Yozilishlar" sub="Saytdan va telefondan kelgan barcha yozilishlar." action={<AddButton label="Yangi yozilish" onClick={() => setOpen("new")} />}><Owner /></Head>
       {!visits.length && !sample ? <Offer /> : null}
       <div className="side-scroll mt-[14px] flex gap-[12px] overflow-x-auto">{TABS.map(([key, label]) => <button key={key} type="button" data-tab={label} aria-pressed={tab === key} onClick={() => { setTab(key); setPage(1); }} className={cn("h-[44px] shrink-0 rounded-[12px] px-[20px] text-[15.5px] font-medium", tab === key ? "bg-[linear-gradient(90deg,#8c1478,#c83ab2)] text-white" : "border border-[#f3e2f1] bg-white text-ink")}>{label} ({of(key).length})</button>)}</div>
       <div className="mt-[14px] flex flex-wrap gap-[12px]">

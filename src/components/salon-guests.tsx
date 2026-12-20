@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowUpDown, Cake, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronRight, CircleCheck, Coins, Crown, Download, Heart, LayoutGrid, MoreHorizontal, NotebookPen, Pencil, Phone, Plus, RefreshCw, Scissors, Search, Send, Star, Trash2, UserPlus, Users, UserX, X, type LucideIcon } from "lucide-react";
+import { ArrowUpDown, Cake, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronRight, CircleCheck, Coins, Crown, Download, Heart, LayoutGrid, MoreHorizontal, NotebookPen, Pencil, Phone, RefreshCw, Scissors, Search, Send, Star, Trash2, UserPlus, Users, UserX, X, type LucideIcon } from "lucide-react";
 import { Change } from "./food-admin";
 import { Choice, Face } from "./food-kit";
-import { Box, Head, Offer, Stat, field, mainButton, softButton } from "./salon-admin";
+import { AddButton, Box, Head, Offer, Stat, field, mainButton, softButton } from "./salon-admin";
 import { Pages } from "./salon-calendar";
 import { Label, Sheet, SheetHead, VisitDialog } from "./salon-visit";
 import { useApp } from "@/lib/data/store";
@@ -98,7 +98,7 @@ export function SalonGuests() {
     <>
       <div className={cn("grid items-start gap-[16px]", open ? "xl:grid-cols-[minmax(0,1fr)_420px]" : "grid-cols-1")}>
         <div className="@container min-w-0">
-          <Head icon={Users} title="Mijozlar (CRM)" sub="Saloningiz mijozlar bazasi va ularning yozilish tarixi."><button type="button" data-new onClick={() => setForm(NEW)} className={cn(mainButton, "h-[46px] px-[24px] text-[16px] max-md:w-full")}><Plus className="size-[20px]" /> Yangi mijoz</button></Head>
+          <Head icon={Users} title="Mijozlar (CRM)" sub="Saloningiz mijozlar bazasi va ularning yozilish tarixi." action={<AddButton label="Yangi mijoz" onClick={() => setForm(NEW)} />} />
           {!rows.length && !sample ? <Offer /> : null}
           <div className="mt-[20px] grid grid-cols-2 gap-[14px] max-md:gap-[10px] md:grid-cols-4 md:@max-[880px]:grid-cols-2 [&_.size-\[60px\]]:size-[46px] [&_section]:gap-[10px]">
             <Stat icon={Users} label="Jami mijozlar" value={rows.length} more={<Change now={rows.length} before={before} title="30 kun oldingiga nisbatan" />} />
@@ -113,7 +113,21 @@ export function SalonGuests() {
             <Choice label="Davr" icon={CalendarDays} value={period} set={(next) => { setPeriod(next); setPage(1); }} options={[["", "Barcha davr"], ["7", "7 kun ichida"], ["30", "30 kun ichida"], ["90", "90 kun ichida"]]} className="h-[43px] w-[170px] max-md:flex-1" />
             <button type="button" disabled={!list.length} onClick={() => downloadTable(`mijozlar-${today}.csv`, [["Ism", "Telefon", "Segment", "Yozilishlar", "Kelgan", "Jami summa", "Tug'ilgan kun", "Eslatma"], ...exportRows.map((one) => [one.name, one.phone, one.segment, one.list.length, one.came.length, one.spent, one.birthday, one.note])])} className={cn(softButton, "h-[43px] px-[16px] text-[15px] disabled:opacity-50")}><Download className="size-[18px] text-[#17733a]" /> Excel{marks.length ? ` (${marks.length})` : ""}</button>
           </div>
-          <Box className="mt-[18px] p-0">
+          <ul aria-label="Mijozlar" className="mt-[14px] space-y-[10px] md:hidden">{shown.map((one) => (
+            <li key={one.phone}>
+              <button type="button" data-card={one.phone} onClick={() => { setPicked(one.phone); setSheet(true); }} className="w-full rounded-[16px] border border-[#f6e6f3] bg-white p-[14px] text-left text-ink shadow-[0_3px_14px_rgba(150,60,140,.06)] active:bg-[#fef5fd]">
+                <span className="flex items-center gap-[12px]">
+                  <Face name={one.name} size={50} />
+                  <span className="min-w-0 flex-1 leading-[1.35]"><b className="block truncate text-[16.5px] font-semibold tracking-[-0.02em]">{one.name}</b><span className="flex items-center gap-[6px] text-[14px] text-[#4a4f73]"><Phone className="size-[14px]" />{one.phone}</span></span>
+                  <ChevronRight className="size-[20px] shrink-0 text-muted" />
+                </span>
+                <span className="mt-[12px] flex items-center gap-[8px] border-t border-[#f6e8f4] pt-[10px]"><Segment level={one.segment} /><span className="text-[13.5px] text-[#4a4f73]">{one.list.length} ta yozilish</span><b className="ml-auto whitespace-nowrap text-[16px] font-bold">{som(one.spent)}</b></span>
+                {one.next ? <span className="mt-[8px] flex items-center gap-[7px] rounded-[10px] bg-[#fdf1fb] px-[10px] py-[7px] text-[13.5px] text-[#9c1c86]"><CalendarDays className="size-[15px]" />Keyingi: {when(one.next)} · <span className="truncate">{nameOf(one.next)}</span></span> : null}
+              </button>
+            </li>
+          ))}</ul>
+          {!shown.length ? <p className="mt-[14px] rounded-[16px] bg-white py-12 text-center text-[15.5px] text-muted md:hidden">{rows.length ? "Mos mijoz topilmadi." : "Hali mijoz yo'q. Birinchi yozilishdan keyin shu yerda chiqadi yoki o'zingiz qo'shing."}</p> : null}
+          <Box className="mt-[18px] p-0 max-md:hidden">
             <div className="overflow-x-auto"><table className="w-full text-left text-[14px] text-ink">
               <thead className="max-md:hidden"><tr className="h-[58px] bg-[#fdf1fb] text-[13.5px] [&>th]:px-[5px] [&>th]:font-semibold"><th className="w-[46px] rounded-tl-[16px] !pl-[15px]"><input type="checkbox" aria-label="Hammasini tanlash" checked={shown.length > 0 && shown.every((one) => marks.includes(one.phone))} onChange={(event) => setMarks(event.target.checked ? [...new Set([...marks, ...shown.map((one) => one.phone)])] : marks.filter((phone) => !shown.some((one) => one.phone === phone)))} className="size-[17px] accent-[#9c1c86]" /></th><th>Mijoz</th><th className="@max-[1000px]:hidden">Telefon</th><th>Segment</th><th className="@max-[780px]:hidden">Yozilish</th><th>Jami</th><th><button type="button" aria-pressed={byMoney} onClick={() => setByMoney(!byMoney)} className="flex items-center gap-1.5 whitespace-nowrap font-semibold">Jami summa <ArrowUpDown className="size-[15px]" /></button></th><th className="@max-[1000px]:hidden">Holat</th><th className="rounded-tr-[16px]" /></tr></thead>
               <tbody className="divide-y divide-[#f9eff8]">{shown.map((one) => <tr key={one.phone} data-guest={one.phone} onClick={(event) => { if ((event.target as HTMLElement).closest("input,a")) return; setPicked(one.phone); setSheet(true); }} className={cn("h-[54px] cursor-pointer [&>td]:px-[5px]", open?.phone === one.phone ? "bg-[#fde2f5]" : "hover:bg-[#fef5fd]")}><td className="!pl-[15px]"><input type="checkbox" aria-label={`${one.name}: tanlash`} checked={marks.includes(one.phone)} onChange={(event) => setMarks(event.target.checked ? [...marks, one.phone] : marks.filter((phone) => phone !== one.phone))} className="size-[17px] accent-[#9c1c86]" /></td><td><button type="button" className="flex items-center gap-[12px] text-left"><Face name={one.name} size={34} /><span className="leading-[1.3]"><b className="block whitespace-nowrap font-semibold tracking-[-0.02em]">{one.name}</b><span className="hidden text-[13.5px] text-muted max-md:block @max-[1000px]:block">{one.phone}</span></span></button></td><td className="whitespace-nowrap tracking-[-0.02em] max-md:hidden @max-[1000px]:hidden"><Phone className="mr-[7px] inline size-[15px]" />{one.phone}</td><td className="max-md:hidden"><Segment level={one.segment} /></td><td className="whitespace-nowrap max-md:hidden @max-[780px]:hidden"><CalendarDays className="mr-[7px] inline size-[16px]" />{when(one.next ?? one.list[0])}</td><td className="whitespace-nowrap max-md:hidden">{one.list.length} ta</td><td className="whitespace-nowrap">{som(one.spent)}</td><td className="max-md:hidden @max-[1000px]:hidden"><span className={cn("rounded-[8px] px-[9px] py-[4px] text-[14px] font-medium", one.segment === "Faolsiz" ? "bg-[#eeebf3] text-ink" : "bg-[#e0f7e3] text-[#0f7a28]")}>{one.segment === "Faolsiz" ? "Faolsiz" : "Faol"}</span></td><td className="w-[34px]"><MoreHorizontal className="size-[18px] max-md:hidden" /><ChevronRight className="size-[18px] text-muted md:hidden" /></td></tr>)}</tbody>
@@ -122,7 +136,7 @@ export function SalonGuests() {
           </Box>
           <Pages at={at} pages={pages} set={setPage} total={`Jami: ${list.length} mijoz`} />
         </div>
-        {open ? <div className={cn("max-xl:fixed max-xl:inset-0 max-xl:z-[45] max-xl:overflow-y-auto max-xl:bg-[#3b1f3f]/45 max-xl:p-6 max-md:bg-[#fef8fe] max-md:p-0 xl:sticky xl:top-[12px]", !sheet && "max-xl:hidden")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}><Card key={open.phone} client={open} today={today} now={now} back={() => setSheet(false)} close={() => { setPicked(null); setSheet(false); }} edit={() => setForm(pure(open))} write={() => setVisit({ name: open.name, phone: open.phone })} show={setVisit} remove={open.list.length ? undefined : () => { remove(open.phone); setPicked(""); setSheet(false); }} note={(note) => save({ ...pure(open), note })} /></div> : null}
+        {open ? <div className={cn("max-xl:fixed max-xl:inset-0 max-xl:z-[45] max-xl:overflow-y-auto max-xl:bg-[#3b1f3f]/45 max-xl:p-6 max-md:flex max-md:items-end max-md:overflow-hidden max-md:p-0 xl:sticky xl:top-[12px]", !sheet && "max-xl:hidden")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}><Card key={open.phone} client={open} today={today} now={now} back={() => setSheet(false)} close={() => { setPicked(null); setSheet(false); }} edit={() => setForm(pure(open))} write={() => setVisit({ name: open.name, phone: open.phone })} show={setVisit} remove={open.list.length ? undefined : () => { remove(open.phone); setPicked(""); setSheet(false); }} note={(note) => save({ ...pure(open), note })} /></div> : null}
       </div>
       {editing ? <GuestDialog key={editing.phone || "new"} guest={editing} taken={(phone) => rows.some((one) => one.phone === phone)} save={(guest, old) => { setPicked(guest.phone); return save(guest, old); }} close={closeForm} /> : null}
       {visit ? <VisitDialog visit={"id" in visit && visit.id ? (visit as Visit) : undefined} start={visit} data={data} clients={rows} close={() => setVisit(null)} /> : null}
@@ -170,8 +184,8 @@ function Card({ client, today, now, close, back, edit, write, show, remove, note
     </section>
   );
   return (
-    <aside aria-label="Mijoz ma'lumotlari" className="mx-auto w-full max-w-[460px] space-y-[18px] rounded-[18px] border border-[#f6e6f3] bg-white p-[18px] text-ink shadow-[0_6px_28px_rgba(150,60,140,.09)] max-xl:mt-[24px] max-md:mt-0 max-md:min-h-full max-md:max-w-none max-md:rounded-none max-md:border-0 max-md:px-[14px] max-md:pb-[40px] max-md:pt-[10px] max-md:shadow-none xl:max-w-none">
-      <div className="flex items-center gap-[10px] md:hidden"><button type="button" aria-label="Orqaga" onClick={back} className={cn(softButton, "size-[46px] shrink-0 px-0")}><ArrowLeft className="size-[22px]" /></button><h2 className="flex-1 text-center text-[19px] font-bold tracking-[-0.03em]">Mijoz ma&apos;lumotlari</h2><button type="button" aria-label="Mijozni tahrirlash" onClick={edit} className={cn(softButton, "size-[46px] shrink-0 px-0")}><Pencil className="size-[19px]" /></button></div>
+    <aside aria-label="Mijoz ma'lumotlari" className="mx-auto w-full max-w-[460px] space-y-[18px] rounded-[18px] border border-[#f6e6f3] bg-white p-[18px] text-ink shadow-[0_6px_28px_rgba(150,60,140,.09)] max-xl:mt-[24px] max-md:mt-0 max-md:max-h-[92dvh] max-md:max-w-none max-md:animate-[sheet-up_.22s_ease-out] max-md:overflow-y-auto max-md:overscroll-contain max-md:rounded-b-none max-md:rounded-t-[24px] max-md:border-0 max-md:px-[16px] max-md:pb-[calc(24px+env(safe-area-inset-bottom))] max-md:pt-[8px] xl:max-w-none">
+      <div className="sticky -top-[8px] z-10 -mx-[16px] -mt-[8px] bg-white px-[16px] pb-[6px] pt-[8px] md:hidden"><span aria-hidden className="mx-auto mb-[8px] block h-[5px] w-[42px] rounded-full bg-[#e9d9e8]" /><div className="flex items-center gap-[10px]"><button type="button" aria-label="Mijozni tahrirlash" onClick={edit} className={cn(softButton, "size-[40px] shrink-0 px-0")}><Pencil className="size-[18px]" /></button><h2 className="flex-1 text-center text-[18px] font-bold tracking-[-0.03em]">Mijoz ma&apos;lumotlari</h2><button type="button" aria-label="Yopish" onClick={back} className="grid size-[40px] shrink-0 place-items-center rounded-full bg-[#f6eef5]"><X className="size-[20px]" /></button></div></div>
       <div className="flex items-start gap-[14px]">
         <Face name={client.name} size={64} />
         <div className="min-w-0 flex-1 pt-[2px]">

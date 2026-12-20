@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ArrowRight, BarChart3, Bell, Cake, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronDown, ChevronRight, CircleCheck, Clock, Coins, Crown, Flower2, Home, Hourglass, LayoutGrid, Menu, MoreHorizontal, Pencil, Phone, Scissors, Send, Settings, Sparkles, Tag, Trash2, Users, X, Zap, type LucideIcon,
+  ArrowRight, BarChart3, Bell, Cake, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronDown, ChevronRight, CircleCheck, Clock, Coins, Crown, Flower2, Home, Hourglass, LayoutGrid, Menu, MoreHorizontal, Pencil, Phone, Plus, Scissors, Send, Settings, Sparkles, Tag, Trash2, Users, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { Donut } from "./charts";
 import { Change } from "./food-admin";
@@ -136,14 +136,21 @@ export function Owner() {
   return <span className="contents max-md:hidden"><Bells /><Link href="/kabinet/sozlamalar" className="flex h-[46px] max-w-[230px] items-center gap-[11px] rounded-full pr-2"><span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-[#fbe1f6] text-[17px] font-semibold text-[#9c1c86]">{name.slice(0, 1).toUpperCase()}</span><b className="truncate text-[16px] font-semibold text-ink">{name}</b><ChevronDown className="size-[17px] shrink-0" /></Link></span>;
 }
 
-export function Head({ icon: Icon, title, sub, children }: { icon?: LucideIcon; title: string; sub: string; children?: React.ReactNode }) {
+/** Page title. On a phone the line under it is dropped, the main action stays beside the title
+ *  and the other controls share one even row under it. */
+export function Head({ icon: Icon, title, sub, action, children }: { icon?: LucideIcon; title: string; sub: string; action?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
-      {Icon ? <span className="grid size-[52px] shrink-0 place-items-center rounded-[14px] bg-[#fce7f8] text-[#9c1c86]"><Icon className="size-[31px]" strokeWidth={1.8} /></span> : null}
-      <div className="mr-auto min-w-0 max-md:flex-1"><h1 className="text-[27px] font-bold leading-[1.2] tracking-[-0.035em] text-ink">{title}</h1><p className="text-[15.5px] leading-[1.35] tracking-[-0.01em] text-[#4a4f73]">{sub}</p></div>
-      {children}
+    <header className="flex flex-wrap items-center gap-x-4 gap-y-3 max-md:gap-x-[12px] max-md:gap-y-[12px]">
+      {Icon ? <span className="grid size-[52px] shrink-0 place-items-center rounded-[14px] bg-[#fce7f8] text-[#9c1c86] max-md:size-[44px] max-md:rounded-[12px]"><Icon className="size-[31px] max-md:size-[25px]" strokeWidth={1.8} /></span> : null}
+      <div className="mr-auto min-w-0 max-md:flex-1"><h1 className="text-[27px] font-bold leading-[1.2] tracking-[-0.035em] text-ink max-md:truncate max-md:text-[24px]">{title}</h1><p className="text-[15.5px] leading-[1.35] tracking-[-0.01em] text-[#4a4f73] max-md:hidden">{sub}</p></div>
+      {action}
+      {children ? <div className="flex flex-wrap items-center gap-x-4 gap-y-3 max-md:w-full max-md:flex-nowrap max-md:gap-[10px] max-md:*:min-w-0 max-md:*:flex-1">{children}</div> : null}
     </header>
   );
+}
+/** The page's main button: full size on a computer, a small one beside the title on a phone. */
+export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return <button type="button" data-new aria-label={label} onClick={onClick} className={cn(mainButton, "h-[48px] px-[26px] text-[16px] max-md:h-[40px] max-md:gap-1.5 max-md:rounded-[12px] max-md:px-[13px] max-md:text-[15px]")}><Plus className="size-[21px] max-md:size-[18px]" /> <span className="max-md:hidden">{label}</span><span className="md:hidden">Yangi</span></button>;
 }
 
 export function Box({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -304,7 +311,7 @@ export function SalonHome() {
         <Stat icon={Users} label="Yangi mijozlar" value={`${newOn(today)} ta`} more={<Change now={newOn(today)} before={newOn(shift(today, -1))} />} />
       </div>
       <div className="mt-[16px] grid grid-cols-[minmax(0,1fr)] gap-[16px] xl:grid-cols-[minmax(0,672fr)_minmax(0,687fr)]">
-        <section className="relative h-[198px] overflow-hidden rounded-[16px] bg-[linear-gradient(100deg,#fbd8ee,#f9c9e6_55%,#f3b8da)] max-md:h-[180px]">
+        <section className="relative h-[198px] overflow-hidden rounded-[16px] bg-[linear-gradient(100deg,#fbd8ee,#f9c9e6_55%,#f3b8da)] max-md:hidden">
           <img src="/design/salon/mirror.webp" alt="" className="absolute inset-y-0 right-0 h-full w-[52%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_30%)]" />
           <div className="relative px-[36px] py-[17px] text-ink max-md:px-[20px]"><h2 className="text-[27px] font-bold leading-[1.22] tracking-[-0.035em] max-md:text-[23px]">Salon boshqaruvini<br />bir joyda olib boring</h2><ul className="mt-[8px] space-y-[2px] text-[16px] font-medium tracking-[-0.02em] max-md:text-[15px]">{["Yozilishlar va kalendar", "Mijozlar bazasi (CRM)", "Daromad va analitika", "Marketing va aksiyalar"].map((text) => <li key={text} className="flex items-center gap-[14px]"><Check className="size-[18px] text-[#a3208d]" strokeWidth={2.6} />{text}</li>)}</ul></div>
         </section>
