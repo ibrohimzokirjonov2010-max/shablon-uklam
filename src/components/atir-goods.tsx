@@ -306,8 +306,8 @@ function GoodView({ app, id }: { app: AtirApp; id: string }) {
     <div className="mx-auto max-w-[560px] space-y-[14px] max-md:pb-[70px]">
       <PhoneTop title="Mahsulot haqida" back="/kabinet/mahsulotlar" />
       <Link href="/kabinet/mahsulotlar" className={cn(softBtn, "h-[44px] px-[16px] text-[16px] font-medium max-md:hidden")}><ArrowLeft className="size-[20px]" />Mahsulotlarga qaytish</Link>
-      <div className="relative overflow-hidden rounded-[20px] bg-[#1d1224]">
-        <div className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]" onScroll={(event) => setIndex(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>{(pictures.length ? pictures : [""]).map((src, number) => <div key={number} className="aspect-[1.75] w-full shrink-0 snap-center">{src ? <img src={src} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-[#c9a6e4]"><Perfume className="size-[80px]" strokeWidth={1} /></span>}</div>)}</div>
+      <div className="relative overflow-hidden rounded-[20px] bg-[#f3ecfa]">
+        <div className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]" onScroll={(event) => setIndex(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>{(pictures.length ? pictures : [""]).map((src, number) => <div key={number} className="relative aspect-[1.75] w-full shrink-0 snap-center overflow-hidden bg-[linear-gradient(160deg,#f6f0fc,#e6d6f3)]">{src ? <Slide src={src} name={product.name} /> : <span className="grid size-full place-items-center text-[#c9a6e4]"><Perfume className="size-[80px]" strokeWidth={1} /></span>}</div>)}</div>
         <span className="absolute left-[12px] top-[12px] inline-flex h-[30px] items-center gap-[7px] rounded-full bg-white px-[12px] text-[14px] font-medium"><span className={cn("size-[9px] rounded-full", product.active ? "bg-[#22b14c]" : "bg-[#a29bb0]")} />{product.draft ? "Qoralama" : product.active ? "Faol" : "Nofaol"}</span>
         {pictures.length > 1 ? <span className="absolute right-[12px] top-[12px] rounded-full bg-black/45 px-[10px] py-[3px] text-[13.5px] text-white">{index + 1}/{pictures.length}</span> : null}
       </div>
@@ -339,3 +339,8 @@ function Drop({ value, set, items, icon, names = {} }: { value: string; set: (va
   );
 }
 
+/** A wide photo fills the slide; a square or tall one sits whole on a soft stage, so the bottle is never cut. */
+function Slide({ src, name }: { src: string; name: string }) {
+  const [wide, setWide] = useState(false);
+  return <img src={src} alt={name} onLoad={(event) => setWide(event.currentTarget.naturalWidth / event.currentTarget.naturalHeight > 1.4)} className={wide ? "size-full object-cover" : "mx-auto my-[5%] h-[90%] w-auto rounded-[16px] object-contain shadow-[0_10px_30px_rgba(80,30,120,.18)]"} />;
+}

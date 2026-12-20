@@ -72,7 +72,7 @@ const P = (id: string, name: string, brand: string, category: string, volume: st
   sizes: [volume], colors: [], brand, volume, concentration, minStock: 3, autoOut: true, tags: [brand], ...extra,
 });
 export const sampleGoods = (): Product[] => [
-  P("ds100", "Dior Sauvage", "Dior", "Erkak atirlari", "100 ml", "EDT (Eau de Toilette)", 2390000, 15, 24, "b-sauvage.jpg", { featured: true, badge: "Xit", images: [`${ART}/sauvage-2.jpg`, `${ART}/sauvage-3.jpg`, `${ART}/sauvage-4.jpg`] }),
+  P("ds100", "Dior Sauvage", "Dior", "Erkak atirlari", "100 ml", "EDT (Eau de Toilette)", 2390000, 15, 24, "b-sauvage.jpg", { featured: true, badge: "Xit", images: [`${ART}/sauvage-hero.jpg`] }),
   P("cb100", "Chanel Bleu de Chanel", "Chanel", "Erkak atirlari", "100 ml", "EDP (Eau de Parfum)", 3890000, 10, 18, "b-bleu.jpg", { featured: true }),
   P("ca100", "Creed Aventus", "Creed", "Erkak atirlari", "100 ml", "EDP (Eau de Parfum)", 4990000, 12, 9, "b-creed.jpg"),
   P("tf50", "Tom Ford Oud Wood", "Tom Ford", "Uniseks atirlar", "50 ml", "EDP (Eau de Parfum)", 3290000, 10, 14, "b-tomford.jpg"),
