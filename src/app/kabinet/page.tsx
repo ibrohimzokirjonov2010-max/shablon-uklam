@@ -1,7 +1,7 @@
 "use client";
 
 import { useClinic } from "@/components/clinic-kit";
-import { ClinicPatients } from "@/components/clinic-patients";
+import { ClinicHome } from "@/components/clinic-home";
 import { FoodHome, useFood } from "@/components/food-admin";
 import { SalonHome, useSalon } from "@/components/salon-admin";
 import { SitesPage } from "@/components/sites-list";
@@ -17,5 +17,5 @@ function Other() {
 export default function CabinetHome() {
   // Klinika egasi kirganda shifokor paneli ochiladi.
   const [atir, clinic] = [useAtir(), useClinic()];
-  return atir ? <AtirSites /> : clinic ? <ClinicPatients /> : <Other />;
+  return atir ? <AtirSites /> : clinic ? <ClinicHome /> : <Other />;
 }

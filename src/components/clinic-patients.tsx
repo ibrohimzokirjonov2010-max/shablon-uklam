@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowDownUp, ArrowRight, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, Clock, FileText, MoreHorizontal, Paperclip, Pencil, Phone, RefreshCw, Trash2, User, UserPlus, Users, X } from "lucide-react";
-import { Avatar, Card, Field, Modal, ModalHead, PageHead, Pill, SampleOffer, Stat, Tabs, dangerBtn, input, mainBtn, softBtn, useClinicData, useOpenVisit, type ClinicData, type Patient } from "./clinic-kit";
+import { ArrowDownUp, ArrowRight, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, ClipboardList, Clock, FileText, Filter, MoreHorizontal, Paperclip, Pencil, Phone, Plus, RefreshCw, Trash2, User, UserPlus, Users, X } from "lucide-react";
+import { Avatar, Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Pill, SampleOffer, Stat, Tabs, Tooth, dangerBtn, input, mainBtn, softBtn, useClinicData, useOpenVisit, type ClinicData, type Patient } from "./clinic-kit";
+import { TeethChart, TeethLegend } from "./clinic-teeth";
 import { VisitPill } from "./clinic-visits";
 import { useApp } from "@/lib/data/store";
 import { cleanPhone, phoneField, showPhone } from "@/lib/phone";
@@ -79,10 +80,10 @@ function PatientForm({ patient, data, close }: { patient?: Patient; data: Clinic
   );
 }
 
-function Detail({ patient, id, data, close, edit }: { patient: Patient; id: string; data: ClinicData; close: () => void; edit: () => void }) {
+function Detail({ patient, id, data, close, edit, phone, start }: { patient: Patient; id: string; data: ClinicData; close: () => void; edit: () => void; phone?: boolean; start?: string | null }) {
   const openVisit = useOpenVisit();
   const { toast } = useApp();
-  const [tab, setTab] = useState<"profil" | "tarix" | "izoh">("profil");
+  const [tab, setTab] = useState<"profil" | "tarix" | "tish" | "izoh">(start === "tish" ? "tish" : "profil");
   const [text, setText] = useState(patient.card.plan ?? "");
   const [asking, setAsking] = useState(false);
   const age = ageOf(patient.birthday, data.today);
@@ -95,19 +96,25 @@ function Detail({ patient, id, data, close, edit }: { patient: Patient; id: stri
     toast("success", `${patient.name} bazadan o'chirildi`);
     close();
   };
-  return (
-    <div className="flex h-full flex-col">
+  const actions = (
+    <div className={cn("grid grid-cols-2 gap-[12px]", !phone && "mt-[16px]")}>
+      <button type="button" onClick={edit} className={cn(softBtn, "h-[50px] text-[15.5px]")}><Paperclip className="size-[19px]" /> Tahrirlash</button>
+      <button type="button" disabled={patient.list.length > 0} title={patient.list.length ? "Uchrashuvlari bor bemor o'chirilmaydi" : undefined} onClick={() => setAsking(true)} className={cn(dangerBtn, "h-[50px] text-[15.5px]")}><Trash2 className="size-[19px]" /> Bemorni o&apos;chirish</button>
+    </div>
+  );
+  const body = (
+    <div className={cn("flex flex-col", !phone && "h-full")}>
       <div className="flex items-start gap-[16px]">
-        <Avatar name={patient.name} size={84} />
+        <Avatar name={patient.name} size={phone ? 92 : 84} />
         <div className="min-w-0 flex-1">
-          <div className="flex items-start gap-2"><h2 className="min-w-0 flex-1 text-[23px] font-bold leading-[1.2] tracking-[-0.03em]">{patient.name}</h2><button type="button" aria-label="Yopish" onClick={close} className="-mr-2 -mt-1 grid size-[38px] shrink-0 place-items-center rounded-full hover:bg-[#f2f5fb]"><X className="size-[22px]" /></button></div>
+          <div className="flex items-start gap-2"><h2 className="min-w-0 flex-1 text-[23px] font-bold leading-[1.2] tracking-[-0.03em] max-md:text-[21px]">{patient.name}</h2>{phone ? null : <button type="button" aria-label="Yopish" onClick={close} className="-mr-2 -mt-1 grid size-[38px] shrink-0 place-items-center rounded-full hover:bg-[#f2f5fb]"><X className="size-[22px]" /></button>}</div>
           <div className="mt-[4px] flex flex-wrap items-center gap-[10px] text-[14.5px] text-[#4a5272]">ID: #{id} <StateSelect patient={patient} data={data} /></div>
           <a href={`tel:${patient.phone.replace(/\s/g, "")}`} className="mt-[6px] flex items-center gap-[8px] text-[15px]"><Phone className="size-[17px]" />{patient.phone}</a>
           {patient.birthday ? <p className="mt-[3px] flex items-center gap-[8px] text-[15px]"><CalendarDays className="size-[17px]" />{dayText(patient.birthday)}{age !== null ? ` (${age} yosh)` : ""}</p> : null}
         </div>
       </div>
       <button type="button" onClick={() => openVisit({ name: patient.name, phone: patient.phone })} className={cn(mainBtn, "mt-[14px] h-[48px] w-full text-[15.5px]")}><CalendarPlus className="size-[20px]" /> Uchrashuv belgilash</button>
-      <Tabs className="mt-[14px]" label="Bemor bo'limlari" value={tab} set={setTab} items={[["profil", "Profil", User], ["tarix", `Tashriflar tarixi (${patient.list.length})`, CalendarDays], ["izoh", "Izoh", FileText]]} />
+      <Tabs className="mt-[14px]" label="Bemor bo'limlari" value={tab} set={setTab} items={[["profil", "Profil", User], ["tarix", `Tashriflar (${patient.list.length})`, CalendarDays], ["tish", "Tish xaritasi", Tooth], ["izoh", "Izoh", FileText]]} />
       <div className="mt-[10px] flex-1">
         {tab === "profil" ? (
           <div className="grid gap-[12px] sm:grid-cols-2">
@@ -138,6 +145,12 @@ function Detail({ patient, id, data, close, edit }: { patient: Patient; id: stri
               </div>
             </Card>
           </div>
+        ) : tab === "tish" ? (
+          <Card className="p-[14px]">
+            <p className="mb-[10px] text-[14px] text-[#4a5272]">Tishni bosing va holatini belgilang. Belgilar shu bemor kartasida saqlanadi.</p>
+            <TeethChart teeth={patient.card.teeth ?? {}} set={(number, mark) => { const teeth = { ...patient.card.teeth }; if (mark) teeth[number] = mark; else delete teeth[number]; data.notePatient(patient.phone, { teeth }); }} />
+            <TeethLegend className="mt-[12px]" />
+          </Card>
         ) : tab === "tarix" ? (
           <ul className="divide-y divide-[#f0f2f7] rounded-[14px] border border-[#eef1f7] bg-white">
             {patient.list.map((visit) => (
@@ -160,15 +173,18 @@ function Detail({ patient, id, data, close, edit }: { patient: Patient; id: stri
       {asking ? (
         <div role="alert" className="mt-[14px] rounded-[14px] border border-[#ffd3da] bg-[#fff5f7] p-[14px] text-[14.5px]">
           <p><b>{patient.name}</b> bazadan o&apos;chirilsinmi? Shaxsiy ma&apos;lumotlari va izohlari o&apos;chadi.</p>
-          <div className="mt-[10px] flex gap-[10px]"><button type="button" onClick={() => setAsking(false)} className={cn(softBtn, "h-[42px] flex-1")}>Yo&apos;q</button><button type="button" onClick={remove} className={cn(btnRed, "h-[42px] flex-1")}>Ha, o&apos;chirish</button></div>
+          <div className="mt-[10px] flex gap-[10px]"><button type="button" onClick={() => setAsking(false)} className={cn(softBtn, "h-[44px] flex-1")}>Yo&apos;q</button><button type="button" onClick={remove} className={cn(btnRed, "h-[44px] flex-1")}>Ha, o&apos;chirish</button></div>
         </div>
       ) : null}
-      <div className="mt-[16px] grid grid-cols-2 gap-[12px]">
-        <button type="button" onClick={edit} className={cn(softBtn, "h-[50px] text-[15.5px]")}><Paperclip className="size-[19px]" /> Tahrirlash</button>
-        <button type="button" disabled={patient.list.length > 0} title={patient.list.length ? "Uchrashuvlari bor bemor o'chirilmaydi" : undefined} onClick={() => setAsking(true)} className={cn(dangerBtn, "h-[50px] text-[15.5px]")}><Trash2 className="size-[19px]" /> Bemorni o&apos;chirish</button>
-      </div>
-      {patient.list.length ? <p className="mt-[6px] text-center text-[12.5px] text-muted">Uchrashuvlari bor bemor tarix saqlanishi uchun o&apos;chirilmaydi.</p> : null}
+      {phone ? null : actions}
+      {patient.list.length && !phone ? <p className="mt-[6px] text-center text-[12.5px] text-muted">Uchrashuvlari bor bemor tarix saqlanishi uchun o&apos;chirilmaydi.</p> : null}
     </div>
+  );
+  if (!phone) return body;
+  return (
+    <PhoneScreen title="Bemor profili" back={close} action={<DotsMenu label="Bemor amallari" items={[{ text: "Uchrashuv belgilash", icon: CalendarPlus, run: () => openVisit({ name: patient.name, phone: patient.phone }) }, { text: "Tahrirlash", icon: Pencil, run: edit }, { text: "Qo'ng'iroq qilish", icon: Phone, run: () => { window.location.href = `tel:${patient.phone.replace(/\s/g, "")}`; } }]} />} foot={actions}>
+      {body}
+    </PhoneScreen>
   );
 }
 const btnRed = "inline-flex items-center justify-center rounded-[11px] bg-[#d61f3a] font-semibold text-white hover:bg-[#bb1830]";
@@ -220,6 +236,7 @@ export function ClinicPatients() {
   const [sort, setSort] = useState<Sort>("yangi");
   const [page, setPage] = useState(1);
   const [form, setForm] = useState<Patient | "new" | null>(params.get("yangi") ? "new" : null);
+  const [filters, setFilters] = useState(false);
   const { patients, today, visits } = data;
   const ids = useMemo(() => new Map([...patients].sort((a, b) => firstDate(a).localeCompare(firstDate(b)) || a.phone.localeCompare(b.phone)).map((one, index) => [one.phone, String(index + 1).padStart(6, "0")])), [patients]);
   const found = patients.filter((one) => !query || one.name.toLowerCase().includes(query) || one.phone.replace(/\D/g, "").includes(query.replace(/\D/g, "") || "–"));
@@ -232,6 +249,7 @@ export function ClinicPatients() {
   const choose = (phone: string | null) => {
     const next = new URLSearchParams(params.toString());
     if (phone) next.set("bemor", phone); else next.delete("bemor");
+    next.delete("bolim");
     router.replace(`${path}${next.toString() ? `?${next}` : ""}`, { scroll: false });
   };
   const came = patients.filter((one) => one.came.length);
@@ -241,44 +259,50 @@ export function ClinicPatients() {
   return (
     <>
       <PageHead icon={Users} title="Bemorlar" sub="Bemorlar bazasi, tashriflar va davolash rejasi">
-        <button type="button" onClick={() => setForm("new")} className={cn(mainBtn, "h-[46px] px-[18px] text-[15px]")}><UserPlus className="size-[20px]" /> Yangi bemor</button>
+        <button type="button" onClick={() => setForm("new")} className={cn(mainBtn, "h-[46px] px-[18px] text-[15px] max-md:hidden")}><UserPlus className="size-[20px]" /> Yangi bemor</button>
       </PageHead>
+      <PhoneSearch placeholder="Bemor nomi yoki telefon bo'yicha qidirish..." />
       {!patients.length && !data.sample ? <SampleOffer text="Hali bemor yo'q. Saytdan qabulga yozilganlar shu yerga o'zi tushadi, yangi bemorni qo'lda ham kiritasiz." /> : null}
-      <div className={cn("mt-[16px] grid gap-[16px]", open && "xl:grid-cols-[minmax(0,1fr)_minmax(420px,520px)]")}>
-        <div className="min-w-0">
-          <div className="grid grid-cols-2 gap-[12px] lg:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+      <div className={cn("mt-[16px] grid gap-[16px]", open && "xl:grid-cols-[minmax(0,1fr)_minmax(400px,500px)]")}>
+        <div className="@container min-w-0">
+          <div className="grid grid-cols-2 gap-[12px] @min-[640px]:grid-cols-4">
             <Stat icon={Users} label="Jami bemorlar" value={patients.length.toLocaleString("ru-RU").replace(/\u00a0/g, " ")} />
             <Stat icon={CalendarCheck} label="Bugun yozilgan" value={bookedToday} />
             <Stat icon={RefreshCw} label="Faol bemorlar" value={patients.filter((one) => one.state === "faol" || one.state === "davolanmoqda").length} tone="green" />
             <Stat icon={CalendarDays} label="Qayta tashrif" value={back === null ? "—" : `${back}%`} tone="red" hint={back === null ? "hali tashrif yo'q" : undefined} />
           </div>
-          <div className="mt-[16px] flex flex-wrap items-center gap-[10px]">
+          <div className="mt-[18px] flex items-center gap-[12px] md:hidden">
+            <ClipboardList className="size-[26px] text-[#0060FF]" strokeWidth={1.8} /><h2 className="flex-1 text-[18.5px] font-bold tracking-[-0.025em]">Bemorlar ro&apos;yxati</h2>
+            <button type="button" aria-label="Saralash va holat" aria-expanded={filters} onClick={() => setFilters(!filters)} className={cn("grid size-[44px] place-items-center rounded-[12px]", filters || tab !== "hammasi" ? "bg-[#e8f1ff] text-[#0060FF]" : "text-ink")}><Filter className="size-[23px]" strokeWidth={1.8} /></button>
+          </div>
+          <div className={cn("mt-[16px] flex flex-wrap items-center gap-[10px] max-md:mt-[8px]", !filters && "max-md:hidden")}>
             <Tabs className="min-w-0 flex-1 max-md:basis-full" label="Bemor holati" value={tab} set={(next) => { setTab(next); setPage(1); }} items={tabs} />
             <label className={cn(softBtn, "relative h-[40px] px-[14px] text-[14.5px]")}><ArrowDownUp className="size-[17px]" /><span>{sort === "yangi" ? "Yozilgan sana" : sort === "tashrif" ? "Oxirgi tashrif" : "Ism bo'yicha"}</span><select aria-label="Saralash" value={sort} onChange={(event) => setSort(event.target.value as Sort)} className="absolute inset-0 cursor-pointer opacity-0"><option value="yangi">Yozilgan sana</option><option value="tashrif">Oxirgi tashrif</option><option value="ism">Ism bo&apos;yicha</option></select></label>
           </div>
           <Card className="mt-[12px] p-[8px] max-md:bg-transparent max-md:p-0 max-md:shadow-none max-md:border-0">
             <table className="w-full text-left text-[14.5px] max-md:hidden">
-              <thead><tr className="text-[14px] font-semibold text-ink [&>th]:px-[10px] [&>th]:py-[12px]"><th className="w-[40px]">#</th><th>Bemor (F.I.Sh.)</th><th>Telefon</th><th>Yozilgan sana</th><th className="max-lg:hidden">Oxirgi tashrif</th><th>Holat</th><th className="w-[44px]"><span className="sr-only">Amallar</span></th></tr></thead>
+              <thead><tr className="text-[14px] font-semibold text-ink [&>th]:px-[10px] [&>th]:py-[12px]"><th className="w-[40px]">#</th><th>Bemor (F.I.Sh.)</th><th>Telefon</th><th className="@max-[780px]:hidden">Yozilgan sana</th><th className="@max-[640px]:hidden">Oxirgi tashrif</th><th>Holat</th><th className="w-[44px]"><span className="sr-only">Amallar</span></th></tr></thead>
               <tbody>
                 {shown.map((patient, index) => (
                   <tr key={patient.phone} onClick={() => choose(patient.phone)} className={cn("cursor-pointer [&>td]:px-[10px] [&>td]:py-[9px] [&>td:first-child]:rounded-l-[12px] [&>td:last-child]:rounded-r-[12px]", chosen === patient.phone ? "bg-[#edf3ff]" : "hover:bg-[#f7f9fd]")}>
                     <td className="text-[#4a5272]">{(at - 1) * PAGE + index + 1}</td>
                     <td><span className="flex items-center gap-[11px]"><Avatar name={patient.name} size={40} /><button type="button" onClick={(event) => { event.stopPropagation(); choose(patient.phone); }} className="truncate text-left font-semibold hover:text-[#0060FF]">{patient.name}</button></span></td>
                     <td className="whitespace-nowrap">{patient.phone}</td>
-                    <td className="whitespace-nowrap">{dayText(firstDate(patient))}</td>
-                    <td className="whitespace-nowrap max-lg:hidden">{patient.last ? dayText(patient.last.date) : "—"}</td>
+                    <td className="whitespace-nowrap @max-[780px]:hidden">{dayText(firstDate(patient))}</td>
+                    <td className="whitespace-nowrap @max-[640px]:hidden">{patient.last ? dayText(patient.last.date) : "—"}</td>
                     <td><Pill text={stateLook(patient.state)[1]} className={stateLook(patient.state)[2]} /></td>
                     <td><RowMenu patient={patient} open={() => choose(patient.phone)} edit={() => setForm(patient)} /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <ul className="space-y-[10px] md:hidden">
+            <ul className="overflow-hidden rounded-[16px] border border-[#eef1f7] bg-white shadow-[0_2px_12px_rgba(20,40,90,.05)] md:hidden">
               {shown.map((patient) => (
-                <li key={patient.phone}><button type="button" onClick={() => choose(patient.phone)} className="flex w-full items-center gap-[12px] rounded-[14px] border border-[#eef1f7] bg-white p-[12px] text-left shadow-[0_2px_10px_rgba(20,40,90,.04)]">
+                <li key={patient.phone} className="border-b border-[#f0f2f7] last:border-0"><button type="button" onClick={() => choose(patient.phone)} className={cn("flex min-h-[68px] w-full items-center gap-[11px] px-[12px] py-[9px] text-left active:bg-[#eef4ff]", chosen === patient.phone && "bg-[#eef4ff]")}>
                   <Avatar name={patient.name} size={46} />
-                  <span className="min-w-0 flex-1 leading-[1.35]"><b className="block truncate text-[15.5px] font-semibold">{patient.name}</b><span className="block text-[13.5px] text-[#4a5272]">{patient.phone}</span><span className="block text-[12.5px] text-muted">Oxirgi tashrif: {patient.last ? dayText(patient.last.date) : "—"}</span></span>
-                  <Pill text={stateLook(patient.state)[1]} className={stateLook(patient.state)[2]} />
+                  <span className="min-w-0 flex-1 leading-[1.35]"><b className="block truncate text-[15.5px] font-semibold">{patient.name}</b><span className="block truncate text-[14px] text-[#2c3350]">{patient.phone}</span></span>
+                  <span className="flex shrink-0 flex-col items-end gap-[4px]"><Pill text={patient.state === "davolanmoqda" ? "Davolashda" : stateLook(patient.state)[1]} className={cn("h-[25px] px-[9px] text-[12.5px]", stateLook(patient.state)[2])} /><span className="text-[12.5px] text-[#4a5272]">{patient.last ? dayText(patient.last.date) : dayText(firstDate(patient))}</span></span>
+                  <ChevronRight className="size-[19px] shrink-0 text-[#2c3350]" />
                 </button></li>
               ))}
             </ul>
@@ -291,13 +315,15 @@ export function ClinicPatients() {
         </div>
         {open ? (
           <>
-            <button type="button" aria-label="Kartani yopish" onClick={() => choose(null)} className="fixed inset-0 z-40 bg-[#0f1a33]/40 xl:hidden" />
-            <aside aria-label="Bemor kartasi" className="fixed inset-y-0 right-0 z-50 w-full max-w-[520px] overflow-y-auto bg-white p-[20px] shadow-[-20px_0_60px_rgba(10,30,80,.18)] max-md:p-[16px] xl:sticky xl:top-[88px] xl:z-auto xl:max-h-[calc(100vh-110px)] xl:w-auto xl:max-w-none xl:rounded-[18px] xl:border xl:border-[#eef1f7] xl:shadow-[0_4px_20px_rgba(20,40,90,.06)]">
-              <Detail key={open.phone} patient={open} id={ids.get(open.phone) ?? "—"} data={data} close={() => choose(null)} edit={() => setForm(open)} />
+            <button type="button" aria-label="Kartani yopish" onClick={() => choose(null)} className="fixed inset-0 z-40 bg-[#0f1a33]/40 max-md:hidden xl:hidden" />
+            <Detail key={`p${open.phone}`} phone patient={open} id={ids.get(open.phone) ?? "—"} data={data} close={() => choose(null)} edit={() => setForm(open)} start={params.get("bolim")} />
+            <aside aria-label="Bemor kartasi" className="max-md:hidden fixed inset-y-0 right-0 z-50 w-full max-w-[520px] overflow-y-auto bg-white p-[20px] shadow-[-20px_0_60px_rgba(10,30,80,.18)] max-md:p-[16px] xl:sticky xl:top-[88px] xl:z-auto xl:max-h-[calc(100vh-110px)] xl:w-auto xl:max-w-none xl:rounded-[18px] xl:border xl:border-[#eef1f7] xl:shadow-[0_4px_20px_rgba(20,40,90,.06)]">
+              <Detail key={open.phone} start={params.get("bolim")} patient={open} id={ids.get(open.phone) ?? "—"} data={data} close={() => choose(null)} edit={() => setForm(open)} />
             </aside>
           </>
         ) : null}
       </div>
+      <button type="button" aria-label="Yangi bemor" onClick={() => setForm("new")} className="fixed bottom-[calc(92px+env(safe-area-inset-bottom))] right-[18px] z-30 grid size-[60px] place-items-center rounded-full bg-[#0060FF] text-white shadow-[0_10px_24px_rgba(0,96,255,.4)] md:hidden"><Plus className="size-[30px]" /></button>
       {form ? <PatientForm patient={form === "new" ? undefined : form} data={data} close={() => { setForm(null); if (params.get("yangi")) router.replace(path, { scroll: false }); }} /> : null}
     </>
   );

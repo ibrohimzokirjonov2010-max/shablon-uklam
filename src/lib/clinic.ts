@@ -18,21 +18,41 @@ export const PATIENT_STATES: [PatientState, string, string][] = [
   ["nazorat", "Nazorat", "bg-[#efe9ff] text-[#6d3fd0]"],
 ];
 /** What the doctor writes about a patient besides the name and contacts. */
-export type PatientNote = { state?: PatientState; allergy?: string; plan?: string };
+export type PatientNote = { state?: PatientState; allergy?: string; plan?: string; teeth?: Record<string, ToothMark> };
+/** What the doctor marks on one tooth of the FDI chart. */
+export type ToothMark = "davolanmoqda" | "endo" | "implant" | "krona" | "plomba" | "yoq";
+export const TOOTH_MARKS: [ToothMark, string, string][] = [
+  ["davolanmoqda", "Davolanmoqda", "#1d6cf0"],
+  ["endo", "Endo qilingan", "#ef3b4d"],
+  ["implant", "Implant", "#6b7280"],
+  ["krona", "Krona", "#f5a524"],
+  ["plomba", "Plomba", "#7cc4f5"],
+  ["yoq", "Olingan", "#c7ccd8"],
+];
+/** FDI numbers as a dentist reads them: the patient's right side first. */
+export const UPPER = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
+export const LOWER = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
+export type Task = { id: string; text: string; done: boolean; day: string };
 export type ClinicSettings = {
   kind: string; about: string; doctor: string; job: string; photo: string;
   lunch: boolean; lunchFrom: string; lunchTo: string;
   /** Length of a new visit when the service gives none. */
   minutes: number;
+  /** The doctor's own card: position, years of work, contacts, a short story and what they treat. */
+  position: string; years: string; phone: string; email: string; bio: string; skills: string[];
+  showDoctor: boolean; mainDoctor: boolean;
 };
-export type Clinic = { patients: Record<string, PatientNote>; settings: ClinicSettings };
+export type Clinic = { patients: Record<string, PatientNote>; settings: ClinicSettings; tasks: Task[] };
+export const POSITIONS = ["Bosh shifokor", "Shifokor", "Klinika rahbari", "Yordamchi shifokor", "Administrator"];
+export const SPECIALTIES = ["Stomatolog", "Stomatolog-terapevt", "Stomatolog-ortoped", "Ortodont", "Jarroh-stomatolog", "Implantolog", "Endodontist", "Gigiyenist", "Bolalar stomatologi", "Shifokor"];
 export const KINDS = ["Stomatologiya klinikasi", "Ko'p tarmoqli klinika", "Xususiy shifokor", "Diagnostika markazi", "Bolalar klinikasi", "Kosmetologiya klinikasi"];
 export const BLANK: Clinic = {
   patients: {},
-  settings: { kind: KINDS[0], about: "", doctor: "", job: "Shifokor", photo: "", lunch: true, lunchFrom: "13:00", lunchTo: "14:00", minutes: 30 },
+  settings: { kind: KINDS[0], about: "", doctor: "", job: "Shifokor", photo: "", lunch: true, lunchFrom: "13:00", lunchTo: "14:00", minutes: 30, position: "Bosh shifokor", years: "", phone: "", email: "", bio: "", skills: [], showDoctor: true, mainDoctor: true },
+  tasks: [],
 };
 export const clinicStore = deviceStore<Record<string, Clinic>>("saytstudio-klinika-v1", {});
-export const clinicOf = (all: Record<string, Clinic>, shop: string): Clinic => ({ ...BLANK, ...all[shop], settings: { ...BLANK.settings, ...all[shop]?.settings } });
+export const clinicOf = (all: Record<string, Clinic>, shop: string): Clinic => ({ ...BLANK, ...all[shop], settings: { ...BLANK.settings, ...all[shop]?.settings }, tasks: all[shop]?.tasks ?? [] });
 
 /** The doctor's own mark wins; otherwise the visits tell where the patient stands. */
 export function stateOf(client: Client, note: PatientNote | undefined, today: string): PatientState {
@@ -99,7 +119,7 @@ export function setClinicSample(site: string, on: boolean, products: Product[]) 
     if (weekday === 6) continue;
     let time = 540 + roll(2) * 30;
     const end = weekday === 5 ? 1080 : 1200;
-    for (let turn = 0; turn < (day > 2 ? 2 + roll(3) : 9) && time < end; turn += 1) {
+    for (let turn = 0; turn < (day > 2 ? 2 + roll(3) : 5 + roll(6)) && time < end; turn += 1) {
       const product = menu[roll(menu.length)];
       const minutes = Math.min(90, minutesOf(product) || 30);
       if (time < 840 && time + minutes > 780) time = 840;
@@ -122,14 +142,19 @@ export function setClinicSample(site: string, on: boolean, products: Product[]) 
     return { name, phone: number(index), birthday: `${1968 + ((index * 7) % 38)}-${two(1 + (index % 12))}-${two(1 + ((index * 5) % 28))}`, sex: woman ? "ayol" : "erkak", address: `Toshkent, ${AREAS[index % AREAS.length]}`, note: index % 5 === 0 ? "Og'riqqa sezgir, mahalliy og'riqsizlantirish bilan ishlash." : "", level: "oddiy", bonus: 0, discount: 0, news: false, added: new Date(now.getTime() - (50 + index) * DAY).toISOString() };
   });
   guestStore.write({ ...guestStore.read(), [key]: guests });
-  const patients: Record<string, { state?: PatientState; allergy?: string; plan?: string }> = {};
+  const patients: Record<string, PatientNote> = {};
+  const marks: ToothMark[] = ["plomba", "krona", "endo", "davolanmoqda", "implant", "plomba"];
   guests.forEach((guest, index) => {
+    const teeth: Record<string, ToothMark> = {};
+    for (let turn = 0; turn < 1 + (index % 4); turn += 1) teeth[String([...UPPER, ...LOWER][(index * 5 + turn * 11) % 32])] = marks[(index + turn) % marks.length];
     patients[guest.phone] = {
+      teeth,
       state: index % 6 === 1 ? "davolanmoqda" : index % 9 === 4 ? "nazorat" : undefined,
       allergy: index % 7 === 3 ? "Penitsillin" : index % 11 === 5 ? "Lidokain" : "",
       plan: index % 3 === 0 ? "Davolashni davom ettirish" : index % 3 === 1 ? "6 oydan keyin ko'rik" : "",
     };
   });
-  clinicStore.write({ ...clinicStore.read(), [key]: { ...BLANK, patients } });
+  const tasks: Task[] = [["RTG natijalarini ko'rib chiqish", true], ["2 bemorga qayta ko'rik eslatmasini yuborish", true], ["Ombor zaxirasini tekshirish", false], ["Haftalik hisobotni tayyorlash", false]].map(([text, done], index) => ({ id: `${SAMPLE}-t${index}`, text: String(text), done: Boolean(done), day: today }));
+  clinicStore.write({ ...clinicStore.read(), [key]: { ...BLANK, patients, tasks } });
   sampleStore.write({ ...sampleStore.read(), [site]: true });
 }

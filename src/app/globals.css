@@ -116,6 +116,11 @@ html {
 }
 /* Shifokor paneli 1672 px dizaynlarga 1:1 chizilgan: sahifa kattalashtirilmaydi, faqat katta monitorda biroz o'sadi. */
 :root:has(.clinic-ui) { --ui: 1; }
+/* Noutbuklarda (1024–1679 px) panel biroz kichraytiriladi: kartalar va jadval kesilmasdan sig'adi. */
+@media (min-width: 1024px) and (max-width: 1279px) { :root:has(.clinic-ui) { --ui: 0.8; } }
+@media (min-width: 1280px) and (max-width: 1439px) { :root:has(.clinic-ui) { --ui: 0.84; } }
+@media (min-width: 1440px) and (max-width: 1599px) { :root:has(.clinic-ui) { --ui: 0.9; } }
+@media (min-width: 1600px) and (max-width: 1679px) { :root:has(.clinic-ui) { --ui: 0.96; } }
 @media (min-width: 1880px) { :root:has(.clinic-ui) { --ui: 1.12; } }
 @media (min-width: 2300px) and (min-height: 1100px) { :root:has(.clinic-ui) { --ui: 1.4; } }
 .h-screen {

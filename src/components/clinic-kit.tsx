@@ -3,13 +3,13 @@
 import { createContext, isValidElement, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Bell, CalendarDays, ChevronDown, Layers, Plus, Search, Settings, Sparkles, Stethoscope, Users, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Bell, CalendarDays, ChevronDown, ChevronRight, Globe, House, Layers, MoreHorizontal, Plus, Search, Settings, Sparkles, Stethoscope, User, UserPlus, Users, X, type LucideIcon } from "lucide-react";
 import { Logo } from "./logo";
 import { useApp } from "@/lib/data/store";
 import { useSite } from "@/lib/own";
 import { useShopId } from "@/lib/sample-mode";
 import { cn } from "@/lib/cn";
-import { BLANK, clinicOf, clinicStore, setClinicSample, stateOf, type ClinicSettings, type PatientNote } from "@/lib/clinic";
+import { BLANK, clinicOf, clinicStore, setClinicSample, stateOf, type ClinicSettings, type PatientNote, type Task } from "@/lib/clinic";
 import { useClients, useSalonData, type Visit } from "@/lib/salon";
 
 /** True when the open site is a clinic: the cabinet then becomes the doctor's panel. */
@@ -45,7 +45,11 @@ export function useClinicData() {
     const now = clinicOf(clinicStore.read(), activeSiteId);
     return clinicStore.write({ ...clinicStore.read(), [activeSiteId]: { ...now, settings: { ...now.settings, ...patch } } });
   };
-  return { ...data, clinic, settings, patients, savePatient: people.save, removePatient: people.remove, notePatient, forget, setSettings };
+  const setTasks = (tasks: Task[]) => {
+    const now = clinicOf(clinicStore.read(), shop);
+    return clinicStore.write({ ...clinicStore.read(), [shop]: { ...now, tasks } });
+  };
+  return { ...data, clinic, settings, patients, savePatient: people.save, removePatient: people.remove, notePatient, forget, setSettings, setTasks };
 }
 export type ClinicData = ReturnType<typeof useClinicData>;
 export type Patient = ClinicData["patients"][number];
@@ -85,7 +89,7 @@ export function Stat({ icon: Icon, label, value, tone = "blue", hint }: { icon: 
   return (
     <Card className="flex min-h-[86px] items-center gap-[14px] p-[14px] max-md:gap-[10px] max-md:p-[11px]">
       <span className={cn("grid size-[52px] shrink-0 place-items-center rounded-[14px] max-md:size-[42px]", TONES[tone])}><Icon className="size-[27px] max-md:size-[22px]" strokeWidth={1.8} /></span>
-      <div className="min-w-0"><div className="truncate text-[14.5px] font-medium text-[#2c3350] max-md:text-[13px]">{label}</div><b className={cn("block truncate font-bold leading-[1.25] tracking-[-0.03em] text-ink", String(value).length > 10 ? "text-[21px] max-md:text-[16px]" : "text-[25px] max-md:text-[20px]")}>{value}</b>{hint ? <div className="truncate text-[12.5px] text-muted">{hint}</div> : null}</div>
+      <div className="min-w-0"><div className="line-clamp-2 text-[14.5px] font-medium leading-[1.25] text-[#2c3350] max-md:text-[13px]">{label}</div><b className={cn("block truncate font-bold leading-[1.25] tracking-[-0.03em] text-ink", String(value).length > 10 ? "text-[21px] max-md:whitespace-normal max-md:text-[15.5px]" : "text-[25px] max-md:text-[20px]")}>{value}</b>{hint ? <div className="truncate text-[12.5px] text-muted max-md:hidden">{hint}</div> : null}</div>
     </Card>
   );
 }
@@ -168,29 +172,36 @@ export function SampleOffer({ text }: { text: string }) {
   );
 }
 
-const MENU: { href: string; label: string; icon: LucideIcon; also?: string[] }[] = [
-  { href: "/kabinet", label: "Bemorlar", icon: Users, also: ["/kabinet/mijozlar"] },
+const MENU: { href: string; label: string; icon: Glyph; phone?: Glyph; also?: string[] }[] = [
+  { href: "/kabinet", label: "Bosh sahifa", icon: House },
+  { href: "/kabinet/mijozlar", label: "Bemorlar", icon: Users },
   { href: "/kabinet/kalendar", label: "Uchrashuvlar", icon: CalendarDays, also: ["/kabinet/buyurtmalar"] },
-  { href: "/kabinet/menyu", label: "Xizmatlar", icon: Layers },
+  { href: "/kabinet/menyu", label: "Xizmatlar", icon: Layers, phone: Tooth },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
 ];
-const SEARCH: [string, string][] = [["/kabinet/menyu", "Xizmat nomi bo'yicha qidirish..."], ["/kabinet/sozlamalar", "Bemor nomi yoki telefon raqamini qidirish..."], ["", "Bemor nomi yoki telefon raqamini qidirish..."]];
+const SEARCH: [string, string][] = [["/kabinet/menyu", "Xizmat nomi bo'yicha qidirish..."], ["/kabinet/kalendar", "Bemor nomi yoki telefon raqamini qidirish..."], ["/kabinet/sozlamalar", "Bemor, xizmat yoki sozlama bo'yicha qidirish..."], ["/kabinet/mijozlar", "Bemor nomi yoki telefon raqamini qidirish..."], ["", "Bemor, telefon yoki karta raqamini qidirish..."]];
 
-function TopSearch() {
+/** One search box for the whole panel: it filters the page it stands on, or opens the patients. */
+function useSearchBox() {
   const pathname = usePathname();
   const router = useRouter();
   const params = useSearchParams();
-  const here = pathname.startsWith("/kabinet/menyu") || pathname === "/kabinet" || pathname.startsWith("/kabinet/mijozlar");
+  const here = pathname.startsWith("/kabinet/menyu") || pathname.startsWith("/kabinet/mijozlar") || pathname.startsWith("/kabinet/kalendar") || pathname.startsWith("/kabinet/buyurtmalar");
   const [text, setText] = useState(here ? params.get("q") ?? "" : "");
-  const placeholder = SEARCH.find(([path]) => pathname.startsWith(path) && path)?.[1] ?? SEARCH[2][1];
+  const placeholder = SEARCH.find(([path]) => path && pathname.startsWith(path))?.[1] ?? SEARCH[SEARCH.length - 1][1];
   const go = (value: string) => {
     setText(value);
-    const target = here ? pathname : "/kabinet";
+    const target = here ? pathname : "/kabinet/mijozlar";
     const next = new URLSearchParams(here ? params.toString() : "");
     if (value.trim()) next.set("q", value); else next.delete("q");
     next.delete("bemor");
     router.replace(`${target}${next.toString() ? `?${next}` : ""}`, { scroll: false });
   };
+  return { text, go, placeholder };
+}
+
+function TopSearch() {
+  const { text, go, placeholder } = useSearchBox();
   return (
     <label className="relative flex h-[46px] min-w-0 max-w-[530px] flex-1 items-center">
       <Search className="pointer-events-none absolute left-[15px] size-[20px] text-[#2c3350]" />
@@ -199,29 +210,111 @@ function TopSearch() {
   );
 }
 
+/** The same search on a phone, inside the page under its title. */
+export function PhoneSearch({ placeholder: own, className }: { placeholder?: string; className?: string }) {
+  const { text, go, placeholder } = useSearchBox();
+  return (
+    <label className={cn("relative mt-[12px] flex h-[48px] items-center md:hidden", className)}>
+      <Search className="pointer-events-none absolute left-[15px] size-[21px] text-[#2c3350]" />
+      <input type="search" aria-label="Qidirish" value={text} onChange={(event) => go(event.target.value)} placeholder={own ?? placeholder} className="h-full w-full rounded-[13px] border border-[#e3e8f2] bg-white pl-[46px] pr-4 text-[15.5px] text-ink outline-none placeholder:text-[#6b7290] focus:border-[#0060FF]" />
+    </label>
+  );
+}
+
+/** True on a tablet or a computer; on a phone the details open as their own screen. */
+export const wide = () => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches;
+
+/** A screen of its own on a phone: a back arrow, the title and what to do at the bottom. Never shown on a computer. */
+export function PhoneScreen({ title, back, action, foot, children }: { title: string; back: () => void; action?: React.ReactNode; foot?: React.ReactNode; children: React.ReactNode }) {
+  useEffect(() => {
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const key = (event: KeyboardEvent) => { if (event.key === "Escape") back(); };
+    document.addEventListener("keydown", key);
+    return () => { document.body.style.overflow = old; document.removeEventListener("keydown", key); };
+  });
+  return (
+    <section role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[55] flex flex-col bg-[#f6f8fc] text-ink md:hidden">
+      <header className="flex h-[60px] shrink-0 items-center gap-[6px] border-b border-[#edf0f6] bg-white px-[8px]">
+        <button type="button" aria-label="Orqaga" onClick={back} className="grid size-[46px] shrink-0 place-items-center rounded-full active:bg-[#eef2fa]"><ArrowLeft className="size-[25px]" strokeWidth={2} /></button>
+        <h2 className="min-w-0 flex-1 truncate text-center text-[19px] font-bold tracking-[-0.03em]">{title}</h2>
+        <span className="grid min-w-[46px] shrink-0 place-items-center">{action}</span>
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-auto px-[14px] pb-[20px] pt-[14px]">{children}</div>
+      {foot ? <footer className="shrink-0 border-t border-[#edf0f6] bg-white px-[14px] pb-[calc(12px+env(safe-area-inset-bottom))] pt-[12px]">{foot}</footer> : null}
+    </section>
+  );
+}
+
+/** A small menu of actions under three dots. */
+export function DotsMenu({ label, items }: { label: string; items: { text: string; icon?: Glyph; run: () => void; danger?: boolean }[] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="relative" onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}>
+      <button type="button" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)} className="grid size-[44px] place-items-center rounded-full active:bg-[#eef2fa]"><MoreHorizontal className="size-[24px]" /></button>
+      {open ? (
+        <>
+          <span className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
+          <span className="absolute right-0 top-[44px] z-40 block w-[230px] rounded-[13px] border border-[#e9edf5] bg-white p-1.5 text-left shadow-[0_14px_36px_rgba(10,30,80,.16)]">
+            {items.map(({ text, icon: Icon, run, danger }) => <button key={text} type="button" onClick={() => { setOpen(false); run(); }} className={cn("flex h-[46px] w-full items-center gap-3 rounded-[9px] px-3 text-left text-[15px] hover:bg-[#f2f5fb]", danger ? "text-[#d61f3a]" : "text-ink")}>{Icon ? <Icon className="size-[19px]" /> : null}{text}</button>)}
+          </span>
+        </>
+      ) : null}
+    </span>
+  );
+}
+
+/** "Dr. Shahobiddin": the first name the doctor goes by. */
+export function doctorName(data: ClinicData, full = false) {
+  const name = data.settings.doctor.trim();
+  if (!name) return "";
+  const words = name.replace(/^dr\.?\s*/i, "").split(/\s+/);
+  return `Dr. ${full ? words.join(" ") : words.find((word) => !/(ov|ev|ova|eva|yev|yeva)$/i.test(word)) ?? words[0]}`;
+}
+
 function DoctorBadge({ data }: { data: ClinicData }) {
   const { account } = useApp();
-  const name = data.settings.doctor.trim() || account.name.trim() || "Shifokor";
+  const name = doctorName(data) || account.name.trim() || "Shifokor";
   return (
     <Link href="/kabinet/sozlamalar?bolim=shifokor" className="flex items-center gap-[11px] rounded-full pr-1 max-md:hidden">
-      <Avatar name={name} size={44} photo={data.settings.photo} />
-      <span className="min-w-0 leading-[1.25]"><b className="block max-w-[170px] truncate text-[15.5px] font-semibold text-ink">{name}</b><span className="text-[13.5px] text-[#4a5272]">{data.settings.job || "Shifokor"}</span></span>
+      <Avatar name={name.replace(/^Dr\. /, "")} size={46} photo={data.settings.photo} />
+      <span className="min-w-0 leading-[1.25]"><b className="block max-w-[180px] truncate text-[15.5px] font-semibold text-ink">{name}</b><span className="text-[13.5px] text-[#4a5272]">{data.settings.position || data.settings.job || "Shifokor"}</span></span>
       <ChevronDown className="size-[18px] text-ink" />
     </Link>
   );
 }
 
-/** The doctor's panel: four sections on the left, search and the new visit button on top. */
+/** The fifth tab on a phone: the rest of the panel. */
+function MoreSheet({ close }: { close: () => void }) {
+  const items: [string, string, Glyph][] = [["/kabinet/sozlamalar", "Sozlamalar", Settings], ["/kabinet/sozlamalar?bolim=shifokor", "Shifokor profili", User], ["/kabinet/mijozlar?yangi=1", "Yangi bemor qo'shish", UserPlus], ["/kabinet/saytlar", "Saytlarim", Globe]];
+  return (
+    <div className="fixed inset-0 z-[56] flex items-end bg-[#0f1a33]/40 md:hidden" onClick={close}>
+      <nav aria-label="Yana" onClick={(event) => event.stopPropagation()} className="w-full rounded-t-[22px] bg-white px-[14px] pb-[calc(18px+env(safe-area-inset-bottom))] pt-[10px]">
+        <span className="mx-auto mb-[10px] block h-[5px] w-[42px] rounded-full bg-[#d9deea]" />
+        {items.map(([href, text, Icon]) => <Link key={href} href={href} onClick={close} className="flex h-[56px] items-center gap-[14px] rounded-[12px] px-[10px] text-[16.5px] font-medium active:bg-[#f2f5fb]"><Icon className="size-[23px] text-[#0060FF]" strokeWidth={1.8} /><span className="flex-1">{text}</span><ChevronRight className="size-[20px] text-[#8a91a8]" /></Link>)}
+      </nav>
+    </div>
+  );
+}
+
+/** The doctor's panel: the sections on the left, search and the page's own buttons on top; on a phone five tabs at the bottom. */
 export function ClinicShell({ children, foot, form }: { children: React.ReactNode; foot?: React.ReactNode; form: (start: VisitStart, close: () => void) => React.ReactNode }) {
   const pathname = usePathname();
-  const { activeSiteId, products, sections } = useApp();
+  const params = useSearchParams();
+  const { activeSiteId, products, sections, account } = useApp();
   const site = useSite();
   const data = useClinicData();
   const [start, setStart] = useState<VisitStart | null>(null);
+  const [more, setMore] = useState(false);
   const fresh = data.visits.filter((visit) => visit.fresh).length;
   const at = (item: (typeof MENU)[number]) => (item.href === "/kabinet" ? pathname === "/kabinet" : pathname.startsWith(item.href)) || Boolean(item.also?.some((path) => pathname.startsWith(path)));
   const logo = String(sections.find((section) => section.type === "header")?.data.logoImage || "");
   const area = site.address.split(",").slice(0, 2).join(",").trim() || BLANK.settings.kind;
+  const home = pathname === "/kabinet";
+  const visitsPage = pathname.startsWith("/kabinet/kalendar") || pathname.startsWith("/kabinet/buyurtmalar");
+  const profile = pathname.startsWith("/kabinet/sozlamalar") && params.get("bolim") === "shifokor";
+  const name = doctorName(data) || account.name.trim() || "Shifokor";
+  const moreOn = !MENU.slice(0, 4).some(at);
   return (
     <OpenVisit value={(next) => setStart(next ?? {})}>
       <div className="clinic-ui flex min-h-screen bg-[#f6f8fc] text-ink">
@@ -242,34 +335,52 @@ export function ClinicShell({ children, foot, form }: { children: React.ReactNod
           <Link href="/kabinet/saytlar" className="mt-auto flex items-center gap-[12px] rounded-[14px] border border-[#edf0f6] bg-white p-[11px] shadow-[0_4px_16px_rgba(20,40,90,.06)] hover:bg-[#f8faff]">
             <span className="relative grid size-[50px] shrink-0 place-items-center overflow-hidden rounded-[12px] bg-[#e8f1ff] text-[#0060FF]">
               {logo ? <img src={logo} alt="" className="size-full object-contain p-1" /> : <Stethoscope className="size-[26px]" />}
+              <span className="absolute bottom-[3px] right-[3px] size-[10px] rounded-full border-2 border-white bg-[#22c55e]" />
             </span>
             <span className="min-w-0 leading-[1.3]"><b className="block truncate text-[15.5px] font-semibold">{site.name}</b><span className="block truncate text-[13px] text-[#4a5272]">{area}</span></span>
           </Link>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           {data.sample ? (
-            <div role="status" data-sample className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-[#0b2a6b] px-4 py-1.5 text-[13.5px] text-white">
+            <div role="status" data-sample className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-[#0b2a6b] px-4 py-1.5 text-[13.5px] text-white max-md:py-1 max-md:text-[12.5px]">
               <span><b>Namuna ma&apos;lumot, haqiqiy emas.</b> <span className="max-md:hidden">Bemorlar va uchrashuvlar o&apos;ylab topilgan, saytga ta&apos;sir qilmaydi.</span></span>
               <button type="button" onClick={() => setClinicSample(activeSiteId, false, products)} className="rounded-full bg-white px-3 py-0.5 font-semibold text-[#0b2a6b]">Namunani o&apos;chirish</button>
             </div>
           ) : null}
-          <header className="sticky top-0 z-30 flex items-center gap-[14px] border-b border-[#edf0f6] bg-white/95 px-[22px] py-[12px] backdrop-blur max-md:gap-[10px] max-md:px-[14px]">
-            <Link href="/kabinet" aria-label="Bosh sahifa" className="md:hidden"><Logo size={34} className="[&>span]:hidden" /></Link>
-            <TopSearch />
-            <button type="button" onClick={() => setStart({})} className={cn(mainBtn, "ml-auto h-[46px] px-[20px] text-[15.5px] max-md:size-[46px] max-md:px-0")}><Plus className="size-[21px]" strokeWidth={2.2} /><span className="max-md:sr-only">Yangi uchrashuv</span></button>
-            <Link href="/kabinet/kalendar?tab=yangi" aria-label={fresh ? `${fresh} ta yangi yozilish` : "Bildirishnomalar"} className="relative grid size-[46px] shrink-0 place-items-center rounded-full text-ink hover:bg-[#f2f5fb]"><Bell className="size-[24px]" strokeWidth={1.8} />{fresh ? <span className="absolute right-[10px] top-[9px] size-[10px] rounded-full border-2 border-white bg-[#ef233c]" /> : null}</Link>
+          <header className="sticky top-0 z-30 flex items-center gap-[14px] border-b border-[#edf0f6] bg-white/95 px-[22px] py-[12px] backdrop-blur max-md:gap-[6px] max-md:px-[14px] max-md:py-[10px]">
+            <Link href="/kabinet" aria-label="Bosh sahifa" className="mr-auto md:hidden"><Logo size={36} className="[&>span]:text-[19px]" /></Link>
+            {profile ? (
+              <nav aria-label="Joylashuv" className="flex min-w-0 flex-1 items-center gap-[10px] text-[16px] max-md:hidden"><Link href="/kabinet/sozlamalar" className="text-[#3a4160] hover:text-[#0060FF]">Sozlamalar</Link><ChevronRight className="size-[18px]" /><b className="font-semibold">Shifokor profili</b></nav>
+            ) : <span className="contents max-md:hidden"><TopSearch /></span>}
+            <span className="ml-auto flex items-center gap-[12px] max-md:hidden">
+              {home ? (
+                <>
+                  <Link href="/kabinet/mijozlar?yangi=1" className={cn(mainBtn, "h-[46px] px-[20px] text-[15.5px]")}><Plus className="size-[21px]" strokeWidth={2.2} />Yangi bemor</Link>
+                  <button type="button" onClick={() => setStart({})} className={cn(softBtn, "h-[46px] px-[18px] text-[15.5px]")}><CalendarDays className="size-[20px]" />Qabul qo&apos;shish</button>
+                </>
+              ) : visitsPage ? <button type="button" onClick={() => setStart({})} className={cn(mainBtn, "h-[46px] px-[20px] text-[15.5px]")}><Plus className="size-[21px]" strokeWidth={2.2} />Yangi uchrashuv</button> : null}
+            </span>
+            <Link href="/kabinet/kalendar?tab=yangi" aria-label={fresh ? `${fresh} ta yangi yozilish` : "Bildirishnomalar"} className="relative grid size-[46px] shrink-0 place-items-center rounded-full text-ink hover:bg-[#f2f5fb]"><Bell className="size-[25px]" strokeWidth={1.8} />{fresh ? <span className="absolute right-[10px] top-[9px] size-[10px] rounded-full border-2 border-white bg-[#ef233c]" /> : null}</Link>
             <DoctorBadge data={data} />
+            <Link href="/kabinet/sozlamalar?bolim=shifokor" aria-label="Shifokor profili" className="md:hidden"><Avatar name={name.replace(/^Dr\. /, "")} size={42} photo={data.settings.photo} /></Link>
           </header>
-          <main className="min-w-0 flex-1 px-[22px] pb-[28px] pt-[18px] max-md:px-[14px] max-md:pb-[96px]">{children}</main>
+          <main className="min-w-0 flex-1 px-[22px] pb-[28px] pt-[18px] max-md:px-[14px] max-md:pb-[100px] max-md:pt-[14px]">{children}</main>
           {foot}
         </div>
-        <nav aria-label="Asosiy bo'limlar" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-[#edf0f6] bg-white px-[6px] pb-[calc(10px+env(safe-area-inset-bottom))] pt-[10px] shadow-[0_-4px_20px_rgba(20,40,90,.08)] md:hidden">
-          {MENU.map((item) => {
-            const Icon = item.icon;
+        <nav aria-label="Asosiy bo'limlar" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-[#edf0f6] bg-white px-[4px] pb-[calc(8px+env(safe-area-inset-bottom))] pt-[8px] shadow-[0_-4px_20px_rgba(20,40,90,.08)] md:hidden">
+          {MENU.slice(0, 4).map((item) => {
+            const Icon = item.phone ?? item.icon;
             const on = at(item);
-            return <Link key={item.href} href={item.href} aria-current={on ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center gap-[4px] text-[12.5px] font-medium", on ? "text-[#0060FF]" : "text-[#3a4160]")}><Icon className="size-[24px]" strokeWidth={on ? 2.1 : 1.8} />{item.label}</Link>;
+            return (
+              <Link key={item.href} href={item.href} aria-current={on ? "page" : undefined} className={cn("relative flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-[4px] text-[12px] font-medium", on ? "text-[#0060FF]" : "text-[#2c3350]")}>
+                <Icon className="size-[25px]" strokeWidth={on ? 2.2 : 1.8} />{item.label}
+                {item.href === "/kabinet/kalendar" && fresh ? <span className="absolute right-[calc(50%-22px)] top-[2px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ef233c] px-1 text-[11px] font-semibold text-white">{fresh}</span> : null}
+              </Link>
+            );
           })}
+          <button type="button" onClick={() => setMore(true)} aria-expanded={more} className={cn("flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-[4px] text-[12px] font-medium", moreOn ? "text-[#0060FF]" : "text-[#2c3350]")}><MoreHorizontal className="size-[25px]" strokeWidth={moreOn ? 2.2 : 1.8} />Yana</button>
         </nav>
+        {more ? <MoreSheet close={() => setMore(false)} /> : null}
       </div>
       {start ? form(start, () => setStart(null)) : null}
     </OpenVisit>
