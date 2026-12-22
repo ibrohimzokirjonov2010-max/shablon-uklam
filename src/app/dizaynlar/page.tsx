@@ -59,6 +59,15 @@ function Gallery() {
 /** All directions one after another: the "n" key shows the next one, without opening a new page. */
 function Tour() {
   const [step, setStep] = useState(-1);
+  const params = useSearchParams();
+  const every = Number(params.get("t") ?? 0);
+  const from = Number(params.get("s") ?? 0);
+  useEffect(() => {
+    if (!every) return;
+    const first = window.setTimeout(() => setStep(from), 4000);
+    const timer = window.setInterval(() => setStep((old) => (old < 0 ? from : old + 1)), every * 1000);
+    return () => { window.clearTimeout(first); window.clearInterval(timer); };
+  }, [every, from]);
   useEffect(() => {
     const next = (event: KeyboardEvent) => { if (event.key === "n") setStep((old) => old + 1); if (event.key === "p") setStep((old) => Math.max(0, old - 1)); };
     window.addEventListener("keydown", next);
@@ -67,7 +76,7 @@ function Tour() {
   const views = NICHES.flatMap((info) => [[info.id, false], [info.id, true]] as [WizNiche, boolean][]);
   if (step < 0) return <p className="p-4 text-[13px]">n</p>;
   const [niche, phone] = views[step % views.length];
-  return <Grid key={step} niche={niche} phone={phone} />;
+  return <><p className="px-2 pt-1 text-[12px]" aria-hidden>{step}: {niche} {phone ? "telefon" : "kompyuter"}</p><Grid key={step} niche={niche} phone={phone} /></>;
 }
 
 function One() {
