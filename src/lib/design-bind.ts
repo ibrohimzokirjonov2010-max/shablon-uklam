@@ -1,5 +1,5 @@
 import type { Product, Section, SiteStyle } from "@/lib/data/types";
-import { som } from "@/lib/format";
+import { money, type Currency } from "@/lib/format";
 import { cleanPhone, showPhone } from "@/lib/phone";
 import { readJson } from "@/lib/section-presets";
 
@@ -13,7 +13,7 @@ type Site = { sections: Section[]; style: SiteStyle; products: Product[] };
 export type Facts = {
   name: string; logo: string; phone: string; tel: string; address: string; hours: string;
   telegram: string; instagram: string; title: string; text: string; image: string; about: string; button: string;
-  products: Product[]; service: boolean;
+  products: Product[]; service: boolean; currency?: Currency;
 };
 
 const handle = (value: string) => value.trim().replace(/^https?:\/\/(www\.)?(t\.me|telegram\.me|instagram\.com)\//i, "").replace(/^@/, "").replace(/\/.*$/, "");
@@ -48,6 +48,7 @@ export function factsOf(site: Site): Facts {
     button: str(hero.button) || str(header.button),
     products,
     service,
+    currency: site.style.currency,
   };
 }
 
@@ -84,7 +85,9 @@ function tidy(box: Element) {
   });
 }
 
-const priceText = (product: Product) => (product.hidePrice || !product.price ? "Narxini so'rang" : som(product.salePrice && product.salePrice < product.price ? product.salePrice : product.price));
+/** The currency of the design being filled; bindDesign sets it before it fills anything. */
+let currency: Currency | undefined;
+const priceText = (product: Product) => (product.hidePrice || !product.price ? "Narxini so'rang" : `${money(product.salePrice && product.salePrice < product.price ? product.salePrice : product.price, currency)}${product.from && !(product.salePrice && product.salePrice < product.price) ? " dan" : ""}`);
 
 function fillItem(item: Element, product: Product) {
   item.setAttribute("data-pid", product.id);
@@ -94,7 +97,7 @@ function fillItem(item: Element, product: Product) {
     if (role === "name") el.textContent = product.name;
     else if (role === "price") el.textContent = priceText(product);
     else if (role === "old") {
-      if (!product.hidePrice && product.salePrice && product.salePrice < product.price) el.textContent = som(product.price);
+      if (!product.hidePrice && product.salePrice && product.salePrice < product.price) el.textContent = money(product.price, currency);
       else el.remove();
     } else if (role === "desc") {
       const text = product.description?.trim() || [product.brand, product.volume].filter(Boolean).join(" · ");
@@ -163,6 +166,7 @@ const LINKS: [RegExp, string][] = [
 /** Puts the owner's facts into a design page. Runs in the browser only. */
 export function bindDesign(html: string, given: Facts, texts: Record<string, string>, editing: boolean) {
   const facts = given;
+  currency = facts.currency;
   const doc = new DOMParser().parseFromString(`<div data-dz-root>${html}</div>`, "text/html");
   const root = doc.body.firstElementChild as HTMLElement;
 

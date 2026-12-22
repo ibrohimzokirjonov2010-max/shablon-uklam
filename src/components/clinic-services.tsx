@@ -3,10 +3,9 @@
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Check, ChevronRight, Clock, Copy, Crown, Drill, Ellipsis, Info, Layers, LayoutGrid, MessageSquareMore, Microscope, MoreHorizontal, Pencil, PencilLine, Plus, ShieldPlus, Stethoscope, Syringe, Trash2, X } from "lucide-react";
-import { Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Stat, Tabs, Toggle, Tooth, dangerBtn, input, mainBtn, softBtn, wide } from "./clinic-kit";
+import { Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Stat, Tabs, Toggle, Tooth, dangerBtn, input, mainBtn, softBtn, wide, useMoney } from "./clinic-kit";
 import { useMenu } from "./food-kit";
 import { useApp } from "@/lib/data/store";
-import { som } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { longTime, minutesOf } from "@/lib/salon";
 import type { Product } from "@/lib/data/types";
@@ -45,6 +44,7 @@ const spaced = (value: string) => (value ? Number(value).toLocaleString("ru-RU")
 
 /** The fields of one service: used in the panel on the right and in the "new service" window. */
 function ServiceFields({ draft, set, categories, big }: { draft: Draft; set: (patch: Partial<Draft>) => void; categories: { name: string; tone: number }[]; big?: boolean }) {
+  const { style } = useApp();
   const chosen = categories.find((one) => one.name === draft.category);
   return (
     <div className={cn("grid gap-[14px]", big && "md:grid-cols-[1.35fr_1fr] md:gap-x-[28px] md:gap-y-[18px]")}>
@@ -68,7 +68,7 @@ function ServiceFields({ draft, set, categories, big }: { draft: Draft; set: (pa
           <span className="flex h-[46px] overflow-hidden rounded-[11px] border border-[#e1e6f0] focus-within:border-[#0060FF] focus-within:ring-2 focus-within:ring-[#0060FF]/15">
             {big ? <Layers className="ml-[14px] mt-[12px] size-[20px] shrink-0 text-[#2c3350]" /> : null}
             <input inputMode="numeric" value={spaced(draft.price)} onChange={(event) => set({ price: event.target.value.replace(/\D/g, "").slice(0, 10) })} placeholder="0" className="min-w-0 flex-1 bg-white px-3.5 text-[15.5px] outline-none" />
-            <span className="grid shrink-0 place-items-center bg-[#f4f6fa] px-[14px] text-[15px] text-[#2c3350]">so&apos;m</span>
+            <span className="grid shrink-0 place-items-center bg-[#f4f6fa] px-[14px] text-[15px] text-[#2c3350]">{style.currency === "usd" ? "$" : "so'm"}</span>
           </span>
         </Field>
         <Field label="Davomiylik" must>
@@ -219,6 +219,7 @@ function RowMenu({ product, edit }: { product: Product; edit: () => void }) {
 
 /** A service on a phone: three short steps on a screen of their own, for a new one or for changes. */
 function ServiceWizard({ product, categories, start, close }: { product?: Product; categories: { name: string; tone: number }[]; start: string; close: () => void }) {
+  const cash = useMoney();
   const menu = useMenu();
   const { toast } = useApp();
   const [draft, setDraft] = useState(() => draftOf(product, start));
@@ -288,7 +289,7 @@ function ServiceWizard({ product, categories, start, close }: { product?: Produc
             <h3 className="mb-[4px] text-[19px] font-bold tracking-[-0.02em]">Tekshirib oling</h3>
             {line("Xizmat nomi", draft.name.trim() || "—")}
             {line("Kategoriya", category || "—")}
-            {line("Narx", draft.price ? som(Number(draft.price)) : "—")}
+            {line("Narx", draft.price ? cash(Number(draft.price)) : "—")}
             {line("Davomiylik", longTime(draft.minutes))}
             {line("Holat", draft.active ? "Faol" : "O'chirilgan")}
             {line("Saytda", `${draft.online ? "Online yozuv bor" : "Faqat qo'ng'iroq"}, ${draft.showPrice ? "narx ko'rinadi" : "narx yashirin"}`)}
@@ -305,6 +306,7 @@ function ServiceWizard({ product, categories, start, close }: { product?: Produc
 
 /** Xizmatlar: services by category with price and length; the chosen one is edited on the right. */
 export function ClinicServices() {
+  const cash = useMoney();
   const menu = useMenu();
   const params = useSearchParams();
   const router = useRouter();
@@ -337,7 +339,7 @@ export function ClinicServices() {
       <div className="mt-[16px] grid grid-cols-2 gap-[12px] xl:max-w-[1120px] xl:grid-cols-4">
         <Stat icon={Tooth} label="Jami xizmatlar" value={services.length} />
         <Stat icon={LayoutGrid} label="Xizmat kategoriyalari" value={categories.length} />
-        <Stat icon={Layers} label="O'rtacha narx" value={average ? som(average) : "—"} tone="green" />
+        <Stat icon={Layers} label="O'rtacha narx" value={average ? cash(average) : "—"} tone="green" />
         <Stat icon={Clock} label="O'rtacha davomiylik" value={length ? `${length} daqiqa` : "—"} tone="violet" />
       </div>
       <div className="mt-[16px] grid gap-[16px] xl:grid-cols-[minmax(0,1fr)_380px]">
@@ -354,7 +356,7 @@ export function ClinicServices() {
                       <td>{index + 1}</td>
                       <td><span className="flex items-center gap-[14px]"><span className={cn("grid size-[44px] shrink-0 place-items-center rounded-[12px]", tone[0])}><CategoryIcon name={product.category} className="size-[23px]" /></span><b className="max-w-[230px] font-semibold leading-[1.3]">{product.name}</b></span></td>
                       <td><span className={cn("inline-flex h-[32px] items-center whitespace-nowrap rounded-[9px] px-[12px] text-[14.5px] font-medium", tone[1])}>{product.category.trim() || "Boshqa"}</span></td>
-                      <td className="whitespace-nowrap font-semibold">{product.price ? som(product.price) : "—"}{product.hidePrice ? <span className="block text-[12px] font-normal text-muted">saytda yashirin</span> : null}</td>
+                      <td className="whitespace-nowrap font-semibold">{product.price ? cash(product.price) : "—"}{product.hidePrice ? <span className="block text-[12px] font-normal text-muted">saytda yashirin</span> : null}</td>
                       <td className="whitespace-nowrap max-lg:hidden"><span className="flex items-center gap-[8px]"><Clock className="size-[19px]" strokeWidth={1.8} />{minutesOf(product)} daqiqa</span></td>
                       <td onClick={(event) => event.stopPropagation()}><Toggle on={product.active} set={(on) => toggle(product, on)} name={`${product.name}: faol`} /></td>
                       <td><RowMenu product={product} edit={() => pick(product.id)} /></td>
@@ -371,7 +373,7 @@ export function ClinicServices() {
                     <button type="button" onClick={() => pick(product.id)} className={cn("flex min-h-[78px] w-full items-center gap-[12px] rounded-[16px] border border-[#eef1f7] bg-white p-[12px] text-left shadow-[0_2px_12px_rgba(20,40,90,.05)] active:bg-[#f2f6ff]", !product.active && "opacity-60")}>
                       <span className={cn("grid size-[50px] shrink-0 place-items-center rounded-[13px]", tone[0])}><CategoryIcon name={product.category} className="size-[26px]" /></span>
                       <span className="min-w-0 flex-1 leading-[1.3]"><b className="block text-[15.5px] font-semibold">{product.name}</b><span className={cn("mt-[5px] inline-flex rounded-[7px] px-[8px] py-[1px] text-[13px] font-medium", tone[1])}>{product.category.trim() || "Boshqa"}</span></span>
-                      <span className="shrink-0 text-right leading-[1.35]"><b className="block whitespace-nowrap text-[15.5px] font-semibold">{product.price ? som(product.price) : "—"}</b><span className="mt-[3px] flex items-center justify-end gap-[5px] text-[13.5px] text-[#2c3350]"><Clock className="size-[15px]" />{minutesOf(product)} daqiqa</span></span>
+                      <span className="shrink-0 text-right leading-[1.35]"><b className="block whitespace-nowrap text-[15.5px] font-semibold">{product.price ? cash(product.price) : "—"}</b><span className="mt-[3px] flex items-center justify-end gap-[5px] text-[13.5px] text-[#2c3350]"><Clock className="size-[15px]" />{minutesOf(product)} daqiqa</span></span>
                       <ChevronRight className="size-[20px] shrink-0" />
                     </button>
                   </li>

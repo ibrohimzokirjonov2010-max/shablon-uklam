@@ -3,11 +3,11 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUp, BellRing, Building2, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, ClipboardList, Coins, Globe, Layers, Plus, Stethoscope, Trash2, UserPlus, Users, X, Zap } from "lucide-react";
-import { Avatar, Card, Pill, SampleOffer, Tooth, doctorName, useClinicData, useOpenVisit, type ClinicData, type Glyph, type Patient } from "./clinic-kit";
+import { Avatar, Card, Pill, SampleOffer, Tooth, doctorName, useClinicData, useOpenVisit, type ClinicData, type Glyph, type Patient, useMoney } from "./clinic-kit";
 import { TeethChart, TeethLegend } from "./clinic-teeth";
 import { useApp } from "@/lib/data/store";
 import { useSite } from "@/lib/own";
-import { som } from "@/lib/format";
+import { useWizard } from "@/lib/wizard";
 import { cn } from "@/lib/cn";
 import { dayText, lookKey, VISIT_LOOK, type Task } from "@/lib/clinic";
 import { clock, dateOf, isoOf, mins, nameOf, shift, type Visit } from "@/lib/salon";
@@ -243,8 +243,9 @@ function QuickTeeth({ data, patient }: { data: ClinicData; patient?: Patient }) 
 }
 
 function Recent({ data }: { data: ClinicData }) {
+  const cash = useMoney();
   const list = [...data.visits].filter((visit) => visit.made && visit.made.slice(0, 10) <= data.today).sort((a, b) => b.made.localeCompare(a.made)).slice(0, 4);
-  const what = (visit: Visit) => visit.fresh ? "Saytdan qabulga yozildi" : visit.state === "keldi" ? `Qabul bajarildi${visit.price ? ` (${som(visit.price)})` : ""}` : visit.state === "bekor" ? "Uchrashuv bekor qilindi" : visit.state === "kelmadi" ? "Qabulga kelmadi" : `Qabulga yozildi: ${dayText(visit.date).split(",")[0]}, ${visit.time}`;
+  const what = (visit: Visit) => visit.fresh ? "Saytdan qabulga yozildi" : visit.state === "keldi" ? `Qabul bajarildi${visit.price ? ` (${cash(visit.price)})` : ""}` : visit.state === "bekor" ? "Uchrashuv bekor qilindi" : visit.state === "kelmadi" ? "Qabulga kelmadi" : `Qabulga yozildi: ${dayText(visit.date).split(",")[0]}, ${visit.time}`;
   return (
     <Card className="min-w-0 p-[16px]">
       <Head icon={Users} title="So'nggi faol bemorlar" href="/kabinet/mijozlar" link="Barchasi" />
@@ -284,20 +285,24 @@ function Quick() {
 
 /** The site's booking, where patients come from; opens the live site. */
 function SitePromo() {
-  const { published, slug } = useApp();
+  const { published, slug, activeSiteId } = useApp();
+  const wiz = useWizard();
+  // Sayt yaratish oqimida qilingan sayt o'sha oqimning nashr sahifasida chiqadi, boshqasi Studio'dagi chop etish oynasida.
+  const publishAt = wiz.created?.siteId === activeSiteId ? "/boshlash/nashr" : "/studio/chop-etish";
   return (
     <section className="relative flex min-h-[200px] flex-col overflow-hidden rounded-[18px] bg-[linear-gradient(135deg,#0a5cff_0%,#0043c9_100%)] p-[20px] text-white shadow-[0_10px_28px_rgba(0,80,230,.28)]">
       <Tooth className="pointer-events-none absolute -bottom-[18px] -right-[14px] size-[150px] text-white/20" strokeWidth={1.2} />
       <h2 className="text-[20px] font-bold tracking-[-0.02em]">Onlayn yozilish</h2>
       <p className="mt-[6px] max-w-[230px] text-[14px] leading-[1.45] text-white/90">Bemorlar saytingizdan vaqt tanlab yoziladi va shu panelda darhol ko&apos;rinadi.</p>
       {published && slug ? <a href={`/s/${slug}`} target="_blank" rel="noreferrer" className="mt-auto inline-flex h-[44px] w-max items-center gap-[8px] rounded-[11px] bg-white px-[18px] text-[15px] font-semibold text-[#0050e6]"><Globe className="size-[18px]" />Saytni ochish<ArrowRight className="size-[17px]" /></a>
-        : <Link href="/kabinet/saytlar" className="mt-auto inline-flex h-[44px] w-max items-center gap-[8px] rounded-[11px] bg-white px-[18px] text-[15px] font-semibold text-[#0050e6]">Saytni chiqarish<ArrowRight className="size-[17px]" /></Link>}
+        : <Link href={publishAt} className="mt-auto inline-flex h-[44px] w-max items-center gap-[8px] rounded-[11px] bg-white px-[18px] text-[15px] font-semibold text-[#0050e6]">Saytni internetga chiqarish<ArrowRight className="size-[17px]" /></Link>}
     </section>
   );
 }
 
 /** Bosh sahifa: how the clinic's day looks, with everything a click away. */
 export function ClinicHome() {
+  const cash = useMoney();
   const data = useClinicData();
   const { account } = useApp();
   const site = useSite();
@@ -331,7 +336,7 @@ export function ClinicHome() {
       <div className="mt-[16px] grid grid-cols-2 gap-[12px] lg:grid-cols-3 xl:grid-cols-[1fr_1fr_1.32fr_1fr_1fr]">
         <Big icon={Users} tone="bg-[#e8f1ff] text-[#0060FF]" label={iso === today ? "Bugungi qabullar" : "Qabullar"} value={String(count(iso))} trend={<Trend now={count(iso)} before={count(weekAgo)} />} href={`/kabinet/kalendar?kun=${iso}`} />
         <Big icon={CalendarCheck} tone="bg-[#e8f1ff] text-[#0060FF]" label="Jami bemorlar" value={spaced(patients.length)} trend={<Trend now={patients.length} before={before} />} href="/kabinet/mijozlar" />
-        <Big icon={Coins} tone="bg-[#fff3dc] text-[#f0a400]" label={iso === today ? "Bugungi tushum" : "Tushum"} value={som(income(iso))} trend={<Trend now={income(iso)} before={income(weekAgo)} />} href={`/kabinet/kalendar?kun=${iso}`} />
+        <Big icon={Coins} tone="bg-[#fff3dc] text-[#f0a400]" label={iso === today ? "Bugungi tushum" : "Tushum"} value={cash(income(iso))} trend={<Trend now={income(iso)} before={income(weekAgo)} />} href={`/kabinet/kalendar?kun=${iso}`} />
         <Big icon={Tooth} tone="bg-[#e8f1ff] text-[#0060FF]" label="Davolashlar (aktiv)" value={spaced(treating)} href="/kabinet/mijozlar" />
         <span className="max-lg:hidden [&>a]:h-full"><Big icon={CalendarDays} tone="bg-[#ffe9ec] text-[#e11d48]" label="Recall (eslatma)" value={spaced(recall)} href="/kabinet/mijozlar" /></span>
       </div>

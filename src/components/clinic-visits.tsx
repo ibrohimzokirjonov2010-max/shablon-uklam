@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BarChart3, CalendarCheck, CalendarDays, CalendarPlus, Check, CheckCircle2, ChevronLeft, ChevronRight, CircleCheck, CircleX, Clock, Coffee, Coins, FileText, Filter, Hourglass, MoreHorizontal, Pencil, Phone, Stethoscope, Trash2, User, X } from "lucide-react";
-import { Avatar, Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Pill, SampleOffer, Stat, Tabs, Tooth, dangerBtn, doctorName, input, mainBtn, softBtn, useClinicData, useOpenVisit, type ClinicData, type Glyph, type VisitStart } from "./clinic-kit";
+import { Avatar, Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Pill, SampleOffer, Stat, Tabs, Tooth, dangerBtn, doctorName, input, mainBtn, softBtn, useClinicData, useOpenVisit, type ClinicData, type Glyph, type VisitStart, useMoney } from "./clinic-kit";
 import { TeethChart, TeethLegend } from "./clinic-teeth";
 import { useApp } from "@/lib/data/store";
 import { bookingOf } from "@/lib/booking";
 import { useSite } from "@/lib/own";
 import { cleanPhone, phoneField, showPhone } from "@/lib/phone";
-import { som } from "@/lib/format";
+import { money } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { VISIT_LOOK, ageOf, dayText, lookKey } from "@/lib/clinic";
 import { WEEK, clock, dateOf, isoOf, longTime, mins, minutesOf, nameOf, priceNow, shift, until, type Visit, type VisitState } from "@/lib/salon";
@@ -40,7 +40,7 @@ function clash(visits: Visit[], visit: Pick<Visit, "id" | "date" | "time" | "min
 /** Writes a new visit or changes one. Opens from the top bar, a patient card or an empty slot. */
 export function VisitForm({ start, close }: { start: VisitStart; close: () => void }) {
   const data = useClinicData();
-  const { toast } = useApp();
+  const { style, toast } = useApp();
   const old = start.edit;
   const first = old ? data.services.find((one) => one.name === old.parts[0]?.name) : undefined;
   const [form, setForm] = useState({
@@ -105,7 +105,7 @@ export function VisitForm({ start, close }: { start: VisitStart; close: () => vo
           </Field>
           <div className="grid grid-cols-2 gap-[12px]">
             <Field label="Davomiylik"><select value={form.minutes} onChange={(event) => set({ minutes: Number(event.target.value) })} className={input}>{[...new Set([...LENGTHS, Number(form.minutes)])].sort((a, b) => a - b).map((one) => <option key={one} value={one}>{longTime(one)}</option>)}</select></Field>
-            <Field label="Narx"><input inputMode="numeric" value={form.price ? Number(form.price.replace(/\D/g, "")).toLocaleString("ru-RU").replace(/\u00a0/g, " ") : ""} onChange={(event) => set({ price: event.target.value.replace(/\D/g, "") })} placeholder="so'm" className={input} /></Field>
+            <Field label="Narx"><input inputMode="numeric" value={form.price ? Number(form.price.replace(/\D/g, "")).toLocaleString("ru-RU").replace(/\u00a0/g, " ") : ""} onChange={(event) => set({ price: event.target.value.replace(/\D/g, "") })} placeholder={style.currency === "usd" ? "$" : "so'm"} className={input} /></Field>
           </div>
           <Field label="Izoh" className="md:col-span-2"><textarea value={form.note} onChange={(event) => set({ note: event.target.value.slice(0, 300) })} rows={3} placeholder="Masalan: 11-tish, nazorat ko'rigi" className={cn(input, "h-auto resize-y py-3")} /></Field>
           {warned ? <p role="alert" className="rounded-[12px] border border-[#ffd8a8] bg-[#fff6ea] px-4 py-3 text-[14.5px] text-[#8a4b00] md:col-span-2">{warned} Shunday saqlash uchun yana bir marta bosing.</p> : null}
@@ -120,14 +120,53 @@ export function VisitForm({ start, close }: { start: VisitStart; close: () => vo
   );
 }
 
+/** "Bajarildi": the doctor writes what the patient actually paid; the takings count this sum, not the starting price. */
+function DoneAsk({ visit, data, close }: { visit: Visit; data: ClinicData; close: () => void }) {
+  const { style, toast } = useApp();
+  const [paid, setPaid] = useState(visit.price ? String(visit.price) : "");
+  const early = visit.date > data.today || (visit.date === data.today && Boolean(visit.time) && mins(visit.time) > new Date().getHours() * 60 + new Date().getMinutes());
+  const unit = style.currency === "usd" ? "$" : "so'm";
+  function save(event: React.FormEvent) {
+    event.preventDefault();
+    const sum = Number(paid.replace(/\D/g, "")) || 0;
+    data.save({ ...visit, price: sum });
+    data.move({ ...visit, price: sum }, "keldi");
+    toast("success", "Bajarildi deb belgilandi");
+    close();
+  }
+  return (
+    <Modal label="Qabul bajarildi" close={close} className="md:max-w-[480px]">
+      <ModalHead icon={CheckCircle2} title="Qabul bajarildi" sub={`${visit.name}${visit.time ? `, ${visit.time}` : ""}`} close={close} />
+      <form noValidate onSubmit={save}>
+        <div className="space-y-[14px] p-[22px] max-md:p-[16px]">
+          <Field label="Bemor qancha to'ladi?" hint={visit.price ? `xizmat narxi: ${money(visit.price, style.currency)}` : undefined}>
+            <span className="flex h-[46px] overflow-hidden rounded-[11px] border border-[#e1e6f0] focus-within:border-[#0060FF] focus-within:ring-2 focus-within:ring-[#0060FF]/15">
+              <input autoFocus inputMode="numeric" value={paid ? Number(paid.replace(/\D/g, "") || 0).toLocaleString("ru-RU").replace(/\s/g, " ") : ""} onChange={(event) => setPaid(event.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="0" className="min-w-0 flex-1 bg-white px-3.5 text-[15.5px] outline-none" />
+              <span className="grid shrink-0 place-items-center bg-[#f4f6fa] px-[14px] text-[15px] text-[#2c3350]">{unit}</span>
+            </span>
+          </Field>
+          <p className="text-[14px] text-[#4a5272]">Shu summa tushumga yoziladi. Hech narsa to&apos;lanmagan bo&apos;lsa, 0 qoldiring.</p>
+          {early ? <p role="alert" className="rounded-[12px] border border-[#ffd8a8] bg-[#fff6ea] px-4 py-3 text-[14.5px] text-[#8a4b00]">Bu qabul vaqti hali kelmagan.</p> : null}
+        </div>
+        <footer className="flex justify-end gap-[12px] border-t border-[#eef1f7] p-[18px]">
+          <button type="button" onClick={close} className={cn(softBtn, "h-[50px] px-[26px] text-[16px] max-md:flex-1")}>Bekor qilish</button>
+          <button type="submit" className={cn(mainBtn, "h-[50px] px-[26px] text-[16px] max-md:flex-1")}><Check className="size-[20px]" />Saqlash</button>
+        </footer>
+      </form>
+    </Modal>
+  );
+}
+
 /** The three dots of one visit. */
 export function VisitActions({ visit, data }: { visit: Visit; data: ClinicData }) {
   const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
   const openVisit = useOpenVisit();
-  const move = (state: VisitState) => { data.move(visit, state); setOpen(false); };
+  const move = (state: VisitState) => { setOpen(false); if (state === "keldi") setDone(true); else data.move(visit, state); };
   const row = "flex h-[40px] w-full items-center gap-3 rounded-[9px] px-3 text-left text-[14.5px] text-ink hover:bg-[#f2f5fb]";
   return (
     <span className="relative" onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}>
+      {done ? <DoneAsk visit={visit} data={data} close={() => setDone(false)} /> : null}
       <button type="button" aria-label={`${visit.name}: amallar`} aria-expanded={open} onClick={() => setOpen(!open)} className="grid size-[36px] place-items-center rounded-full text-ink hover:bg-[#f2f5fb]"><MoreHorizontal className="size-[20px]" /></button>
       {open ? (
         <>
@@ -239,6 +278,7 @@ function MonthView({ data, iso, pick }: { data: ClinicData; iso: string; pick: (
 
 /** Uchrashuvlar: the day on a timeline and the same visits as a list with their state. */
 export function ClinicVisits() {
+  const cash = useMoney();
   const data = useClinicData();
   const params = useSearchParams();
   const router = useRouter();
@@ -320,7 +360,7 @@ export function ClinicVisits() {
               <li key={visit.id} className="flex items-center gap-[12px] py-[12px]">
                 <span className="w-[54px] shrink-0 text-[16px] font-semibold leading-[1.2]">{visit.time || "—"}{tab === "yangi" && visit.date ? <span className="block text-[12px] font-medium text-muted">{dayText(visit.date).split(",")[0]}</span> : null}</span>
                 <Avatar name={visit.name} size={44} />
-                <span className="min-w-0 flex-1 leading-[1.3]"><b className="block truncate text-[15.5px] font-semibold">{visit.name}</b><span className="block truncate text-[14px] text-[#4a5272]">{nameOf(visit)}{visit.price ? ` · ${som(visit.price)}` : ""}</span></span>
+                <span className="min-w-0 flex-1 leading-[1.3]"><b className="block truncate text-[15.5px] font-semibold">{visit.name}</b><span className="block truncate text-[14px] text-[#4a5272]">{nameOf(visit)}{visit.price ? ` · ${cash(visit.price)}` : ""}</span></span>
                 <VisitPill visit={visit} />
                 <VisitActions visit={visit} data={data} />
               </li>
@@ -335,18 +375,22 @@ export function ClinicVisits() {
 
 /** One visit on a phone: its own screen with the patient, the plan, the history and a note. */
 function VisitScreen({ visit, data, close }: { visit: Visit; data: ClinicData; close: () => void }) {
+  const cash = useMoney();
   const openVisit = useOpenVisit();
   const router = useRouter();
   const { toast } = useApp();
   const [tab, setTab] = useState<"umumiy" | "reja" | "tarix" | "izoh">("umumiy");
   const [note, setNote] = useState(visit.note);
+  const [done, setDone] = useState(false);
   const patient = data.patients.find((one) => one.phone === visit.phone);
   const age = patient ? ageOf(patient.birthday, data.today) : null;
   const doctor = doctorName(data, true) || "Shifokor";
   const key = lookKey(visit);
   const row = (Icon: Glyph, label: string, value: React.ReactNode) => <div className="flex min-h-[48px] items-center gap-[12px] border-b border-[#f0f2f7] py-[6px] text-[15px] last:border-0"><Icon className="size-[21px] shrink-0 text-[#2c3350]" strokeWidth={1.8} /><span className="w-[34%] shrink-0 text-[#2c3350]">{label}</span><b className="min-w-0 flex-1 font-semibold">{value}</b></div>;
-  const move = (state: VisitState) => { data.move(visit, state); toast("success", state === "keldi" ? "Bajarildi deb belgilandi" : state === "bekor" ? "Uchrashuv bekor qilindi" : state === "kelmadi" ? "Kelmadi deb belgilandi" : "Kutilmoqda deb belgilandi"); };
+  const move = (state: VisitState) => { if (state === "keldi") { setDone(true); return; } data.move(visit, state); toast("success", state === "bekor" ? "Uchrashuv bekor qilindi" : state === "kelmadi" ? "Kelmadi deb belgilandi" : "Kutilmoqda deb belgilandi"); };
   return (
+    <>
+    {done ? <DoneAsk visit={visit} data={data} close={() => setDone(false)} /> : null}
     <PhoneScreen title="Uchrashuv tafsiloti" back={close}
       action={<DotsMenu label="Uchrashuv amallari" items={[
         ...(visit.fresh ? [{ text: "Tasdiqlash", icon: CircleCheck, run: () => move("kutilmoqda") }] : []),
@@ -380,7 +424,7 @@ function VisitScreen({ visit, data, close }: { visit: Visit; data: ClinicData; c
               {row(Clock, "Sana va vaqt", <>{dayText(visit.date)}<span className="block">{visit.time ? `${visit.time} – ${until(visit)}` : "Vaqt belgilanmagan"}</span></>)}
               {row(Stethoscope, "Xizmat", nameOf(visit))}
               {row(User, "Shifokor", doctor)}
-              {visit.price ? row(Coins, "Narx", som(visit.price)) : null}
+              {visit.price ? row(Coins, "Narx", cash(visit.price)) : null}
               {row(CircleCheck, "Holat", <Pill text={VISIT_LOOK[key][0]} className={VISIT_LOOK[key][1]} />)}
             </Card>
             <button type="button" onClick={() => setTab("reja")} className="flex w-full items-center gap-[12px] rounded-[16px] border border-[#eef1f7] bg-white p-[16px] text-left shadow-[0_4px_20px_rgba(20,40,90,.05)]">
@@ -405,6 +449,7 @@ function VisitScreen({ visit, data, close }: { visit: Visit; data: ClinicData; c
         )}
       </div>
     </PhoneScreen>
+    </>
   );
 }
 

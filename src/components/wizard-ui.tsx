@@ -46,7 +46,7 @@ export function Brand({ small }: { small?: boolean }) {
 export function UserChip() {
   const { account, own } = useApp();
   const [open, setOpen] = useState(false);
-  const name = account.name && own ? account.name.split(" ")[0] : account.name || "Mehmon";
+  const name = own ? account.name.trim().split(/\s+/)[0] || "Profil" : "Mehmon";
   return (
     <div className="relative">
       <button type="button" onClick={() => setOpen(!open)} className="flex items-center gap-2.5">

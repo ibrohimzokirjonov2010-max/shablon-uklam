@@ -19,6 +19,7 @@ import {
   type Question, type Wiz, type WizNiche,
 } from "@/lib/wizard";
 
+const EXAMPLE_NAME: Record<WizNiche, string> = { fastfood: "Pablito Fast Food", stomatologiya: "Tabassum stomatologiya klinikasi", kiyim: "Moda kiyim do'koni", atir: "Aroma atirlar do'koni", soat: "Vaqt soatlar do'koni", salon: "Lola go'zallik saloni", krossovka: "Qadam krossovka do'koni", boshqa: "Mening do'konim" };
 const NICHE_ICON: Record<WizNiche, LucideIcon> = { fastfood: Hamburger, stomatologiya: Building2, kiyim: Shirt, atir: SprayCan, soat: Watch, salon: Scissors, krossovka: Footprints, boshqa: Grid2x2 };
 
 /** Up to three products with their picture: the owner's photo, a marked sample, or the first letter. */
@@ -166,7 +167,7 @@ export function StepInfo() {
   const phoneBad = Boolean(wiz.phone.trim()) && !cleanPhone(wiz.phone);
   const set = (key: keyof Wiz) => (value: string) => patchWizard({ [key]: value } as Partial<Wiz>);
   const rows: [LucideIcon, string, string][] = [
-    [Store, "Biznes nomi", wiz.name], [Pencil, "Qisqacha ma'lumot", wiz.about], [Hamburger, nicheOf(wiz.niche).panel === "restaurant" ? "Taomlar" : cap(nicheOf(wiz.niche).word), wiz.products.join(", ")],
+    [Store, "Biznes nomi", wiz.name], [Pencil, "Qisqacha ma'lumot", wiz.about], [nicheOf(wiz.niche).panel === "restaurant" ? Hamburger : wiz.niche ? NICHE_ICON[wiz.niche] : Store, nicheOf(wiz.niche).panel === "restaurant" ? "Taomlar" : cap(nicheOf(wiz.niche).word), wiz.products.join(", ")],
     [Phone, "Telefon", cleanPhone(wiz.phone) ? wiz.phone : ""], [InstagramIcon as LucideIcon, "Instagram", wiz.instagram], [Send, "Telegram", wiz.telegram], [MapPin, "Manzil", wiz.address], [Clock, "Ish vaqti", wiz.hours],
   ];
   return (
@@ -181,7 +182,7 @@ export function StepInfo() {
       )}>
         <StepHead icon={Store} title="Biznesingiz haqida" text="Oddiy savollar: bilganlaringizni yozing, qolganini keyin qo'shasiz." />
         <div className="space-y-4">
-          <Field icon={Store} label="Biznes nomi" required value={wiz.name} onChange={set("name")} placeholder="Masalan: Pablito Fast Food" error={tried && !wiz.name.trim() ? "Biznes nomini yozing" : ""} />
+          <Field icon={Store} label="Biznes nomi" required value={wiz.name} onChange={set("name")} placeholder={`Masalan: ${EXAMPLE_NAME[wiz.niche ?? "boshqa"]}`} error={tried && !wiz.name.trim() ? "Biznes nomini yozing" : ""} />
           <Field icon={Pencil} label="Biznesingiz haqida qisqacha" area value={wiz.about} onChange={set("about")} placeholder="1–2 gap: nima qilasiz, nimasi bilan farq qilasiz" />
           <ProductInput wiz={wiz} />
           <div className="grid gap-4 sm:grid-cols-2">
