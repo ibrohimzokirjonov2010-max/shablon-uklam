@@ -38,7 +38,7 @@ function Grid({ niche, phone }: { niche: WizNiche; phone: boolean }) {
   const width = phone ? 390 : 1440;
   const scale = phone ? 0.68 : 0.185;
   return (
-    <div className="no-ui-zoom flex items-start gap-3 bg-[#eef1f6] p-2" aria-hidden>
+    <div className="no-ui-zoom flex items-start gap-3 bg-[#eef1f6] p-2" role="img" aria-label="dizaynlar">
       {packs.map((pack, index) => (
         <div key={index} className="shrink-0 overflow-hidden bg-white" style={{ width: width * scale }}>
           <div style={{ width, zoom: scale }}><Storefront site={pack} live /></div>
