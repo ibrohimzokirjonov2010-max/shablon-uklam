@@ -346,6 +346,23 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     el.setAttribute("data-a", kind || "list");
   });
 
+  // Drop-downs of the sample shop's services list the owner's own goods or services; day pickers stay.
+  root.querySelectorAll("select").forEach((select) => {
+    const options = Array.from(select.querySelectorAll("option"));
+    const days = /bugun|ertaga|indin|dushanba|seshanba|chorshanba|payshanba|juma|shanba|yakshanba|kun|vaqt|\d{1,2}:\d{2}/i;
+    if (!options.length || options.some((option) => days.test(option.textContent ?? "")) || !facts.products.length) return;
+    const pattern = options[0];
+    select.innerHTML = "";
+    facts.products.slice(0, 12).forEach((product) => {
+      const option = pattern.cloneNode(true) as HTMLOptionElement;
+      option.textContent = product.name;
+      option.removeAttribute("selected");
+      option.removeAttribute("data-t");
+      option.value = product.name;
+      select.appendChild(option);
+    });
+  });
+
   // Forms: a name and a phone field send a call-back request.
   root.querySelectorAll("input").forEach((input) => {
     const type = (input.getAttribute("type") ?? "text").toLowerCase();
