@@ -48,6 +48,8 @@ export type SiteStyle = {
   heroAnim: string;
   /** Page background, set by the ready-made templates. */
   page?: string;
+  /** One of the 40 drawn designs (public/designs/<id>.json), e.g. "atir-c3"; the sections then only carry the owner's facts. */
+  design?: string;
   /** When visitors may book a visit: days ahead, minutes between times, visits at once, hours from Monday to Sunday. */
   booking?: { on: boolean; ahead: number; step: number; seats: number; auto: boolean; set: boolean; week: [string, string][] };
   /** Delivery, payment and working hours, set in the cabinet. */

@@ -346,6 +346,8 @@ export type Concept = {
   cards: "rich" | "shadow" | "border"; columns: number;
   /** Section order of this design; types left out keep their place after these. */
   order?: Section["type"][];
+  /** The drawn design this concept is (public/designs/<design>.json). */
+  design: string;
 };
 
 type Look = [primary: string, heroColor: string, page: string, font: SiteStyle["font"], radius: number, button: SiteStyle["buttonStyle"]];
@@ -365,7 +367,7 @@ const ART = (name: string) => `/design/art/${name}`;
 /** Five ready designs per direction: colours, font, buttons, hero photo and goods cards of each. */
 const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
   fastfood: {
-    texts: ["To'q qizil fon, katta burger rasmi: ishtahani ochadi.", "Yorug' fon, yumaloq tugmalar, yengil ko'rinish.", "Qora fon va oltin rang: kechki, qimmatbaho uslub.", "Oq fon, ortiqcha bezaksiz, e'tibor menyuda.", "Sariq fon va qizil tugmalar: ko'zga darrov tashlanadi."],
+    texts: ["Bo'r doskadagi menyu, kun taklifi va filiallar: oilaviy burgerxona.", "Ilova kabi: chapda bo'limlar, o'rtada taomlar, buyurtma bir bosishda.", "Qora fon va katta sarlavha: kechki, shov-shuvli burger bar.", "Faqat menyu: katta yozuvlar va narxlar ustunlarda.", "Sariq fon, chizilgan burger va kombo: yoshlar va bolalarga."],
     plans: [
       { hero: ART("hero-burgerhouse.jpg"), look: ["#E11D2A", "#3A0B0B", "#FFF8F1", "Montserrat", 14, "solid"], cards: "rich", columns: 4 },
       { hero: "/design/food/hero.webp", look: ["#F97316", "#FFF1E6", "#FFFFFF", "Manrope", 18, "pill"], cards: "shadow", columns: 3 },
@@ -375,7 +377,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   stomatologiya: {
-    texts: ["Toza ko'k-oq ranglar va shifokor rasmi: ishonch uyg'otadi.", "Yorug' fon, yumaloq tugmalar, zamonaviy klinika ko'rinishi.", "To'q ko'k fon va oltin rang: premium klinika uslubi.", "Oq fon, faqat kerakli narsalar: xizmat va yozilish.", "Firuza rang va katta sarlavha: esda qoladi."],
+    texts: ["To'q ko'k va oltin: oilaviy klinika, narxnoma va bosh shifokor so'zi.", "Oq va firuza: qabulga yozilish oynasi bosh sahifaning o'zida.", "Qora va shampan rangi: premium klinika, katta surat bilan.", "Oq fon va raqamlangan bo'limlar: xizmat va narx jadvali.", "Iliq ranglar va kulgili tish: bolalar va oilalar uchun."],
     plans: [
       { hero: ART("hero-medcare.jpg"), look: ["#0E7490", "#E0F2F7", "#FFFFFF", "Manrope", 14, "solid"], columns: 3 },
       { hero: "/design/klinika.jpg", look: ["#2563EB", "#EEF4FF", "#FFFFFF", "Inter", 18, "pill"], columns: 2 },
@@ -385,7 +387,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   kiyim: {
-    texts: ["Iliq och ranglar va model rasmi: do'kon ko'rinishi.", "Yorug' fon, binafsha tugmalar, yosh auditoriyaga mos.", "Qora fon va oltinrang: brend butik uslubi.", "Oq fon, e'tibor kiyimning o'zida.", "To'q fon va yorqin pushti: ijtimoiy tarmoqlar uchun mos."],
+    texts: ["Iliq och ranglar, kolleksiyalar va obrazlar: klassik kiyim do'koni.", "Yorqin va jasur: yangi drop'lar va tez buyurtma.", "Qora va oltin: brend butik, tanlangan kolleksiya.", "Oq fon va katta rasmlar: e'tibor kiyimning o'zida.", "Quvnoq ranglar: bolalar kiyimi do'koni."],
     plans: [
       { hero: "/design/couple.jpg", look: ["#1D1D22", "#F0ECED", "#FFFFFF", "Montserrat", 10, "solid"], cards: "rich", columns: 4 },
       { hero: "/design/model-hero.jpg", look: ["#6D28D9", "#F4F0FF", "#FFFFFF", "Manrope", 18, "pill"], cards: "shadow", columns: 4 },
@@ -395,7 +397,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   atir: {
-    texts: ["Jigarrang va oltin ranglar: klassik parfyumeriya do'koni.", "Pushti va oq ranglar, yumaloq tugmalar: yengil va nafis.", "Qora fon va oltin rang: hashamatli butik uslubi.", "Och fon va atir shishasi: ortiqcha bezaksiz.", "Binafsha fon va yorqin tugmalar: kechki uslub."],
+    texts: ["Yashil va oltin: atir oilalari, asl nusxa va razliv.", "Toza va zamonaviy: hid testi va filtrli katalog.", "Qora va oltin: nota piramidasi va kolleksiyalar, butik uslubi.", "Oq fon, qatorlar: sinov to'plami va oddiy katalog.", "Quvnoq ranglar: kayfiyat bo'yicha tanlash va sovg'a qutisi."],
     plans: [
       { hero: ART("hero-eliteparfum.jpg"), look: ["#9C6B2F", "#231913", "#FBF7F1", "Montserrat", 4, "solid"], cards: "rich", columns: 4 },
       { hero: "/design/atir.jpg", look: ["#DB2777", "#FFF1F5", "#FFFFFF", "Manrope", 18, "pill"], cards: "shadow", columns: 4 },
@@ -405,7 +407,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   soat: {
-    texts: ["To'q ko'k va oq: ishonchli soat do'koni.", "Havorang tugmalar va yorug' fon: zamonaviy ko'rinish.", "Qora fon va oltin rang: qimmatbaho soatlar uchun.", "Oq fon, e'tibor soatning o'zida.", "To'q fon va zarg'aldoq rang: sport soatlar uchun mos."],
+    texts: ["To'q ko'k va oq: klassik soat do'koni, kafolat va servis.", "Zamonaviy: aqlli soatlar, solishtirish va tez buyurtma.", "Qora fon: qimmatbaho soatlar, mexanizm va kolleksiyalar.", "Oq fon, faqat soatlar: sodda katalog.", "Yorqin ranglar: sport va yoshlar soatlari."],
     plans: [
       { hero: ART("soat-hero.svg"), look: ["#24405F", "#E9EDF6", "#FFFFFF", "Manrope", 8, "solid"], cards: "rich", columns: 4, own: true },
       { hero: ART("soat-hero.svg"), look: ["#0EA5E9", "#F0F9FF", "#FFFFFF", "Inter", 16, "pill"], cards: "shadow", columns: 4, own: true },
@@ -415,7 +417,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   salon: {
-    texts: ["Pushti va oq ranglar: iliq va g'amxo'r salon.", "Binafsha tugmalar va yorug' fon: zamonaviy studiya.", "To'q fon va oltinrang: premium spa uslubi.", "Och fon, sodda: xizmatlar va yozilish birinchi o'rinda.", "To'q fon va yorqin pushti: yosh mijozlar uchun."],
+    texts: ["Iliq pushti va oq: xizmatlar, ustalar va yozilish.", "Binafsha: usta va vaqtni bir bosishda tanlash.", "To'q fon va oltinrang: premium salon va spa.", "Oq fon, raqamlangan narxnoma: sodda va aniq.", "Yorqin pushti: aksiyalar va yosh mijozlar uchun."],
     plans: [
       { hero: "/design/salon/mask.webp", look: ["#B83280", "#FDF0F7", "#FFFFFF", "Manrope", 14, "solid"], columns: 3 },
       { hero: "/design/salon/mirror.webp", look: ["#8B5CF6", "#F5F0FF", "#FFFFFF", "Inter", 18, "pill"], columns: 2 },
@@ -425,7 +427,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   krossovka: {
-    texts: ["Oq-qora ranglar va katta poyabzal rasmi: sport do'koni.", "Ko'k tugmalar va yorug' fon: zamonaviy va tez.", "Qora fon va oltin rang: kolleksion juftliklar uchun.", "Oq fon, e'tibor poyabzalning o'zida.", "To'q fon va yashil-sariq rang: yoshlar va sport uchun."],
+    texts: ["Oq-qora: klassik poyabzal do'koni, razmerlar jadvali bilan.", "Ko'cha uslubi: yangi drop'lar va navbat.", "Qora fon: kolleksion juftliklar, asl nusxa kafolati.", "Oq fon, faqat juftliklar: sodda katalog.", "Quvnoq ranglar: bolalar poyabzali do'koni."],
     plans: [
       { hero: "/design/media/oyoq-kiyim.jpg", look: ["#111111", "#F2F2F2", "#FFFFFF", "Montserrat", 10, "solid"], cards: "rich", columns: 4, own: true },
       { hero: "/design/p/sneakers.jpg", look: ["#2563EB", "#EEF4FF", "#FFFFFF", "Manrope", 18, "pill"], cards: "shadow", columns: 4, own: true },
@@ -435,7 +437,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   boshqa: {
-    texts: ["Ko'k va oq: ishonchli kompaniya sayti.", "Binafsha tugmalar, yorug' fon: zamonaviy xizmat sayti.", "To'q fon va oltin rang: jiddiy va qimmatbaho ko'rinish.", "Oq fon, faqat kerakli narsalar.", "To'q fon va yorqin rang: e'tiborni tortadi."],
+    texts: ["Bozor kabi: katta katalog, kun taklifi va bo'limlar.", "Tez yetkazish do'koni: qidiruv va savat birinchi o'rinda.", "To'q va nafis: uy va dekor uchun butik.", "Oq fon, sodda: faqat kerakli mahsulotlar.", "Yorqin ranglar: o'yinchoqlar va bolalar uchun."],
     plans: [
       { hero: "/design/ph/launch.jpg", look: ["#0060FF", "#DCE8FF", "#FFFFFF", "Inter", 12, "solid"], columns: 2 },
       { hero: ART("boshqa-hero.svg"), look: ["#7C3AED", "#F3EEFF", "#FFFFFF", "Manrope", 18, "pill"], columns: 3 },
@@ -464,7 +466,7 @@ export function conceptsFor(niche: WizNiche | null): Concept[] {
     const [primary, heroColor, page, font, radius, buttonStyle] = plan.look;
     return {
       id: kind.id, name: kind.name, text: set.texts[index], points: POINTS[kind.id], header: plan.header ?? kind.header, hero: plan.hero, own: plan.own,
-      cards: plan.cards ?? "rich", columns: plan.columns ?? 4, order: kind.order,
+      cards: plan.cards ?? "rich", columns: plan.columns ?? 4, order: kind.order, design: `${niche ?? "boshqa"}-${kind.id}`,
       look: { ...kind.style, primary, heroColor, page, font, radius, buttonStyle },
     };
   });
@@ -578,7 +580,7 @@ export function buildPack(wiz: Wiz): Pack {
   }
 
   const style: SiteStyle = {
-    ...base.style, ...concept.look,
+    ...base.style, ...concept.look, design: concept.design,
     checkout: { delivery, pickup: !delivery || info.panel === "restaurant", price: 0, min: 0, free: 0, zones: [], pay: ["naqd"], hours: [] },
     modules,
     ...(base.style.booking || wiz.features.includes("booking") ? { booking: { on: wiz.features.includes("booking"), ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}),

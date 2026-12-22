@@ -63,6 +63,7 @@ import { som } from "@/lib/format";
 import type { Category } from "@/lib/goods";
 import { useApp } from "@/lib/data/store";
 import { SiteMark } from "./site-logo";
+import { DesignSite } from "./design-site";
 import { cn } from "@/lib/cn";
 import type { Product, Section, SiteStyle } from "@/lib/data/types";
 
@@ -126,6 +127,7 @@ export function Storefront({
   const { selectedSectionId } = app;
   const { sections, style, products } = site ?? app;
   const currentId = selectedId === undefined ? selectedSectionId : selectedId;
+  if (style.design) return <DesignSite design={style.design} site={{ sections, style, products }} live={live} />;
   const header = sections.find((section) => section.type === "header");
   const all = sections.filter((section) => !section.hidden || (interactive && section.id === currentId));
   const opening = focus === "header" || focus === "hero";
