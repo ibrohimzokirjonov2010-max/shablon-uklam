@@ -557,7 +557,10 @@ class Page:
                 continue
             nums = [t for t in texts(el) if re.match(r"^\d{2}$", norm(str(t)))]
             words = re.search(r"\b(kun|soat|daqiqa|daq|soniya|sek)\b|tugash|tugaydi|qoldi", el.get_text(" "), re.I)
-            if len(nums) >= 3 and words and tlen(el) < 60 and not any(len([t for t in texts(c) if re.match(r"^\d{2}$", norm(str(t)))]) >= 3 for c in el.find_all(True, recursive=False)):
+            vals = [int(norm(str(t))) for t in nums]
+            sale = el.find_parent("section") or el.parent
+            clock = 3 <= len(vals) <= 4 and all(v <= 59 for v in vals) and any(b != a + 1 for a, b in zip(vals, vals[1:])) and sale is not None and re.search(r"taklif|sale|aksiya|chegirma|drop", sale.get_text(" "), re.I)
+            if len(nums) >= 3 and (words or clock) and tlen(el) < 60 and not any(len([t for t in texts(c) if re.match(r"^\d{2}$", norm(str(t)))]) >= 3 for c in el.find_all(True, recursive=False)):
                 self.kill(el, "timer")
         # "sold so far" bars: an empty thin track with a filled part
         for el in list(self.root.find_all(True)):
