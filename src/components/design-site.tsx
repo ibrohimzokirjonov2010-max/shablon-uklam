@@ -175,7 +175,8 @@ const LINKS: [RegExp, string][] = [
 ];
 
 /** Puts the owner's facts into a design page. Runs in the browser only. */
-export function bindDesign(html: string, facts: Facts, texts: Record<string, string>, editing: boolean) {
+export function bindDesign(html: string, given: Facts, texts: Record<string, string>, editing: boolean) {
+  const facts = given;
   const doc = new DOMParser().parseFromString(`<div data-dz-root>${html}</div>`, "text/html");
   const root = doc.body.firstElementChild as HTMLElement;
 
@@ -235,42 +236,62 @@ export function bindDesign(html: string, facts: Facts, texts: Record<string, str
   const groups = new Map<Element | null, Element[]>();
   lists.forEach((list) => groups.set(blockOf(list), [...(groups.get(blockOf(list)) ?? []), list]));
   const categories = [...new Set(facts.products.map((product) => product.category).filter(Boolean))];
-  const fill = (list: Element, products: Product[], room: number) => {
+  const isHead = (el: Element) => /^H[2-5]$/.test(el.tagName);
+  const fill = (list: Element, cats: string[], room: number, from: Product[] = facts.products) => {
     const item = list.querySelector("[data-item]");
     if (!item) return;
-    if (!products.length) { drop(list.closest("section") ?? list); return; }
+    const products = cats.length ? from.filter((product) => cats.includes(product.category)) : from;
+    if (!products.length) { drop(list); return; }
+    // a list with its own headings inside (a price table) gets one heading per category
+    const heads = Array.from(list.children).filter(isHead);
+    const head = heads[0]?.cloneNode(true) as Element | undefined;
+    heads.forEach((one) => one.remove());
     const place = item.nextSibling;
     item.remove();
-    for (const product of products.slice(0, room)) {
-      const one = item.cloneNode(true) as Element;
-      one.removeAttribute("data-item");
-      one.setAttribute("data-cat", product.category ?? "");
-      fillItem(one, product);
-      list.insertBefore(one, place);
+    const groups = head && categories.length >= 2 ? (cats.length ? cats : categories) : [""];
+    let shown = 0;
+    for (const cat of groups) {
+      const share = cat ? products.filter((product) => product.category === cat) : products;
+      if (!share.length) continue;
+      if (cat && head) {
+        const label = head.cloneNode(true) as Element;
+        label.textContent = cat;
+        list.insertBefore(label, place);
+      }
+      for (const product of share) {
+        if (shown >= room) break;
+        const one = item.cloneNode(true) as Element;
+        one.removeAttribute("data-item");
+        one.setAttribute("data-cat", product.category ?? "");
+        fillItem(one, product);
+        list.insertBefore(one, place);
+        shown += 1;
+      }
     }
     list.setAttribute("data-list-ready", "");
   };
   groups.forEach((group) => {
+    if (!facts.products.length) { group.forEach((list) => drop(list.closest("section") ?? list)); return; }
     if (group.length === 1) {
       const list = group[0];
-      fill(list, facts.products, list === biggest ? 12 : Math.max(Number(list.getAttribute("data-list")) || 4, Math.min(facts.products.length, 8)));
+      fill(list, [], list === biggest || list.querySelector(":scope > h2, :scope > h3, :scope > h4") ? 24 : Math.max(Number(list.getAttribute("data-list")) || 4, Math.min(facts.products.length, 8)));
       return;
     }
+    // Lists side by side share the goods: categories are dealt out among them, nothing is shown twice.
     const byCat = categories.length >= 2;
     group.forEach((list, index) => {
-      const share = byCat ? facts.products.filter((product) => product.category === categories[index]) : facts.products.filter((_, at) => at % group.length === index);
-      if (byCat) {
-        // the heading drawn right before this list names its category
-        let head: Element | null = list.previousElementSibling;
-        while (head && !/^H[2-5]$/.test(head.tagName) && !head.querySelector("h2,h3,h4,h5")) head = head.previousElementSibling;
-        const label = head ? (/^H[2-5]$/.test(head.tagName) ? head : head.querySelector("h2,h3,h4,h5")) : null;
-        if (label && index < categories.length) label.textContent = categories[index];
-        else if (label) label.remove();
+      const cats = byCat ? categories.filter((_, at) => at % group.length === index) : [];
+      if (!byCat) {
+        fill(list, [], 24, facts.products.filter((_, at) => at % group.length === index));
+        return;
       }
-      fill(list, share, 12);
+      // the heading drawn right before this list names its category when it has just one
+      let before: Element | null = list.previousElementSibling;
+      while (before && !isHead(before) && !before.querySelector("h2,h3,h4,h5")) before = before.previousElementSibling;
+      const label = before ? (isHead(before) ? before : before.querySelector("h2,h3,h4,h5")) : null;
+      if (label && cats.length === 1 && !list.querySelector(":scope > h2, :scope > h3, :scope > h4, :scope > h5")) label.textContent = cats[0];
+      fill(list, cats, 24);
     });
-    // headings of lists that got nothing
-    group.forEach((list) => { if (!list.isConnected) return; if (!list.querySelector("[data-pid]")) drop(list); });
   });
 
   // Category chips drawn over a list: the owner's categories, a tap shows only that category.

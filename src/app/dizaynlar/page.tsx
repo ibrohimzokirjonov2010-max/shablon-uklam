@@ -32,7 +32,30 @@ function sampleWiz(niche: WizNiche, concept: string): Wiz {
   };
 }
 
+/** All five designs of one direction side by side, drawn small: to spot broken places at a glance. */
+function Grid({ niche, phone }: { niche: WizNiche; phone: boolean }) {
+  const packs = useMemo(() => conceptsFor(niche).map((concept) => buildPack(sampleWiz(niche, concept.id))), [niche]);
+  const width = phone ? 390 : 1440;
+  const scale = phone ? 0.68 : 0.185;
+  return (
+    <div className="no-ui-zoom flex items-start gap-3 bg-[#eef1f6] p-2" aria-hidden>
+      {packs.map((pack, index) => (
+        <div key={index} className="shrink-0 overflow-hidden bg-white" style={{ width: width * scale }}>
+          <div style={{ width, zoom: scale }}><Storefront site={pack} live /></div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Gallery() {
+  const params = useSearchParams();
+  const grid = params.get("grid") as WizNiche | null;
+  if (grid) return <Grid niche={grid} phone={params.get("w") === "phone"} />;
+  return <One />;
+}
+
+function One() {
   const params = useSearchParams();
   const id = params.get("d") ?? "stomatologiya-c1";
   const phone = params.get("w") === "phone";

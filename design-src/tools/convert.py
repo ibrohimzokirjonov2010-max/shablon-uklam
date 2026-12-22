@@ -543,7 +543,8 @@ class Page:
                 if el.find(attrs={"data-f": True}) or el.find(attrs={"data-r": True}) or el.find(attrs={"data-about": True}) or el.find(attrs={"data-hero": True}):
                     continue
                 had = self.orig.get(id(el), 0)
-                if had and tlen(el) == 0 and not has_media(el):
+                only_icons = el.find(["img", "input", "textarea", "select", "iframe", "video"]) is None and not el.has_attr("data-slot") and not el.find(attrs={"data-slot": True}) and not el.find(attrs={"data-picture-slot": True})
+                if had and tlen(el) == 0 and (not has_media(el) or only_icons and had < 80 and el.name not in ("a", "button", "label")):
                     el.decompose(); changed = True
                 elif had and SEP.match(el.get_text()) and not has_media(el) and el.name not in ("br", "hr"):
                     el.decompose(); changed = True
