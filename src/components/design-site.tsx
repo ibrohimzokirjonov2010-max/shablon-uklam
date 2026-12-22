@@ -97,15 +97,8 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
     const act = target.getAttribute("data-a");
     if (act === "link") return;
     event.preventDefault();
-    if (!live || !shop) return;
+    if (!live) return;
     const page = target.closest(".dz-d, .dz-m");
-    if (act === "add") {
-      const id = target.getAttribute("data-pid") ?? target.closest("[data-pid]")?.getAttribute("data-pid");
-      const product = facts.products.find((one) => one.id === id);
-      if (product) shop.add(product);
-      return;
-    }
-    if (act === "cart") { shop.openCart(); return; }
     if (act === "cat") {
       const cat = target.getAttribute("data-cat") ?? "";
       const block = target.closest("section") ?? page;
@@ -114,15 +107,23 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
       return;
     }
     if (act === "contact") { page?.querySelector("footer")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (act === "add") {
+      if (!shop) return;
+      const id = target.getAttribute("data-pid") ?? target.closest("[data-pid]")?.getAttribute("data-pid");
+      const product = facts.products.find((one) => one.id === id);
+      if (product) shop.add(product);
+      return;
+    }
+    if (act === "cart") { shop?.openCart(); return; }
     if (act === "list") {
       const form = target.closest("form, section");
       const inputs = form ? Array.from(form.querySelectorAll<HTMLInputElement>("input[type='tel'], input[type='text'], input:not([type])")) : [];
       const phoneInput = inputs.find((input) => input.type === "tel" || /tel|raqam|\+998/i.test(input.placeholder + input.name));
-      if (phoneInput && phoneInput.value.trim()) {
+      if (shop && phoneInput && phoneInput.value.trim()) {
         const nameInput = inputs.find((input) => input !== phoneInput);
         void shop.send({ customer: nameInput?.value.trim() || "Mijoz", phone: phoneInput.value, call: true }).then((result) => {
           if (result.ok) { target.textContent = "Yuborildi ✓"; phoneInput.value = ""; if (nameInput) nameInput.value = ""; }
-          else window.alert(result.text);
+          else { target.textContent = result.text; }
         });
         return;
       }
