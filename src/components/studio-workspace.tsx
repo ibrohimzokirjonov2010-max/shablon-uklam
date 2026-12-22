@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -58,6 +58,21 @@ const icons: Record<string, LucideIcon> = {
   footer: PanelBottom,
 };
 
+/** A design page drawn at computer width and shrunk to the editor's column, so "Kompyuter" shows the computer layout. */
+function FitWidth({ width, children }: { width: number; children: ReactNode }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(0);
+  useEffect(() => {
+    const box = host.current;
+    if (!box) return;
+    const watch = new ResizeObserver(() => setRoom(box.clientWidth));
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, []);
+  const zoom = room && room < width ? room / width : 1;
+  return <div ref={host}><div style={{ width: room && room < width ? width : undefined, zoom }}>{children}</div></div>;
+}
+
 const widths: Record<EditorDevice, number | undefined> = { desktop: undefined, tablet: 520, mobile: 340 };
 
 export function StudioWorkspace({ view }: { view: string }) {
@@ -98,7 +113,11 @@ export function StudioWorkspace({ view }: { view: string }) {
         <SectionColumn activeId={activeId} onAdd={() => setAdding(true)} onOpen={() => setInspector(true)} />
         <main className="panel-scroll min-w-0 flex-1 overflow-auto px-[16px] pb-10 pt-[16px]" onClick={() => { if (!focus) app.selectSection(null); }}>
           <div className="mx-auto" style={{ maxWidth: widths[device] }}>
-            <Storefront interactive focus={focus} selectedId={activeId} onSelect={open} />
+            {app.style.design && device === "desktop" ? (
+              <FitWidth width={1280}><Storefront interactive focus={focus} selectedId={activeId} onSelect={open} /></FitWidth>
+            ) : (
+              <Storefront interactive focus={focus} selectedId={activeId} onSelect={open} />
+            )}
           </div>
         </main>
         {active && inspector ? <Inspector key={active.id} section={active} design={view === "hero"} onClose={() => setInspector(false)} /> : null}
