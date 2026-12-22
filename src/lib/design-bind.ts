@@ -156,6 +156,7 @@ const LINKS: [RegExp, string][] = [
   [/instagram/i, "ig"],
   [/\+998|qo'ng'iroq|call-markaz|telefon/i, "tel"],
   [/savat/i, "cart"],
+  [/kabinet|sevimli|profil|qidir/i, "none"],
   [/aloqa|manzil|xarita|filial|yo'l|qanday borish/i, "contact"],
 ];
 
@@ -205,7 +206,9 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
   if (lead) {
     if (facts.text) lead.textContent = facts.text;
   }
-  root.querySelectorAll<HTMLElement>("[data-hero='img']").forEach((el) => { if (facts.image) picture(el, facts.image, facts.name); });
+  // no cover photo yet: the first product photo stands in, so the big frame is never empty
+  const cover = facts.image || facts.products.find((product) => product.image)?.image || "";
+  root.querySelectorAll<HTMLElement>("[data-hero='img']").forEach((el) => { if (cover) picture(el, cover, facts.name); });
 
   root.querySelectorAll("[data-about]").forEach((el) => {
     if (facts.about) el.textContent = facts.about;
@@ -284,6 +287,9 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     const on = box.querySelector("[data-chip='on']");
     const off = box.querySelector("[data-chip='']") ?? on;
     if (categories.length < 2 || !on || !off) { drop(box); return; }
+    // the chosen chip takes the drawn look of the first one, the others the look of the rest
+    box.setAttribute("data-s-on", on.getAttribute("style") ?? "");
+    box.setAttribute("data-s-off", off.getAttribute("style") ?? "");
     box.innerHTML = "";
     ["Hammasi", ...categories].slice(0, 8).forEach((name, index) => {
       const chip = (index === 0 ? on : off).cloneNode(true) as Element;
@@ -306,7 +312,7 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
   // Links and buttons
   root.querySelectorAll<HTMLElement>("a, button").forEach((el) => {
     if (el.hasAttribute("data-a")) return;
-    const text = (el.textContent ?? "").trim();
+    const text = `${el.textContent ?? ""} ${el.getAttribute("aria-label") ?? ""}`.trim();
     const kind = LINKS.find(([test]) => test.test(text))?.[1] ?? (el.querySelector("[data-f='phone']") ? "tel" : "");
     if (kind === "tg") {
       if (facts.telegram) { el.setAttribute("href", `https://t.me/${facts.telegram}`); el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener"); el.setAttribute("data-a", "link"); }

@@ -102,8 +102,16 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
     if (act === "cat") {
       const cat = target.getAttribute("data-cat") ?? "";
       const block = target.closest("section") ?? page;
-      block?.querySelectorAll<HTMLElement>("[data-pid][data-cat]").forEach((item) => { item.style.display = !cat || item.getAttribute("data-cat") === cat ? "" : "none"; });
-      target.parentElement?.querySelectorAll("[data-a='cat']").forEach((chip) => chip.setAttribute("data-on", chip === target ? "1" : ""));
+      const items = Array.from(block?.querySelectorAll<HTMLElement>("[data-pid][data-cat]") ?? []);
+      // keep each card at its drawn width, so one card left alone does not stretch across the row
+      items.forEach((item) => { if (!item.style.maxWidth && item.offsetWidth) item.style.maxWidth = `${item.offsetWidth}px`; });
+      items.forEach((item) => { item.style.display = !cat || item.getAttribute("data-cat") === cat ? "" : "none"; });
+      const row = target.parentElement;
+      row?.querySelectorAll<HTMLElement>("[data-a='cat']").forEach((chip) => {
+        chip.setAttribute("data-on", chip === target ? "1" : "");
+        const look = row.getAttribute(chip === target ? "data-s-on" : "data-s-off");
+        if (look !== null) chip.setAttribute("style", look);
+      });
       return;
     }
     if (act === "contact") { page?.querySelector("footer")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }

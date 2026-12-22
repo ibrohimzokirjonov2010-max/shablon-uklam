@@ -495,6 +495,8 @@ class Page:
         for el in self.root.find_all(attrs={"aria-label": True}):
             if re.search(r"namuna|yulduz", el["aria-label"], re.I):
                 del el.attrs["aria-label"]
+            else:
+                el["aria-label"] = re.sub(r",?\s*\(?\d+\s*(ta)?\)?\s*$", "", el["aria-label"]).strip() or el["aria-label"]
         for sec in list(self.root.find_all(["section"])) + [c for c in self.root.children if isinstance(c, Tag) and c.name not in ("header", "footer")]:
             if sec.parent is None:
                 continue
@@ -671,10 +673,23 @@ class Page:
         self.timers()
         self.cats()
         self.cascade()
+        self.spaces()
         self.tiles()
         self.grids()
         self.text_ids()
         return n
+
+    def spaces(self):
+        """A word followed by a removed piece leaves "word ." behind: close the gap."""
+        for t in list(texts(self.root)):
+            if getattr(t, 'parent', None) is None:
+                continue
+            nxt = t.next_sibling
+            if isinstance(nxt, NavigableString) and str(t).endswith(" ") and re.match(r"^[.,;:!?]", str(nxt)):
+                t.replace_with(str(t).rstrip())
+            s = str(t)
+            if re.search(r"\s+[.,;:!?](\s|$)", s) and not re.search(r"[·•|]", s):
+                t.replace_with(re.sub(r"\s+([.,;:!?])(?=\s|$)", r"\1", s))
 
     def tiles(self):
         """Rows of look-alike tiles: a tile that lost its words goes, the rest are numbered again."""
