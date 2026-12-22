@@ -486,7 +486,7 @@ function ProductsView({ data, products, primary, teaser }: { data: Data; product
               </div>
               <div className="relative h-[54px] px-[8px] pt-[6px] leading-[1.25]">
                 <div className="truncate text-[10.5px] font-medium text-ink">{product.name}</div>
-                {data.showPrice !== false ? <><div className="whitespace-nowrap text-[11.5px] font-bold text-ink">{som(product.salePrice ?? product.price)}</div>{product.salePrice ? <div className="text-[9px] text-muted line-through">{som(product.price)}</div> : null}</> : null}
+                {data.showPrice !== false ? <><div className="whitespace-nowrap text-[11.5px] font-bold text-ink">{cost ? som(cost) : "Narxini so'rang"}</div>{product.salePrice ? <div className="text-[9px] text-muted line-through">{som(product.price)}</div> : null}</> : null}
                 <span {...act((live) => live.add(product))} aria-label={shop ? `${product.name}: savatga` : undefined} className="absolute right-[6px] top-[17px] grid h-[23px] w-[27px] place-items-center rounded-[6px]" style={{ background: primary, color: onColor(primary) }}><ShoppingCart className="size-[14px]" /></span>
               </div>
             </div>
@@ -619,7 +619,7 @@ function ContactView({ data, style, name }: { data: Data; style: SiteStyle; name
     [Send, "Telegram", String(data.telegram ?? ""), ExternalLink],
     [InstagramIcon, "Instagram", String(data.instagram ?? ""), ExternalLink, "#d6249f"],
     [MapPin, "Manzil", String(data.address ?? ""), ExternalLink],
-    [Clock, "Ish vaqti", String(data.hours || "Dush–Yak, 09:00 – 21:00"), null],
+    [Clock, "Ish vaqti", String(data.hours || (shop ? "" : "Dush–Yak, 09:00 – 21:00")), null],
   ];
   const box = "flex items-center gap-[8px] rounded-[8px] border border-line px-[11px] text-[11px] text-muted";
   return (

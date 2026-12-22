@@ -1,7 +1,5 @@
-"use client";
-
-import { StepTemplate } from "@/components/onboarding";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <StepTemplate />;
+  redirect("/boshlash/dizayn");
 }

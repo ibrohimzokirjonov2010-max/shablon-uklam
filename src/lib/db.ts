@@ -34,7 +34,10 @@ export const goodSlug = (value: unknown): value is string => typeof value === "s
 export const goodToken = (value: unknown): value is string => typeof value === "string" && /^[a-f0-9]{48}$/.test(value);
 
 export function sameOrigin(request: Request) {
-  try { return new URL(request.headers.get("origin") ?? "").host === request.headers.get("host"); } catch { return false; }
+  const origin = request.headers.get("origin");
+  // Some browsers leave Origin out of same-site requests; Sec-Fetch-Site is set by the browser itself and can't be faked by a page.
+  if (!origin) return request.headers.get("sec-fetch-site") === "same-origin";
+  try { return new URL(origin).host === request.headers.get("host"); } catch { return false; }
 }
 
 const visits = new Map<string, { count: number; until: number }>();

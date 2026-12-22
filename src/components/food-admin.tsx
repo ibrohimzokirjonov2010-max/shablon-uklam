@@ -81,7 +81,7 @@ export function FoodShell({ children, foot }: { children: React.ReactNode; foot?
 
 function Frame({ children, foot }: { children: React.ReactNode; foot?: React.ReactNode }) {
   const pathname = usePathname();
-  const { orders, account, sections, sites, activeSiteId } = useApp();
+  const { orders, account, sections, sites, activeSiteId, style } = useApp();
   // Telefonda to'liq menyu chap tomondan ochiladi va boshqa sahifaga o'tganda yopiladi.
   const [opened, setOpened] = useState("");
   const drawer = opened === pathname;
@@ -113,7 +113,7 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
           <ChevronDown className="size-[18px]" />
         </Link>
         <nav className="side-scroll min-h-0 flex-1 overflow-y-auto max-md:shrink-0 max-md:flex-none">
-          {menu.map((item) => {
+          {menu.filter((item) => shown(item.href, style.modules)).map((item) => {
             const active = item.href === "/kabinet" ? pathname === "/kabinet" : item.only ? pathname === item.href : pathname.startsWith(item.href);
             const Icon = item.icon;
             return (
@@ -155,6 +155,13 @@ function PhoneBar() {
       </Link>
     </div>
   );
+}
+
+/** Sections switched off by the functions chosen when the site was made are hidden; old sites keep everything. */
+function shown(href: string, modules?: { delivery?: boolean; promos?: boolean }) {
+  if (href === "/kabinet/yetkazish") return modules?.delivery !== false;
+  if (href === "/kabinet/aksiyalar") return modules?.promos !== false;
+  return true;
 }
 
 /** Phone: five places at the bottom, as drawn. The fourth follows the open screen; "Yana" opens the whole menu. */

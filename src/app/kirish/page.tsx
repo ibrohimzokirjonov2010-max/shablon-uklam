@@ -1,23 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BarChart3, ChevronDown, Layers, Zap } from "lucide-react";
-import { Logo } from "@/components/logo";
-import { Brush, GoogleIcon, Laptop, TelegramIcon } from "@/components/icons";
-import { StorePreview } from "@/components/site-preview";
+import { ArrowRight, BarChart3, Check, Layers, ShieldCheck, Zap } from "lucide-react";
+import { Brand, W, mainBtn } from "@/components/wizard-ui";
 import { cleanPhone, groupPhone, typePhone } from "@/lib/phone";
+import { cn } from "@/lib/cn";
 import { useApp, type ServerSite } from "@/lib/data/store";
 
 const perks = [
-  { icon: Zap, title: "Tez va oson", text: "Saytingizni 10 daqiqada yarating." },
-  { icon: Layers, title: "Tayyor shablonlar", text: "Biznesingizga mos professional dizaynlar." },
-  { icon: BarChart3, title: "Sotuvni oshiring", text: "Onlayn buyurtmalar va yangi mijozlar oling." },
+  { icon: Zap, title: "8 ta oddiy qadam", text: "Dizayn va dasturlash bilish shart emas." },
+  { icon: Layers, title: "Tayyor admin panel", text: "Buyurtmalar, mahsulotlar va mijozlar bir joyda." },
+  { icon: BarChart3, title: "AI yordamchi", text: "Matn va ko'rinishni oddiy gap bilan o'zgartiring." },
 ];
 
 export default function AuthPage() {
-  const { auth, patchAuth, patchOnboarding, own, toast, restoreSites } = useApp();
+  const { auth, patchAuth, patchOnboarding, own, restoreSites, account, patchAccount } = useApp();
+  const [name, setName] = useState(account.name ?? "");
   const router = useRouter();
   const [error, setError] = useState("");
   // SMS ulangan bo'lsa: raqam -> kod -> kirish. Ulanmagan bo'lsa eski oddiy yo'l ishlaydi.
@@ -38,8 +37,8 @@ export default function AuthPage() {
   }, [wait]);
 
   function goOn(found: number) {
-    if (own || found) { router.push("/kabinet"); return; }
-    if (!register) toast("info", "Bu raqamga bog'langan sayt topilmadi. Yangi sayt ochamiz.");
+    patchAccount({ phone: typePhone(auth.phone), ...(name.trim() ? { name: name.trim() } : {}) });
+    if (own || found) { router.push("/panel"); return; }
     patchOnboarding({ name: "", about: "", social: "", address: "", phone: typePhone(auth.phone) });
     router.push("/boshlash");
   }
@@ -67,6 +66,10 @@ export default function AuthPage() {
   }
 
   function submit() {
+    if (register && !name.trim()) {
+      setError("Ismingizni yozing");
+      return;
+    }
     if (!cleanPhone(auth.phone)) {
       setError("Telefon raqamini to'liq kiriting");
       return;
@@ -77,109 +80,54 @@ export default function AuthPage() {
     goOn(0);
   }
 
+  const input = "h-[56px] w-full rounded-[14px] border-2 bg-white px-4 text-[18px] font-semibold outline-none focus:border-[#A66BF7]";
   return (
-    <div className="grid min-h-screen grid-cols-[minmax(0,1fr)] lg:grid-cols-[0.715fr_1fr]">
-      <div className="flex flex-col justify-center bg-white px-6 py-8 sm:px-[82px]">
-        <Link href="/" className="mb-9 w-fit">
-          <Logo size={42} className="[&>span]:text-[25px]" />
-        </Link>
-        <h1 className="text-[42px] max-sm:text-[34px] font-extrabold leading-tight text-ink">{register ? "Ro'yxatdan o'tish" : "Kirish"}</h1>
-        <p className="mt-2 max-w-[330px] text-[20px] leading-[1.45] text-muted">
-          Sayt Studio&apos;da hisob oching va biznesingiz uchun sayt yarating.
-        </p>
-        <form
-          className="contents"
-          onSubmit={(event) => {
-            event.preventDefault();
-            submit();
-          }}
-        >
-          <label htmlFor="phone" className="mt-9 block text-[16px] font-medium text-ink">Telefon raqamingiz</label>
-          <div className="mt-2.5 flex h-[56px] overflow-hidden rounded-[13px] border border-[#cfd9ea] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
-            <span className="flex items-center gap-2 border-r border-line px-5 text-[18px] font-semibold text-ink">+998 <ChevronDown className="size-4" /></span>
-            <input
-              id="phone"
-              inputMode="tel"
-              value={auth.phone}
-              onChange={(event) => { patchAuth({ phone: groupPhone(event.target.value) }); if (step === "code") setStep("phone"); }}
-              placeholder="90 123 45 67"
-              className="min-w-0 flex-1 px-4 text-[18px] text-ink outline-none placeholder:text-muted"
-            />
-          </div>
-          {step === "code" ? (
-            <>
-              <label htmlFor="code" className="mt-5 block text-[16px] font-medium text-ink">SMS kod</label>
-              <input
-                id="code"
-                autoFocus
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={code}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                placeholder="______"
-                className="mt-2.5 h-[56px] w-full rounded-[13px] border border-[#cfd9ea] px-4 text-center text-[24px] font-semibold tracking-[0.4em] text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-              />
-              <p className="mt-2 text-[14px] text-muted">
-                Kod +998 {auth.phone} raqamiga yuborildi.{" "}
-                {wait ? `Qayta yuborish: ${wait} s` : <button type="button" className="font-semibold text-primary" onClick={() => void sendCode()}>Qayta yuborish</button>}
-              </p>
-            </>
+    <div className="grid min-h-screen lg:grid-cols-[1fr_1fr]" style={{ background: W.page, color: W.ink }}>
+      <div className="flex flex-col justify-center px-5 py-8 sm:px-[72px]">
+        <div className="mb-10"><Brand /></div>
+        <h1 className="text-[38px] font-black leading-tight tracking-[-0.05em] sm:text-[46px]">{register ? "Ro'yxatdan o'tish" : "Kirish"}</h1>
+        <p className="mt-2 max-w-[420px] text-[18px] font-semibold leading-snug" style={{ color: W.muted }}>{register ? "Hisob oching: keyingi qadamda biznesingiz uchun sayt va admin panel yaratamiz." : "Telefon raqamingiz bilan kiring: saytlaringiz shu raqamga bog'langan."}</p>
+        <form className="mt-8 max-w-[460px] space-y-4" onSubmit={(event) => { event.preventDefault(); submit(); }}>
+          {register ? (
+            <label className="block">
+              <span className="mb-1.5 block text-[16px] font-extrabold">Ismingiz</span>
+              <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="given-name" placeholder="Masalan: Ibrohim" className={input} style={{ borderColor: "#ECE4F8" }} />
+            </label>
           ) : null}
-          {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
-          <button type="submit" disabled={busy} className="mt-6 inline-flex h-[57px] items-center justify-center gap-4 rounded-[13px] bg-primary text-[19px] font-semibold text-white disabled:opacity-60">
-            {sms && step === "phone" ? "Kod olish" : sms ? "Kirish" : "Davom etish"} <ArrowRight className="size-6" />
-          </button>
+          <label className="block">
+            <span className="mb-1.5 block text-[16px] font-extrabold">Telefon raqamingiz</span>
+            <span className="flex h-[56px] overflow-hidden rounded-[14px] border-2 bg-white focus-within:border-[#A66BF7]" style={{ borderColor: "#ECE4F8" }}>
+              <span className="flex items-center border-r px-4 text-[18px] font-bold" style={{ borderColor: "#ECE4F8" }}>+998</span>
+              <input id="phone" inputMode="tel" autoComplete="tel-national" value={auth.phone} onChange={(event) => { patchAuth({ phone: groupPhone(event.target.value) }); if (step === "code") setStep("phone"); }} placeholder="90 123 45 67" className="min-w-0 flex-1 px-4 text-[18px] font-semibold outline-none placeholder:text-[#B2ABCF]" />
+            </span>
+          </label>
+          {step === "code" ? (
+            <label className="block">
+              <span className="mb-1.5 block text-[16px] font-extrabold">SMS kod</span>
+              <input id="code" autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="______" className={cn(input, "text-center text-[24px] tracking-[0.4em]")} style={{ borderColor: "#ECE4F8" }} />
+              <span className="mt-1.5 block text-[14px] font-semibold" style={{ color: W.muted }}>Kod +998 {auth.phone} raqamiga yuborildi. {wait ? `Qayta yuborish: ${wait} s` : <button type="button" className="font-bold" style={{ color: W.primary }} onClick={() => void sendCode()}>Qayta yuborish</button>}</span>
+            </label>
+          ) : null}
+          {error ? <p role="alert" className="text-[15px] font-semibold text-[#D93036]">{error}</p> : null}
+          <button type="submit" disabled={busy} className={cn(mainBtn, "h-[58px] w-full text-[19px]")}>{sms && step === "phone" ? "Kod olish" : sms ? "Kirish" : register ? "Ro'yxatdan o'tish" : "Davom etish"} <ArrowRight className="size-5" /></button>
+          <p className="flex items-start gap-2 text-[13.5px] font-semibold" style={{ color: W.muted }}><ShieldCheck className="mt-0.5 size-4 shrink-0" />{sms ? "Raqamingizga SMS kod keladi." : "SMS tasdiqlash hali ulanmagan: hozircha raqam bilan davom etasiz."} Google va Email orqali kirish tez orada.</p>
         </form>
-        <div className="my-7 flex items-center gap-5 text-[16px] text-muted">
-          <span className="h-px flex-1 bg-line" /> Yoki <span className="h-px flex-1 bg-line" />
-        </div>
-        <button onClick={() => toast("info", "Google orqali kirish hali ulanmagan. Telefon raqam bilan davom eting.")} className="flex h-[56px] items-center justify-center gap-5 rounded-[13px] border border-[#cfd9ea] text-[17.5px] font-semibold text-ink hover:bg-slate-50">
-          <GoogleIcon className="size-7" /> Google bilan kirish
-        </button>
-        <button
-          onClick={() => {
-            toast("info", "Telegram orqali kirish hali ulanmagan. Telefon raqam bilan davom eting.");
-          }}
-          className="mt-4 flex h-[56px] items-center justify-center gap-5 rounded-[13px] border border-[#cfd9ea] text-[17.5px] font-semibold text-ink hover:bg-slate-50"
-        >
-          <TelegramIcon className="size-8 text-[#1d9bf0]" /> Telegram bilan kirish
-        </button>
-        <p className="mt-9 text-center text-[17px] text-muted">
+        <p className="mt-8 max-w-[460px] text-center text-[16px] font-semibold" style={{ color: W.muted }}>
           {register ? "Akkauntingiz bormi?" : "Akkauntingiz yo'qmi?"}{" "}
-          <button className="ml-1 font-bold text-primary" onClick={() => patchAuth({ mode: register ? "login" : "register" })}>
-            {register ? "Kirish" : "Ro'yxatdan o'tish"}
-          </button>
+          <button type="button" className="ml-1 font-extrabold" style={{ color: W.primary }} onClick={() => patchAuth({ mode: register ? "login" : "register" })}>{register ? "Kirish" : "Ro'yxatdan o'tish"}</button>
         </p>
       </div>
-      <div className="relative hidden overflow-hidden bg-[linear-gradient(160deg,#eff5ff,#e4eeff_60%,#dbe7ff)] lg:flex lg:flex-col lg:justify-center lg:pl-[58px] lg:pr-[50px]">
-        <svg viewBox="0 0 760 840" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full" aria-hidden>
-          <path d="M640 0C600 130 470 170 520 330S700 400 760 380V0Z" fill="#d3e2ff" opacity="0.6" />
-          <path d="M0 470C90 420 130 330 210 400S240 640 0 700Z" fill="#d3e2ff" opacity="0.55" />
-          <path d="M420 840C520 760 640 830 760 740V840Z" fill="#c8daff" opacity="0.7" />
-        </svg>
-        <div className="relative">
-          <div className="pl-9">
-            <h2 className="text-[42px] max-sm:text-[34px] font-extrabold leading-[1.16] tracking-[-0.03em] text-ink">
-              Biznesingizni<br /><Brush>onlaynga</Brush> olib chiqing
-            </h2>
-            <p className="mt-5 max-w-[420px] text-[20px] leading-[1.45] text-muted">Sayt Studio bilan dasturchisiz, tez va oson o&apos;z biznes saytingizni yarating.</p>
-          </div>
-          <svg viewBox="0 0 40 40" className="absolute right-[42px] top-[190px] size-10 text-primary" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" aria-hidden>
-            <path d="M6 4l2 10M28 8l-9 11M36 27l-12 2" />
-          </svg>
-          <Laptop className="mx-auto mt-7 w-[570px] max-w-full">
-            <StorePreview name="ModaWear" title={"Zamonaviy\nkiyimlar\nkolleksiyasi"} text="Ayollar va erkaklar uchun sifatli kiyimlar" image="/design/rack-plant.jpg" cta="Xarid qilish" />
-          </Laptop>
-          <div className="mt-6 grid grid-cols-3 gap-6">
-            {perks.map((item) => (
-              <div key={item.title}>
-                <span className="grid size-[49px] place-items-center rounded-[13px] bg-white text-primary shadow-sm"><item.icon className="size-6" /></span>
-                <div className="mt-2.5 text-[17px] font-bold text-ink">{item.title}</div>
-                <p className="mt-0.5 text-[15.5px] leading-[1.35] text-muted">{item.text}</p>
-              </div>
-            ))}
-          </div>
+      <div className="relative hidden flex-col justify-center overflow-hidden px-14 lg:flex" style={{ background: "linear-gradient(150deg,#7B2CF0,#5212C9 70%,#8B47FA)" }}>
+        <h2 className="max-w-[520px] text-[44px] font-black leading-[1.08] tracking-[-0.05em] text-white">Biznesingiz uchun sayt va admin panel, dasturchisiz</h2>
+        <p className="mt-4 max-w-[480px] text-[19px] font-semibold text-white/85">Yo&apos;nalishni tanlaysiz, savollarga javob berasiz, AI dizayn taklif qiladi: sayt va buyurtmalar paneli bir vaqtda tayyor bo&apos;ladi.</p>
+        <div className="mt-8 space-y-3">
+          {perks.map((item) => (
+            <div key={item.title} className="flex max-w-[480px] items-center gap-4 rounded-[18px] bg-white/10 p-4 text-white">
+              <span className="grid size-[48px] shrink-0 place-items-center rounded-[14px] bg-white/15"><item.icon className="size-6" /></span>
+              <div><div className="text-[18px] font-extrabold">{item.title}</div><div className="text-[15px] font-semibold text-white/80">{item.text}</div></div>
+              <Check className="ml-auto size-5" />
+            </div>
+          ))}
         </div>
       </div>
     </div>

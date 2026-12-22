@@ -1,6 +1,6 @@
 "use client";
 
-import { StepInfo } from "@/components/onboarding";
+import { StepInfo } from "@/components/wizard-steps";
 
 export default function Page() {
   return <StepInfo />;

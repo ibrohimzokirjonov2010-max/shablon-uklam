@@ -51,7 +51,13 @@ type Action =
   | { type: "set-plan"; plan: PlanId }
   | { type: "add-site"; niche: NicheId; name: string }
   | { type: "restore-sites"; sites: ServerSite[]; phone: string }
-  | { type: "apply-template"; id: string; title: string; info: TemplateInfo; primary?: string };
+  | { type: "apply-template"; id: string; title: string; info: TemplateInfo; primary?: string }
+  | { type: "create-site"; pack: NewSite }
+  | { type: "remove-order"; id: string }
+  | { type: "set-site"; sections: Section[]; style: SiteStyle; products: Product[] };
+
+/** A finished site from the "Saytimni yaratish" flow: the template already filled with the owner's facts. */
+export type NewSite = { id: string; name: string; slug: string; niche: NicheId; template: string; sections: Section[]; style: SiteStyle; products: Product[]; owner: string; phone: string };
 
 function uid(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
@@ -284,6 +290,29 @@ function reducer(state: AppState, action: Action): AppState {
         published: false,
       };
     }
+    case "create-site": {
+      // Faqat egasining o'z saytlari qoladi; namuna do'kon ma'lumotlari o'chadi. Shu nomdagi qoralama almashtiriladi.
+      const pack = action.pack;
+      const mine = state.own ? state.sites.filter((site) => !(site.status === "draft" && (site.name === pack.name || site.id === pack.id))) : [];
+      const kept = Object.fromEntries(Object.entries(state.saved).filter(([key]) => mine.some((site) => site.id === key)));
+      const taken = (slug: string) => mine.some((site) => site.slug === slug);
+      let slug = pack.slug;
+      for (let n = 2; taken(slug); n++) slug = `${pack.slug}-${n}`;
+      return {
+        ...state,
+        own: true, online: false, token: "",
+        saved: mine.some((site) => site.id === state.activeSiteId) ? { ...kept, [state.activeSiteId]: contentOf(state) } : kept,
+        orders: [], customers: [], promos: [], domain: "", domainStatus: "idle",
+        account: { ...state.account, name: pack.owner || state.account.name || pack.name, phone: pack.phone || state.account.phone, email: state.own ? state.account.email : "" },
+        sections: pack.sections, style: pack.style, products: pack.products, selectedSectionId: "hero",
+        sites: [{ id: pack.id, name: pack.name, slug, status: "draft", niche: pack.niche, template: pack.template }, ...mine],
+        activeSiteId: pack.id, slug, published: false,
+      };
+    }
+    case "set-site":
+      return { ...state, sections: action.sections, style: action.style, products: action.products };
+    case "remove-order":
+      return { ...state, orders: state.orders.filter((order) => order.id !== action.id) };
     case "restore-sites":
       return restoreSites(state, action.sites, action.phone);
     case "add-site": {
@@ -326,7 +355,7 @@ function timeline(old: History, action: Action | { type: "undo" } | { type: "red
   }
   const now = reducer(old.now, action);
   if (now === old.now) return old;
-  if (["hydrate", "open-site", "delete-site", "apply-template"].includes(action.type)) return { now, past: [], future: [], last: "" };
+  if (["hydrate", "open-site", "delete-site", "apply-template", "create-site"].includes(action.type)) return { now, past: [], future: [], last: "" };
   if (now.sections === old.now.sections && now.style === old.now.style && now.products === old.now.products) return { ...old, now };
   // Bitta maydonga yozish yoki bitta surgichni surish bitta qadam hisoblanadi.
   const key = action.type === "patch-section" ? `${action.id}:${Object.keys(action.data)}` : action.type === "style" ? `style:${Object.keys(action.patch)}` : "";
@@ -371,6 +400,10 @@ export type Store = AppState & {
   addSite: (niche: NicheId, name: string) => void;
   restoreSites: (sites: ServerSite[], phone: string) => void;
   applyTemplate: (id: string, title: string, info: TemplateInfo, primary?: string) => void;
+  createSite: (pack: NewSite) => void;
+  removeOrder: (id: string) => void;
+  /** Applies an approved AI Editor change in one step, so "Orqaga" brings back the whole change. */
+  setSite: (site: { sections: Section[]; style: SiteStyle; products: Product[] }) => void;
   newId: (prefix: string) => string;
 };
 
@@ -469,6 +502,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       addSite: (niche, name) => dispatch({ type: "add-site", niche, name }),
       restoreSites: (sites, phone) => dispatch({ type: "restore-sites", sites, phone }),
       applyTemplate: (id, title, info, primary) => dispatch({ type: "apply-template", id, title, info, primary }),
+      createSite: (pack) => dispatch({ type: "create-site", pack }),
+      removeOrder: (id) => dispatch({ type: "remove-order", id }),
+      setSite: (site) => dispatch({ type: "set-site", ...site }),
       newId: uid,
     }),
     [state, canUndo, canRedo],

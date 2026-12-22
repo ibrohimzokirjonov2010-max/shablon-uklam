@@ -1,7 +1,5 @@
-"use client";
-
-import { StepBuilding } from "@/components/onboarding";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <StepBuilding />;
+  redirect("/boshlash/sayt-tayyor");
 }

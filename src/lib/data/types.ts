@@ -52,6 +52,8 @@ export type SiteStyle = {
   booking?: { on: boolean; ahead: number; step: number; seats: number; auto: boolean; set: boolean; week: [string, string][] };
   /** Delivery, payment and working hours, set in the cabinet. */
   checkout?: Checkout;
+  /** Admin modules switched on by the functions chosen when the site was made; missing = on. */
+  modules?: { orders?: boolean; delivery?: boolean; promos?: boolean; booking?: boolean };
 };
 
 export type Checkout = {
