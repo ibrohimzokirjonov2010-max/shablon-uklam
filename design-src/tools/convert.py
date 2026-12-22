@@ -144,12 +144,16 @@ class Page:
                     blk.clear()
                     continue
                 new = re.sub(r"\s*\([^()]*namuna[^()]*\)", "", s, flags=re.I)
-                new = re.sub(r"\s*[·•|,-]?\s*\bnamuna\b( taklif| matn| ma'lumot| rasm| surat| narx)?", "", new, flags=re.I)
+                new = re.sub(r"\s*[·•|,—–-]?\s*\bnamuna\b( taklif| matn| ma'lumot| rasm| surat| narx| aksiya| ko'rinish| kontent| shart| hisob| palitra)?(?=\s*[.!]?\s*$|\s*[·•|)])", "", new, flags=re.I)
                 new = re.sub(r"\(\s*\)", "", new)
                 if norm(new) and not SEP.match(new):
                     t.replace_with(new)
                 else:
-                    self.kill(self.block_for(t), "namuna")
+                    blk = self.block_for(t)
+                    if blk is self.root or blk.name in ("header", "footer") or blk.has_attr("data-item") or blk.has_attr("data-list"):
+                        t.replace_with("")
+                    else:
+                        self.kill(blk, "namuna")
 
     def brand_marks(self):
         want = compact(self.brand)
@@ -283,7 +287,7 @@ class Page:
                 same = [c for c in sibs if c.name == a.name]
                 def cardish(x):
                     words = [norm(str(y)) for y in texts(x) if not PRICE.search(str(y)) and len(norm(str(y))) >= 3 and not re.search(r"oyiga|\bdan\b", str(y))]
-                    return bool(words) or x.find(["svg", "img"]) is not None
+                    return any(w[:1].isupper() or w[:1] == "[" or len(w) >= 12 for w in words) or x.find(["svg", "img"]) is not None
                 if same and cardish(a) and sum(1 for c in same if cardish(c)) >= 1:
                     groups.setdefault(id(par), (par, []))
                     if a not in groups[id(par)][1]:
@@ -576,7 +580,8 @@ class Page:
             s = norm(str(t))
             FACT = re.compile(r"\d[\d,.–-]*\+?\s*(daqiqa|soat|kun|yosh|zona|nuqta|yil|oy|hafta|ta model|ta hid|ta mahsulot|mm\b|atm\b|m\b|soniya)|\d{1,2}:\d{2}\s*bo'sh|\d{2}:\d{2}:\d{2}|\d+\s*(mm|m)\s|\b\d+\s*ta\s+va undan", re.I)
             if PRICE.search(s) and re.search(r"\d", s) or CLAIM.search(s) or re.search(r"★|⭐", s) or re.match(r"^\d{1,2}:\d{2}$", s) or FACT.search(s):
-                self.kill(self.block_for(t), "claim")
+                fact_only = FACT.search(s) and not (PRICE.search(s) and re.search(r"\d", s) or CLAIM.search(s))
+                self.kill(self.block_for(t, strict=bool(fact_only and len(s) >= 20)), "claim")
             elif re.match(r"^[“\"«].{15,}", s):
                 blk = self.block_for(t, 40)
                 card = blk.find_parent(["figure", "blockquote", "article", "li"]) or blk
