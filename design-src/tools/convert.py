@@ -374,7 +374,16 @@ class Page:
             slot.attrs["data-r"] = "img"
             del slot.attrs["data-slot"]
         else:
-            arts = [v for v in item.find_all("svg") if not v.find_parent(["a", "button"]) and not v.find_parent(attrs={"data-r": True})]
+            def inner(v, names=None, rattr=False):
+                for a in v.parents:
+                    if a is item or a is None:
+                        return False
+                    if names and a.name in names:
+                        return True
+                    if rattr and a.get("data-r"):
+                        return True
+                return False
+            arts = [v for v in item.find_all("svg") if not inner(v, ["a", "button"]) and not inner(v, rattr=True)]
             if arts:
                 art = arts[0]
                 frame = art.parent
