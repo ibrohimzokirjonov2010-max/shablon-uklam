@@ -688,9 +688,13 @@ class Page:
         for par in list(self.root.find_all(True)):
             if par.parent is None or par.has_attr("data-list"):
                 continue
-            kids = [c for c in par.children if isinstance(c, Tag)]
-            if len(kids) < 2 or len({c.name for c in kids}) != 1:
-                continue
+            every = [c for c in par.children if isinstance(c, Tag)]
+            for tag in {c.name for c in every}:
+                self.renumber_row([c for c in every if c.name == tag])
+
+    def renumber_row(self, kids):
+            if len(kids) < 2:
+                return
             nums = []
             for c in kids:
                 hit = next((t for t in texts(c) if re.fullmatch(r"0?\d", norm(str(t)))), None)
