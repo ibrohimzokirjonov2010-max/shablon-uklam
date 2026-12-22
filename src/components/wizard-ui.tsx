@@ -124,10 +124,12 @@ export function WizShell({ step, children }: { step: number; children: React.Rea
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
     <div className="min-h-screen pb-28 lg:pb-8" style={{ background: `radial-gradient(900px 500px at 85% -10%, #EFE3FF, transparent), ${W.page}`, color: W.ink }}>
-      <TopBar />
-      <Stepper step={step} />
-      <PhoneStep step={step} label={STEPS[step - 1].label} back={step > 1 ? STEPS[step - 2].href : "/"} />
-      <main className="mx-auto mt-4 max-w-[1480px] px-4 sm:px-8 lg:mt-7 lg:px-6">{children}</main>
+      <div className="ss-fit">
+        <TopBar />
+        <Stepper step={step} />
+        <PhoneStep step={step} label={STEPS[step - 1].label} back={step > 1 ? STEPS[step - 2].href : "/"} />
+        <main className="mx-auto mt-4 max-w-[1480px] px-4 sm:px-8 lg:mt-7 lg:px-6">{children}</main>
+      </div>
     </div>
   );
 }

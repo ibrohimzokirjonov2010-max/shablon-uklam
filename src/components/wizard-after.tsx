@@ -26,6 +26,7 @@ const NAV = [{ href: "/panel", label: "Mening saytlarim", icon: Briefcase }, { h
 export function AfterShell({ title, sub, back, progress, children }: { title: string; sub?: string; back: string; progress?: number; children: React.ReactNode }) {
   return (
     <div className="min-h-screen pb-28 lg:pb-10" style={{ background: `radial-gradient(900px 500px at 85% -10%, #EFE3FF, transparent), ${W.page}`, color: W.ink }}>
+      <div className="ss-fit">
       <header className="flex items-center justify-between gap-4 px-5 pt-4 sm:px-8 lg:px-10">
         <div className="flex items-center gap-8"><Brand /><nav className="hidden gap-2 xl:flex">{NAV.map((item) => <Link key={item.href} href={item.href} className="inline-flex h-[44px] items-center gap-2.5 rounded-[12px] px-4 text-[16px] font-bold hover:bg-[#F1E8FF]" style={{ color: W.ink }}><item.icon className="size-5" style={{ color: W.muted }} />{item.label}</Link>)}</nav></div>
         <div className="flex items-center gap-4"><Bell className="hidden size-6 sm:block" style={{ color: W.ink }} /><UserChip /></div>
@@ -33,6 +34,7 @@ export function AfterShell({ title, sub, back, progress, children }: { title: st
       <PhoneStep label={title} sub={sub} back={back} />
       {progress !== undefined ? <div className="mx-5 mt-3 h-[9px] overflow-hidden rounded-full bg-[#E7DDF8] sm:mx-8 lg:hidden"><div className="h-full rounded-full bg-[linear-gradient(90deg,#8A33F6,#6519E4)]" style={{ width: `${progress}%` }} /></div> : null}
       <main className="ss-step mx-auto mt-4 max-w-[1480px] px-4 sm:px-8 lg:mt-7 lg:px-6">{children}</main>
+      </div>
     </div>
   );
 }
