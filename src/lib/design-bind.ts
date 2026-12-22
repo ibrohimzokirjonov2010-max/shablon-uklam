@@ -300,6 +300,20 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     });
   });
 
+  // Menu links that name the sample shop's departments name the owner's categories instead.
+  if (categories.length >= 2) {
+    root.querySelectorAll("header nav, footer nav").forEach((nav) => {
+      const links = Array.from(nav.querySelectorAll("a")).filter((link) => (link.textContent ?? "").trim().length > 0 && !link.querySelector("svg, img"));
+      if (links.length < 3) return;
+      const keep = /aloqa|haqida|biz |kontakt|yetkaz|menyu|katalog|narx|xizmat|yozil|savol|blog|aksiya|chegirma|filial|manzil/i;
+      const swap = links.filter((link) => !keep.test(link.textContent ?? ""));
+      swap.forEach((link, index) => {
+        if (index < categories.length) { link.textContent = categories[index]; link.setAttribute("data-a", "list"); }
+        else drop(link);
+      });
+    });
+  }
+
   // Photo slots left in the page get the owner's pictures, or the hero picture.
   const pool = [...facts.products.map((product) => product.image).filter(Boolean), facts.image].filter(Boolean);
   let next = 0;
