@@ -148,6 +148,7 @@ class Page:
                     blk.clear()
                     continue
                 new = re.sub(r"\s*\([^()]*namuna[^()]*\)", "", s, flags=re.I)
+                new = re.sub(r"\s*(barcha )?(raqamlar|narxlar|foizlar)( va [a-z']+)?\s+namuna\b\.?", "", new, flags=re.I)
                 new = re.sub(r"\s*[·•|,—–-]?\s*\bnamuna\b( taklif| matn| ma'lumot| rasm| surat| narx| aksiya| ko'rinish| kontent| shart| hisob| palitra)?(?=\s*[.!]?\s*$|\s*[·•|)])", "", new, flags=re.I)
                 new = re.sub(r"\(\s*\)", "", new)
                 if norm(new) and not SEP.match(new):
@@ -487,9 +488,12 @@ class Page:
                 continue
             head = sec.find(["h2", "h3"])
             title = norm(head.get_text(" ")) if head else ""
-            if sec.find("blockquote") and not sec.find(attrs={"data-list": True}) or re.search(r"fikr|sharh|otziv|natija|oldin|tabassumlar|instagram|reels|video", title, re.I):
+            if any(re.fullmatch(r"[A-Z]{3,}\d{1,3}", norm(str(t))) for t in texts(sec)) and not sec.find("h1"):
+                self.kill(sec, "promo code")
+                continue
+            if sec.find("blockquote") and not sec.find(attrs={"data-list": True}) or re.search(r"fikr|sharh|otziv|natija|oldin|tabassumlar|instagram|reels|video|\bishlar\b|ishlarimiz|portfolio|galereya", title, re.I):
                 self.kill(sec, "reviews/gallery")
-            elif not sec.find("h1") and re.search(r"ustalar|shifokorlar|jamoa|mutaxassis|stilist|taqqosla|solishtir|telefoningizga mos", title, re.I):
+            elif not sec.find("h1") and re.search(r"ustalar|shifokorlar|jamoa|mutaxassis|stilist|taqqosla|solishtir|telefoningizga mos|byudjet", title, re.I):
                 self.kill(sec, "team/compare")
             elif self.niche not in SERVICE and not sec.find("h1") and re.search(r"xizmat|servis|ta'mir", title, re.I):
                 self.kill(sec, "shop service list")
@@ -543,7 +547,7 @@ class Page:
         for t in texts(self.root):
             if getattr(t, 'parent', None) is None:
                 continue
-            if re.match(r"^(barcha )?kontent\.?$|^narxlar\.$", norm(str(t)), re.I):
+            if re.match(r"^(barcha )?kontent\.?$|^narxlar\.$|^barcha raqamlar\.?$|^(bugun(gi)? )?bo'sh( vaqt(lar)?)?:?$", norm(str(t)), re.I):
                 self.kill(self.block_for(t, 0), "leftover")
 
     def cats(self):
