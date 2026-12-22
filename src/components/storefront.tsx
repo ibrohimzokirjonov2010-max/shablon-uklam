@@ -619,7 +619,7 @@ function ContactView({ data, style, name }: { data: Data; style: SiteStyle; name
     [Send, "Telegram", String(data.telegram ?? ""), ExternalLink],
     [InstagramIcon, "Instagram", String(data.instagram ?? ""), ExternalLink, "#d6249f"],
     [MapPin, "Manzil", String(data.address ?? ""), ExternalLink],
-    [Clock, "Ish vaqti", String(data.hours || (shop ? "" : "Dush–Yak, 09:00 – 21:00")), null],
+    [Clock, "Ish vaqti", String(data.hours || (shop ? "" : "Ish vaqtini kiriting")), null],
   ];
   const box = "flex items-center gap-[8px] rounded-[8px] border border-line px-[11px] text-[11px] text-muted";
   return (
