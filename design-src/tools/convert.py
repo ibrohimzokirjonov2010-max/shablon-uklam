@@ -546,6 +546,9 @@ class Page:
                 continue
             hits = [t for t in texts(el) if SH.match(norm(str(t)))]
             if len(hits) >= 3 and not any(len([t for t in texts(c) if SH.match(norm(str(t)))]) >= 3 for c in el.find_all(True, recursive=False)):
+                ranges = [norm(str(t)) for t in texts(el) if SH.match(norm(str(t)))]
+                if re.search(r"yosh|chaqaloq|bog'cha|maktab|sinf|o'smir|qadam", el.get_text(" "), re.I) or any(int(x) > 24 for r in ranges for x in re.findall(r"\d+", re.sub(r":\d{2}", "", r))):
+                    continue
                 self.kill(el, "schedule")
 
     def timers(self):
@@ -679,7 +682,15 @@ class Page:
                 if lead and lead not in now and not any(lead in x or x in lead for x in now if len(x) >= 3):
                     self.log.append(f"- tile: {norm(c.get_text(' '))[:60]}")
                     c.decompose()
+        self.renumber()
+
+    def renumber(self):
+        for par in list(self.root.find_all(True)):
+            if par.parent is None or par.has_attr("data-list"):
+                continue
             kids = [c for c in par.children if isinstance(c, Tag)]
+            if len(kids) < 2 or len({c.name for c in kids}) != 1:
+                continue
             nums = []
             for c in kids:
                 hit = next((t for t in texts(c) if re.fullmatch(r"0?\d", norm(str(t)))), None)
