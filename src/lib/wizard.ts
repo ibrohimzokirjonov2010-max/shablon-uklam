@@ -333,8 +333,8 @@ const USD = /\$|usd|dollar|dollor|доллар/i;
 const FROM = /(^|\s)(dan(\s+boshlab)?|от)(\s|$)/i;
 
 /** Reads a price as the owner typed it: "$1500" is dollars, "5 000 000 dan" is a starting price. */
-export function readPriceText(raw: string): { price: number | null; usd: boolean; from: boolean } {
-  const usd = USD.test(raw);
+export function readPriceText(raw: string, inUsd = false): { price: number | null; usd: boolean; from: boolean } {
+  const usd = inUsd || USD.test(raw);
   const from = FROM.test(raw.trim());
   const text = raw.toLowerCase().replace(/\$|usd|dollar|dollor|доллар/g, " ").replace(FROM, " ").trim();
   if (!usd) return { price: readPrice(text), usd, from };

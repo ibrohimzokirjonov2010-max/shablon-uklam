@@ -131,7 +131,7 @@ export function StepContent() {
   const usd = wiz.currency === "usd";
   /** What the owner typed in one price box: "$" switches the site to dollars, "dan" marks a starting price. */
   const typePrice = (id: string, raw: string) => {
-    const read = readPriceText(raw);
+    const read = readPriceText(raw, usd);
     if (read.usd && !usd) { patchWizard({ currency: "usd" }); toast("info", "Narxlar dollarda ko'rsatiladi. Kerak bo'lsa, so'mga qaytaring."); }
     edit(id, { price: read.price, from: read.from || undefined, confidence: undefined });
   };
@@ -167,7 +167,7 @@ export function StepContent() {
       let found: Item[] = [];
       if (/\.(xlsx|csv)$/i.test(file.name)) {
         const rows = await readMenuFile(file);
-        const read = rows.map((row) => readPriceText(row.price));
+        const read = rows.map((row) => readPriceText(row.price, usd));
         if (read.some((one) => one.usd) && !usd) patchWizard({ currency: "usd" });
         found = rows.map((row, index) => ({ id: newItemId(), name: cap(row.name), category: row.category || categoryGuess(row.name, wiz.niche), price: read[index].price, ...(read[index].from ? { from: true } : {}) }));
       } else if (/^image\//.test(file.type)) {

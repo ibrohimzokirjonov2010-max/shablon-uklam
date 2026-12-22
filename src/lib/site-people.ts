@@ -12,10 +12,11 @@ export const PEOPLE_CSS = `
 .dz-root .pp-in{max-width:1120px;margin:0 auto}
 .dz-root .pp-h{margin:0 0 6px;font-family:var(--pp-head);font-weight:var(--pp-head-w);font-size:clamp(28px,3.4cqi,42px);line-height:1.12;letter-spacing:-0.01em;color:var(--pp-head-c)}
 .dz-root .pp-sub{margin:0 0 28px;font-size:16px;opacity:.75}
-.dz-root .pp-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.dz-root .pp-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(230px,270px))}
 .dz-root .pp-card{border-radius:18px;background:var(--pp-card);border:1px solid var(--pp-line);overflow:hidden}
-.dz-root .pp-doc img,.dz-root .pp-face{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
-.dz-root .pp-face{display:grid;place-items:center;font-family:var(--pp-head);font-size:54px;color:var(--pp-accent);background:var(--pp-soft)}
+.dz-root .pp+.pp{padding-top:8px}
+.dz-root .pp-doc img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.dz-root .pp-face{display:grid;place-items:center;width:84px;height:84px;margin:20px 16px 0;border-radius:50%;font-family:var(--pp-head);font-size:34px;color:var(--pp-accent);background:var(--pp-soft)}
 .dz-root .pp-doc div{padding:14px 16px 18px}
 .dz-root .pp-name{margin:0;font-weight:700;font-size:18px;line-height:1.3}
 .dz-root .pp-job{margin:4px 0 0;font-size:15px;opacity:.78}
@@ -36,7 +37,9 @@ export const PEOPLE_CSS = `
   .dz-root .pp{padding:44px 20px}
   .dz-root .pp-h{font-size:27px}
   .dz-root .pp-sub{margin-bottom:20px;font-size:15px}
+  .dz-root .pp+.pp{padding-top:4px}
   .dz-root .pp-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .dz-root .pp-face{width:64px;height:64px;margin:14px 12px 0;font-size:26px}
   .dz-root .pp-doc div{padding:10px 12px 14px}
   .dz-root .pp-name{font-size:16px}
   .dz-root .pp-job{font-size:14px}
@@ -56,7 +59,8 @@ const colourful = (c: { r: number; g: number; b: number }) => Math.max(c.r, c.g,
 /** The design's own look: the first heading's font and colour, and the colour of its main buttons. */
 function lookOf(page: HTMLElement, fallback: string, background: string) {
   const heading = page.querySelector("h2") ?? page.querySelector("h1");
-  const body = page.querySelector("p");
+  // Matn rangi va shrifti butun sahifaniki (birinchi paragraf ko'pincha rangli kichik sarlavha bo'ladi).
+  const body = (page.firstElementChild as HTMLElement | null) ?? page.querySelector("p");
   const head = heading ? getComputedStyle(heading) : null;
   let accent = "";
   for (const el of Array.from(page.querySelectorAll<HTMLElement>("a, button, [data-a]")).slice(0, 80)) {
