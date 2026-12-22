@@ -92,8 +92,12 @@ class Page:
 
     # ------------------------------------------------------------ helpers
     def remember(self):
+        self.lead = {}
         for el in self.root.find_all(True):
             self.orig[id(el)] = tlen(el)
+            first = next((norm(str(t)) for t in texts(el) if len(norm(str(t))) >= 3 and not re.fullmatch(r"[\d\s.]+", norm(str(t)))), None)
+            if first:
+                self.lead[id(el)] = first
 
     MARKS = ("data-f", "data-r", "data-hero", "data-item", "data-list", "data-about", "data-slot", "data-need")
 
@@ -634,8 +638,54 @@ class Page:
         self.timers()
         self.cats()
         self.cascade()
+        self.tiles()
+        self.grids()
         self.text_ids()
         return n
+
+    def tiles(self):
+        """Rows of look-alike tiles: a tile that lost its words goes, the rest are numbered again."""
+        for par in list(self.root.find_all(True)):
+            if par.parent is None or par.has_attr("data-list") or par.has_attr("data-item"):
+                continue
+            kids = [c for c in par.children if isinstance(c, Tag)]
+            if len(kids) < 3 or len({(c.name, c.get("style", "")) for c in kids}) != 1:
+                continue
+            if any(c.find(attrs={m: True for m in self.MARKS}) or any(c.has_attr(m) for m in self.MARKS) for c in kids):
+                continue
+            for c in kids:
+                lead = self.lead.get(id(c))
+                now = [norm(str(t)) for t in texts(c)]
+                if lead and lead not in now and not any(lead in x or x in lead for x in now if len(x) >= 3):
+                    self.log.append(f"- tile: {norm(c.get_text(' '))[:60]}")
+                    c.decompose()
+            kids = [c for c in par.children if isinstance(c, Tag)]
+            nums = []
+            for c in kids:
+                hit = next((t for t in texts(c) if re.fullmatch(r"0?\d", norm(str(t)))), None)
+                nums.append(hit)
+            if kids and all(nums):
+                vals = [int(norm(str(t))) for t in nums]
+                start = 0 if vals and min(vals) == 0 else 1
+                if vals != list(range(start, start + len(vals))):
+                    pad = norm(str(nums[0])).startswith("0")
+                    for k, t in enumerate(nums):
+                        v = start + k
+                        t.replace_with(f"{v:02d}" if pad else str(v))
+
+    def grids(self):
+        """A grid row whose small leading column lost its content closes up."""
+        for el in self.root.find_all(style=re.compile(r"grid-template-columns")):
+            m = re.search(r"grid-template-columns\s*:\s*([^;]+)", el["style"])
+            tracks = re.findall(r"(?:minmax|repeat)\([^)]*\)|[^\s]+", m.group(1).strip())
+            if any(t.startswith("repeat") for t in tracks):
+                continue
+            kids = [c for c in el.children if isinstance(c, Tag)]
+            changed = False
+            while len(tracks) > max(len(kids), 1) and re.fullmatch(r"\d+px", tracks[0]) and int(tracks[0][:-2]) <= 64:
+                tracks.pop(0); changed = True
+            if changed:
+                el["style"] = el["style"][:m.start(1)] + " ".join(tracks) + el["style"][m.end(1):]
 
     def text_ids(self):
         """Every piece of drawn text gets an id, so the owner can change or hide it in the editor."""
