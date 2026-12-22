@@ -175,9 +175,18 @@ const LINKS: [RegExp, string][] = [
 ];
 
 /** Puts the owner's facts into a design page. Runs in the browser only. */
-export function bindDesign(html: string, facts: Facts, phone: boolean) {
+export function bindDesign(html: string, facts: Facts, texts: Record<string, string>, editing: boolean) {
   const doc = new DOMParser().parseFromString(`<div data-dz-root>${html}</div>`, "text/html");
   const root = doc.body.firstElementChild as HTMLElement;
+
+  // Texts the owner changed or hid in the editor.
+  root.querySelectorAll("[data-t]").forEach((el) => {
+    const id = el.getAttribute("data-t")!;
+    if (!(id in texts)) return;
+    if (texts[id].trim()) el.textContent = texts[id];
+    else if (editing) el.setAttribute("data-off", "");
+    else drop(el);
+  });
   const value: Record<string, string> = { name: facts.name, phone: facts.phone, addr: facts.address, hours: facts.hours, tg: facts.telegram ? `@${facts.telegram}` : "", ig: facts.instagram ? `@${facts.instagram}` : "" };
 
   root.querySelectorAll("[data-f]").forEach((el) => {
@@ -203,8 +212,9 @@ export function bindDesign(html: string, facts: Facts, phone: boolean) {
   }
 
   // Hero
+  // The drawn headline stays unless the owner (or AI with the owner's facts) wrote one.
   const title = root.querySelector("[data-hero='title']");
-  if (title && facts.title) title.textContent = facts.title;
+  if (title && facts.title && facts.title !== facts.name) title.textContent = facts.title;
   const lead = root.querySelector("[data-hero='text']");
   if (lead) {
     if (facts.text) lead.textContent = facts.text;
@@ -216,28 +226,66 @@ export function bindDesign(html: string, facts: Facts, phone: boolean) {
     else drop(el);
   });
 
-  // Goods and services
+  // Goods and services. Lists drawn side by side in one block share the goods (by category when there are
+  // several), so nothing is shown twice there; separate blocks each show the goods again.
   const lists = Array.from(root.querySelectorAll("[data-list]"));
   let biggest: Element | null = null;
   lists.forEach((list) => { if (!biggest || Number(list.getAttribute("data-list")) > Number(biggest.getAttribute("data-list"))) biggest = list; });
-  lists.forEach((list) => {
+  const blockOf = (list: Element) => list.closest("section") ?? list.parentElement;
+  const groups = new Map<Element | null, Element[]>();
+  lists.forEach((list) => groups.set(blockOf(list), [...(groups.get(blockOf(list)) ?? []), list]));
+  const categories = [...new Set(facts.products.map((product) => product.category).filter(Boolean))];
+  const fill = (list: Element, products: Product[], room: number) => {
     const item = list.querySelector("[data-item]");
     if (!item) return;
-    const products = facts.products;
-    if (!products.length) {
-      drop(list.closest("section") ?? list);
-      return;
-    }
-    const room = list === biggest ? Math.min(products.length, 12) : Math.min(products.length, Number(list.getAttribute("data-list")) || 4);
+    if (!products.length) { drop(list.closest("section") ?? list); return; }
     const place = item.nextSibling;
     item.remove();
     for (const product of products.slice(0, room)) {
       const one = item.cloneNode(true) as Element;
       one.removeAttribute("data-item");
+      one.setAttribute("data-cat", product.category ?? "");
       fillItem(one, product);
       list.insertBefore(one, place);
     }
     list.setAttribute("data-list-ready", "");
+  };
+  groups.forEach((group) => {
+    if (group.length === 1) {
+      const list = group[0];
+      fill(list, facts.products, list === biggest ? 12 : Math.max(Number(list.getAttribute("data-list")) || 4, Math.min(facts.products.length, 8)));
+      return;
+    }
+    const byCat = categories.length >= 2;
+    group.forEach((list, index) => {
+      const share = byCat ? facts.products.filter((product) => product.category === categories[index]) : facts.products.filter((_, at) => at % group.length === index);
+      if (byCat) {
+        // the heading drawn right before this list names its category
+        let head: Element | null = list.previousElementSibling;
+        while (head && !/^H[2-5]$/.test(head.tagName) && !head.querySelector("h2,h3,h4,h5")) head = head.previousElementSibling;
+        const label = head ? (/^H[2-5]$/.test(head.tagName) ? head : head.querySelector("h2,h3,h4,h5")) : null;
+        if (label && index < categories.length) label.textContent = categories[index];
+        else if (label) label.remove();
+      }
+      fill(list, share, 12);
+    });
+    // headings of lists that got nothing
+    group.forEach((list) => { if (!list.isConnected) return; if (!list.querySelector("[data-pid]")) drop(list); });
+  });
+
+  // Category chips drawn over a list: the owner's categories, a tap shows only that category.
+  root.querySelectorAll("[data-cats]").forEach((box) => {
+    const on = box.querySelector("[data-chip='on']");
+    const off = box.querySelector("[data-chip='']") ?? on;
+    if (categories.length < 2 || !on || !off) { drop(box); return; }
+    box.innerHTML = "";
+    ["Hammasi", ...categories].slice(0, 8).forEach((name, index) => {
+      const chip = (index === 0 ? on : off).cloneNode(true) as Element;
+      chip.textContent = name;
+      chip.setAttribute("data-a", "cat");
+      chip.setAttribute("data-cat", index === 0 ? "" : name);
+      box.appendChild(chip);
+    });
   });
 
   // Photo slots left in the page get the owner's pictures, or the hero picture.
@@ -277,7 +325,6 @@ export function bindDesign(html: string, facts: Facts, phone: boolean) {
     const type = (input.getAttribute("type") ?? "text").toLowerCase();
     if (type === "radio" || type === "checkbox") input.setAttribute("tabindex", "-1");
   });
-  void phone;
   return root.innerHTML;
 }
 
@@ -287,14 +334,21 @@ const RESET = `
 .dz-root :where(svg){display:inline;vertical-align:baseline;max-width:none}
 .dz-root :where(img){max-width:100%}
 .dz-root [data-a]{cursor:pointer}
+.dz-root [data-a="cat"][data-on="1"]{outline:2px solid currentColor;outline-offset:2px}
+.dz-edit [data-t]{cursor:text;outline-offset:3px}
+.dz-edit [data-t]:hover{outline:1.5px dashed rgba(0,96,255,.7)}
+.dz-edit [data-t]:focus{outline:2px solid #0060ff}
+.dz-edit [data-off]{opacity:.28;text-decoration:line-through}
 .dz-root [data-r="img"],.dz-root [data-hero="img"],.dz-root [data-slot]{background-color:rgba(0,0,0,.06)}
 .dz-m{display:none}
 @container (max-width: 860px){.dz-d{display:none}.dz-m{display:block}}
 `;
 
 /** One of the 40 designs filled with the site's own data. */
-export function DesignSite({ design, site, live }: { design: string; site: Site; live?: boolean }) {
+export function DesignSite({ design, site, live, onText }: { design: string; site: Site; live?: boolean; onText?: (id: string, text: string) => void }) {
   const shop = useShop();
+  const editing = Boolean(onText);
+  const texts = site.style.texts;
   const [data, setData] = useState<Design | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -308,10 +362,28 @@ export function DesignSite({ design, site, live }: { design: string; site: Site;
   }, [design]);
   useFonts(useMemo(() => data?.fonts ?? [], [data]));
   const facts = useMemo(() => factsOf(site), [site]);
-  const html = useMemo(() => (data && typeof window !== "undefined" ? { d: bindDesign(data.d, facts, false), m: bindDesign(data.m, facts, true) } : null), [data, facts]);
+  const html = useMemo(() => (data && typeof window !== "undefined" ? { d: bindDesign(data.d, facts, texts ?? {}, editing), m: bindDesign(data.m, facts, texts ?? {}, editing) } : null), [data, facts, texts, editing]);
   const box = useRef<HTMLDivElement>(null);
 
+  // In the editor every drawn text can be typed over; an empty text hides it on the site.
+  useEffect(() => {
+    const root = box.current;
+    if (!root || !editing || !html) return;
+    root.querySelectorAll<HTMLElement>("[data-t]").forEach((el) => {
+      el.contentEditable = "true";
+      el.spellcheck = false;
+    });
+    const done = (event: FocusEvent) => {
+      const el = (event.target as Element).closest?.("[data-t]");
+      if (!el) return;
+      onText?.(el.getAttribute("data-t")!, (el.textContent ?? "").replace(/\s+/g, " ").trim());
+    };
+    root.addEventListener("focusout", done);
+    return () => root.removeEventListener("focusout", done);
+  }, [editing, html, onText]);
+
   const onClick = (event: React.MouseEvent) => {
+    if (editing) { if ((event.target as Element).closest("[data-t]")) event.stopPropagation(); event.preventDefault(); return; }
     const target = (event.target as Element).closest("[data-a]") as HTMLElement | null;
     if (!target) return;
     const act = target.getAttribute("data-a");
@@ -326,6 +398,13 @@ export function DesignSite({ design, site, live }: { design: string; site: Site;
       return;
     }
     if (act === "cart") { shop.openCart(); return; }
+    if (act === "cat") {
+      const cat = target.getAttribute("data-cat") ?? "";
+      const block = target.closest("section") ?? page;
+      block?.querySelectorAll<HTMLElement>("[data-pid][data-cat]").forEach((item) => { item.style.display = !cat || item.getAttribute("data-cat") === cat ? "" : "none"; });
+      target.parentElement?.querySelectorAll("[data-a='cat']").forEach((chip) => chip.setAttribute("data-on", chip === target ? "1" : ""));
+      return;
+    }
     if (act === "contact") { page?.querySelector("footer")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (act === "list") {
       const form = target.closest("form, section");
@@ -348,7 +427,7 @@ export function DesignSite({ design, site, live }: { design: string; site: Site;
   if (failed) return null;
   if (!data || !html) return <div className="grid min-h-[60vh] place-items-center text-[15px] text-body">Sayt ochilmoqda...</div>;
   return (
-    <div ref={box} className={`dz-root dz-${data.id}`} style={{ background: data.bg }} onClick={onClick} onSubmit={(event) => event.preventDefault()}>
+    <div ref={box} className={`dz-root dz-${data.id}${editing ? " dz-edit" : ""}`} style={{ background: data.bg }} onClick={onClick} onSubmit={(event) => event.preventDefault()}>
       <style>{RESET + data.css}</style>
       <div className={`dz-d dz-${data.id}-d`} dangerouslySetInnerHTML={{ __html: html.d }} />
       <div className={`dz-m dz-${data.id}-m`} dangerouslySetInnerHTML={{ __html: html.m }} />

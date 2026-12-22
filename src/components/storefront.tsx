@@ -127,7 +127,7 @@ export function Storefront({
   const { selectedSectionId } = app;
   const { sections, style, products } = site ?? app;
   const currentId = selectedId === undefined ? selectedSectionId : selectedId;
-  if (style.design) return <DesignSite design={style.design} site={{ sections, style, products }} live={live} />;
+  if (style.design) return <DesignSite design={style.design} site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   const header = sections.find((section) => section.type === "header");
   const all = sections.filter((section) => !section.hidden || (interactive && section.id === currentId));
   const opening = focus === "header" || focus === "hero";

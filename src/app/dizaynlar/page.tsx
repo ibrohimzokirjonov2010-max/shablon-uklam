@@ -36,11 +36,12 @@ function Gallery() {
   const params = useSearchParams();
   const id = params.get("d") ?? "stomatologiya-c1";
   const phone = params.get("w") === "phone";
+  const bare = params.get("bare") === "1";
   const [niche, kind] = id.split("-") as [WizNiche, string];
   const pack = useMemo(() => buildPack(sampleWiz(niche, kind)), [niche, kind]);
   return (
     <div className="no-ui-zoom min-h-screen bg-[#eef1f6]">
-      <div className="sticky top-0 z-50 flex flex-wrap items-center gap-2 border-b border-line bg-white px-4 py-2 text-[13px]">
+      <div className={bare ? "hidden" : "sticky top-0 z-50 flex flex-wrap items-center gap-2 border-b border-line bg-white px-4 py-2 text-[13px]"}>
         <b className="mr-2">Dizaynlar (namuna ma&apos;lumotlar bilan)</b>
         {NICHES.map((info) => (
           <span key={info.id} className="flex items-center gap-1">

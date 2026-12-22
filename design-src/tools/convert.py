@@ -61,13 +61,13 @@ PH = re.compile(r"\[[^\]\n]{1,40}\]")
 SEP = re.compile(r"^[\s·|•,/–\-—:;]*$")
 HOURS = re.compile(r"((Har kuni|Du[–-]Sha|Du[–-]Ju|Du[–-]Yak|Dush[–-]Yak|Dush[–-]Shan|Ish kunlari|Dushanba[–-]Shanba|Har kun)[^·|\n]{0,12}?)?\d{1,2}:\d{2}\s*[–-]\s*\d{1,2}:\d{2}(,?\s*(Yak|Yakshanba)\s*(dam olish|yopiq))?", re.I)
 TOKENS = [
-    ("phone", re.compile(r"(Tel(efon)?:?\s*|Call-markaz:\s*)?\+998\s*\[raqam\]|(Tel(efon)?:?\s*)?\[raqam\]|\[qisqa raqam\]")),
+    ("phone", re.compile(r"(Tel(efon)?:?\s*|Call-markaz:\s*)?\+998\s*\[raqam\]|(Tel(efon)?:?\s*)\[raqam\]")),
     ("addr", re.compile(r"\[Manzil\](,\s*Toshkent)?(\s*·\s*mo'ljal:\s*\[mo'ljal\])?|\[manzil\]|\[Ko'cha, uy\](,\s*Toshkent)?")),
     ("tg", re.compile(r"(Telegram:\s*)?\[@(bot|do'kon|klinika|salon)\]|\[bot nomi\]")),
     ("ig", re.compile(r"(Instagram:\s*)?\[(instagram|insta)\]|\[@[a-z0-9_.]+\]", re.I)),
     ("hours", HOURS),
 ]
-CLAIM = re.compile(r"bo'lib to'lash|nasiya|muddatli|oyiga .* dan|12 oygacha|cashback|keshbek|kafolat \d|\d+\s*%|\d+\s*(yil|yillik) (tajriba|kafolat)|\d+\s*daqiqada|\d+\s*kunda|bepul yetkaz|sertifikat bilan|100% asl", re.I)
+CLAIM = re.compile(r"\boyga\b|hamkor orqali|\d+\s*daq\b|qabul qilamiz:|bo'lib to'lash|nasiya|muddatli|oyiga .* dan|12 oygacha|cashback|keshbek|kafolat \d|\d+\s*%|\d+\s*(yil|yillik) (tajriba|kafolat)|\d+\s*daqiqada|\d+\s*kunda|bepul yetkaz|sertifikat bilan|100% asl", re.I)
 BADGE = re.compile(r"^(original|yangi|xit|top|hit|new|sale|aksiya|chegirma|eksklyuziv|limited|bestseller|-?\d+%|−\d+%|\d+\+?)$", re.I)
 ACT = re.compile(r"savat|yozil|buyurtma|qo'sh|tanla|band qil|olish|xarid|sotib|\+", re.I)
 
@@ -128,7 +128,7 @@ class Page:
     def kill(self, el, why=""):
         if el is None or el.parent is None:
             return
-        if el is self.root or el.name in ("header", "footer"):
+        if el is self.root or el.name in ("header", "footer") or el.has_attr("data-item") or el.has_attr("data-list"):
             return
         self.log.append(f"- {why}: {norm(el.get_text(' '))[:70]}")
         el.decompose()
@@ -143,7 +143,8 @@ class Page:
                     blk.attrs["data-about"] = ""
                     blk.clear()
                     continue
-                new = re.sub(r"\s*[·•|(,-]?\s*\bnamuna\b( taklif| matn| ma'lumot| rasm| surat| narx)?\)?", "", s, flags=re.I)
+                new = re.sub(r"\s*\([^()]*namuna[^()]*\)", "", s, flags=re.I)
+                new = re.sub(r"\s*[·•|,-]?\s*\bnamuna\b( taklif| matn| ma'lumot| rasm| surat| narx)?", "", new, flags=re.I)
                 new = re.sub(r"\(\s*\)", "", new)
                 if norm(new) and not SEP.match(new):
                     t.replace_with(new)
@@ -225,9 +226,18 @@ class Page:
                     span.attrs["data-need"] = span["data-f"]
 
     def slots(self):
+        for el in self.root.find_all(attrs={"data-picture-slot": True}):
+            del el.attrs["data-picture-slot"]
+            if el.find(["svg", "img"]):
+                continue
+            el.attrs["data-slot"] = ""
+            for t in texts(el):
+                t.replace_with("")
         for t in texts(self.root):
+            if getattr(t, 'parent', None) is None:
+                continue
             s = norm(str(t))
-            if len(s) < 40 and re.search(r"\bsurat(i|lari)?\b|\brasm(i)?\b|\bfoto\b|\bvideo\b|\blogo\b", s, re.I) and len(s.split()) <= 5:
+            if len(s) < 70 and re.search(r"\bsurat(i|lari)?\b|\brasm(i)?\b|\bfoto\b|\bvideo\b", s, re.I) and len(s.split()) <= 9:
                 el = t.parent
                 if el.name in ("a", "button", "p", "h2", "h3"):
                     continue
@@ -239,7 +249,27 @@ class Page:
                 el.attrs["data-slot"] = ""
                 t.replace_with("")
 
+    def wrap_flat(self):
+        """Cards drawn as a flat run of siblings (picture, name, text, price, picture, ...) get a box each."""
+        for par in list(self.root.find_all(True)):
+            kids = [c for c in par.children if isinstance(c, Tag)]
+            marks = [i for i, c in enumerate(kids) if PRICE.search(c.get_text(" ")) and tlen(c) < 40 and not c.find(["section", "article"])]
+            if len(marks) < 2 or len(marks) == len(kids):
+                continue
+            chunks, start = [], 0
+            for i in marks:
+                chunks.append(kids[start:i + 1]); start = i + 1
+            if any(len(ch) < 2 for ch in chunks) or len({len(ch) for ch in chunks}) > 1:
+                continue
+            for ch in chunks:
+                box = self.soup.new_tag("div")
+                box.attrs["style"] = "display:contents"
+                ch[0].insert_before(box)
+                for c in ch:
+                    box.append(c.extract())
+
     def lists(self):
+        self.wrap_flat()
         prices = [t for t in texts(self.root) if PRICE.search(str(t))]
         groups = {}
         for t in prices:
@@ -373,7 +403,11 @@ class Page:
             if BADGE.match(s) or CLAIM.search(s) or PH.search(s) or re.search(r"\d", s) and not re.search(r"daqiqa", s):
                 if re.search(r"\d+\s*(daqiqa|daq|min|soat)\b", s, re.I) and self.niche in SERVICE:
                     blk = self.block_for(t, 4); blk.attrs["data-r"] = "dur"; blk.clear(); continue
-                self.kill(self.block_for(t, 4), "item text")
+                blk = self.block_for(t, 4)
+                if blk is item or blk.has_attr("data-item"):
+                    t.extract()
+                else:
+                    self.kill(blk, "item text")
                 continue
             if re.search(r"daqiqa", s):
                 blk = self.block_for(t, 4); blk.attrs["data-r"] = "dur"; blk.clear(); continue
@@ -411,6 +445,74 @@ class Page:
             slot.attrs["data-hero"] = "img"
             del slot.attrs["data-slot"]
 
+    def junk(self):
+        META = re.compile(r"to'ldiriladi|o'zinikini qo'yadi|ulanadi\b|shu yerda chiqadi|o'rniga .*qo'yiladi|egasi .*(yozadi|qo'yadi|yuklaydi)|haqiqiy fikrlar|barcha nom", re.I)
+        for t in texts(self.root):
+            if getattr(t, 'parent', None) is None:
+                continue
+            if META.search(str(t)):
+                self.kill(self.block_for(t), "meta note")
+        for el in self.root.find_all(attrs={"aria-label": True}):
+            if re.search(r"namuna|yulduz", el["aria-label"], re.I):
+                del el.attrs["aria-label"]
+        for sec in list(self.root.find_all(["section"])) + [c for c in self.root.children if isinstance(c, Tag) and c.name not in ("header", "footer")]:
+            if sec.parent is None:
+                continue
+            head = sec.find(["h2", "h3"])
+            title = norm(head.get_text(" ")) if head else ""
+            if sec.find("blockquote") and not sec.find(attrs={"data-list": True}) or re.search(r"fikr|sharh|otziv|natija|oldin|tabassumlar|instagram|reels|video", title, re.I):
+                self.kill(sec, "reviews/gallery")
+        hdr = self.root.find("header")
+        if hdr:
+            for t in texts(hdr):
+                if re.match(r"^\d+$", norm(str(t))):
+                    self.kill(self.block_for(t, 0), "badge")
+        # absolute bars at the bottom of the phone page stay on screen instead
+        for c in self.root.find_all(True, recursive=False):
+            st = c.get("style", "")
+            if "position:absolute" in st.replace(" ", "") and "bottom" in st:
+                st = re.sub(r"position\s*:\s*absolute", "position:sticky", st)
+                st = re.sub(r"(^|;)\s*(left|right)\s*:[^;]*", r"\1", st)
+                c["style"] = st + ";margin:12px;z-index:5"
+
+    def hours_rows(self):
+        DAY = re.compile(r"dushanba|seshanba|juma|shanba|yakshanba|du[–-]|sha\b|yak\b|ish kunlari|dam olish|navbatchi", re.I)
+        for box in self.root.find_all(True):
+            if box.parent is None:
+                continue
+            rows = [c for c in box.children if isinstance(c, Tag) and DAY.search(c.get_text(" "))]
+            if len(rows) < 2 or not any(r.find(attrs={"data-f": "hours"}) for r in rows):
+                continue
+            first = next(r for r in rows if r.find(attrs={"data-f": "hours"}))
+            for r in rows:
+                if r is not first:
+                    r.decompose()
+            for t in texts(first):
+                if DAY.search(str(t)):
+                    t.replace_with("Ish vaqti")
+                    break
+
+    def cats(self):
+        for lst in self.root.find_all(attrs={"data-list": True}):
+            sec = lst.find_parent("section") or lst.parent
+            for box in sec.find_all(True):
+                if box is lst or lst in box.parents or box in lst.parents or box.find_parent("header") or box.find_parent("nav"):
+                    continue
+                kids = [c for c in box.children if isinstance(c, Tag)]
+                if len(kids) < 3 or len(kids) > 9:
+                    continue
+                if not all(c.name in ("button", "a", "span", "label") and 0 < len(norm(c.get_text())) <= 22 and not re.search(r"\d", c.get_text()) and not c.find(True, recursive=False) for c in kids):
+                    continue
+                if box.has_attr("data-cats"):
+                    continue
+                box.attrs["data-cats"] = ""
+                kids[0].attrs["data-chip"] = "on"
+                if len(kids) > 1:
+                    kids[1].attrs["data-chip"] = ""
+                for c in kids[2:]:
+                    c.decompose()
+                break
+
     def placeholders(self):
         for t in texts(self.root):
             if getattr(t, 'parent', None) is None:
@@ -436,7 +538,7 @@ class Page:
         while changed:
             changed = False
             for el in list(self.root.find_all(True))[::-1]:
-                if el.parent is None or el.name in SKIP or el.has_attr("data-f") or el.has_attr("data-r") or el.has_attr("data-about") or el.has_attr("data-slot") or el.has_attr("data-hero") or el.has_attr("data-list") or el.has_attr("data-item"):
+                if el.parent is None or el.name in SKIP or el.has_attr("data-f") or el.has_attr("data-r") or el.has_attr("data-about") or el.has_attr("data-slot") or el.has_attr("data-hero") or el.has_attr("data-list") or el.has_attr("data-item") or el.has_attr("data-cats"):
                     continue
                 if el.find(attrs={"data-f": True}) or el.find(attrs={"data-r": True}) or el.find(attrs={"data-about": True}) or el.find(attrs={"data-hero": True}):
                     continue
@@ -464,10 +566,33 @@ class Page:
         self.slots()
         n = self.lists()
         self.hero()
+        self.junk()
         self.placeholders()
         self.claims()
+        self.hours_rows()
+        self.cats()
         self.cascade()
+        self.text_ids()
         return n
+
+    def text_ids(self):
+        """Every piece of drawn text gets an id, so the owner can change or hide it in the editor."""
+        SKIPS = ("data-f", "data-r", "data-hero", "data-about", "data-item", "data-cats", "data-list", "data-chip")
+        cands = []
+        for t in texts(self.root):
+            if SEP.match(str(t)):
+                continue
+            el = t.parent
+            if el is None or el is self.root:
+                continue
+            if any(isinstance(a, Tag) and any(a.has_attr(k) for k in SKIPS) for a in [el] + list(el.parents)):
+                continue
+            if el not in cands:
+                cands.append(el)
+        keep = [el for el in cands if not any(a in cands for a in el.parents)]
+        prefix = "m" if self.phone else "d"
+        for i, el in enumerate(keep):
+            el.attrs["data-t"] = f"{prefix}{i}"
 
 def scope_css(css, scope):
     out = []
