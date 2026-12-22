@@ -709,7 +709,7 @@ class Page:
             if kids and all(nums):
                 vals = [int(norm(str(t))) for t in nums]
                 start = 0 if vals and min(vals) == 0 else 1
-                if vals != list(range(start, start + len(vals))):
+                if vals[0] in (0, 1) and vals == sorted(set(vals)) and vals != list(range(start, start + len(vals))):
                     pad = norm(str(nums[0])).startswith("0")
                     for k, t in enumerate(nums):
                         v = start + k

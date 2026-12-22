@@ -114,8 +114,19 @@ function fillItem(item: Element, product: Product) {
         el.appendChild(one);
       }
     } else if (role === "img") {
-      if (!product.image) return;
       const box = el as HTMLElement;
+      if (!product.image) {
+        // no photo yet: the drawn picture stays, an empty frame shows the first letter of the name
+        if (!box.hasAttribute("data-art")) {
+          box.innerHTML = "";
+          const letter = box.ownerDocument.createElement("span");
+          letter.textContent = product.name.trim().charAt(0).toUpperCase();
+          letter.setAttribute("aria-hidden", "true");
+          letter.style.cssText = "display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:inherit;font-size:44px;font-weight:700;opacity:.35";
+          box.appendChild(letter);
+        }
+        return;
+      }
       // a drawn picture (bottle, garment) makes way for the photo; badges on it stay
       if (box.hasAttribute("data-art")) box.querySelectorAll("svg").forEach((svg) => { const hold = svg.closest("a,button"); if (!hold || !box.contains(hold)) svg.remove(); });
       else box.innerHTML = "";
