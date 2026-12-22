@@ -556,9 +556,16 @@ class Page:
             if el.parent is None:
                 continue
             nums = [t for t in texts(el) if re.match(r"^\d{2}$", norm(str(t)))]
-            words = re.search(r"\b(kun|soat|daqiqa|daq|soniya|sek)\b", el.get_text(" "), re.I)
+            words = re.search(r"\b(kun|soat|daqiqa|daq|soniya|sek)\b|tugash|tugaydi|qoldi", el.get_text(" "), re.I)
             if len(nums) >= 3 and words and tlen(el) < 60 and not any(len([t for t in texts(c) if re.match(r"^\d{2}$", norm(str(t)))]) >= 3 for c in el.find_all(True, recursive=False)):
                 self.kill(el, "timer")
+        # "sold so far" bars: an empty thin track with a filled part
+        for el in list(self.root.find_all(True)):
+            if el.parent is None or tlen(el) or has_media(el):
+                continue
+            h = re.search(r"(?:^|;)\s*height\s*:\s*(\d+)px", el.get("style", ""))
+            if h and int(h.group(1)) <= 12 and el.find(style=re.compile(r"width\s*:\s*\d+%")):
+                el.decompose()
         for t in texts(self.root):
             if getattr(t, 'parent', None) is None:
                 continue
