@@ -603,7 +603,8 @@ class Page:
             if getattr(t, 'parent', None) is None:
                 continue
             if PH.search(str(t)):
-                self.kill(self.block_for(t), "placeholder")
+                rest = norm(PH.sub("", str(t)))
+                self.kill(self.block_for(t, strict=bool(re.fullmatch(r"ta [a-z']+", rest))), "placeholder")
 
     def claims(self):
         for t in texts(self.root):
