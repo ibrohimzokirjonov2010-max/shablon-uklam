@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Storefront } from "@/components/storefront";
@@ -51,8 +51,22 @@ function Grid({ niche, phone }: { niche: WizNiche; phone: boolean }) {
 function Gallery() {
   const params = useSearchParams();
   const grid = params.get("grid") as WizNiche | null;
+  if (grid === ("tur" as WizNiche)) return <Tour />;
   if (grid) return <Grid niche={grid} phone={params.get("w") === "phone"} />;
   return <One />;
+}
+
+/** All directions one after another: the "n" key shows the next one, without opening a new page. */
+function Tour() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const next = (event: KeyboardEvent) => { if (event.key === "n") setStep((old) => old + 1); if (event.key === "p") setStep((old) => Math.max(0, old - 1)); };
+    window.addEventListener("keydown", next);
+    return () => window.removeEventListener("keydown", next);
+  }, []);
+  const views = NICHES.flatMap((info) => [[info.id, false], [info.id, true]] as [WizNiche, boolean][]);
+  const [niche, phone] = views[step % views.length];
+  return <Grid key={step} niche={niche} phone={phone} />;
 }
 
 function One() {
