@@ -417,7 +417,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   salon: {
-    texts: ["Iliq pushti va oq: xizmatlar, ustalar va yozilish.", "Binafsha: usta va vaqtni bir bosishda tanlash.", "To'q fon va oltinrang: premium salon va spa.", "Oq fon, raqamlangan narxnoma: sodda va aniq.", "Yorqin pushti: aksiyalar va yosh mijozlar uchun."],
+    texts: ["Iliq pushti va oq: xizmatlar, narxlar va yozilish.", "Binafsha: xizmatlar va bir bosishda yozilish.", "To'q fon va oltinrang: premium salon va spa.", "Oq fon, raqamlangan narxnoma: sodda va aniq.", "Yorqin pushti: rang tanlash va tezkor yozilish."],
     plans: [
       { hero: "/design/salon/mask.webp", look: ["#B83280", "#FDF0F7", "#FFFFFF", "Manrope", 14, "solid"], columns: 3 },
       { hero: "/design/salon/mirror.webp", look: ["#8B5CF6", "#F5F0FF", "#FFFFFF", "Inter", 18, "pill"], columns: 2 },

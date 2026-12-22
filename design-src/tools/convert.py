@@ -497,6 +497,16 @@ class Page:
                 del el.attrs["aria-label"]
             else:
                 el["aria-label"] = re.sub(r",?\s*\(?\d+\s*(ta)?\)?\s*$", "", el["aria-label"]).strip() or el["aria-label"]
+        # rows about the sample business itself (its parking, its holiday hours) and offers it made up
+        for t in list(texts(self.root)):
+            if getattr(t, 'parent', None) is None:
+                continue
+            if re.fullmatch(r"(avtoturargoh|parkovka|bayram kunlari|1\+1)", norm(str(t)), re.I):
+                blk = self.block_for(t, 40)
+                row = blk.parent
+                if row is not None and row is not self.root and row.name not in ("section", "header", "footer", "main") and len([c for c in row.children if isinstance(c, Tag)]) <= 3 and tlen(row) - tlen(blk) <= 40:
+                    blk = row
+                self.kill(blk, "sample row")
         for sec in list(self.root.find_all(["section"])) + [c for c in self.root.children if isinstance(c, Tag) and c.name not in ("header", "footer")]:
             if sec.parent is None:
                 continue
@@ -507,7 +517,7 @@ class Page:
                 continue
             if sec.find("blockquote") and not sec.find(attrs={"data-list": True}) or re.search(r"fikr|sharh|otziv|natija|oldin|tabassumlar|instagram|reels|video|\bishlar\b|ishlarimiz|portfolio|galereya", title, re.I):
                 self.kill(sec, "reviews/gallery")
-            elif not sec.find("h1") and re.search(r"ustalar|shifokorlar|jamoa|mutaxassis|stilist|taqqosla|solishtir|telefoningizga mos|byudjet", title, re.I):
+            elif not sec.find("h1") and re.search(r"ustalar|shifokorlar|jamoa|mutaxassis|stilist|taqqosla|solishtir|telefoningizga mos|byudjet|a'zolik|circle|club", title, re.I):
                 self.kill(sec, "team/compare")
             elif self.niche not in SERVICE and not sec.find("h1") and re.search(r"xizmat|servis|ta'mir", title, re.I):
                 self.kill(sec, "shop service list")
@@ -614,7 +624,7 @@ class Page:
             if p.find_parent(attrs={"data-item": True}) or p.get("data-f") or p.find_parent(attrs={"data-f": True}):
                 continue
             s = norm(str(t))
-            FACT = re.compile(r"\d[\d,.–-]*\+?\s*(daqiqa|soat|kun|yosh|zona|nuqta|yil|oy|hafta|ta model|ta hid|ta mahsulot|mm\b|atm\b|m\b|soniya)|\d{1,2}:\d{2}\s*bo'sh|\d{2}:\d{2}:\d{2}|\d+\s*(mm|m)\s|\b\d+\s*ta\s+va undan", re.I)
+            FACT = re.compile(r"\d[\d,.–-]*\+?\s*(daqiqa|soat|kun|yosh|zona|nuqta|yil|oy|hafta|ta model|ta hid|ta mahsulot|ta bo'sh|mm\b|atm\b|m\b|soniya)|\d{1,2}:\d{2}\s*bo'sh|\d{2}:\d{2}:\d{2}|\d+\s*(mm|m)\s|\b\d+\s*ta\s+va undan", re.I)
             SLOT = re.compile(r"^(dush|sesh|chor|pay|jum|shan|yak)[a-z']*\.?\s+\d{1,2}:\d{2}$|^ochiq\b.*\d{1,2}:\d{2}|^\d{1,2}/10$|\d+\s*km\b|[A-Z]{2}[–-][A-Z]{2}\s+\d{1,2}[–-]\d{1,2}", re.I)
             if SLOT.search(s):
                 self.kill(self.block_for(t), "claim")

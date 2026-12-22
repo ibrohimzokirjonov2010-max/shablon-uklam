@@ -129,7 +129,8 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
       const phoneInput = inputs.find((input) => input.type === "tel" || /tel|raqam|\+998/i.test(input.placeholder + input.name));
       if (shop && phoneInput && phoneInput.value.trim()) {
         const nameInput = inputs.find((input) => input !== phoneInput);
-        void shop.send({ customer: nameInput?.value.trim() || "Mijoz", phone: phoneInput.value, call: true }).then((result) => {
+        const picked = form ? Array.from(form.querySelectorAll<HTMLSelectElement>("select")).map((select) => select.value).filter(Boolean).join(", ") : "";
+        void shop.send({ customer: nameInput?.value.trim() || "Mijoz", phone: phoneInput.value, call: true, ...(picked ? { note: picked } : {}) }).then((result) => {
           if (result.ok) { target.textContent = "Yuborildi ✓"; phoneInput.value = ""; if (nameInput) nameInput.value = ""; }
           else { target.textContent = result.text; }
         });
