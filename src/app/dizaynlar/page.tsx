@@ -58,13 +58,14 @@ function Gallery() {
 
 /** All directions one after another: the "n" key shows the next one, without opening a new page. */
 function Tour() {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(-1);
   useEffect(() => {
     const next = (event: KeyboardEvent) => { if (event.key === "n") setStep((old) => old + 1); if (event.key === "p") setStep((old) => Math.max(0, old - 1)); };
     window.addEventListener("keydown", next);
     return () => window.removeEventListener("keydown", next);
   }, []);
   const views = NICHES.flatMap((info) => [[info.id, false], [info.id, true]] as [WizNiche, boolean][]);
+  if (step < 0) return <p className="p-4 text-[13px]">n</p>;
   const [niche, phone] = views[step % views.length];
   return <Grid key={step} niche={niche} phone={phone} />;
 }
@@ -74,7 +75,8 @@ function One() {
   const id = params.get("d") ?? "stomatologiya-c1";
   const phone = params.get("w") === "phone";
   const bare = params.get("bare") === "1";
-  const [niche, kind] = id.split("-") as [WizNiche, string];
+  const [raw, kind] = id.split("-") as [WizNiche, string];
+  const niche = NICHES.some((info) => info.id === raw) ? raw : "stomatologiya";
   const pack = useMemo(() => buildPack(sampleWiz(niche, kind)), [niche, kind]);
   return (
     <div className="no-ui-zoom min-h-screen bg-[#eef1f6]">
