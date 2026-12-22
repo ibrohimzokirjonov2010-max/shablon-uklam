@@ -492,6 +492,15 @@ class Page:
                     t.replace_with("Ish vaqti")
                     break
 
+    def schedules(self):
+        SH = re.compile(r"^\d{1,2}(:\d{2})?\s*[–-]\s*\d{1,2}(:\d{2})?$")
+        for el in list(self.root.find_all(True)):
+            if el.parent is None:
+                continue
+            hits = [t for t in texts(el) if SH.match(norm(str(t)))]
+            if len(hits) >= 3 and not any(len([t for t in texts(c) if SH.match(norm(str(t)))]) >= 3 for c in el.find_all(True, recursive=False)):
+                self.kill(el, "schedule")
+
     def cats(self):
         for lst in self.root.find_all(attrs={"data-list": True}):
             sec = lst.find_parent("section") or lst.parent
@@ -528,8 +537,13 @@ class Page:
             if p.find_parent(attrs={"data-item": True}) or p.get("data-f") or p.find_parent(attrs={"data-f": True}):
                 continue
             s = norm(str(t))
-            if PRICE.search(s) and re.search(r"\d", s) or CLAIM.search(s) or re.search(r"★|⭐", s) or re.match(r"^\d{1,2}:\d{2}$", s):
+            FACT = re.compile(r"\d[\d,.–-]*\+?\s*(daqiqa|soat|kun|yosh|zona|nuqta|yil|oy|hafta|ta model|ta hid|ta mahsulot|mm\b|atm\b|m\b|soniya)|\d{1,2}:\d{2}\s*bo'sh|\d{2}:\d{2}:\d{2}|\d+\s*(mm|m)\s|\b\d+\s*ta\s+va undan", re.I)
+            if PRICE.search(s) and re.search(r"\d", s) or CLAIM.search(s) or re.search(r"★|⭐", s) or re.match(r"^\d{1,2}:\d{2}$", s) or FACT.search(s):
                 self.kill(self.block_for(t), "claim")
+            elif re.match(r"^[“\"«].{15,}", s):
+                blk = self.block_for(t, 40)
+                card = blk.find_parent(["figure", "blockquote", "article", "li"]) or blk
+                self.kill(card, "quote")
             elif re.search(r"\d{2,}", s) and not HOURS.search(s) and not re.search(r"^(0?\d|1\d)$", s):
                 self.log.append(f"? digits kept: {s[:70]}")
 
@@ -548,6 +562,9 @@ class Page:
                     el.decompose(); changed = True
                 elif had and SEP.match(el.get_text()) and not has_media(el) and el.name not in ("br", "hr"):
                     el.decompose(); changed = True
+        for d in self.root.find_all("details"):
+            if d.parent is not None and tlen(d) - tlen(d.find("summary") or d) <= 0:
+                d.decompose()
         # sections that lost most of their words
         for sec in self.root.find_all(["section"]) + [c for c in self.root.children if isinstance(c, Tag)]:
             if sec.parent is None or sec.name in ("header", "footer"):
@@ -571,6 +588,7 @@ class Page:
         self.placeholders()
         self.claims()
         self.hours_rows()
+        self.schedules()
         self.cats()
         self.cascade()
         self.text_ids()
