@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { EditorTop, ClassicRail, type EditorDevice } from "./editor-shell";
 import { SectionInspector } from "./editor-panels";
+import { FitWidth } from "./design-site";
 import { Storefront } from "./storefront";
 import { AddSection } from "./studio-classic";
 import { useApp } from "@/lib/data/store";
@@ -57,21 +58,6 @@ const icons: Record<string, LucideIcon> = {
   contact: Phone,
   footer: PanelBottom,
 };
-
-/** A design page drawn at computer width and shrunk to the editor's column, so "Kompyuter" shows the computer layout. */
-function FitWidth({ width, children }: { width: number; children: ReactNode }) {
-  const host = useRef<HTMLDivElement>(null);
-  const [room, setRoom] = useState(0);
-  useEffect(() => {
-    const box = host.current;
-    if (!box) return;
-    const watch = new ResizeObserver(() => setRoom(box.clientWidth));
-    watch.observe(box);
-    return () => watch.disconnect();
-  }, []);
-  const zoom = room && room < width ? room / width : 1;
-  return <div ref={host}><div style={{ width: room && room < width ? width : undefined, zoom }}>{children}</div></div>;
-}
 
 const widths: Record<EditorDevice, number | undefined> = { desktop: undefined, tablet: 520, mobile: 340 };
 

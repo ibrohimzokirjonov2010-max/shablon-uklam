@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useShop } from "./shop";
 import type { Product, Section, SiteStyle } from "@/lib/data/types";
 import { bindDesign, factsOf } from "@/lib/design-bind";
@@ -150,4 +150,19 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
       <div className={`dz-m dz-${data.id}-m`} dangerouslySetInnerHTML={{ __html: html.m }} />
     </div>
   );
+}
+
+/** A design page drawn at computer width and shrunk to the editor's column, so "Kompyuter" shows the computer layout. */
+export function FitWidth({ width, children }: { width: number; children: ReactNode }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(0);
+  useEffect(() => {
+    const box = host.current;
+    if (!box) return;
+    const watch = new ResizeObserver(() => setRoom(box.clientWidth));
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, []);
+  const zoom = room && room < width ? room / width : 1;
+  return <div ref={host}><div style={{ width: room && room < width ? width : undefined, zoom }}>{children}</div></div>;
 }
