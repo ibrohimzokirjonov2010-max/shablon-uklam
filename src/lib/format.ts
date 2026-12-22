@@ -24,7 +24,7 @@ export const PLANS = [
   {
     id: "start" as const,
     name: "Start",
-    monthly: 89_000,
+    monthly: 99_000,
     sites: "1 ta sayt",
     products: "50 ta mahsulot",
     domain: false,
@@ -35,7 +35,7 @@ export const PLANS = [
   {
     id: "biznes" as const,
     name: "Biznes",
-    monthly: 720_000,
+    monthly: 199_000,
     sites: "3 ta sayt",
     products: "500 ta mahsulot",
     domain: true,
@@ -46,7 +46,7 @@ export const PLANS = [
   {
     id: "pro" as const,
     name: "Pro",
-    monthly: 1_490_000,
+    monthly: 399_000,
     sites: "10 ta sayt",
     products: "Cheksiz mahsulot",
     domain: true,
