@@ -488,7 +488,7 @@ class Page:
                 continue
             head = sec.find(["h2", "h3"])
             title = norm(head.get_text(" ")) if head else ""
-            if any(re.fullmatch(r"[A-Z]{3,}\d{1,3}", norm(str(t))) for t in texts(sec)) and not sec.find("h1"):
+            if any(re.fullmatch(r"[A-Z]{3,}\d{1,4}", norm(str(t))) for t in texts(sec)) and not sec.find("h1"):
                 self.kill(sec, "promo code")
                 continue
             if sec.find("blockquote") and not sec.find(attrs={"data-list": True}) or re.search(r"fikr|sharh|otziv|natija|oldin|tabassumlar|instagram|reels|video|\bishlar\b|ishlarimiz|portfolio|galereya", title, re.I):
@@ -587,6 +587,10 @@ class Page:
                 continue
             s = norm(str(t))
             FACT = re.compile(r"\d[\d,.–-]*\+?\s*(daqiqa|soat|kun|yosh|zona|nuqta|yil|oy|hafta|ta model|ta hid|ta mahsulot|mm\b|atm\b|m\b|soniya)|\d{1,2}:\d{2}\s*bo'sh|\d{2}:\d{2}:\d{2}|\d+\s*(mm|m)\s|\b\d+\s*ta\s+va undan", re.I)
+            SLOT = re.compile(r"^(dush|sesh|chor|pay|jum|shan|yak)[a-z']*\.?\s+\d{1,2}:\d{2}$|^ochiq\b.*\d{1,2}:\d{2}|^\d{1,2}/10$|\d+\s*km\b|[A-Z]{2}[–-][A-Z]{2}\s+\d{1,2}[–-]\d{1,2}", re.I)
+            if SLOT.search(s):
+                self.kill(self.block_for(t), "claim")
+                continue
             if PRICE.search(s) and re.search(r"\d", s) or CLAIM.search(s) or re.search(r"★|⭐", s) or re.match(r"^\d{1,2}:\d{2}$", s) or FACT.search(s):
                 fact_only = FACT.search(s) and not (PRICE.search(s) and re.search(r"\d", s) or CLAIM.search(s))
                 self.kill(self.block_for(t, strict=bool(fact_only and len(s) >= 20)), "claim")
