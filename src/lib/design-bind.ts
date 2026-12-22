@@ -116,7 +116,9 @@ function fillItem(item: Element, product: Product) {
     } else if (role === "img") {
       if (!product.image) return;
       const box = el as HTMLElement;
-      box.innerHTML = "";
+      // a drawn picture (bottle, garment) makes way for the photo; badges on it stay
+      if (box.hasAttribute("data-art")) box.querySelectorAll("svg").forEach((svg) => { if (!svg.closest("a,button")) svg.remove(); });
+      else box.innerHTML = "";
       box.style.backgroundImage = `url("${product.image.replace(/"/g, "%22")}")`;
       box.style.backgroundSize = "cover";
       box.style.backgroundPosition = "center";

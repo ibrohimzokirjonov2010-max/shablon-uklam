@@ -173,7 +173,7 @@ class Page:
                 span.attrs["data-f"] = "name"
                 el.append(span)
         # the name inside longer text
-        pat = re.compile(re.escape(self.brand).replace(r"\ ", r"\s*").replace("'", "['’ʼ]"), re.I)
+        pat = re.compile(r"(?<![A-Za-z'’ʼ])" + re.escape(self.brand).replace(r"\ ", r"\s*").replace("'", "['’ʼ]") + r"(?![A-Za-z'’ʼ])", re.I)
         for t in texts(self.root):
             if t.parent.has_attr("data-f") or t.find_parent(attrs={"data-f": True}):
                 continue
@@ -314,6 +314,9 @@ class Page:
             par.attrs["data-list"] = str(len(items))
             first.attrs["data-item"] = ""
             self.roles(first)
+            if not first.find(attrs={"data-r": "name"}) and first.get("data-r") != "name":
+                del par.attrs["data-list"]
+                self.kill(par, "list without names")
             # other children of the list box (sample "see all" tiles) stay
         return len(result)
 
@@ -371,12 +374,19 @@ class Page:
             slot.attrs["data-r"] = "img"
             del slot.attrs["data-slot"]
         else:
-            art = item.find("svg")
-            if art is not None:
-                box = art.parent
-                if box is not item and not box.get("data-r") and tlen(box) == 0:
-                    box.attrs["data-r"] = "img"
-                    box.attrs["data-art"] = ""
+            arts = [v for v in item.find_all("svg") if not v.find_parent(["a", "button"]) and not v.find_parent(attrs={"data-r": True})]
+            if arts:
+                art = arts[0]
+                frame = art.parent
+                for anc in [art.parent] + list(art.parent.parents):
+                    if anc is item or anc is None:
+                        break
+                    if re.search(r"(^|;)\s*(height|aspect-ratio|min-height)\s*:", anc.get("style", "")):
+                        frame = anc
+                        break
+                if frame is not item and not frame.get("data-r"):
+                    frame.attrs["data-r"] = "img"
+                    frame.attrs["data-art"] = ""
             img = item.find("img")
             if img is not None:
                 img.parent.attrs["data-r"] = "img"
@@ -462,6 +472,10 @@ class Page:
             title = norm(head.get_text(" ")) if head else ""
             if sec.find("blockquote") and not sec.find(attrs={"data-list": True}) or re.search(r"fikr|sharh|otziv|natija|oldin|tabassumlar|instagram|reels|video", title, re.I):
                 self.kill(sec, "reviews/gallery")
+            elif not sec.find("h1") and re.search(r"ustalar|shifokorlar|jamoa|mutaxassis|stilist|taqqosla|solishtir|telefoningizga mos", title, re.I):
+                self.kill(sec, "team/compare")
+            elif self.niche not in SERVICE and not sec.find("h1") and re.search(r"xizmat|servis|ta'mir", title, re.I):
+                self.kill(sec, "shop service list")
         hdr = self.root.find("header")
         if hdr:
             for t in texts(hdr):
@@ -500,6 +514,20 @@ class Page:
             hits = [t for t in texts(el) if SH.match(norm(str(t)))]
             if len(hits) >= 3 and not any(len([t for t in texts(c) if SH.match(norm(str(t)))]) >= 3 for c in el.find_all(True, recursive=False)):
                 self.kill(el, "schedule")
+
+    def timers(self):
+        for el in list(self.root.find_all(True)):
+            if el.parent is None:
+                continue
+            nums = [t for t in texts(el) if re.match(r"^\d{2}$", norm(str(t)))]
+            words = re.search(r"\b(kun|soat|daqiqa|daq|soniya|sek)\b", el.get_text(" "), re.I)
+            if len(nums) >= 3 and words and tlen(el) < 60 and not any(len([t for t in texts(c) if re.match(r"^\d{2}$", norm(str(t)))]) >= 3 for c in el.find_all(True, recursive=False)):
+                self.kill(el, "timer")
+        for t in texts(self.root):
+            if getattr(t, 'parent', None) is None:
+                continue
+            if re.match(r"^(barcha )?kontent\.?$|^narxlar\.$", norm(str(t)), re.I):
+                self.kill(self.block_for(t, 0), "leftover")
 
     def cats(self):
         for lst in self.root.find_all(attrs={"data-list": True}):
@@ -558,7 +586,7 @@ class Page:
                     continue
                 had = self.orig.get(id(el), 0)
                 only_icons = el.find(["img", "input", "textarea", "select", "iframe", "video"]) is None and not el.has_attr("data-slot") and not el.find(attrs={"data-slot": True}) and not el.find(attrs={"data-picture-slot": True})
-                if had and tlen(el) == 0 and (not has_media(el) or only_icons and had < 80 and el.name not in ("a", "button", "label")):
+                if had and tlen(el) == 0 and (not has_media(el) or only_icons and had < 80 and (el.name not in ("a", "button", "label") or not el.find("svg"))):
                     el.decompose(); changed = True
                 elif had and SEP.match(el.get_text()) and not has_media(el) and el.name not in ("br", "hr"):
                     el.decompose(); changed = True
@@ -589,6 +617,7 @@ class Page:
         self.claims()
         self.hours_rows()
         self.schedules()
+        self.timers()
         self.cats()
         self.cascade()
         self.text_ids()
