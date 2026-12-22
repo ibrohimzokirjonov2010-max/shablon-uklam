@@ -25,6 +25,7 @@ import {
 import { useInCabinet } from "./cabinet";
 import { ClassicRail, EditorTop, type EditorDevice } from "./editor-shell";
 import { BagIcon } from "./icons";
+import { FitWidth } from "./design-site";
 import { Storefront } from "./storefront";
 import { useApp } from "@/lib/data/store";
 import { cn } from "@/lib/cn";
@@ -138,7 +139,7 @@ export function ModaCanvas(props: Parameters<typeof SampleCanvas>[0]) {
   if (!own) return <SampleCanvas {...props} />;
   return (
     <div className="mx-auto bg-white" style={{ maxWidth: props.device === "mobile" ? 390 : props.device === "tablet" ? 640 : undefined }}>
-      <Storefront site={{ sections, style, products }} />
+      {style.design && (props.device ?? "desktop") === "desktop" ? <FitWidth width={1280}><Storefront site={{ sections, style, products }} /></FitWidth> : <Storefront site={{ sections, style, products }} />}
       {props.onAdd ? <button type="button" onClick={props.onAdd} className="mx-auto my-4 flex h-[40px] items-center gap-2 rounded-[10px] border border-dashed border-primary px-5 text-[14px] font-medium text-primary">+ Bo&apos;lim qo&apos;shish</button> : null}
     </div>
   );

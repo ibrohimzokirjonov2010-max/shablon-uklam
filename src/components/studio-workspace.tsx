@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { EditorTop, ClassicRail, type EditorDevice } from "./editor-shell";
 import { SectionInspector } from "./editor-panels";
+import { FitWidth } from "./design-site";
 import { Storefront } from "./storefront";
 import { AddSection } from "./studio-classic";
 import { useApp } from "@/lib/data/store";
@@ -98,7 +99,11 @@ export function StudioWorkspace({ view }: { view: string }) {
         <SectionColumn activeId={activeId} onAdd={() => setAdding(true)} onOpen={() => setInspector(true)} />
         <main className="panel-scroll min-w-0 flex-1 overflow-auto px-[16px] pb-10 pt-[16px]" onClick={() => { if (!focus) app.selectSection(null); }}>
           <div className="mx-auto" style={{ maxWidth: widths[device] }}>
-            <Storefront interactive focus={focus} selectedId={activeId} onSelect={open} />
+            {app.style.design && device === "desktop" ? (
+              <FitWidth width={1280}><Storefront interactive focus={focus} selectedId={activeId} onSelect={open} /></FitWidth>
+            ) : (
+              <Storefront interactive focus={focus} selectedId={activeId} onSelect={open} />
+            )}
           </div>
         </main>
         {active && inspector ? <Inspector key={active.id} section={active} design={view === "hero"} onClose={() => setInspector(false)} /> : null}

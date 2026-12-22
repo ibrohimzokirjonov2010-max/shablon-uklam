@@ -1,0 +1,168 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useShop } from "./shop";
+import type { Product, Section, SiteStyle } from "@/lib/data/types";
+import { bindDesign, factsOf } from "@/lib/design-bind";
+
+/**
+ * The 40 ready designs (8 directions x 5): each is a drawn page for a computer and one for a phone,
+ * kept in /public/designs/<id>.json. The owner's facts are put into the marked places; everything
+ * the sample business made up (names, prices, ratings, reviews) was taken out when the files were made.
+ */
+
+type Design = { id: string; fonts: string[]; css: string; bg: string; d: string; m: string };
+type Site = { sections: Section[]; style: SiteStyle; products: Product[] };
+
+const cache = new Map<string, Promise<Design | null>>();
+export function loadDesign(id: string) {
+  if (!cache.has(id)) {
+    cache.set(id, fetch(`/designs/${id}.json`).then((answer) => (answer.ok ? answer.json() : null), () => null));
+  }
+  return cache.get(id)!;
+}
+
+/** Fonts of a design go into the page head once. */
+function useFonts(urls: string[]) {
+  useEffect(() => {
+    for (const url of urls) {
+      if (document.head.querySelector(`link[data-dz-font="${CSS.escape(url)}"]`)) continue;
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = url;
+      link.dataset.dzFont = url;
+      document.head.appendChild(link);
+    }
+  }, [urls]);
+}
+
+const RESET = `
+.dz-root{container-type:inline-size;width:100%;letter-spacing:normal;font-feature-settings:normal;line-height:normal;text-align:left;color:#111}
+.dz-root :where(*:not(svg):not(svg *)){all:revert}
+.dz-root :where(svg){display:inline;vertical-align:baseline;max-width:none}
+.dz-root :where(img){max-width:100%}
+.dz-root [data-a]{cursor:pointer}
+.dz-root [data-a="cat"][data-on="1"]{outline:2px solid currentColor;outline-offset:2px}
+.dz-edit [data-t]{cursor:text;outline-offset:3px}
+.dz-edit [data-t]:hover{outline:1.5px dashed rgba(0,96,255,.7)}
+.dz-edit [data-t]:focus{outline:2px solid #0060ff}
+.dz-edit [data-off]{opacity:.28;text-decoration:line-through}
+.dz-root [data-r="img"],.dz-root [data-hero="img"],.dz-root [data-slot]{background-color:rgba(0,0,0,.06)}
+.dz-m{display:none}
+@container (max-width: 860px){.dz-d{display:none}.dz-m{display:block}}
+`;
+
+/** One of the 40 designs filled with the site's own data. */
+export function DesignSite({ design, site, live, onText }: { design: string; site: Site; live?: boolean; onText?: (id: string, text: string) => void }) {
+  const shop = useShop();
+  const editing = Boolean(onText);
+  const texts = site.style.texts;
+  const [data, setData] = useState<Design | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    loadDesign(design).then((found) => {
+      if (!alive) return;
+      if (found) setData(found);
+      else setFailed(true);
+    });
+    return () => { alive = false; };
+  }, [design]);
+  useFonts(useMemo(() => data?.fonts ?? [], [data]));
+  const facts = useMemo(() => factsOf(site), [site]);
+  const html = useMemo(() => (data && typeof window !== "undefined" ? { d: bindDesign(data.d, facts, texts ?? {}, editing), m: bindDesign(data.m, facts, texts ?? {}, editing) } : null), [data, facts, texts, editing]);
+  const box = useRef<HTMLDivElement>(null);
+
+  // In the editor every drawn text can be typed over; an empty text hides it on the site.
+  useEffect(() => {
+    const root = box.current;
+    if (!root || !editing || !html) return;
+    root.querySelectorAll<HTMLElement>("[data-t]").forEach((el) => {
+      el.contentEditable = "true";
+      el.spellcheck = false;
+    });
+    const done = (event: FocusEvent) => {
+      const el = (event.target as Element).closest?.("[data-t]");
+      if (!el) return;
+      onText?.(el.getAttribute("data-t")!, (el.textContent ?? "").replace(/\s+/g, " ").trim());
+    };
+    root.addEventListener("focusout", done);
+    return () => root.removeEventListener("focusout", done);
+  }, [editing, html, onText]);
+
+  const onClick = (event: React.MouseEvent) => {
+    if (editing) { if ((event.target as Element).closest("[data-t]")) event.stopPropagation(); event.preventDefault(); return; }
+    const target = (event.target as Element).closest("[data-a]") as HTMLElement | null;
+    if (!target) return;
+    const act = target.getAttribute("data-a");
+    if (act === "link") return;
+    event.preventDefault();
+    if (!live) return;
+    const page = target.closest(".dz-d, .dz-m");
+    if (act === "cat") {
+      const cat = target.getAttribute("data-cat") ?? "";
+      const block = target.closest("section") ?? page;
+      const items = Array.from(block?.querySelectorAll<HTMLElement>("[data-pid][data-cat]") ?? []);
+      // keep each card at its drawn width, so one card left alone does not stretch across the row
+      items.forEach((item) => { if (!item.style.maxWidth && item.offsetWidth) item.style.maxWidth = `${item.offsetWidth}px`; });
+      items.forEach((item) => { item.style.display = !cat || item.getAttribute("data-cat") === cat ? "" : "none"; });
+      const row = target.parentElement;
+      row?.querySelectorAll<HTMLElement>("[data-a='cat']").forEach((chip) => {
+        chip.setAttribute("data-on", chip === target ? "1" : "");
+        const look = row.getAttribute(chip === target ? "data-s-on" : "data-s-off");
+        if (look !== null) chip.setAttribute("style", look);
+      });
+      return;
+    }
+    if (act === "contact") { page?.querySelector("footer")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (act === "add") {
+      if (!shop) return;
+      const id = target.getAttribute("data-pid") ?? target.closest("[data-pid]")?.getAttribute("data-pid");
+      const product = facts.products.find((one) => one.id === id);
+      if (product) shop.add(product);
+      return;
+    }
+    if (act === "cart") { shop?.openCart(); return; }
+    if (act === "list") {
+      const form = target.closest("form, section");
+      const inputs = form ? Array.from(form.querySelectorAll<HTMLInputElement>("input[type='tel'], input[type='text'], input:not([type])")) : [];
+      const phoneInput = inputs.find((input) => input.type === "tel" || /tel|raqam|\+998/i.test(input.placeholder + input.name));
+      if (shop && phoneInput && phoneInput.value.trim()) {
+        const nameInput = inputs.find((input) => input !== phoneInput);
+        void shop.send({ customer: nameInput?.value.trim() || "Mijoz", phone: phoneInput.value, call: true }).then((result) => {
+          if (result.ok) { target.textContent = "Yuborildi ✓"; phoneInput.value = ""; if (nameInput) nameInput.value = ""; }
+          else { target.textContent = result.text; }
+        });
+        return;
+      }
+      const list = page?.querySelector("[data-list-ready]");
+      if (list) list.scrollIntoView({ behavior: "smooth", block: "center" });
+      else page?.querySelector("footer")?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  if (failed) return null;
+  if (!data || !html) return <div className="grid min-h-[60vh] place-items-center text-[15px] text-body">Sayt ochilmoqda...</div>;
+  return (
+    <div ref={box} className={`dz-root dz-${data.id}${editing ? " dz-edit" : ""}`} style={{ background: data.bg }} onClick={onClick} onSubmit={(event) => event.preventDefault()}>
+      <style>{RESET + data.css}</style>
+      <div className={`dz-d dz-${data.id}-d`} dangerouslySetInnerHTML={{ __html: html.d }} />
+      <div className={`dz-m dz-${data.id}-m`} dangerouslySetInnerHTML={{ __html: html.m }} />
+    </div>
+  );
+}
+
+/** A design page drawn at computer width and shrunk to the editor's column, so "Kompyuter" shows the computer layout. */
+export function FitWidth({ width, children }: { width: number; children: ReactNode }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(0);
+  useEffect(() => {
+    const box = host.current;
+    if (!box) return;
+    const watch = new ResizeObserver(() => setRoom(box.clientWidth));
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, []);
+  const zoom = room && room < width ? room / width : 1;
+  return <div ref={host}><div style={{ width: room && room < width ? width : undefined, zoom }}>{children}</div></div>;
+}
