@@ -217,7 +217,7 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     const products = cats.length ? from.filter((product) => cats.includes(product.category)) : from;
     if (!products.length) { drop(list); return; }
     // a list with its own headings inside (a price table) gets one heading per category
-    const heads = Array.from(list.children).filter(isHead);
+    const heads = Array.from(list.querySelectorAll(":scope > [data-head]"));
     const head = heads[0]?.cloneNode(true) as Element | undefined;
     heads.forEach((one) => one.remove());
     const place = item.nextSibling;
@@ -248,7 +248,7 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     if (!facts.products.length) { group.forEach((list) => drop(list.closest("section") ?? list)); return; }
     if (group.length === 1) {
       const list = group[0];
-      fill(list, [], list === biggest || list.querySelector(":scope > h2, :scope > h3, :scope > h4") ? 24 : Math.max(Number(list.getAttribute("data-list")) || 4, Math.min(facts.products.length, 8)));
+      fill(list, [], list === biggest || list.querySelector(":scope > [data-head]") ? 24 : Math.max(Number(list.getAttribute("data-list")) || 4, Math.min(facts.products.length, 8)));
       return;
     }
     // Lists side by side share the goods: categories are dealt out among them, nothing is shown twice.

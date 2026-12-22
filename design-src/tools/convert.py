@@ -326,6 +326,18 @@ class Page:
             if not first.find(attrs={"data-r": "name"}) and first.get("data-r") != "name":
                 del par.attrs["data-list"]
                 self.kill(par, "list without names")
+                continue
+            # category labels drawn inside the list box (a price table): the first stays as the pattern
+            kids = [c for c in par.children if isinstance(c, Tag)]
+            at = kids.index(first)
+            def label(c):
+                return (c is not first and c.name not in ("a", "button", "input", "label", "form") and not has_media(c)
+                        and 0 < tlen(c) <= 30 and not c.find(["a", "button"]) and not PRICE.search(c.get_text(" ")))
+            heads = [c for k, c in enumerate(kids) if label(c) and (k > at or any(label(x) for x in kids[at + 1:]) and k == at - 1)]
+            if len(heads) >= 2:
+                heads[0].attrs["data-head"] = ""
+                for c in heads[1:]:
+                    c.decompose()
             # other children of the list box (sample "see all" tiles) stay
         return len(result)
 
