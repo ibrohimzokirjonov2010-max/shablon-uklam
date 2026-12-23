@@ -32,9 +32,42 @@ export type OrderCard = { history?: { status: OrderStatus; at: string }[]; note?
 export type Deal = { id: string; productId: string; name: string; percent: number; till: string; active: boolean };
 export type Ticket = { id: string; number: number; subject: string; text: string; at: string; state: "yangi" | "korilmoqda" | "javob" | "yopilgan" };
 export type Settings = { hours: string; bot: string; botOn: boolean; click: boolean; payme: boolean };
-export type AtirData = { people: Record<string, PersonCard>; orders: Record<string, OrderCard>; deals: Deal[]; tickets: Ticket[]; settings: Settings; bills: { at: string; plan: string; sum: number }[] };
+/** One line of a sale at the shop's counter. A decant ("razliv") is sold by the millilitre and takes no bottle from the stock. */
+export type SaleLine = { pid: string; name: string; meta: string; image: string; qty: number; price: number; ml?: number };
+/** A sale made in the shop itself, at the counter. */
+export type Sale = {
+  id: string; number: number; at: string; lines: SaleLine[];
+  /** Goods before the discount, the discount in so'm and what the customer paid. */
+  sum: number; off: number; total: number;
+  payment: PaymentMethod; cash?: number; phone?: string; name?: string; seller?: string;
+  /** Set when the goods came back; the stock is then given back too. */
+  back?: string;
+};
+/** Why a perfume's stock changed. */
+export type MoveKind = "kirim" | "chiqim" | "sotuv" | "onlayn" | "qaytish";
+export type Move = { id: string; at: string; pid: string; qty: number; kind: MoveKind; note?: string; cost?: number; who?: string };
+export type AtirData = {
+  people: Record<string, PersonCard>; orders: Record<string, OrderCard>; deals: Deal[]; tickets: Ticket[]; settings: Settings; bills: { at: string; plan: string; sum: number }[];
+  /** Counter sales, stock changes, sellers' names, and online orders whose goods already left the stock. */
+  sales: Sale[]; moves: Move[]; sellers: string[]; taken: Record<string, true>;
+};
 
-export const EMPTY_DATA: AtirData = { people: {}, orders: {}, deals: [], tickets: [], settings: { hours: "Har kuni, 09:00 – 21:00", bot: "", botOn: false, click: false, payme: false }, bills: [] };
+export const EMPTY_DATA: AtirData = { people: {}, orders: {}, deals: [], tickets: [], settings: { hours: "Har kuni, 09:00 – 21:00", bot: "", botOn: false, click: false, payme: false }, bills: [], sales: [], moves: [], sellers: [], taken: {} };
+export const MOVE_NAME: Record<MoveKind, string> = { kirim: "Kirim", chiqim: "Hisobdan chiqarildi", sotuv: "Do'konda sotildi", onlayn: "Onlayn buyurtma", qaytish: "Qaytarildi" };
+/** The counter's own payment ways; Click and Payme here are the shop's QR or terminal. */
+export const COUNTER_PAY: PaymentMethod[] = ["naqd", "karta", "click", "payme"];
+export const ML_STEPS = [3, 5, 10, 15, 20, 30];
+/** "K-0042": a counter sale number, told apart from online orders. */
+export const saleNumber = (sale: Pick<Sale, "number">) => `K-${String(sale.number).padStart(4, "0")}`;
+/** The perfume an order line was cut from: its id when the server gave it, or the same name as the card makes. */
+export function productOfLine(item: OrderItem, goods: Product[]) {
+  if (item.pid) return goods.find((product) => product.id === item.pid);
+  const full = (product: Product) => `${product.name} ${short(product.concentration)} ${product.volume}`.replace(/\s+/g, " ").trim();
+  const same = goods.filter((product) => full(product) === item.name);
+  if (same.length === 1) return same[0];
+  const named = goods.filter((product) => product.name === item.name);
+  return named.length === 1 ? named[0] : undefined;
+}
 export const atirStore = deviceStore<Record<string, AtirData>>("saytstudio-atir-v1", {});
 export const dataOf = (all: Record<string, AtirData>, key: string): AtirData => ({ ...EMPTY_DATA, ...all[key], settings: { ...EMPTY_DATA.settings, ...all[key]?.settings } });
 
@@ -71,7 +104,7 @@ const P = (id: string, name: string, brand: string, category: string, volume: st
   id: `${SAMPLE}-${id}`, name, sku: id.toUpperCase(), category, price, salePrice: off ? Math.round((price * (100 - off)) / 100 / 1000) * 1000 : undefined, stock, active: true, image: image ? `${ART}/${image}` : "", description: `${name} — ${brand} atiri.`,
   sizes: [volume], colors: [], brand, volume, concentration, minStock: 3, autoOut: true, tags: [brand], ...extra,
 });
-export const sampleGoods = (): Product[] => [
+export const sampleGoods = (): Product[] => withDecants([
   P("ds100", "Dior Sauvage", "Dior", "Erkak atirlari", "100 ml", "EDT (Eau de Toilette)", 2390000, 15, 24, "b-sauvage.jpg", { featured: true, badge: "Xit", images: [`${ART}/sauvage-hero.jpg`] }),
   P("cb100", "Chanel Bleu de Chanel", "Chanel", "Erkak atirlari", "100 ml", "EDP (Eau de Parfum)", 3890000, 10, 18, "b-bleu.jpg", { featured: true }),
   P("ca100", "Creed Aventus", "Creed", "Erkak atirlari", "100 ml", "EDP (Eau de Parfum)", 4990000, 12, 9, "b-creed.jpg"),
@@ -86,7 +119,9 @@ export const sampleGoods = (): Product[] => [
   P("lvb", "Lancôme La Vie Est Belle", "Lancôme", "Ayol atirlari", "75 ml", "EDP (Eau de Parfum)", 1650000, 0, 0, "", { active: false }),
   P("gb", "Gucci Bloom", "Gucci", "Ayol atirlari", "100 ml", "EDP (Eau de Parfum)", 1790000, 0, 6, "", { draft: true, active: false }),
   P("adg", "Armani Acqua di Giò", "Giorgio Armani", "Erkak atirlari", "100 ml", "EDT (Eau de Toilette)", 1490000, 0, 8, "", { draft: true, active: false }),
-];
+]);
+/** The made-up shop also pours its bestsellers by the millilitre. */
+const withDecants = (goods: Product[]) => goods.map((product) => (product.active && product.image ? { ...product, mlPrice: Math.round((product.price * 1.4) / 100 / 1000) * 1000 } : product));
 
 const NAMES = ["Ibrohim Aliyev", "Aziza Karimova", "Jahongir Hasanov", "Diyorbek Sodiqov", "Madina Rasulova", "Sardor Nurmatov", "Gulnoza Abdurahmonova", "Bahrom Qo'chqorov", "Dilnoza Karimova", "Azizbek Karimov", "Nodira Yusupova", "Otabek Ergashev", "Shahzoda Umarova", "Jasur Toshmatov", "Malika Nazarova", "Rustam Qodirov", "Sevara Islomova", "Bekzod Rahimov", "Zarina Xolmatova", "Timur Saidov"];
 const PHONES = ["+998 90 123 45 67", "+998 93 456 78 90", "+998 97 111 22 33", "+998 90 555 66 77", "+998 93 777 88 99", "+998 91 234 56 78", "+998 90 321 45 67", "+998 97 654 32 10", "+998 90 456 78 90", "+998 94 123 45 67"];
@@ -149,8 +184,35 @@ export function sampleShop(now: number) {
   const first = numbered.find((order) => order.customer === "Ibrohim Aliyev");
   if (first) cards[first.id] = { ...cards[first.id], note: "Mijoz doimiy xaridor. Sovg'a qadoqda yuborish. Kuryerga 15:00 gacha topshirish." };
   const back = (days: number) => new Date(now - days * 86_400_000).toISOString();
+  // Do'kon peshtaxtasidagi savdo: oxirgi 30 kun, kuniga 1-4 ta.
+  const sales: Sale[] = [];
+  const moves: Move[] = [];
+  const sellers = ["1-sotuvchi", "2-sotuvchi"];
+  for (let day = 29; day >= 0; day -= 1) {
+    for (let index = 0, count = 1 + roll(4); index < count; index += 1) {
+      const at = today(10 + roll(11), roll(60), day).toISOString();
+      const product = sold[roll(sold.length)];
+      const decant = roll(4) === 0 && Boolean(product.mlPrice);
+      const lines: SaleLine[] = [decant
+        ? { pid: product.id, name: product.name, meta: `Razliv • ${[5, 10, 15][roll(3)]} ml`, image: product.image, qty: 1, price: 0 }
+        : { pid: product.id, name: product.name, meta: `${short(product.concentration)} • ${product.volume}`, image: product.image, qty: 1, price: priceOf(product) }];
+      if (decant) { const ml = Number(lines[0].meta.replace(/\D/g, "")); lines[0] = { ...lines[0], ml, price: (product.mlPrice ?? 0) * ml }; }
+      const sum = lines.reduce((total, one) => total + one.price * one.qty, 0);
+      const off = roll(5) === 0 ? Math.round(sum * 0.05 / 1000) * 1000 : 0;
+      const payment = (["naqd", "karta", "naqd", "click", "payme", "karta"] as const)[roll(6)];
+      const sale: Sale = { id: `${SAMPLE}-k${sales.length}`, number: sales.length + 1, at, lines, sum, off, total: sum - off, payment, seller: sellers[roll(2)], ...(roll(3) === 0 ? (() => { const who = roll(10); return { phone: phoneAt(who), name: NAMES[who] }; })() : {}) };
+      if (payment === "naqd") sale.cash = Math.ceil(sale.total / 50000) * 50000;
+      sales.push(sale);
+      if (!decant) moves.push({ id: `${SAMPLE}-m${moves.length}`, at, pid: product.id, qty: -1, kind: "sotuv", note: saleNumber(sale), who: sale.seller });
+    }
+  }
+  for (const [index, product] of goods.filter((one) => one.active).entries()) moves.push({ id: `${SAMPLE}-m${moves.length}`, at: back(24 - (index % 5)), pid: product.id, qty: 6 + (index % 4) * 2, kind: "kirim", note: "Yetkazib beruvchidan", cost: Math.round((priceOf(product) * 0.62) / 1000) * 1000, who: "Egasi" });
+  moves.push({ id: `${SAMPLE}-m${moves.length}`, at: back(6), pid: goods[0].id, qty: -1, kind: "chiqim", note: "Tester uchun ochildi", who: "Egasi" });
+  moves.sort((a, b) => b.at.localeCompare(a.at));
+  sales.reverse();
   const data: AtirData = {
     ...EMPTY_DATA,
+    sales, moves, sellers,
     orders: cards,
     people: {
       [PHONES[0]]: { tags: ["VIP", "Doimiy"], tg: "ibrohim_aliyev", age: 24, notes: [{ id: "n1", text: "Doimiy mijoz. Asosan erkak atirlarini xarid qiladi. Yangi kolleksiyalar chiqqanda xabar berish.", at: back(1) }] },

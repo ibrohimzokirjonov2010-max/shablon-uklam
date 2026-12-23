@@ -116,11 +116,13 @@ export type Product = {
   tags?: string[];
   badge?: string;
   draft?: boolean;
+  /** Perfume shops: the price of 1 ml sold as a decant ("razliv") at the counter; 0 or missing = not sold so. */
+  mlPrice?: number;
 };
 
 export type Extra = { name: string; price: number };
 
-export type OrderItem = { name: string; qty: number; price: number; image: string; meta: string };
+export type OrderItem = { name: string; qty: number; price: number; image: string; meta: string; /** The product it was cut from, when the server knows it. */ pid?: string };
 
 export type Order = {
   id: string;

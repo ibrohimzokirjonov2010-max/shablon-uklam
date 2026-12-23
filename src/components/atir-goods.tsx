@@ -144,8 +144,8 @@ function BoxBottle({ className, strokeWidth = 1.6 }: { className?: string; strok
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden><rect x="4" y="7" width="16" height="14" rx="2" /><path d="M10 3h4v4h-4zM9 12h6M12 10v5" /></svg>;
 }
 
-type Form = { name: string; category: string; brand: string; volume: string; concentration: string; price: string; off: number; stock: number; minStock: string; autoOut: boolean; description: string; active: boolean; featured: boolean; badge: string; tags: string[]; images: string[] };
-const blank: Form = { name: "", category: "Erkak atirlari", brand: "Dior", volume: "100 ml", concentration: CONCENTRATIONS[0], price: "", off: 0, stock: 1, minStock: "3", autoOut: true, description: "", active: true, featured: false, badge: "", tags: [], images: [] };
+type Form = { name: string; category: string; brand: string; volume: string; concentration: string; price: string; mlPrice: string; off: number; stock: number; minStock: string; autoOut: boolean; description: string; active: boolean; featured: boolean; badge: string; tags: string[]; images: string[] };
+const blank: Form = { name: "", category: "Erkak atirlari", brand: "Dior", volume: "100 ml", concentration: CONCENTRATIONS[0], price: "", mlPrice: "", off: 0, stock: 1, minStock: "3", autoOut: true, description: "", active: true, featured: false, badge: "", tags: [], images: [] };
 
 /** Adds a perfume or changes one, with a live card on the right as the site will show it. */
 function GoodForm({ app, id }: { app: AtirApp; id: string }) {
@@ -153,7 +153,7 @@ function GoodForm({ app, id }: { app: AtirApp; id: string }) {
   const touch = useTouch();
   const old = app.products.find((product) => product.id === id);
   const [form, setForm] = useState<Form>(() => old ? {
-    name: old.name, category: old.category || CATEGORIES[0], brand: old.brand || "", volume: old.volume || old.sizes[0] || "100 ml", concentration: old.concentration || CONCENTRATIONS[0], price: spaced(old.price), off: offOf(old), stock: old.stock, minStock: String(old.minStock ?? 3), autoOut: old.autoOut ?? true,
+    name: old.name, category: old.category || CATEGORIES[0], brand: old.brand || "", volume: old.volume || old.sizes[0] || "100 ml", concentration: old.concentration || CONCENTRATIONS[0], price: spaced(old.price), mlPrice: old.mlPrice ? spaced(old.mlPrice) : "", off: offOf(old), stock: old.stock, minStock: String(old.minStock ?? 3), autoOut: old.autoOut ?? true,
     description: old.description, active: old.active, featured: Boolean(old.featured), badge: old.badge ?? "", tags: old.tags ?? [], images: [old.image, ...(old.images ?? [])].filter(Boolean),
   } : blank);
   const [tag, setTag] = useState<string | null>(null);
@@ -185,7 +185,7 @@ function GoodForm({ app, id }: { app: AtirApp; id: string }) {
     const month = new Date(); month.setDate(month.getDate() + 30);
     const product: Product = {
       ...(old ?? { id: app.newId("atir"), sku: "", colors: [] }),
-      name: form.name.trim(), category: form.category, brand: form.brand.trim(), volume: form.volume, concentration: form.concentration, sizes: [form.volume], price, salePrice: sale || undefined,
+      name: form.name.trim(), category: form.category, brand: form.brand.trim(), volume: form.volume, concentration: form.concentration, sizes: [form.volume], price, salePrice: sale || undefined, mlPrice: digits(form.mlPrice) || undefined,
       stock: form.stock, minStock: Number(form.minStock) || 0, autoOut: form.autoOut, description: form.description.trim(), image: form.images[0] ?? "", images: form.images.slice(1),
       active: !draft && form.active && !out, draft, featured: form.featured, badge: form.badge, promo: form.badge === "Chegirma" || Boolean(sale), newTill: form.badge === "Yangi" ? month.toISOString().slice(0, 10) : old?.newTill, tags: form.tags,
       sku: old?.sku || `${form.brand.slice(0, 3).toUpperCase()}-${form.volume.replace(/\D/g, "")}`,
@@ -236,6 +236,7 @@ function GoodForm({ app, id }: { app: AtirApp; id: string }) {
               <Label text="Chegirma"><span className="flex h-[44px] items-center rounded-[11px] border border-[#e6ddef]"><button type="button" aria-label="Kamaytirish" onClick={() => change({ off: Math.max(0, form.off - 5) })} className="grid h-full w-[34px] place-items-center"><Minus className="size-4" /></button><input aria-label="Chegirma foizi" inputMode="numeric" value={form.off} onChange={(event) => change({ off: Math.min(90, Number(event.target.value.replace(/\D/g, "")) || 0) })} className="w-0 flex-1 text-center text-[15px] outline-none" /><span className="pr-[10px] text-[14px]">%</span></span></Label>
               <Label text="Chegirmali narx" hint="(avto)" className="[&>span:first-child]:whitespace-nowrap"><span className="flex h-[44px] items-center justify-center whitespace-nowrap rounded-[11px] bg-[#f4ecfb] text-[16px] font-bold text-[#6b2190]">{sale ? somText(sale) : "—"}</span></Label>
             </div>
+            <Label text="Razliv narxi (1 ml)" hint="ixtiyoriy, kassada ml bilan sotish uchun" className="mt-[10px]"><span className="relative flex items-center"><input className={cn(field, "pr-[46px]")} inputMode="numeric" value={form.mlPrice} onChange={(event) => change({ mlPrice: spaced(digits(event.target.value)) === "0" ? "" : spaced(digits(event.target.value)) })} placeholder="Masalan: 25 000" /><span className="absolute right-[12px] text-[14px] text-[#5f5870]">so&apos;m</span></span></Label>
           </section>
           <section className={box}>
             <Title icon={Warehouse} title="Ombor (qoldiq)" className="[&_h2]:text-[19px] [&>span]:!size-[36px] [&>span]:!bg-transparent" />

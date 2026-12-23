@@ -4,14 +4,16 @@ import { isValidElement, useEffect, useId, useMemo, useRef, useState } from "rea
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowUp, Bell, Check, ChevronDown, CircleHelp, Home, LayoutGrid, Megaphone, Settings, ShoppingCart, Sparkles, Users, X, BarChart3, Layers, type LucideIcon,
+  ArrowUp, Bell, Check, ChevronDown, CircleHelp, Home, LayoutGrid, Megaphone, Settings, ShoppingCart, Sparkles, Users, X, BarChart3, Layers, Store as Shop, Warehouse, type LucideIcon,
 } from "lucide-react";
 import { AppLayer, useApp, type Store } from "@/lib/data/store";
 import { useOrderStatus } from "@/lib/online";
 import { buyersOf, useSite } from "@/lib/own";
 import { useSample, useShopId } from "@/lib/sample-mode";
 import { cn } from "@/lib/cn";
-import { ART, atirStore, dataOf, sampleShop, setAtirSample, type AtirData, type PersonCard } from "@/lib/atir";
+import { ART, atirStore, dataOf, goodsOf, productOfLine, sampleShop, saleNumber, setAtirSample, type AtirData, type Move, type MoveKind, type PersonCard, type Sale } from "@/lib/atir";
+import { SAMPLE } from "@/lib/sample";
+import { useTouch } from "./food-kit";
 import type { Order, OrderStatus, Product, Promo } from "@/lib/data/types";
 
 /** True when the open site is a perfume shop: the cabinet then takes the perfume look. */
@@ -21,6 +23,16 @@ export function useAtir() {
 }
 
 /** Everything the perfume panel reads: the site's orders and goods, and the owner's notes on this device. */
+/** A counter sale and an online order sit side by side in a customer's history. */
+export const fromCounter = (id: string) => id.startsWith("kassa-") || id.startsWith(`${SAMPLE}-k`);
+export const orderHref = (order: Pick<Order, "id">) => (fromCounter(order.id) ? `/kabinet/kassa?chek=${order.id}` : `/kabinet/buyurtmalar?raqam=${order.id}`);
+const asOrder = (sale: Sale): Order => ({
+  id: sale.id, number: saleNumber(sale), customer: sale.name || sale.phone || "", phone: sale.phone ?? "", address: "", note: "Do'konda sotilgan", time: "", at: sale.at,
+  items: sale.lines.map((line) => ({ name: line.name, qty: line.qty, price: line.price, image: line.image, meta: line.meta, pid: line.pid })), total: sale.total, payment: sale.payment, status: sale.back ? "bekor" : "yakunlangan",
+});
+/** Orders that hold goods: once the owner confirms one, its perfumes leave the stock; a cancel gives them back. */
+const HOLDS = new Set<OrderStatus>(["jarayonda", "tayyor", "yolda", "yakunlangan"]);
+
 export function useAtirData() {
   const app = useApp();
   const shop = useShopId();
@@ -28,11 +40,14 @@ export function useAtirData() {
   const data = useMemo(() => dataOf(all, shop), [all, shop]);
   const sample = useSample();
   const move = useOrderStatus();
+  const touch = useTouch();
   const write = (change: (now: AtirData) => AtirData) => { const read = atirStore.read(); atirStore.write({ ...read, [shop]: change(dataOf(read, shop)) }); };
   const people = useMemo(() => {
-    const list = buyersOf(app.orders).map((buyer) => {
+    // Do'kondagi xaridlar ham mijozning tarixiga qo'shiladi, telefon raqami yozilgan bo'lsa.
+    const every = [...app.orders, ...data.sales.filter((sale) => sale.phone).map(asOrder)].sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
+    const list = buyersOf(every).map((buyer) => {
       const card = data.people[buyer.phone] ?? {};
-      const mine = app.orders.filter((order) => order.phone === buyer.phone);
+      const mine = every.filter((order) => order.phone === buyer.phone);
       return { ...buyer, name: card.name || buyer.name, card, list: mine, lastAt: mine[0]?.at ?? "", firstAt: mine[mine.length - 1]?.at ?? "" };
     });
     const typed = Object.entries(data.people).filter(([phone, card]) => card.added && !list.some((one) => one.phone === phone)).map(([phone, card]) => ({
@@ -42,13 +57,50 @@ export function useAtirData() {
       const tags = one.card.tags ?? (one.orders > 2 ? ["Doimiy"] : one.orders ? ["Yangi"] : ["Yangi"]);
       return { ...one, tags, vip: tags.includes("VIP"), kind: tags.includes("VIP") ? "VIP mijoz" : one.orders > 2 ? "Doimiy mijoz" : one.orders > 1 ? "Faol mijoz" : "Yangi mijoz" };
     }).sort((a, b) => (b.lastAt || b.firstAt).localeCompare(a.lastAt || a.firstAt));
-  }, [app.orders, data.people]);
+  }, [app.orders, data.people, data.sales]);
+  /** Changes the bottles on hand of several perfumes at once and writes why. A perfume that runs out leaves the site if its card says so. */
+  const shift = (changes: { pid: string; qty: number }[], kind: MoveKind, extra: Partial<Move> = {}) => {
+    const at = new Date().toISOString();
+    const moves: Move[] = [];
+    const sums = new Map<string, number>();
+    for (const { pid, qty } of changes) sums.set(pid, (sums.get(pid) ?? 0) + qty);
+    for (const [pid, qty] of sums) {
+      const product = app.products.find((one) => one.id === pid);
+      if (!product || !qty) continue;
+      const stock = Math.max(0, product.stock + qty);
+      app.upsertProduct({ ...product, stock, active: product.active && !(product.autoOut && stock <= 0) });
+      moves.push({ id: app.newId("harakat"), at, pid, qty, kind, ...extra });
+    }
+    if (!moves.length) return;
+    touch();
+    write((now) => ({ ...now, moves: [...moves, ...now.moves].slice(0, 3000) }));
+  };
+  const linesOf = (order: Order, sign: 1 | -1) => goodsOf(order).flatMap((item) => { const product = productOfLine(item, app.products); return product ? [{ pid: product.id, qty: sign * item.qty }] : []; });
   return {
     ...app, data, sample, shop, people,
-    write,
+    write, shift,
     setStatus: async (id: string, status: OrderStatus) => {
+      const order = app.orders.find((one) => one.id === id);
+      const taken = Boolean(data.taken[id]);
       write((now) => ({ ...now, orders: { ...now.orders, [id]: { ...now.orders[id], history: [...(now.orders[id]?.history ?? []).filter((step) => step.status !== status), { status, at: new Date().toISOString() }] } } }));
+      // Onlayn buyurtma tasdiqlanganda atirlar ombordan ayriladi, bekor qilinsa qaytadi.
+      if (order && HOLDS.has(status) && !taken) { shift(linesOf(order, -1), "onlayn", { note: `Buyurtma #${order.number}` }); write((now) => ({ ...now, taken: { ...now.taken, [id]: true } })); }
+      if (order && status === "bekor" && taken) { shift(linesOf(order, 1), "qaytish", { note: `Buyurtma #${order.number} bekor qilindi` }); write((now) => ({ ...now, taken: Object.fromEntries(Object.entries(now.taken).filter(([key]) => key !== id)) })); }
       await move(id, status);
+    },
+    /** Records a counter sale and takes its bottles from the stock; decants take none. */
+    sell: (sale: Omit<Sale, "id" | "number">) => {
+      const made: Sale = { ...sale, id: `kassa-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, number: Math.max(0, ...atirStore.read()[shop]?.sales?.map((one) => one.number) ?? [0]) + 1 };
+      write((now) => ({ ...now, sales: [made, ...now.sales], sellers: sale.seller && !now.sellers.includes(sale.seller) ? [...now.sellers, sale.seller] : now.sellers }));
+      shift(made.lines.filter((line) => !line.ml).map((line) => ({ pid: line.pid, qty: -line.qty })), "sotuv", { note: saleNumber(made), who: made.seller });
+      return made;
+    },
+    /** The customer brought the goods back: the sale stays in the list, marked, and the bottles return. */
+    giveBack: (id: string) => {
+      const sale = data.sales.find((one) => one.id === id);
+      if (!sale || sale.back) return;
+      write((now) => ({ ...now, sales: now.sales.map((one) => (one.id === id ? { ...one, back: new Date().toISOString() } : one)) }));
+      shift(sale.lines.filter((line) => !line.ml).map((line) => ({ pid: line.pid, qty: line.qty })), "qaytish", { note: `${saleNumber(sale)} qaytarildi`, who: sale.seller });
     },
     notePerson: (phone: string, patch: PersonCard) => write((now) => ({ ...now, people: { ...now.people, [phone]: { ...now.people[phone], ...patch } } })),
     noteOrder: (id: string, patch: AtirData["orders"][string]) => write((now) => ({ ...now, orders: { ...now.orders, [id]: { ...now.orders[id], ...patch } } })),
@@ -209,18 +261,20 @@ function Mark() {
 }
 export const MENU: { href: string; label: string; icon: LucideIcon; also?: string[] }[] = [
   { href: "/kabinet", label: "Saytlarim", icon: Home, also: ["/kabinet/saytlar"] },
+  { href: "/kabinet/kassa", label: "Kassa", icon: Shop },
   { href: "/kabinet/buyurtmalar", label: "Buyurtmalar", icon: ShoppingCart },
   { href: "/kabinet/mijozlar", label: "Mijozlar", icon: Users },
   { href: "/kabinet/mahsulotlar", label: "Mahsulotlar (Atirlar)", icon: PerfumeIcon, also: ["/kabinet/menyu"] },
+  { href: "/kabinet/ombor", label: "Ombor", icon: Warehouse },
   { href: "/kabinet/analitika", label: "Analitika", icon: BarChart3 },
   { href: "/kabinet/aksiyalar", label: "Marketing", icon: Megaphone },
   { href: "/kabinet/tarif", label: "Tarif", icon: Layers },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];
-const BASE = ["/kabinet", "/kabinet/buyurtmalar", "/kabinet/mijozlar"];
-/** The phone bar keeps three sections and gives the fourth place to the one that is open, as drawn. */
-const phoneMenu = (pathname: string) => { const open = MENU.find((item) => !BASE.includes(item.href) && isOn(pathname, item)); return [...BASE, open?.href ?? "/kabinet/analitika"]; };
+const BASE = ["/kabinet/kassa", "/kabinet/buyurtmalar", "/kabinet/mijozlar"];
+/** The phone bar keeps the counter, orders and customers, and gives the fourth place to the one that is open. */
+const phoneMenu = (pathname: string) => { const open = MENU.find((item) => !BASE.includes(item.href) && isOn(pathname, item)); return [...BASE, open?.href ?? "/kabinet/ombor"]; };
 const isOn = (pathname: string, item: (typeof MENU)[number]) => (item.href === "/kabinet" ? pathname === "/kabinet" : pathname.startsWith(item.href)) || Boolean(item.also?.some((path) => pathname.startsWith(path)));
 
 /** The shop's logo: the uploaded one, or its first letter on plum. */

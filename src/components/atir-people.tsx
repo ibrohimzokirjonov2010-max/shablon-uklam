@@ -12,7 +12,7 @@ import { useSite } from "@/lib/own";
 import { cn } from "@/lib/cn";
 import { goodsOf, type PersonCard } from "@/lib/atir";
 import {
-  Bottle, Card, Chips, dateText, Face, field, growth, Label, mainBtn, Modal, monthStart, PageHead, Pager, Pill, SampleOffer, softBtn, somText, Stat, PhoneTop, stickyPhone, Title, TopRight, useAtirData, useGo, useNow, type AtirApp, type Person,
+  Bottle, Card, Chips, dateText, Face, field, growth, Label, mainBtn, Modal, monthStart, fromCounter, orderHref, PageHead, Pager, Pill, SampleOffer, softBtn, somText, Stat, PhoneTop, stickyPhone, Title, TopRight, useAtirData, useGo, useNow, type AtirApp, type Person,
 } from "./atir-kit";
 import { StatusPill } from "./atir-orders";
 
@@ -188,7 +188,7 @@ function Side({ app, person, close, back, open }: { app: AtirApp; person: Person
       <div>
         <div className="flex items-center"><h3 className="flex-1 text-[19px] font-bold">Xaridlar tarixi</h3><button type="button" onClick={open} className="flex items-center gap-1 text-[14.5px] font-semibold text-[#6b2190]">Barchasini ko&apos;rish <ArrowRight className="size-[16px]" /></button></div>
         <div className="mt-[8px] space-y-[8px]">
-          {person.list.slice(0, 3).map((order) => { const item = goodsOf(order)[0]; return item ? <Link key={order.id} href={`/kabinet/buyurtmalar?raqam=${order.id}`} className="flex items-center gap-[12px] text-[14.5px]"><Bottle src={item.image} size={44} /><span className="min-w-0 flex-1 leading-[1.3]"><b className="block truncate font-semibold">{item.name.replace(/ (EDP|EDT|Parfum|EDC).*$/, "")}</b><span className="text-[#4f4860]">{item.meta.replace(" • ", " ")}</span></span><span className="text-[#4f4860]">{dateText(order.at ?? "")}</span><b className="w-[108px] text-right font-semibold">{somText(order.total)}</b></Link> : null; })}
+          {person.list.slice(0, 3).map((order) => { const item = goodsOf(order)[0]; return item ? <Link key={order.id} href={orderHref(order)} className="flex items-center gap-[12px] text-[14.5px]"><Bottle src={item.image} size={44} /><span className="min-w-0 flex-1 leading-[1.3]"><b className="block truncate font-semibold">{item.name.replace(/ (EDP|EDT|Parfum|EDC).*$/, "")}</b><span className="text-[#4f4860]">{item.meta.replace(" • ", " ")}</span></span><span className="text-[#4f4860]">{dateText(order.at ?? "")}</span><b className="w-[108px] text-right font-semibold">{somText(order.total)}</b></Link> : null; })}
           {!person.list.length ? <p className="text-[14.5px] text-[#7d7590]">Hali xarid yo&apos;q.</p> : null}
         </div>
       </div>
@@ -298,8 +298,8 @@ function Profile({ app, person }: { app: AtirApp; person: Person }) {
                     <span className="text-[14.5px] leading-[1.3] max-md:text-right">{dateText(order.at ?? "")}<br />{order.at ? new Date(order.at).toTimeString().slice(0, 5) : ""}</span>
                     <div className="flex min-w-0 items-center gap-[10px]"><div className="flex shrink-0 -space-x-[10px]">{goodsOf(order).slice(0, 2).map((item, index) => <Bottle key={index} src={item.image} size={44} className="ring-2 ring-white" />)}</div><span className="min-w-0 text-[14.5px] leading-[1.3]">{goodsOf(order).map((item) => <span key={item.name} className="block truncate">{item.name}</span>)}</span></div>
                     <b className="whitespace-nowrap text-[16px] font-semibold">{somText(order.total)}</b>
-                    <StatusPill status={order.status} className="h-[30px] px-[10px] text-[13.5px]" />
-                    <Link href={`/kabinet/buyurtmalar?raqam=${order.id}`} aria-label={`#${order.number} ni ochish`} className={cn(softBtn, "size-[42px] px-0 max-md:hidden")}><Eye className="size-[20px]" /></Link>
+                    {fromCounter(order.id) ? <Pill tone={order.status === "bekor" ? "gray" : "green"} className="h-[30px] px-[10px] text-[13.5px]">{order.status === "bekor" ? "Qaytarilgan" : "Do'konda"}</Pill> : <StatusPill status={order.status} className="h-[30px] px-[10px] text-[13.5px]" />}
+                    <Link href={orderHref(order)} aria-label={`#${order.number} ni ochish`} className={cn(softBtn, "size-[42px] px-0 max-md:hidden")}><Eye className="size-[20px]" /></Link>
                   </div>
                 ))}
                 {!person.list.length ? <p className="py-8 text-center text-[15.5px] text-[#7d7590]">Hali buyurtma yo&apos;q.</p> : null}

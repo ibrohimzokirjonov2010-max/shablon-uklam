@@ -43,7 +43,7 @@ export function OrderSync() {
       if (!alive) return;
       const list: Order[] = rows.map((row) => ({
         id: row.id, number: String(row.number), customer: row.customer, phone: showPhone(row.phone), address: row.address, note: row.note, total: Number(row.total), payment: row.payment, status: row.status, time: "", at: row.created_at,
-        items: row.items.map((item) => ({ name: item.name, qty: item.qty, price: item.price, meta: item.meta ?? "", image: products.find((product) => product.id === item.id)?.image ?? "" })),
+        items: row.items.map((item) => ({ name: item.name, qty: item.qty, price: item.price, meta: item.meta ?? "", image: products.find((product) => product.id === item.id)?.image ?? "", pid: item.id || undefined })),
       }));
       const fresh = list.filter((order) => order.status === "yangi" && !orders.some((old) => old.id === order.id)).length;
       if (fresh && orders.length) {

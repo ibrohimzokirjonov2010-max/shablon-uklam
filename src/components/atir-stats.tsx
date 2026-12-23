@@ -8,7 +8,7 @@ import { useSite } from "@/lib/own";
 import { cn } from "@/lib/cn";
 import { goodsOf } from "@/lib/atir";
 import type { Order } from "@/lib/data/types";
-import { Bottle, Card, dateText, Growth, growth, IconTile, mainBtn, PageHead, SampleOffer, somText, spaced, Title, useAtirData, useNow } from "./atir-kit";
+import { Bottle, Card, type AtirApp, dateText, Growth, growth, IconTile, mainBtn, PageHead, SampleOffer, somText, spaced, Title, useAtirData, useNow } from "./atir-kit";
 
 const SPANS = [[7, "7 kun"], [30, "30 kun"], [90, "90 kun"], [365, "1 yil"]] as const;
 const DAY = 86_400_000;
@@ -27,6 +27,10 @@ export function AtirStats() {
   const now = app.orders.filter((order) => at(order) >= start);
   const before = app.orders.filter((order) => at(order) >= start - days * DAY && at(order) < start);
   const money = (list: Order[]) => list.filter((order) => order.status !== "bekor").reduce((sum, order) => sum + order.total, 0);
+  // Umumiy daromadga do'kon kassasidagi savdo ham qo'shiladi.
+  const counter = (from: number, to: number) => app.data.sales.filter((sale) => !sale.back && new Date(sale.at).getTime() >= from && new Date(sale.at).getTime() < to).reduce((sum, sale) => sum + sale.total, 0);
+  const shopNow = counter(start, end.getTime() + 1);
+  const shopBefore = counter(start - days * DAY, start);
   // Saytga kirishlar hali hisoblanmaydi: namunada o'ylab topilgan raqam, haqiqiyda bo'sh.
   const visits = app.sample ? Math.round(now.length * 37.4) : 0;
   const visitsBefore = app.sample ? Math.round(before.length * 39.5) : 0;
@@ -51,7 +55,7 @@ export function AtirStats() {
     { icon: Eye, label: "Tashriflar", value: visits ? spaced(visits) : "—", grow: growth(visits, visitsBefore), was: visits ? `Oldingi davr: ${spaced(visitsBefore)}` : "Saytga kirishlar hali hisoblanmaydi" },
     { icon: ShoppingCart, label: "Buyurtmalar", value: spaced(now.length), grow: growth(now.length, before.length), was: `Oldingi davr: ${spaced(before.length)}` },
     { icon: Percent, label: "Konversiya", value: visits ? `${rate.toFixed(2).replace(".", ",")} %` : "—", grow: 0, pp: rate - rateBefore, was: visits ? `Oldingi davr: ${rateBefore.toFixed(2).replace(".", ",")} %` : "Tashriflar bilan birga chiqadi" },
-    { icon: Coins, label: "Umumiy daromad", value: somText(money(now)), grow: growth(money(now), money(before)), was: `Oldingi davr: ${somText(money(before))}` },
+    { icon: Coins, label: shopNow ? "Umumiy daromad (do'kon + onlayn)" : "Umumiy daromad", value: somText(money(now) + shopNow), grow: growth(money(now) + shopNow, money(before) + shopBefore), was: `Oldingi davr: ${somText(money(before) + shopBefore)}` },
   ];
   const maxMoney = Math.max(1, ...points.map((point) => point.money));
   const maxCount = Math.max(1, ...points.map((point) => point.count));
@@ -84,6 +88,7 @@ export function AtirStats() {
           </Card>
         ))}
       </div>
+      <Channels app={app} start={start} days={days} />
       <Card className="p-[16px] max-md:p-[12px]">
         <Title icon={TrendingUp} title="Daromad va buyurtmalar dinamikasi" sub={`So'nggi ${days === 365 ? "1 yil ichidagi haftalik" : `${days} kun ichidagi kunlik`} natijalar.`}>
           <div className="flex items-center gap-[18px] text-[15px] max-md:hidden"><span className="flex items-center gap-[8px]"><span className="size-[11px] rounded-full bg-[#9b5cd6]" />Daromad (so&apos;m)</span><span className="flex items-center gap-[8px]"><span className="size-[11px] rounded-full bg-[#e8338a]" />Buyurtmalar (ta)</span></div>
@@ -146,4 +151,32 @@ function nice(value: number) {
 /** 25 000 000 -> "25 mln" for the narrow phone axis. */
 function short(value: number) {
   return value >= 1_000_000 ? `${(value / 1_000_000).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} mln` : value >= 1000 ? `${Math.round(value / 1000)} ming` : String(value);
+}
+
+/** The shop counter against the site for the same days: where the money comes from now. */
+function Channels({ app, start, days }: { app: AtirApp; start: number; days: number }) {
+  const store = app.data.sales.filter((sale) => !sale.back && new Date(sale.at).getTime() >= start);
+  const online = app.orders.filter((order) => order.status !== "bekor" && order.at && new Date(order.at).getTime() >= start);
+  const storeSum = store.reduce((sum, sale) => sum + sale.total, 0);
+  const onlineSum = online.reduce((sum, order) => sum + order.total, 0);
+  const all = storeSum + onlineSum;
+  const share = all ? Math.round((onlineSum / all) * 100) : 0;
+  if (!all) return null;
+  const side = (name: string, sum: number, count: number, tone: string, href: string) => (
+    <Link href={href} className="flex min-w-0 flex-1 items-center gap-[12px] rounded-[14px] border border-[#f0e8f6] px-[14px] py-[12px] hover:bg-[#fcf9fe]">
+      <span className={cn("size-[12px] shrink-0 rounded-full", tone)} />
+      <span className="min-w-0 flex-1"><span className="block text-[14.5px] text-[#4f4860]">{name}</span><b className="block whitespace-nowrap text-[21px] font-bold tracking-[-0.03em] max-md:text-[17px]">{somText(sum)}</b><span className="text-[13.5px] text-[#5f5870]">{count} ta · o&apos;rtacha {somText(count ? sum / count : 0)}</span></span>
+      <ArrowRight className="size-[18px] text-[#9b93a8]" />
+    </Link>
+  );
+  return (
+    <Card className="p-[16px] max-md:p-[12px]">
+      <Title icon={Target} title="Do'kon va onlayn savdo" sub={`So'nggi ${days} kunda tushum qayerdan kelyapti.`} />
+      <div className="mt-[12px] flex h-[12px] overflow-hidden rounded-full bg-[#f1e6fb]"><span className="bg-[linear-gradient(90deg,#7a2a9b,#561874)]" style={{ width: `${100 - share}%` }} /><span className="bg-[#3d8bf7]" style={{ width: `${share}%` }} /></div>
+      <div className="mt-[12px] flex gap-[12px] max-md:flex-col">
+        {side(`Do'kon kassasi · ${100 - share}%`, storeSum, store.length, "bg-[#6b2190]", "/kabinet/kassa")}
+        {side(`Onlayn buyurtmalar · ${share}%`, onlineSum, online.length, "bg-[#3d8bf7]", "/kabinet/buyurtmalar")}
+      </div>
+    </Card>
+  );
 }
