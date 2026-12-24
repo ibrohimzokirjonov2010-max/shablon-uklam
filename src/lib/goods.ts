@@ -4,7 +4,10 @@ import type { Extra, Product, Section } from "@/lib/data/types";
 export type Choice = { portion?: string; extras?: string[] };
 
 /** The dish has something to pick before it goes to the cart. */
-export const needsChoice = (product: Product) => Boolean(product.portions?.length || product.extras?.length);
+export const needsChoice = (product: Product) => Boolean(product.portions?.length || product.extras?.length || sizesOf(product).length);
+
+/** Sizes a guest has to choose from: clothes and shoes with two or more of them. */
+export const sizesOf = (product: Product) => (!product.portions?.length && (product.sizes?.length ?? 0) > 1 ? product.sizes : []);
 
 /** Price of one portion with the discount of the dish. */
 export function portionPrice(product: Product, portion: Extra) {
@@ -25,12 +28,13 @@ export function unitPrices(product: Product) {
 export function priceOf(product: Product, choice: Choice = {}): { price: number; meta: string } | null {
   const portions = product.portions ?? [];
   const portion = portions.length ? portions.find((item) => item.name === choice.portion) : undefined;
-  if (portions.length ? !portion : choice.portion) return null;
+  const sizes = sizesOf(product);
+  if (portions.length ? !portion : sizes.length ? !sizes.includes(choice.portion ?? "") : choice.portion) return null;
   const names = [...new Set(choice.extras ?? [])];
   const extras = names.map((name) => product.extras?.find((item) => item.name === name));
   if (extras.some((item) => !item)) return null;
   const base = portion ? portionPrice(product, portion) : product.salePrice || product.price || 0;
-  return { price: base + extras.reduce((sum, item) => sum + item!.price, 0), meta: [portion?.name, ...names.map((name) => `+ ${name}`)].filter(Boolean).join(", ") };
+  return { price: base + extras.reduce((sum, item) => sum + item!.price, 0), meta: [portion?.name ?? (sizes.length ? `O'lcham: ${choice.portion}` : ""), ...names.map((name) => `+ ${name}`)].filter(Boolean).join(", ") };
 }
 
 export const lineKey = (line: { id: string } & Choice) => [line.id, line.portion ?? "", ...(line.extras ?? []).slice().sort()].join("|");

@@ -8,7 +8,7 @@ import { bookingOf, hoursIn, lengthOf, tashkent, timeProblem, whenLine, whenOf }
 import { useApp } from "@/lib/data/store";
 import type { Checkout, PaymentMethod, Product, Promo, Section, SiteStyle } from "@/lib/data/types";
 import { som } from "@/lib/format";
-import { lineKey, needsChoice, portionPrice, priceOf, unitPrices, type Choice } from "@/lib/goods";
+import { lineKey, needsChoice, portionPrice, priceOf, unitPrices, type Choice, sizesOf } from "@/lib/goods";
 import { cleanPhone, phoneField, showPhone } from "@/lib/phone";
 import { cn } from "@/lib/cn";
 
@@ -339,6 +339,11 @@ function DishSheet({ product, style, onClose, onAdd }: { product: Product; style
                 {product.portions.map((item) => <label key={item.name} className="flex min-h-[50px] cursor-pointer items-center gap-3 rounded-[12px] border border-[#dbe1ec] px-4" style={portion === item.name ? mark : undefined}><input type="radio" name="hajm" checked={portion === item.name} onChange={() => setPortion(item.name)} style={{ accentColor: style.primary }} className="size-5" /><span className="flex-1 py-2 text-[16px]">{item.name}{units.filter((one) => one.name === item.name).map((one) => <span key={one.name} className="block text-[13.5px] text-[#4a5468]">1 ml: {som(one.unit)}{one.save ? <b className="ml-2 whitespace-nowrap font-semibold text-[#0a7a38]">{one.save}% foyda</b> : null}</span>)}</span><b className="text-[15px]">{som(portionPrice(product, item))}</b></label>)}
               </fieldset>
             ) : null}
+            {sizesOf(product).length ? (
+              <fieldset><legend className="mb-2 text-[16px] font-bold">O&apos;lchamni tanlang</legend>
+                <div className="flex flex-wrap gap-2">{sizesOf(product).map((size) => <label key={size} className="relative grid min-h-[48px] min-w-[52px] cursor-pointer place-items-center rounded-[12px] border border-[#dbe1ec] px-3 text-[16px] font-semibold focus-within:outline focus-within:outline-2" style={portion === size ? mark : undefined}><input type="radio" name="olcham" value={size} checked={portion === size} onChange={() => setPortion(size)} className="absolute inset-0 cursor-pointer opacity-0" />{size}</label>)}</div>
+              </fieldset>
+            ) : null}
             {product.extras?.length ? (
               <fieldset className="space-y-2"><legend className="mb-2 text-[16px] font-bold">Qo&apos;shimchalar</legend>
                 {product.extras.map((item) => { const on = extras.includes(item.name); return <label key={item.name} className="flex min-h-[50px] cursor-pointer items-center gap-3 rounded-[12px] border border-[#dbe1ec] px-4" style={on ? mark : undefined}><input type="checkbox" checked={on} onChange={() => setExtras(on ? extras.filter((name) => name !== item.name) : [...extras, item.name])} style={{ accentColor: style.primary }} className="size-5" /><span className="flex-1 text-[16px]">{item.name}</span><b className="text-[15px]">+{som(item.price)}</b></label>; })}
@@ -348,7 +353,7 @@ function DishSheet({ product, style, onClose, onAdd }: { product: Product; style
         </div>
         <footer className="flex items-center gap-3 border-t border-[#e6eaf2] p-4">
           <span className="flex items-center rounded-full border border-[#dbe1ec]"><button type="button" aria-label="Kamaytirish" onClick={() => setQty(Math.max(1, qty - 1))} className="grid size-11 place-items-center"><Minus className="size-4" /></button><b className="min-w-6 text-center">{qty}</b><button type="button" aria-label="Ko'paytirish" onClick={() => setQty(Math.min(99, qty + 1))} className="grid size-11 place-items-center"><Plus className="size-4" /></button></span>
-          <button type="button" data-dish-add disabled={!cost} onClick={() => onAdd({ portion, extras }, qty)} className="flex h-[52px] min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] px-3 text-[16px] font-semibold" style={{ background: style.primary, color: readable(style.primary) }}>Savatga {cost?.price ? som(cost.price * qty) : ""}</button>
+          <button type="button" data-dish-add disabled={!cost} onClick={() => onAdd({ portion, extras }, qty)} className="flex h-[52px] min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] px-3 text-[16px] font-semibold" style={{ background: style.primary, color: readable(style.primary) }}>{cost ? <>Savatga {cost.price ? som(cost.price * qty) : ""}</> : sizesOf(product).length ? "O'lchamni tanlang" : "Savatga"}</button>
         </footer>
       </section>
     </div>

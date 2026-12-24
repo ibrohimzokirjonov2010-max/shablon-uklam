@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { buildTemplate } from "@/lib/templates";
 import { cleanPhone, showPhone } from "@/lib/phone";
+import { hoursByDay, pickedOf } from "@/lib/niche-questions";
 import type { NicheId, Product, Section, SiteStyle } from "@/lib/data/types";
 
 /**
@@ -25,6 +26,9 @@ export type Item = {
   imageFrom?: "client" | "namuna";
   /** Read from a menu photo by AI: the owner checks the low and medium ones. */
   confidence?: "high" | "medium" | "low";
+  /** Perfume: the bottle's volume and the prices of poured volumes. */
+  volume?: string;
+  portions?: { name: string; price: number }[];
 };
 
 export type Question = { field: string; text: string; hint?: string; type: "yes_no" | "choice" | "multi" | "text"; options: { key: string; label: string }[] };
@@ -524,8 +528,12 @@ export function buildPack(wiz: Wiz): Pack {
   const showPrices = info.panel === "restaurant" || info.panel === "shop" ? wiz.answers.prices !== "yoq" : wiz.features.includes("prices");
   const catalog = catalogOf(wiz);
   const products: Product[] = catalog.map((item, index) => ({
-    id: item.id || `p-${index + 1}`, name: item.name, sku: `P-${String(index + 1).padStart(3, "0")}`, category: item.category || "Asosiy", price: item.price ?? 0, stock: 10, active: true,
-    image: item.image || samplePhoto(item.name, wiz.niche, index) || "", description: "", sizes: [], colors: [], hidePrice: !showPrices || !item.price,
+    id: item.id || `p-${index + 1}`, name: item.name, sku: `P-${String(index + 1).padStart(3, "0")}`, category: item.category || "Asosiy", price: item.price ?? Math.max(0, ...(item.portions ?? []).map((one) => one.price)), stock: 10, active: true,
+    image: item.image || samplePhoto(item.name, wiz.niche, index) || "", description: "", colors: [],
+    sizes: item.volume ? [item.volume] : item.category === "Aksessuarlar" ? [] : pickedOf(wiz, "olcham"),
+    ...(item.volume ? { volume: item.volume } : {}),
+    ...(item.portions?.length ? { portions: [...item.portions, ...(item.price ? [{ name: `${item.volume ?? "100 ml"} flakon`, price: item.price }] : [])] } : {}),
+    hidePrice: !showPrices || !(item.price || item.portions?.length),
   }));
   const categories = [...new Set(products.map((product) => product.category))];
   const ownPhoto = catalog.find((item) => item.image && item.imageFrom === "client")?.image ?? "";
@@ -594,7 +602,7 @@ export function buildPack(wiz: Wiz): Pack {
 
   const style: SiteStyle = {
     ...base.style, ...concept.look, design: concept.design,
-    checkout: { delivery, pickup: !delivery || info.panel === "restaurant", price: 0, min: 0, free: 0, zones: [], pay: ["naqd"], hours: [] },
+    checkout: { delivery, pickup: !delivery || (info.panel === "restaurant" && wiz.answers.olish !== "yetkazish"), price: 0, min: 0, free: 0, zones: [], pay: ["naqd"], hours: info.panel === "restaurant" ? hoursByDay(hours) : [] },
     modules,
     ...(base.style.booking || wiz.features.includes("booking") ? { booking: { on: wiz.features.includes("booking"), ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}),
   };
