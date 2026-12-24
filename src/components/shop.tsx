@@ -18,7 +18,7 @@ type Send = { customer: string; phone: string; address?: string; note?: string; 
 type Check = { promo: Promo } | { problem: string };
 type Result = { ok: true; number: string; local: boolean } | { ok: false; text: string };
 type Line = { key: string; product: Product; qty: number; price: number; meta: string };
-type Shop = { category: string; pick: (category: string) => void; count: number; service: boolean; add: (product: Product) => void; openCart: () => void; go: (href: string, label?: string) => void; send: (form: Send) => Promise<Result> };
+type Shop = { category: string; pick: (category: string) => void; count: number; service: boolean; add: (product: Product) => void; /** Puts a choice made on the page itself straight into the basket. */ put: (product: Product, choice?: Choice, qty?: number) => void; openCart: () => void; go: (href: string, label?: string) => void; send: (form: Send) => Promise<Result> };
 
 const Ctx = createContext<Shop | null>(null);
 /** The live shop; null in the editor and in previews, where nothing is sold. */
@@ -184,10 +184,10 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
   };
 
   return (
-    <Ctx.Provider value={{ category, pick, count, service, add, openCart: () => setOpen(true), go, send }}>
+    <Ctx.Provider value={{ category, pick, count, service, add, put, openCart: () => setOpen(true), go, send }}>
       {deal ? <p className="px-4 py-2.5 text-center text-[15px] font-semibold leading-snug" style={{ background: site.style.primary, color: readable(site.style.primary) }}>{deal.title}: {deal.category ? `${deal.category.toLowerCase()} uchun` : "hamma mahsulotga"} −{deal.percent}%, {deal.to.slice(0, 5)} gacha</p> : null}
       {children}
-      {count && !open ? (
+      {count && !open && site.style.design !== "atir-c6" ? (
         <button type="button" onClick={() => setOpen(true)} className="fixed bottom-4 left-1/2 z-40 flex h-[54px] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full px-6 text-[16px] font-semibold shadow-[0_12px_34px_rgba(10,20,60,.3)]" style={{ background: site.style.primary, color: readable(site.style.primary) }}>
           <ShoppingCart className="size-5" /> {service ? "Yozilish" : "Savat"} ({count}) {total ? <span>{money(total, site.style.currency)}</span> : null}
         </button>

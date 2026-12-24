@@ -10,6 +10,9 @@
 !.yarn/releases
 !.yarn/versions
 
+# copied at build
+/public/aziz
+
 # testing
 /coverage
 /shots
