@@ -1,93 +1,53 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
-import { Suspense } from "react";
-import { InstagramIcon, YoutubeIcon } from "./brand-icons";
-import { TelegramIcon } from "./icons";
-import { Logo } from "./logo";
+import { Menu, X } from "lucide-react";
+import { Brand } from "./wizard-ui";
 import { cn } from "@/lib/cn";
 
 const links = [
+  { href: "/#qanday", label: "Qanday ishlaydi" },
   { href: "/shablonlar", label: "Shablonlar" },
   { href: "/tariflar", label: "Tariflar" },
-  { href: "/#qanday", label: "Qanday ishlaydi" },
   { href: "/yordam", label: "Yordam" },
-];
-
-const social = [
-  { label: "Telegram", icon: TelegramIcon },
-  { label: "Instagram", icon: InstagramIcon },
-  { label: "YouTube", icon: YoutubeIcon },
 ];
 
 export function MarketingHeader() {
   const pathname = usePathname();
+  const [opened, setOpened] = useState("");
+  const open = opened === pathname;
   return (
-    <header className="sticky top-0 z-40 border-b border-[#e6edf8] bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex h-[50px] max-w-[1200px] items-center justify-between gap-3 px-5 max-sm:h-[60px]">
-        <Link href="/" aria-label="Sayt Studio bosh sahifa">
-          <Logo size={27} />
-        </Link>
-        <nav className="hidden items-center gap-9 text-[14px] font-medium text-ink md:flex">
-          {links.map((link) => {
-            const active = pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "relative py-1 hover:text-primary",
-                  active && "after:absolute after:-bottom-[7px] after:-left-2 after:-right-2 after:h-[2.5px] after:rounded-full after:bg-primary",
-                )}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+    <header className="sticky top-0 z-40 border-b border-[#E7DCFA] bg-white">
+      <div className="mx-auto flex h-[66px] max-w-[1240px] items-center justify-between gap-3 px-5 sm:px-8">
+        <Brand small />
+        <nav aria-label="Asosiy" className="hidden items-center gap-1 lg:flex">
+          {links.map((link) => <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} className={cn("flex h-11 items-center rounded-full px-4 text-[16px] font-bold hover:bg-[#F3ECFF]", pathname === link.href ? "bg-[#F3ECFF] text-[#5B16D6]" : "text-[#18123F]")}>{link.label}</Link>)}
         </nav>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/kirish"
-            className="hidden h-[34px] items-center rounded-[9px] border border-[#cfd9ea] bg-white px-5 text-[14px] font-semibold text-ink hover:bg-slate-50 sm:inline-flex"
-          >
-            Kirish
-          </Link>
-          <Link href="/kirish" className="inline-flex h-[34px] items-center whitespace-nowrap rounded-[9px] bg-primary px-5 text-[14px] font-semibold text-white">
-            Bepul boshlash
-          </Link>
-          <Link href="/m/ommaviy" className="grid size-10 place-items-center rounded-lg text-ink md:hidden" aria-label="Menyu">
-            <Menu className="size-5" />
-          </Link>
+        <div className="flex items-center gap-2">
+          <Link href="/kirish" className="hidden h-11 items-center rounded-full px-4 text-[16px] font-bold text-[#18123F] hover:bg-[#F3ECFF] sm:flex">Kirish</Link>
+          <Link href="/kirish" className="flex h-11 items-center whitespace-nowrap rounded-full bg-[#6A22E0] px-5 text-[16px] max-[374px]:px-4 font-bold text-white hover:bg-[#5B16D6]">Boshlash</Link>
+          <button type="button" aria-label={open ? "Menyuni yopish" : "Menyu"} aria-expanded={open} onClick={() => setOpened(open ? "" : pathname)} className="-mr-2 grid size-11 place-items-center rounded-full text-[#18123F] lg:hidden">{open ? <X className="size-6" /> : <Menu className="size-6" />}</button>
         </div>
       </div>
+      {open ? (
+        <nav aria-label="Telefon menyusi" className="absolute inset-x-0 top-full border-b border-[#E7DCFA] bg-white px-5 pb-5 shadow-[0_24px_40px_rgba(40,15,110,.14)] sm:px-8 lg:hidden">
+          {[...links, { href: "/kirish", label: "Kirish" }].map((link) => <Link key={link.href} href={link.href} onClick={() => setOpened("")} className="flex min-h-[56px] items-center border-b border-[#EFE8FB] text-[19px] font-bold text-[#18123F] last:border-0">{link.label}</Link>)}
+        </nav>
+      ) : null}
     </header>
   );
 }
 
 export function MarketingFooter() {
   return (
-    <footer className="border-t border-[#e6edf8] bg-white/60">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-5 py-2.5 md:flex-row md:items-center md:justify-between">
-        <div>
-          <Logo size={23} className="[&>span]:text-[16px]" />
-          <p className="mt-0.5 text-[12px] text-muted">Kichik bizneslar uchun zamonaviy sayt yaratuvchi platforma.</p>
-        </div>
-        <nav className="flex flex-wrap gap-x-14 gap-y-2 text-[13px] font-medium text-ink">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} className="hover:text-primary">
-              {link.label}
-            </Link>
-          ))}
+    <footer className="bg-[#18123F] text-white">
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
+        <div className="[&_a>span:last-child]:!text-white"><Brand small /><p className="mt-3 text-[16px] text-white/80">Kichik bizneslar uchun sayt va boshqaruv paneli.</p></div>
+        <nav aria-label="Pastki" className="flex flex-wrap gap-x-7">
+          {links.map((link) => <Link key={link.href} href={link.href} className="flex min-h-11 items-center text-[16px] font-semibold text-white/90 hover:text-white hover:underline">{link.label}</Link>)}
         </nav>
-        <div className="flex gap-2 text-ink">
-          {social.map((item) => (
-            <span key={item.label} title={item.label} className="grid size-8 place-items-center rounded-full border border-line bg-white">
-              <item.icon className="size-4" />
-            </span>
-          ))}
-        </div>
       </div>
     </footer>
   );
@@ -95,10 +55,8 @@ export function MarketingFooter() {
 
 export function MarketingShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col">
-      <Suspense fallback={<div className="h-[50px] border-b border-line bg-white" />}>
-        <MarketingHeader />
-      </Suspense>
+    <div className="mk flex min-h-screen flex-col">
+      <MarketingHeader />
       <main className="flex-1">{children}</main>
       <MarketingFooter />
     </div>

@@ -27,7 +27,7 @@ import { askOf, choicesOf, DAY_SETS, departmentOf, hoursLine, hoursStart, nicheS
 type Screen = NicheScreen | "yonalish" | "nom" | "narx" | "logo" | "tarmoq" | "dizayn" | "mahsulot" | "tekshirish";
 const STEP: Record<Screen, number> = { yonalish: 1, nom: 2, tur: 2, kimga: 2, olish: 2, razliv: 2, olcham: 2, turlar: 2, yozilish: 2, vaqt: 2, narx: 2, logo: 3, tarmoq: 3, dizayn: 4, mahsulot: 5, tekshirish: 6 };
 const STEP_NAME = ["Yo'nalish", "Biznesingiz", "Logo va sahifalar", "Dizayn", "Mahsulotlar", "Tekshirish"];
-const screensOf = (niche: WizNiche | null): Screen[] => ["yonalish", "nom", ...nicheScreens(niche), "narx", "logo", "tarmoq", "dizayn", "mahsulot", "tekshirish"];
+export const screensOf = (niche: WizNiche | null): Screen[] => ["yonalish", "nom", ...nicheScreens(niche), "narx", "logo", "tarmoq", "dizayn", "mahsulot", "tekshirish"];
 
 const RANGE = [["hamyonbop", "Hamyonbop", "Arzon va ommabop"], ["orta", "O'rta", "Sifat va narx muvozanati"], ["premium", "Premium", "Qimmatbaho, tanlangan"]] as const;
 /** Which designs come first for the owner's price range. */
@@ -47,7 +47,7 @@ const categoryFor = (wiz: Wiz, name: string) => {
 };
 
 /** The site as it is known so far; before real goods there are samples, so the page is never bare. */
-function previewOf(wiz: Wiz) {
+export function previewOf(wiz: Wiz) {
   if (!wiz.niche) return null;
   const items: Item[] = wiz.items.length ? wiz.items : (readyGoods(wiz).length ? readyGoods(wiz).slice(0, 4) : nicheOf(wiz.niche).sample.chips.map((name): [string, string] => [name, "Mahsulotlar"])).map(([name, category], index) => ({ id: `namuna-${index}`, name, category, price: null, image: samplePhoto(name, wiz.niche, index), imageFrom: "namuna" }));
   const full = { ...wiz, items, name: wiz.name.trim() || "Sizning biznesingiz", answers: { online_order: "ha", booking: "ha", prices: "ha", delivery: "ha", ...wiz.answers } };

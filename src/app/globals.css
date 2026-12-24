@@ -464,3 +464,15 @@ select {
 .gl-dim { animation: gl-dim 0.25s ease-out; }
 @media (prefers-reduced-motion: reduce) { .gl-sheet, .gl-dim { animation: none; } .gl-press { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* Ommaviy sahifalar (shablonlar, tariflar, yordam) ham yangi binafsha rangda. */
+.mk .text-primary { color: #6a22e0; }
+.mk .border-primary, .mk .hover\:border-primary:hover { border-color: #8a3bf2; }
+.mk .bg-primary { background-color: #6a22e0; background-image: none; box-shadow: none; }
+.mk .bg-primary:hover { background-color: #5b16d6; }
+.mk .bg-primary-soft { background-color: #f1e8ff; }
+.lp :focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
+.lp section:not([class*="5312CC"]):not([class*="18123F"]) :focus-visible { outline-color: #6a22e0; }
+/* Past noutbuk ekranida nom, yo'nalish va asosiy tugma birinchi ekranga sig'adi. */
+@media (min-width: 1024px) and (max-height: 860px) { .lp-hero { zoom: 0.88; } }
+@media (min-width: 1024px) and (max-height: 740px) { .lp-hero { zoom: 0.77; } }

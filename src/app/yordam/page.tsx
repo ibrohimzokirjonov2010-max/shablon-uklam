@@ -2,7 +2,7 @@ import { SupportForm } from "@/components/support-form";
 import { MarketingShell } from "@/components/marketing";
 
 const items = [
-  { q: "Saytni qanday yarataman?", a: "\"Bepul boshlash\" tugmasini bosing va 6 ta oddiy savolga javob bering. Keyin matn, rasm va ranglarni o'zgartirasiz." },
+  { q: "Saytni qanday yarataman?", a: "\"Boshlash\" tugmasini bosing va 6 ta oddiy savolga javob bering. Keyin matn, rasm va ranglarni o'zgartirasiz." },
   { q: "Domen qanday ulanadi?", a: "Chop etish oynasida o'z domeningizni yozasiz. A yozuvi 76.76.21.21 va CNAME www → cname.saytstudio.uz." },
   { q: "Buyurtmalar qayerga keladi?", a: "Kabinetdagi Buyurtmalar bo'limiga. Telegram bot tez orada ulanadi." },
   { q: "To'lovni qanday qilaman?", a: "Onlayn to'lov tez orada ulanadi. Hozircha tarif bo'yicha pastda bizga yozing." },

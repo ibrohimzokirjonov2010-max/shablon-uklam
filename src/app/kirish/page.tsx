@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, BarChart3, Check, Layers, ShieldCheck, Zap } from "lucide-react";
 import { Brand, W, mainBtn } from "@/components/wizard-ui";
 import { cleanPhone, groupPhone, typePhone } from "@/lib/phone";
+import { screensOf } from "@/components/start-flow";
+import { wizardNow } from "@/lib/wizard";
 import { cn } from "@/lib/cn";
 import { useApp, type ServerSite } from "@/lib/data/store";
 import { SAMPLE_OWNER } from "@/lib/data/seed";
@@ -41,7 +43,10 @@ export default function AuthPage() {
     patchAccount({ phone: typePhone(auth.phone), ...(name.trim() ? { name: name.trim() } : {}) });
     if (own || found) { router.push("/panel"); return; }
     patchOnboarding({ name: "", about: "", social: "", address: "", phone: typePhone(auth.phone) });
-    router.push("/boshlash");
+    // The name and direction typed on the front page are not asked again.
+    const { niche, name: business, created } = wizardNow();
+    const list = screensOf(niche);
+    router.push(niche && business.trim() && !created ? `/boshlash?savol=${list[list.indexOf("nom") + 1]}` : "/boshlash");
   }
 
   async function sendCode() {

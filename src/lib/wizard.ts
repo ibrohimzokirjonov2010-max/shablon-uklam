@@ -68,7 +68,7 @@ export type Wiz = {
   currency?: "uzs" | "usd";
 };
 
-const BLANK: Wiz = {
+export const BLANK: Wiz = {
   v: 1, niche: null, name: "", about: "", products: [], instagram: "", telegram: "", phone: "", address: "", hours: "",
   answers: {}, questions: null, summary: null, goals: [], features: [], audience: "", segment: "", items: [], concept: "c1", copy: null, created: null, testOrder: null, plan: null,
 };

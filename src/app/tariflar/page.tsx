@@ -68,7 +68,7 @@ export default function PricingPage() {
                   plan.popular ? "border-primary bg-[linear-gradient(180deg,#fff,#eef4ff)] shadow-[0_14px_36px_rgba(0,96,255,0.12)]" : "border-line shadow-sm",
                 )}
               >
-                {plan.popular ? <span className="absolute right-4 top-3.5 rounded-full bg-[linear-gradient(180deg,#1f7bff,#0052ee)] px-3 py-1 text-[12px] font-semibold text-white">Ommabop</span> : null}
+                {plan.popular ? <span className="absolute right-4 top-3.5 rounded-full bg-[#6a22e0] px-3 py-1 text-[12px] font-semibold text-white">Ommabop</span> : null}
                 <div className="flex items-center gap-4">
                   <span className="grid size-[46px] shrink-0 place-items-center rounded-[12px] bg-[#e6efff] text-primary"><Icon className="size-6" /></span>
                   <div>
