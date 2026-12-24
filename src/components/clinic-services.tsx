@@ -132,7 +132,7 @@ function NewService({ categories, start, close }: { categories: { name: string; 
           <div className="mt-[22px] rounded-[16px] bg-[#f4f7fd] p-[6px] pt-0">
             <h3 className="px-[18px] py-[14px] text-[17px] font-bold">Qo&apos;shimcha sozlamalar</h3>
             <div className="rounded-[12px] bg-white px-[18px] py-[6px]">
-              {line(draft.active, (active) => set({ active }), "Faol (buyurtma qabul qilish mumkin)", "O'chirilsa, xizmat saytda ko'rinmaydi va unga yozilib bo'lmaydi.")}
+              {line(draft.active, (active) => set({ active }), "Faol (bemorlar yozila oladi)", "O'chirilsa, xizmat saytda ko'rinmaydi va unga yozilib bo'lmaydi.")}
               {line(draft.online, (online) => set({ online }), "Online yozuvda ko'rsatish", "Bemor saytdan shu xizmatga vaqt tanlab yozila oladi. O'chirilsa, saytda «Qo'ng'iroq qilish» tugmasi chiqadi.")}
               {line(draft.showPrice, (showPrice) => set({ showPrice }), "Narxni bemorga ko'rsatish", "O'chirilsa, saytda narx o'rniga «Narxini so'rang» yoziladi.")}
             </div>
@@ -167,7 +167,7 @@ function EditPanel({ product, categories, close, saved }: { product: Product; ca
     <form noValidate onSubmit={save}>
       <div className="mb-[18px] flex items-center gap-[12px]"><PencilLine className="size-[28px] text-[#0060FF]" strokeWidth={1.8} /><h2 className="flex-1 text-[21px] font-bold tracking-[-0.03em]">Xizmatni tahrirlash</h2><button type="button" aria-label="Yopish" onClick={close} className="grid size-[38px] place-items-center rounded-full hover:bg-[#f2f5fb] xl:hidden"><X className="size-[22px]" /></button></div>
       <ServiceFields draft={draft} set={set} categories={categories} />
-      <div className="mt-[16px]"><span className="mb-[8px] block text-[14.5px] font-medium">Holat</span><span className="flex items-center gap-[12px]"><Toggle on={draft.active} set={(active) => set({ active })} name="Faol" /><span className="text-[14.5px]">Faol (buyurtma qabul qilish mumkin)</span></span></div>
+      <div className="mt-[16px]"><span className="mb-[8px] block text-[14.5px] font-medium">Holat</span><span className="flex items-center gap-[12px]"><Toggle on={draft.active} set={(active) => set({ active })} name="Faol" /><span className="text-[14.5px]">Faol (bemorlar yozila oladi)</span></span></div>
       <div className="mt-[10px] space-y-[8px] text-[14px] text-[#4a5272]">
         <span className="flex items-center gap-[12px]"><Toggle on={draft.online} set={(online) => set({ online })} name="Online yozuvda ko'rsatish" />Online yozuvda ko&apos;rsatish</span>
         <span className="flex items-center gap-[12px]"><Toggle on={draft.showPrice} set={(showPrice) => set({ showPrice })} name="Narxni bemorga ko'rsatish" />Narxni bemorga ko&apos;rsatish</span>
@@ -275,7 +275,7 @@ function ServiceWizard({ product, categories, start, close }: { product?: Produc
           <>
             <h3 className="mb-[14px] flex items-center gap-[12px] text-[19px] font-bold tracking-[-0.02em]"><span className="grid size-[44px] place-items-center rounded-[12px] bg-[#e8f1ff] text-[#0060FF]"><Tooth className="size-[25px]" /></span><span>Asosiy ma&apos;lumotlar<span className="block text-[13px] font-normal text-[#4a5272]">Xizmat nomi, narxi va davomiyligi</span></span></h3>
             <ServiceFields big draft={draft} set={set} categories={categories} />
-            <div className="mt-[16px]"><span className="mb-[8px] block text-[14.5px] font-medium">Holat</span><span className="flex items-center gap-[12px]"><Toggle on={draft.active} set={(active) => set({ active })} name="Faol" /><span className="text-[15px]">Faol (buyurtma qabul qilish mumkin)</span></span></div>
+            <div className="mt-[16px]"><span className="mb-[8px] block text-[14.5px] font-medium">Holat</span><span className="flex items-center gap-[12px]"><Toggle on={draft.active} set={(active) => set({ active })} name="Faol" /><span className="text-[15px]">Faol (bemorlar yozila oladi)</span></span></div>
           </>
         ) : step === 2 ? (
           <>
@@ -340,7 +340,7 @@ export function ClinicServices() {
         <Stat icon={Tooth} label="Jami xizmatlar" value={services.length} />
         <Stat icon={LayoutGrid} label="Xizmat kategoriyalari" value={categories.length} />
         <Stat icon={Layers} label="O'rtacha narx" value={average ? cash(average) : "—"} tone="green" />
-        <Stat icon={Clock} label="O'rtacha davomiylik" value={length ? `${length} daqiqa` : "—"} tone="violet" />
+        <Stat icon={Clock} label="O'rtacha davomiylik" value={length ? `${length} daq` : "—"} tone="violet" />
       </div>
       <div className="mt-[16px] grid gap-[16px] xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0">

@@ -194,22 +194,3 @@ export function setAtirSample(site: string, on: boolean) {
 }
 
 // ---- Tariflar ----
-export const TARIFFS = [
-  { id: "start" as const, name: "Start", price: 149000, text: "Kichik do'konlar uchun ideal.", products: 200, orders: 1000, gb: 5, list: ["200 tagacha mahsulot", "1 000 tagacha buyurtma / oy", "5 GB saqlash hajmi", "Asosiy dizayn shablonlari", "Onlayn to'lov (Click, Payme)", "Telegram xabarnoma"] },
-  { id: "biznes" as const, name: "Biznes", price: 299000, text: "O'sayotgan brendlar uchun eng maqbul.", products: 500, orders: 5000, gb: 10, list: ["500 tagacha mahsulot", "5 000 tagacha buyurtma / oy", "10 GB saqlash hajmi", "Premium dizayn shablonlari", "Onlayn to'lovlar (Click, Payme, Uzcard/Humo)", "Marketing vositalari (aksiya, promokod, banner)", "Telegram va Instagram integratsiyasi", "Analitika va hisobotlar"] },
-  { id: "pro" as const, name: "Pro", price: 599000, text: "Katta do'konlar va tarmoqlar uchun.", products: Infinity, orders: Infinity, gb: 50, list: ["Cheksiz mahsulotlar", "Cheksiz buyurtmalar", "50 GB saqlash hajmi", "Maxsus dizayn va brendlashtirish", "Kengaytirilgan marketing (avtomatlashtirish)", "CRM (mijozlar bazasi va sodiqlik dasturi)", "Ustuvor texnik yordam (24/7)", "API integratsiya (ixtiyoriy)"] },
-];
-export type TariffId = (typeof TARIFFS)[number]["id"];
-const RANK: Record<TariffId, number> = { start: 0, biznes: 1, pro: 2 };
-
-/** What the shop already uses that a smaller plan does not have; it stops the move down. */
-export function usedAbove(plan: TariffId, use: { products: number; monthOrders: number; discounts: number; deals: number; promos: number; bot: boolean }) {
-  const tariff = TARIFFS.find((one) => one.id === plan)!;
-  const found: string[] = [];
-  if (use.products > tariff.products) found.push(`${use.products} ta mahsulot (${tariff.name}da ${tariff.products} tagacha)`);
-  if (use.monthOrders > tariff.orders) found.push(`shu oy ${use.monthOrders} ta buyurtma (${tariff.name}da ${tariff.orders} tagacha)`);
-  if (RANK[plan] < 2 && use.discounts) found.push(`${use.discounts} ta mijozga shaxsiy chegirma (sodiqlik dasturi, faqat Pro)`);
-  if (RANK[plan] < 1 && (use.deals || use.promos)) found.push("aksiya va promokodlar (Biznes va Pro)");
-  return found;
-}
-export const rankOf = (plan: string) => RANK[(plan in RANK ? plan : "start") as TariffId];

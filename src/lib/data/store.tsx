@@ -12,6 +12,7 @@ import {
 } from "react";
 import { createSeed, SAMPLE_OWNER } from "./seed";
 import { buildTemplate, type TemplateInfo } from "@/lib/templates";
+import { isTrial } from "./types";
 import type { AppState, NicheId, Order, OrderStatus, PlanId, Product, Promo, Section, SiteContent, SiteStyle } from "./types";
 
 const KEY = "saytstudio-state-v5";
@@ -226,6 +227,8 @@ function reducer(state: AppState, action: Action): AppState {
     case "publish":
       return {
         ...state,
+        // Real customers start here: the trial must not stand among their orders and sums.
+        orders: state.orders.filter((order) => !isTrial(order)),
         published: true,
         online: action.online ?? state.online,
         token: action.token ?? state.token,
@@ -253,8 +256,13 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, sites: state.sites.map((site) => (site.id === state.activeSiteId ? { ...site, name: action.name } : site)) };
     case "add-order":
       return { ...state, orders: [action.order, ...state.orders] };
-    case "set-orders":
-      return action.siteId === state.activeSiteId && JSON.stringify(state.orders) !== JSON.stringify(action.orders) ? { ...state, orders: action.orders } : state;
+    case "set-orders": {
+      if (action.siteId !== state.activeSiteId) return state;
+      // The server knows nothing of the owner's trial, so its list must not wipe it out.
+      const trial = state.orders.filter((order) => isTrial(order) && Date.now() - Date.parse(order.at ?? "") < 86_400_000);
+      const orders = [...trial, ...action.orders];
+      return JSON.stringify(state.orders) === JSON.stringify(orders) ? state : { ...state, orders };
+    }
     case "domain":
       return { ...state, domain: action.domain, domainStatus: action.status };
     case "support":

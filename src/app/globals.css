@@ -69,45 +69,19 @@
   }
 }
 
-/* The designs are drawn at 1568–1672 px. --ui scales the interface so it keeps the same
-   proportions on real screens. Heights based on the viewport must be divided by it. */
+/* Page scale. Text keeps the size people know from other sites (16-17 px) on every computer and grows
+   only a little on large monitors. Heights based on the viewport must be divided by --ui. */
 :root {
   --ui: 1;
   --base-ui: 1;
 }
-@media (min-width: 1360px) {
-  :root {
-    --ui: 1.1;
-    --base-ui: 1.1;
-  }
-}
-@media (min-width: 1500px) {
-  :root {
-    --ui: 1.22;
-    --base-ui: 1.22;
-  }
-}
-@media (min-width: 1640px) {
-  :root {
-    --ui: 1.28;
-    --base-ui: 1.28;
-  }
-}
-@media (min-width: 1880px) {
-  :root {
-    --ui: 1.4;
-    --base-ui: 1.4;
-  }
-}
-/* 2K va kattaroq monitorlar: interfeys kichrayib, pastda bo'sh joy qolmasin. */
+@media (min-width: 1640px) { :root { --ui: 1.04; --base-ui: 1.04; } }
+@media (min-width: 1880px) { :root { --ui: 1.1; --base-ui: 1.1; } }
 @media (min-width: 2300px) and (min-height: 1100px) {
-  :root {
-    --ui: 1.75;
-    --base-ui: 1.75;
-  }
-  :root:has(.admin-ui) { --ui: 1.68; }
-  :root:has(.store-ui) { --ui: 1.42; }
+  :root { --ui: 1.2; --base-ui: 1.2; }
 }
+/* 4K monitors used without the system's own scaling. */
+@media (min-width: 3200px) and (min-height: 1500px) { :root { --ui: 1.6; --base-ui: 1.6; } }
 :root:has(.no-ui-zoom) {
   --ui: 1;
 }
@@ -117,12 +91,12 @@ html {
 /* Shifokor paneli 1672 px dizaynlarga 1:1 chizilgan: sahifa kattalashtirilmaydi, faqat katta monitorda biroz o'sadi. */
 :root:has(.clinic-ui) { --ui: 1; }
 /* Noutbuklarda (1024–1679 px) panel biroz kichraytiriladi: kartalar va jadval kesilmasdan sig'adi. */
-@media (min-width: 1024px) and (max-width: 1279px) { :root:has(.clinic-ui) { --ui: 0.8; } }
-@media (min-width: 1280px) and (max-width: 1439px) { :root:has(.clinic-ui) { --ui: 0.84; } }
-@media (min-width: 1440px) and (max-width: 1599px) { :root:has(.clinic-ui) { --ui: 0.9; } }
+@media (min-width: 1024px) and (max-width: 1279px) { :root:has(.clinic-ui) { --ui: 0.82; } }
+@media (min-width: 1280px) and (max-width: 1439px) { :root:has(.clinic-ui) { --ui: 0.88; } }
+@media (min-width: 1440px) and (max-width: 1599px) { :root:has(.clinic-ui) { --ui: 0.93; } }
 @media (min-width: 1600px) and (max-width: 1679px) { :root:has(.clinic-ui) { --ui: 0.96; } }
-@media (min-width: 1880px) { :root:has(.clinic-ui) { --ui: 1.12; } }
-@media (min-width: 2300px) and (min-height: 1100px) { :root:has(.clinic-ui) { --ui: 1.4; } }
+@media (min-width: 2300px) and (min-height: 1100px) { :root:has(.clinic-ui) { --ui: 1.15; } }
+@media (min-width: 3200px) and (min-height: 1500px) { :root:has(.clinic-ui) { --ui: 1.55; } }
 .h-screen {
   height: calc(100vh / var(--ui));
 }
@@ -233,10 +207,8 @@ select {
 
 /* Super-admin ekranlari zichroq: dizayndagi kabi ko'proq ustun sig'adi. */
 .admin-ui { letter-spacing: -0.022em; }
-@media (min-width: 1360px) { :root:has(.admin-ui) { --ui: 1.04; } }
-@media (min-width: 1500px) { :root:has(.admin-ui) { --ui: 1.13; } }
-@media (min-width: 1640px) { :root:has(.admin-ui) { --ui: 1.2; } }
-@media (min-width: 1880px) { :root:has(.admin-ui) { --ui: 1.34; } }
+@media (min-width: 1880px) { :root:has(.admin-ui) { --ui: 1.06; } }
+@media (min-width: 2300px) and (min-height: 1100px) { :root:has(.admin-ui) { --ui: 1.18; } }
 
 /* Range input with a filled blue track. The filled width is set inline with background-size. */
 .range-blue {
@@ -294,13 +266,20 @@ select {
 @media (max-width: 480px) { .phone-pair { zoom: 0.86; } }
 
 /* Do'kon kabineti (80, 82) 1672 px da chizilgan: kichik ekranda butun ish stoli sig'adi. */
-@media (min-width: 1024px) { :root:has(.store-ui) { --ui: 0.8; } }
-@media (min-width: 1360px) { :root:has(.store-ui) { --ui: 0.84; } }
-@media (min-width: 1500px) { :root:has(.store-ui) { --ui: 0.92; } }
-@media (min-width: 1640px) { :root:has(.store-ui) { --ui: 1; } }
-@media (min-width: 1880px) { :root:has(.store-ui) { --ui: 1.13; } }
+@media (min-width: 1024px) { :root:has(.store-ui) { --ui: 0.86; } }
+@media (min-width: 1360px) { :root:has(.store-ui) { --ui: 0.93; } }
+@media (min-width: 1500px) { :root:has(.store-ui) { --ui: 0.98; } }
+@media (min-width: 1640px) { :root:has(.store-ui) { --ui: 1.06; } }
+@media (min-width: 1880px) { :root:has(.store-ui) { --ui: 1.16; } }
+@media (min-width: 2300px) and (min-height: 1100px) { :root:has(.store-ui) { --ui: 1.32; } }
 @media (min-width: 1024px) { .store-fit { height: calc(100vh / var(--ui)); min-height: 0; } }
 @media (min-width: 1280px) { .tg-fit { height: calc(100vh / var(--ui)); min-height: 0; } }
+
+/* Do'konlarning jadvallari (buyurtma, mahsulot, mijoz) mayda yozuvda chizilgan, shuning uchun biroz kattaroq turadi. */
+@media (min-width: 1360px) { :root:has(.dense-ui) { --ui: 1; } }
+@media (min-width: 1500px) { :root:has(.dense-ui) { --ui: 1.1; } }
+@media (min-width: 1880px) { :root:has(.dense-ui) { --ui: 1.28; } }
+@media (min-width: 2300px) and (min-height: 1100px) { :root:has(.dense-ui) { --ui: 1.42; } }
 
 /* UI kit varag'i (79) 1568 px da chizilgan. */
 @media (min-width: 1024px) { .kit-board { zoom: 0.653; } }
@@ -327,7 +306,7 @@ select {
 @media (min-width: 1500px) { :root:has(.store-ui.tg-fit) { --ui: 0.73; } }
 @media (min-width: 1640px) { :root:has(.store-ui.tg-fit) { --ui: 0.8; } }
 @media (min-width: 1880px) { :root:has(.store-ui.tg-fit) { --ui: 0.93; } }
-@media (min-width: 2300px) and (min-height: 1100px) { :root:has(.store-ui.tg-fit) { --ui: 1.31; } }
+@media (min-width: 2300px) and (min-height: 1100px) { :root:has(.store-ui.tg-fit) { --ui: 1.15; } }
 
 /* Ready-made templates: the photo melts into the hero colour; serif only for headings. */
 .site-art { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 26%); mask-image: linear-gradient(to bottom, transparent, #000 26%); }
@@ -343,11 +322,11 @@ select {
 .salon-ui [data-publish] { background: linear-gradient(90deg, #a3208d, #861073); }
 /* Noutbuklarda (1280-1600 px) dizayn proporsional kichrayadi, kartalar va jadvallar kesilmaydi. */
 @media (min-width: 768px) and (max-width: 1279px) { .food-ui { --base-ui: 0.8; } }
-@media (min-width: 1280px) and (max-width: 1439px) { .food-ui { --base-ui: 0.82; } }
-@media (min-width: 1440px) and (max-width: 1599px) { .food-ui { --base-ui: 0.88; } }
+@media (min-width: 1280px) and (max-width: 1439px) { .food-ui { --base-ui: 0.84; } }
+@media (min-width: 1440px) and (max-width: 1599px) { .food-ui { --base-ui: 0.92; } }
 @media (min-width: 1600px) and (max-width: 1679px) { .food-ui { --base-ui: 0.95; } }
-@media (min-width: 1880px) { .food-ui { --base-ui: 1.13; } }
-@media (min-width: 2400px) { .food-ui { --base-ui: 1.45; } }
+@media (min-width: 2300px) and (min-height: 1100px) { .food-ui { --base-ui: 1.15; } }
+@media (min-width: 3200px) and (min-height: 1500px) { .food-ui { --base-ui: 1.55; } }
 /* Telefon dizaynlari ham shu o'lchamlarda chizilgan, ekranga sig'adigan qilib kichraytiriladi. */
 @media (max-width: 767px) { .food-ui { --base-ui: 0.9; } }
 @media (max-width: 374px) { .food-ui { --base-ui: 0.78; } }
@@ -360,11 +339,11 @@ select {
 .atir-ui { --base-ui: 1; --food: #6b2190; zoom: calc(var(--base-ui) / var(--ui)); }
 .atir-ui [data-publish] { background: linear-gradient(90deg, #7a2a9b, #561874); }
 @media (min-width: 768px) and (max-width: 1279px) { .atir-ui { --base-ui: 0.8; } }
-@media (min-width: 1280px) and (max-width: 1439px) { .atir-ui { --base-ui: 0.82; } }
-@media (min-width: 1440px) and (max-width: 1599px) { .atir-ui { --base-ui: 0.88; } }
+@media (min-width: 1280px) and (max-width: 1439px) { .atir-ui { --base-ui: 0.84; } }
+@media (min-width: 1440px) and (max-width: 1599px) { .atir-ui { --base-ui: 0.92; } }
 @media (min-width: 1600px) and (max-width: 1679px) { .atir-ui { --base-ui: 0.95; } }
-@media (min-width: 1880px) { .atir-ui { --base-ui: 1.13; } }
-@media (min-width: 2400px) { .atir-ui { --base-ui: 1.45; } }
+@media (min-width: 2300px) and (min-height: 1100px) { .atir-ui { --base-ui: 1.15; } }
+@media (min-width: 3200px) and (min-height: 1500px) { .atir-ui { --base-ui: 1.55; } }
 @media (max-width: 767px) { .atir-ui { --base-ui: 0.92; } }
 @media (max-width: 374px) { .atir-ui { --base-ui: 0.8; } }
 @media (min-width: 480px) and (max-width: 767px) { .atir-ui { --base-ui: 0.96; } }
@@ -412,19 +391,18 @@ select {
   .sf-screen, .sf-screen > *, .sf-tick, .sf-badge, .sf-pop, .sf-swap, .sf-beat { animation: none; }
   .sf-tile { transition: none; }
 }
-/* Sayt yaratish oqimi katta ekran (1920) uchun chizilgan: noutbukda butun qadam ekranga sig'ishi uchun kichraytiriladi. */
-@media (min-width: 1024px) {
-  .ss-fit { zoom: 0.8; }
-}
-@media (min-width: 1024px) and (max-height: 800px) {
-  .ss-fit { zoom: 0.72; }
-}
-@media (min-width: 1680px) and (min-height: 900px) {
-  .ss-fit { zoom: 0.9; }
-}
-@media (min-width: 1900px) and (min-height: 1000px) {
-  .ss-fit { zoom: 1; }
-}
+/* Sayt yaratish oqimi: noutbukda butun qadam bitta ekranga sig'ishi uchun balandlikka qarab kichrayadi. */
+.sf { --fit: 1; zoom: var(--fit); min-height: calc(100dvh / var(--ui) / var(--fit)); }
+@media (min-width: 1024px) { .ss-fit { zoom: 0.88; } }
+@media (min-width: 2300px) and (min-height: 1100px) { .sf { --fit: 1.12; } }
+@media (min-width: 1024px) and (max-height: 860px) { .sf { --fit: 0.9; } }
+@media (min-width: 1024px) and (max-height: 760px) { .sf { --fit: 0.84; } }
+@media (min-width: 1024px) and (max-height: 680px) { .sf { --fit: 0.78; } }
+@media (min-width: 1680px) and (min-height: 900px) { .ss-fit { zoom: 0.94; } }
+@media (min-width: 1900px) and (min-height: 1000px) { .ss-fit { zoom: 1; } }
+
+/* Uzun qadamda ham "Davom etish" doim ko'rinib turadi. */
+.sf-stick { position: sticky; bottom: 0; z-index: 5; margin-inline: -6px; padding: 10px 6px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(rgb(247 243 255 / 0), rgb(247 243 255 / 0.94) 26%); }
 
 /* Telefonda pastki menyusi bor panellarda xabar menyu ustida chiqadi. */
 
@@ -452,6 +430,7 @@ select {
 .gl-icon { position: relative; }
 .gl-label { max-width: 100%; white-space: nowrap; font-size: 11.5px; line-height: 1.15; font-weight: 600; letter-spacing: -0.025em; }
 .gl-counts { position: absolute; inset: 0; pointer-events: none; }
+.gl-long { font-size: 10.6px; letter-spacing: -0.04em; }
 .gl-count { position: absolute; left: calc(50% + 2px); top: 2px; display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: #d6112b; color: #fff; font-size: 12px; line-height: 1; font-weight: 700; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.9); }
 .gl-rest { -webkit-mask-image: linear-gradient(90deg, #000 var(--l), transparent 0, transparent calc(100% - var(--r)), #000 0); mask-image: linear-gradient(90deg, #000 var(--l), transparent 0, transparent calc(100% - var(--r)), #000 0); }
 .gl-lit { position: absolute; inset: 0; pointer-events: none; clip-path: inset(var(--y) var(--r) var(--y) var(--l) round 999px); }
@@ -470,7 +449,7 @@ select {
 .gl-dark .gl-rest .gl-tab { color: #fff; }
 .gl-dark .gl-drop { background: rgb(255 255 255 / calc(0.13 + var(--lift) * 0.06)); box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.4), inset 0 0 8px rgb(255 255 255 / 0.08); }
 .gl-dark .gl-count { box-shadow: 0 0 0 1.5px rgb(40 22 20 / 0.9); }
-@media (max-width: 374px) { .gl { padding-inline: 8px; } .gl-label { font-size: 10.8px; } }
+@media (max-width: 374px) { .gl { padding-inline: 8px; } .gl-label { font-size: 10.8px; } .gl-long { font-size: 9.8px; } }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .gl-bar { background: #fff; } .gl-dark .gl-bar { background: #2b1512; } .gl-bar { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .gl-bar { background: rgb(255 255 255 / 0.96); } }
 @media (max-width: 767px) { :root:has(.gl) .ss-toasts { bottom: 98px; } }
@@ -485,3 +464,18 @@ select {
 .gl-dim { animation: gl-dim 0.25s ease-out; }
 @media (prefers-reduced-motion: reduce) { .gl-sheet, .gl-dim { animation: none; } .gl-press { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* Ommaviy sahifalar (shablonlar, tariflar, yordam) ham yangi binafsha rangda. */
+.mk .text-primary { color: #6a22e0; }
+.mk .border-primary, .mk .hover\:border-primary:hover { border-color: #8a3bf2; }
+.mk .bg-primary { background-color: #6a22e0; background-image: none; box-shadow: none; }
+.mk .bg-primary:hover { background-color: #5b16d6; }
+.mk .bg-primary-soft { background-color: #f1e8ff; }
+.lp :focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
+.lp section:not([class*="5312CC"]):not([class*="18123F"]) :focus-visible { outline-color: #6a22e0; }
+/* Past noutbuk ekranida nom, yo'nalish va asosiy tugma birinchi ekranga sig'adi. */
+@media (min-width: 1024px) and (max-height: 860px) { .lp-hero { zoom: 0.88; } }
+@media (min-width: 1024px) and (max-height: 740px) { .lp-hero { zoom: 0.77; } }
+/* Narxlar yonidagi kassa cheki: pastki cheti yirtilgan qog'ozdek. */
+.lp-shadow { filter: drop-shadow(0 14px 26px rgb(60 20 150 / 0.16)); }
+.lp-receipt { -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 20px 51% repeat-x, linear-gradient(#000 0 0) top / 100% calc(49.5%) no-repeat; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 20px 51% repeat-x, linear-gradient(#000 0 0) top / 100% calc(49.5%) no-repeat; }

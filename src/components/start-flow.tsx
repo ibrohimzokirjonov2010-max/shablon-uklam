@@ -27,7 +27,7 @@ import { askOf, choicesOf, DAY_SETS, departmentOf, hoursLine, hoursStart, nicheS
 type Screen = NicheScreen | "yonalish" | "nom" | "narx" | "logo" | "tarmoq" | "dizayn" | "mahsulot" | "tekshirish";
 const STEP: Record<Screen, number> = { yonalish: 1, nom: 2, tur: 2, kimga: 2, olish: 2, razliv: 2, olcham: 2, turlar: 2, yozilish: 2, vaqt: 2, narx: 2, logo: 3, tarmoq: 3, dizayn: 4, mahsulot: 5, tekshirish: 6 };
 const STEP_NAME = ["Yo'nalish", "Biznesingiz", "Logo va sahifalar", "Dizayn", "Mahsulotlar", "Tekshirish"];
-const screensOf = (niche: WizNiche | null): Screen[] => ["yonalish", "nom", ...nicheScreens(niche), "narx", "logo", "tarmoq", "dizayn", "mahsulot", "tekshirish"];
+export const screensOf = (niche: WizNiche | null): Screen[] => ["yonalish", "nom", ...nicheScreens(niche), "narx", "logo", "tarmoq", "dizayn", "mahsulot", "tekshirish"];
 
 const RANGE = [["hamyonbop", "Hamyonbop", "Arzon va ommabop"], ["orta", "O'rta", "Sifat va narx muvozanati"], ["premium", "Premium", "Qimmatbaho, tanlangan"]] as const;
 /** Which designs come first for the owner's price range. */
@@ -47,7 +47,7 @@ const categoryFor = (wiz: Wiz, name: string) => {
 };
 
 /** The site as it is known so far; before real goods there are samples, so the page is never bare. */
-function previewOf(wiz: Wiz) {
+export function previewOf(wiz: Wiz) {
   if (!wiz.niche) return null;
   const items: Item[] = wiz.items.length ? wiz.items : (readyGoods(wiz).length ? readyGoods(wiz).slice(0, 4) : nicheOf(wiz.niche).sample.chips.map((name): [string, string] => [name, "Mahsulotlar"])).map(([name, category], index) => ({ id: `namuna-${index}`, name, category, price: null, image: samplePhoto(name, wiz.niche, index), imageFrom: "namuna" }));
   const full = { ...wiz, items, name: wiz.name.trim() || "Sizning biznesingiz", answers: { online_order: "ha", booking: "ha", prices: "ha", delivery: "ha", ...wiz.answers } };
@@ -253,7 +253,7 @@ export function StartFlow() {
     dizayn: () => (
       <div>
         <div key={wiz.concept} className="sf-swap mx-auto mb-4 w-[258px] overflow-hidden rounded-[30px] border-[6px] border-[#1E1B2E] lg:hidden">{packs[wiz.concept] ? <MiniSite site={packs[wiz.concept]} width={390} height={400} /> : null}</div>
-        <div className="mb-6 flex snap-x gap-3 overflow-x-auto px-1 py-1.5 lg:grid lg:grid-cols-2 lg:overflow-visible">
+        <div className="mb-6 flex snap-x gap-3 overflow-x-auto px-1 py-1.5 lg:grid lg:grid-cols-3 lg:overflow-visible">
           {concepts.map((one, index) => {
             const on = one.id === wiz.concept;
             return (
@@ -264,10 +264,10 @@ export function StartFlow() {
             );
           })}
         </div>
-        {go("Shu menga yoqdi", { onClick: () => answer("ok") })}
+        <div className="sf-stick">{go("Shu menga yoqdi", { onClick: () => answer("ok") })}</div>
       </div>
     ),
-    mahsulot: () => <Goods wiz={wiz} beat={() => setBeat((old) => old + 1)} fail={(text) => toast("error", text)} next={wiz.items.length ? go("Davom etish", { onClick: () => answer("ok") }) : later("Keyinroq qo'shaman")} />,
+    mahsulot: () => <Goods wiz={wiz} beat={() => setBeat((old) => old + 1)} fail={(text) => toast("error", text)} next={wiz.items.length ? <div className="sf-stick">{go("Davom etish", { onClick: () => answer("ok") })}</div> : later("Keyinroq qo'shaman")} />,
     tekshirish: () => (
       <form onSubmit={(event) => { event.preventDefault(); finish(); }} className="grid gap-3">
         <label className="block"><span className="mb-1.5 block text-[16px] font-extrabold">Telefon</span><input aria-label="Telefon" autoComplete="tel" {...phoneField(wiz.phone, (value) => { patchWizard({ phone: value }); setError(""); })} className={field} /></label>
@@ -290,7 +290,7 @@ export function StartFlow() {
   }, [at, account.name, account.phone]);
 
   return (
-    <div className="sf min-h-[100dvh] overflow-x-clip" style={{ background: W.page, color: W.ink }}>
+    <div className="sf overflow-x-clip" style={{ background: W.page, color: W.ink }}>
       <header className="flex items-center justify-between px-4 pt-4 sm:px-8"><Brand small /><Link href="/yordam" className="flex h-11 items-center px-2 text-[16px] font-bold">Yordam</Link></header>
       <div className="mx-auto grid max-w-[1360px] grid-cols-[minmax(0,1fr)] items-start gap-10 px-4 pb-14 pt-4 sm:px-8 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:gap-16 lg:pt-8">
         <main>

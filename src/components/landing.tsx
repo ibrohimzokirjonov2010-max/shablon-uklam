@@ -1,0 +1,273 @@
+"use client";
+
+import { useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Check, CalendarDays, Clock3, MapPin, Plus } from "lucide-react";
+import { BrowserBar, MiniSite, W } from "./wizard-ui";
+import { previewOf, screensOf } from "./start-flow";
+import { useApp } from "@/lib/data/store";
+import { addressOf } from "@/lib/own";
+import { som } from "@/lib/format";
+import type { PlanId } from "@/lib/data/types";
+import { Pricing } from "./pricing";
+import { BLANK, conceptsFor, NICHES, patchWizard, slugOf, wizardNow, type WizNiche } from "@/lib/wizard";
+import { cn } from "@/lib/cn";
+
+/**
+ * The front page. Instead of describing the product it lets the owner use it: a name and a direction
+ * give a real site at once, and every example below speaks about that same business.
+ */
+
+type Story = { hint: string; title: string; ask: [string, string, string]; who: string; what: string; where: string; visit?: boolean; sum: number; act: string; done: string; points: [string, string][] };
+
+const SHOP: [string, string][] = [
+  ["Bitta tugma bilan qabul qilasiz", "Yangi buyurtma alohida turadi: kim, nima, qayerga. Yonida qo'ng'iroq tugmasi."],
+  ["Mahsulotni telefondan qo'shasiz", "Rasmga olasiz, narxini yozasiz, saytga chiqarasiz."],
+  ["Mijozlar yo'qolmaydi", "Kim necha marta va qancha xarid qilgani o'zi yig'ilib boradi."],
+];
+const STORY: Record<WizNiche, Story> = {
+  fastfood: {
+    hint: "Pablo Burger", title: "Mijoz menyuni so'rab yozmaydi, o'zi buyurtma beradi", ask: ["Menyu tashlang", "Lavash qancha?", "Chilonzorga yetkazasizmi?"],
+    who: "Bekzod", what: "2 ta lavash, 1 ta burger", where: "Chilonzor, 9-kvartal", sum: 96_000, act: "Oshxonaga berish", done: "Oshxonada",
+    points: [["Buyurtma oshxonaga o'zi yetadi", "Bitta tugma bosasiz, oshpaz ekranida chiqadi."], ["Tugagan taomni yashirasiz", "Bir bosishda menyudan olinadi, mijoz uni buyurtma qilolmaydi."], ["Kuryer qayerdaligini bilasiz", "Tayyorlanmoqda, kuryerda, yetkazildi: har buyurtmaning holati ko'rinadi."]],
+  },
+  stomatologiya: {
+    hint: "Oq Tish", title: "Bemor vaqt so'rab yozmaydi, bo'sh soatga o'zi yoziladi", ask: ["Ertaga joy bormi?", "Plomba qancha turadi?", "Soat 15:00 bo'ladimi?"],
+    who: "Aziza Karimova", what: "Ko'rik va maslahat", where: "Ertaga, soat 15:00", visit: true, sum: 120_000, act: "Tasdiqlash", done: "Tasdiqlandi",
+    points: [["Band soat o'zi yopiladi", "Ikki bemor bitta vaqtga yozilib qolmaydi."], ["Kunlik jadval bitta ekranda", "Kim, qachon, qaysi xizmatga kelishini ertalab ko'rasiz."], ["Har bemorning kartasi bor", "Tashriflari, tish xaritasi va izohlaringiz saqlanadi."]],
+  },
+  salon: {
+    hint: "Nafis Studio", title: "Mijoz yozishib o'tirmaydi, bo'sh soatni o'zi tanlaydi", ask: ["Bugun joy bormi?", "Soch olish qancha?", "18:00 ga yozib qo'ying"],
+    who: "Otabek", what: "Soch olish", where: "Bugun, soat 18:00", visit: true, sum: 120_000, act: "Tasdiqlash", done: "Tasdiqlandi",
+    points: [["Band soat o'zi yopiladi", "Bir ustaga ikki kishi bir vaqtda yozilib qolmaydi."], ["Kalendar ustalar bo'yicha", "Qaysi ustaga kim kelishini kunma-kun ko'rasiz."], ["Mijozlar bazasi o'zi yig'iladi", "Kim necha marta kelgani va qancha to'lagani qoladi."]],
+  },
+  atir: {
+    hint: "Dilnoza Parfum", title: "Mijoz narx so'rab yozmaydi, hajmini tanlab buyurtma beradi", ask: ["100 ml bormi?", "Razlivi qancha?", "Yetkazib berasizmi?"],
+    who: "Kamola", what: "Ayollar atiri, 20 ml", where: "Yunusobod, 4-mavze", sum: 160_000, act: "Qabul qilish", done: "Qabul qilindi",
+    points: [["Flakon va razliv alohida narxda", "Mijoz 10, 20 yoki 30 ml ni o'zi tanlaydi."], ...SHOP.slice(0, 1), ["Qolmagan atirni yashirasiz", "Bir bosishda saytdan olinadi, qayta kelganda yoqasiz."]],
+  },
+  kiyim: {
+    hint: "Bolajon", title: "Mijoz razmer so'rab yozmaydi, o'zi tanlab buyurtma beradi", ask: ["M razmer qoldimi?", "Narxi qancha?", "Sergeliga olib borasizmi?"],
+    who: "Dilfuza", what: "Ko'ylak, M o'lcham", where: "Sergeli, 7-daha", sum: 240_000, act: "Qabul qilish", done: "Qabul qilindi", points: SHOP,
+  },
+  krossovka: {
+    hint: "Qadam Sport", title: "Mijoz razmer so'rab yozmaydi, o'zi tanlab buyurtma beradi", ask: ["42 razmer bormi?", "Narxi qancha?", "Bugun olib kelasizmi?"],
+    who: "Islom", what: "Yugurish krossovkasi, 42", where: "Chilonzor, 9-kvartal", sum: 420_000, act: "Qabul qilish", done: "Qabul qilindi", points: SHOP,
+  },
+  soat: {
+    hint: "Vaqt Uyi", title: "Mijoz narx so'rab yozmaydi, ko'rib turib buyurtma beradi", ask: ["Narxi qancha?", "Boshqa rangi bormi?", "Yetkazib berasizmi?"],
+    who: "Farrux", what: "Qo'l soati, qora tasma", where: "Mirzo Ulug'bek tumani", sum: 650_000, act: "Qabul qilish", done: "Qabul qilindi", points: SHOP,
+  },
+  boshqa: {
+    hint: "Uy Bozori", title: "Mijoz bir xil savol bermaydi, hammasini saytdan ko'radi", ask: ["Narxi qancha?", "Qayerdasiz?", "Bugun ochiqmisiz?"],
+    who: "Gulnora", what: "Choyshab to'plami", where: "Yunusobod, 4-mavze", sum: 280_000, act: "Qabul qilish", done: "Qabul qilindi", points: SHOP,
+  },
+};
+
+const PRICES: Record<WizNiche, number[]> = {
+  fastfood: [32_000, 28_000, 24_000, 38_000], stomatologiya: [120_000, 250_000, 300_000, 900_000], salon: [120_000, 90_000, 200_000, 150_000], atir: [450_000, 380_000, 520_000, 290_000],
+  kiyim: [240_000, 180_000, 420_000, 210_000], krossovka: [420_000, 380_000, 560_000, 340_000], soat: [650_000, 480_000, 1_200_000, 390_000], boshqa: [120_000, 280_000, 90_000, 160_000],
+};
+
+const STEPS: [string, string][] = [
+  ["Yo'nalishingiz", "Sakkiztadan bittasini bosasiz. Savollar va panel shunga moslashadi."],
+  ["Nomi va ish tartibi", "Biznesingiz nomi, ish vaqti, o'lcham yoki yozilish usuli."],
+  ["Logo va sahifalaringiz", "Logongiz yo'q bo'lsa, nomingiz chiroyli yoziladi."],
+  ["Dizayn", "Tayyor ko'rinishlardan yoqqanini tanlaysiz. Keyin almashtirish mumkin."],
+  ["Mahsulot yoki xizmatlar", "Boshlash uchun uchtasi yetadi. Rasm yo'q bo'lsa, namunasini qo'yamiz."],
+  ["Telefon va manzil", "Mijoz sizni topishi uchun. Shundan keyin sayt quriladi."],
+];
+
+const WORKS = ["Sayt yaratish va internetga chiqarish", "Saytdan buyurtma, qabul va ariza olish", "Yo'nalishingizga mos boshqaruv paneli", "Himoyalangan havola (https)", "Chiqarishdan oldin o'zingiz sinab ko'rish", "Yordam bo'limidan yozsangiz, javob panelingizga keladi"];
+const LATER: [string, string][] = [["Click va Payme", "Hozircha mijoz bilan to'lovni o'zingiz kelishasiz, masalan naqd."], ["Telegramga xabar", "Hozircha yangi buyurtma panelda ko'rinadi."], ["SMS orqali kirish", "Hozircha telefon raqamingiz bilan kirasiz."]];
+
+const FAQ: [string, string][] = [
+  ["Instagramim bor. Sayt nega kerak?", "Instagram odamni qiziqtiradi, lekin har kimga narx va bo'sh vaqtni alohida yozasiz. Saytda bular ko'rinib turadi, buyurtma esa bitta ro'yxatga tushadi. Havolasini Instagram profilingizga qo'yasiz."],
+  ["Kompyuterim yo'q. Telefondan qila olamanmi?", "Ha. Sayt yaratish ham, buyurtmalarni boshqarish ham telefonda ishlaydi."],
+  ["Hozir pul to'laymanmi?", "Yo'q. Onlayn to'lov hali ulanmagan, shuning uchun sayt ham, panel ham hozir bepul, karta so'ralmaydi. Yuqoridagi narxlar to'lov ulangandan keyin ishlaydi."],
+  ["Nega sayt bir marta, panel har oy?", "Sayt bir marta quriladi, shuning uchun bir marta to'laysiz. Panel esa har kuni ishlaydi: buyurtmalarni qabul qiladi, mijozlaringizni saqlaydi, server va yordam shu narx ichida."],
+  ["Oylik to'lovni to'xtatsam, sayt o'chadimi?", "Yo'q. Sayt ochiq qoladi: mijoz narxlarni ko'radi va qo'ng'iroq qiladi. Saytdan buyurtma olish, mijozlar ro'yxati va hisobot to'xtab turadi. To'lovni davom ettirsangiz, yana ishlaydi."],
+  ["Keyin o'zgartira olamanmi?", "Ha. Matn, rasm, rang, narx va mahsulotlarni istalgan payt o'zgartirasiz. \"Saytga chiqarish\" tugmasini bossangiz, mijozlar yangisini ko'radi."],
+  ["Buyurtma kelganini qanday bilaman?", "Panelingizda \"Yangi\" belgisi bilan chiqadi. Panel ochiq tursa, ovozli xabar ham yoqishingiz mumkin. Telegramga xabar yuborish hali ulanmagan."],
+  ["Adashib qolsam, kim yordam beradi?", "Yordam bo'limida savolingizni yozasiz, jamoamiz javobi panelingizga keladi."],
+];
+
+const wide = "(min-width: 768px)";
+const useWide = () => useSyncExternalStore((fn) => { const query = window.matchMedia(wide); query.addEventListener("change", fn); return () => query.removeEventListener("change", fn); }, () => window.matchMedia(wide).matches, () => null);
+
+const wrap = "mx-auto w-full max-w-[1240px] px-5 sm:px-8";
+const h2 = "text-balance text-[31px] font-black leading-[1.08] tracking-[-0.045em] sm:text-[44px]";
+const cta = "inline-flex min-h-[60px] items-center justify-center rounded-[16px] px-8 text-center text-[19px] font-extrabold tracking-[-0.02em] transition-[filter,transform] hover:brightness-110 active:scale-[0.985]";
+
+export function Landing() {
+  const router = useRouter();
+  const { own, setPlan } = useApp();
+  const isWide = useWide();
+  const [niche, setNiche] = useState<WizNiche>("stomatologiya");
+  const [name, setName] = useState("");
+  const [concept, setConcept] = useState("c1");
+  const [taken, setTaken] = useState("");
+  const story = STORY[niche];
+  const concepts = conceptsFor(niche);
+  const site = useMemo(() => {
+    const pack = previewOf({ ...BLANK, niche, name, concept });
+    // Sample goods get sample prices: a page full of "ask for the price" would hide what a site is good for.
+    return pack && { ...pack, products: pack.products.map((one, index) => ({ ...one, hidePrice: false, price: PRICES[niche][index % 4] })) };
+  }, [niche, name, concept]);
+  const typed = name.trim();
+  const choose = (id: WizNiche) => { setNiche(id); setConcept("c1"); setTaken(""); };
+
+  /** What was tried here goes on into the real flow, so nothing is asked twice. */
+  function start(plan?: PlanId) {
+    if (plan) { setPlan(plan); patchWizard({ plan }); }
+    if (typed) {
+      const old = wizardNow();
+      const same = old.niche === niche && !old.created;
+      patchWizard({ ...(same ? {} : { ...BLANK, plan: plan ?? old.plan }), niche, name: typed, concept });
+    }
+    const list = screensOf(niche);
+    router.push(!own ? "/kirish" : typed ? `/boshlash?savol=${list[list.indexOf("nom") + 1]}` : "/boshlash");
+  }
+
+  return (
+    <div className="lp overflow-x-clip" style={{ color: W.ink }}>
+      {/* The first screen is the product itself. */}
+      <section className="bg-[#5312CC] text-white">
+        <div className={cn(wrap, "lp-hero", "grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-7 pt-7 sm:gap-y-9 sm:pt-14 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)] lg:pt-16")}>
+          <div className="lg:pb-20">
+            <h1 className="text-balance text-[40px] font-black leading-[1.02] tracking-[-0.055em] sm:text-[58px]">Nomini yozing, saytingizni hozir ko&apos;ring</h1>
+            <p className="mt-3 max-w-[440px] text-pretty text-[17.5px] font-medium leading-[1.42] text-white/90 sm:text-[20px]">Biznesingizga sayt va buyurtmalar paneli. Dasturchi kerak emas, telefoningizdan ham qilasiz.</p>
+            <form className="mt-5 sm:mt-7" onSubmit={(event) => { event.preventDefault(); start(); }}>
+              <label className="block">
+                <span className="mb-2 block text-[16px] font-bold">Biznesingiz nomi</span>
+                <input value={name} maxLength={40} onChange={(event) => setName(event.target.value)} autoComplete="organization" placeholder={`Masalan: ${story.hint}`} className="h-[66px] w-full rounded-[18px] border-0 bg-white px-5 text-[23px] font-extrabold tracking-[-0.03em] text-[#18123F] outline-none placeholder:font-bold placeholder:text-[#8A84AD] focus-visible:ring-4 focus-visible:ring-[#FFC93C]" />
+              </label>
+              <fieldset className="mt-4 min-w-0 sm:mt-5">
+                <legend className="mb-2 text-[16px] font-bold">Yo&apos;nalishi</legend>
+                <div className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+                  {NICHES.map((one) => <button key={one.id} type="button" aria-pressed={niche === one.id} onClick={() => choose(one.id)} className={cn("h-[46px] shrink-0 whitespace-nowrap rounded-full px-[17px] text-[16px] font-bold", niche === one.id ? "bg-[#FFC93C] text-[#18123F]" : "bg-white/14 text-white hover:bg-white/22")}>{one.title}</button>)}
+                </div>
+              </fieldset>
+              <button type="submit" className={cn(cta, "mt-5 w-full bg-[#FFC93C] text-[#18123F]")}>{typed ? "Shu saytni davom ettirish" : "Saytimni boshlash"}</button>
+              <p className="mt-3 text-[16px] font-semibold text-white/90">Hozir bepul. Karta so&apos;ralmaydi.</p>
+            </form>
+          </div>
+
+          <div className="relative -mb-16 min-w-0 self-end sm:-mb-24 lg:self-start">
+            <p className="sr-only" aria-live="polite">{`${NICHES.find((one) => one.id === niche)?.title} uchun namuna sayt ko'rsatilmoqda`}</p>
+            <div className="-mx-5 mb-3 flex items-center gap-1 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0" role="group" aria-label="Dizayn">
+              {concepts.map((one) => <button key={one.id} type="button" aria-pressed={concept === one.id} onClick={() => setConcept(one.id)} className={cn("h-11 shrink-0 rounded-full px-4 text-[16px] font-bold", concept === one.id ? "bg-white text-[#5312CC]" : "text-white/90 hover:bg-white/14")}>{one.name}</button>)}
+            </div>
+            <div className="hidden overflow-hidden rounded-[20px] bg-white shadow-[0_34px_80px_rgba(24,8,80,.42)] md:block">
+              <BrowserBar address={addressOf(slugOf(typed) || slugOf(story.hint))} />
+              <div className="h-[clamp(400px,50vw,690px)] bg-white">{isWide && site ? <MiniSite key={`d-${niche}-${concept}`} site={site} width={1280} height={690} /> : null}</div>
+            </div>
+            <div className="mx-auto w-[300px] overflow-hidden rounded-[42px] border-[8px] border-[#18123F] bg-white shadow-[0_26px_60px_rgba(24,8,80,.45)] md:absolute md:-bottom-8 md:-right-3 md:w-[186px] md:rounded-[30px] md:border-[6px] xl:-right-10">
+              <div className="h-[470px] bg-white md:h-[336px]">{isWide !== null && site ? <MiniSite key={`p-${niche}-${concept}`} site={site} width={390} height={isWide ? 336 : 470} /> : null}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* What changes in the owner's day: the same customer in a chat and on the panel. */}
+      <section className="bg-white pb-20 pt-32 sm:pb-28 sm:pt-44">
+        <div className={wrap}>
+          <h2 className={cn(h2, "max-w-[860px]")}>{story.title}</h2>
+          <div className="mt-10 grid items-stretch gap-10 md:grid-cols-2 md:gap-16">
+            <div className="flex flex-col">
+              <h3 className="text-[21px] font-extrabold tracking-[-0.03em]">Hozir: har kimga alohida javob</h3>
+              <div className="mt-4 flex flex-1 flex-col justify-end gap-2.5 rounded-[26px] bg-[#E9EDF2] p-5 sm:p-7">
+                {story.ask.map((line, index) => <p key={line} className="w-fit max-w-[80%] rounded-[20px] rounded-bl-[6px] bg-white px-4 py-2.5 text-[17px] font-medium">{line}<span className="ml-3 text-[13px] text-[#5E677A]">{["09:12", "09:13", "11:40"][index]}</span></p>)}
+                <p className="ml-auto w-fit max-w-[84%] rounded-[20px] rounded-br-[6px] bg-[#CFE9C4] px-4 py-2.5 text-[17px] font-medium">Kechirasiz, endi ko&apos;rdim<span className="ml-3 text-[13px] text-[#3F5E35]">14:05</span></p>
+                <p className="w-fit max-w-[80%] rounded-[20px] rounded-bl-[6px] bg-white px-4 py-2.5 text-[17px] font-medium">Rahmat, boshqa joydan oldim<span className="ml-3 text-[13px] text-[#5E677A]">14:09</span></p>
+              </div>
+            </div>
+            <div className="flex flex-col">
+              <h3 className="text-[21px] font-extrabold tracking-[-0.03em]">Sayt bilan: {story.visit ? "tayyor yozilish keladi" : "tayyor buyurtma keladi"}</h3>
+              <div className="mt-4 flex flex-1 items-center rounded-[26px] bg-[#EFE6FF] p-5 sm:p-7">
+                <div className="w-full rounded-[24px] bg-white p-5 shadow-[0_16px_40px_rgba(70,20,170,.14)] sm:p-6">
+                  <div className="flex items-center justify-between gap-3"><b className="text-[24px] font-black tracking-[-0.04em]">{story.who}</b><span className={cn("rounded-full px-3.5 py-1.5 text-[15px] font-bold", taken === niche ? "bg-[#DDF5E4] text-[#12652F]" : "bg-[#F0E6FF] text-[#5B16D6]")}>{taken === niche ? story.done : "Yangi"}</span></div>
+                  <p className="mt-3 text-[19px] font-semibold">{story.what}</p>
+                  <p className="mt-1.5 flex items-center gap-2 text-[17px] font-medium" style={{ color: "#4E4682" }}>{story.visit ? <CalendarDays className="size-5" /> : <MapPin className="size-5" />}{story.where}</p>
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE2F8] pt-5">
+                    <b className="text-[23px] font-black tabular-nums tracking-[-0.04em]">{som(story.sum)}</b>
+                    <button type="button" disabled={taken === niche} onClick={() => setTaken(niche)} className="inline-flex h-[52px] items-center gap-2 rounded-full bg-[#15803D] px-6 text-[17px] font-extrabold text-white disabled:bg-[#DDF5E4] disabled:text-[#12652F]"><Check className="size-5" strokeWidth={3} />{taken === niche ? story.done : story.act}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* The panel, photographed from the product, one per direction. */}
+      <section className="bg-[#F1EAFF]">
+        <div className={cn(wrap, "grid grid-cols-[minmax(0,1fr)] items-end gap-x-12 gap-y-10 pt-20 sm:pt-28 lg:grid-cols-[250px_340px_minmax(0,1fr)]")}>
+          <div className="lg:col-span-3"><h2 className={cn(h2, "max-w-[760px]")}>Boshqaruv paneli ham sizning ishingiz tilida</h2><p className="mt-4 max-w-[600px] text-[19px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>Klinikaga savat, do&apos;konga qabul jadvali kerak emas. Shuning uchun har yo&apos;nalishning paneli alohida.</p></div>
+          <div role="group" aria-label="Panelni ko'rish" className="-mx-5 flex gap-1 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:self-center lg:px-0">
+            {NICHES.map((one) => <button key={one.id} type="button" aria-pressed={niche === one.id} onClick={() => choose(one.id)} className={cn("min-h-[46px] shrink-0 whitespace-nowrap rounded-full px-4 text-left text-[18px] font-extrabold tracking-[-0.03em] lg:rounded-none lg:px-0 lg:text-[25px]", niche === one.id ? "text-[#6A22E0] max-lg:bg-white" : "text-[#6E68A0] hover:text-[#18123F]")}>{one.title}</button>)}
+          </div>
+          <div className="order-last mx-auto w-[320px] overflow-hidden rounded-t-[46px] border-x-[9px] border-t-[9px] border-[#18123F] bg-white lg:order-none lg:w-[340px]">
+            <img key={niche} src={`/design/panel/${niche}.webp`} width={644} height={1080} alt={`${NICHES.find((one) => one.id === niche)?.title}: telefondagi boshqaruv paneli`} loading="lazy" className="block w-full" />
+          </div>
+          <dl className="space-y-7 lg:self-center lg:pb-12">
+            {story.points.map(([title, text]) => <div key={title}><dt className="text-[23px] font-extrabold tracking-[-0.035em]">{title}</dt><dd className="mt-1.5 max-w-[440px] text-[18px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>{text}</dd></div>)}
+            <p className="text-[15px] font-medium" style={{ color: "#5F5890" }}>Sahifadagi ismlar, narxlar va summalar namuna.</p>
+          </dl>
+        </div>
+      </section>
+
+      <section id="qanday" className="scroll-mt-20 bg-white py-20 sm:py-28">
+        <div className={cn(wrap, "grid gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]")}>
+          <div>
+            <h2 className={h2}>Olti qadam, keyin sayt tayyor</h2>
+            <div className="mt-8 rounded-[26px] bg-[#FFF3CF] p-6 sm:p-7">
+              <h3 className="text-[21px] font-extrabold tracking-[-0.03em]">Boshlashdan oldin tayyorlab qo&apos;ying</h3>
+              <ul className="mt-3 space-y-2 text-[18px] font-medium">{["biznesingiz nomi", "telefon raqamingiz", "uchta mahsulot yoki xizmat va narxi"].map((line) => <li key={line} className="flex gap-3"><Check className="mt-1 size-5 shrink-0" strokeWidth={3} />{line}</li>)}</ul>
+            </div>
+            <p className="mt-6 max-w-[460px] text-[18px] font-medium leading-[1.5]" style={{ color: "#4E4682" }}>Sayt darrov ommaga chiqmaydi. Avval o&apos;zingiz mijoz bo&apos;lib sinaysiz, yoqsa, keyin chiqarasiz.</p>
+          </div>
+          <ol className="border-t-2 border-[#18123F]">
+            {STEPS.map(([title, text], index) => <li key={title} className="grid grid-cols-[46px_minmax(0,1fr)] gap-x-3 border-b border-[#DDD3F0] py-5 sm:grid-cols-[72px_minmax(0,1fr)]"><span className="text-[32px] font-black leading-none tracking-[-0.05em] text-[#6A22E0] sm:text-[40px]">{index + 1}</span><div><h3 className="text-[21px] font-extrabold tracking-[-0.03em]">{title}</h3><p className="mt-1 text-[17px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>{text}</p></div></li>)}
+          </ol>
+        </div>
+      </section>
+
+      <section className="bg-[#18123F] py-20 text-white sm:py-28">
+        <div className={wrap}>
+          <h2 className={cn(h2, "max-w-[820px]")}>Nima ishlaydi, nima hali yo&apos;q: ochiq aytamiz</h2>
+          <div className="mt-10 grid gap-12 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-16">
+            <div><h3 className="text-[21px] font-extrabold">Bugun ishlaydi</h3><ul className="mt-4 space-y-3.5">{WORKS.map((line) => <li key={line} className="flex gap-3.5 text-[19px] font-semibold leading-[1.35]"><Check className="mt-0.5 size-6 shrink-0 text-[#5BE08A]" strokeWidth={3} />{line}</li>)}</ul></div>
+            <div><h3 className="text-[21px] font-extrabold">Hali ulanmagan</h3><ul className="mt-4 space-y-5">{LATER.map(([title, text]) => <li key={title} className="flex gap-3.5"><Clock3 className="mt-0.5 size-6 shrink-0 text-[#FFC93C]" /><div><b className="text-[19px] font-semibold">{title}</b><p className="mt-0.5 text-[17px] leading-[1.45] text-white/80">{text}</p></div></li>)}</ul></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="narxlar" className="scroll-mt-20 bg-[#FBF9FF] py-20 sm:py-28">
+        <div className={wrap}>
+          <h2 className={cn(h2, "max-w-[820px]")}>Saytni bir marta olasiz, panelni oyma-oy yuritasiz</h2>
+          <p className="mb-12 mt-4 max-w-[640px] text-[19px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>Turini tanlang, qancha to&apos;lashingiz chekda chiqadi.</p>
+          <Pricing start={start} />
+          <Link href="/tariflar" className="mt-8 inline-flex min-h-11 items-center text-[18px] font-bold text-[#5B16D6] underline decoration-2 underline-offset-4">Uch turni jadvalda solishtirish</Link>
+        </div>
+      </section>
+
+      <section className="bg-[#F1EAFF] py-20 sm:py-28">
+        <div className={cn(wrap, "grid gap-x-20 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]")}>
+          <div><h2 className={h2}>Ko&apos;p so&apos;raladigan savollar</h2><Link href="/yordam" className="mt-5 inline-flex min-h-11 items-center text-[18px] font-bold text-[#5B16D6] underline decoration-2 underline-offset-4">O&apos;z savolimni yozaman</Link></div>
+          <div className="border-t-2 border-[#18123F]">
+            {FAQ.map(([q, a]) => <details key={q} className="group border-b border-[#CFC1EC]"><summary className="flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[20px] font-extrabold tracking-[-0.03em] [&::-webkit-details-marker]:hidden">{q}<Plus className="size-6 shrink-0 text-[#6A22E0] transition-transform group-open:rotate-45" strokeWidth={2.5} /></summary><p className="max-w-[660px] pb-6 text-[18px] font-medium leading-[1.5]" style={{ color: "#4E4682" }}>{a}</p></details>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#5312CC] py-20 text-white sm:py-28">
+        <div className={cn(wrap, "flex flex-col items-start gap-8 lg:flex-row lg:items-end lg:justify-between")}>
+          <h2 className="max-w-[760px] text-balance break-words text-[38px] font-black leading-[1.04] tracking-[-0.055em] sm:text-[60px]">{typed ? `${typed} sayti sizni kutyapti` : "Biznesingizni internetga bugun chiqaring"}</h2>
+          <div className="w-full shrink-0 lg:w-auto"><button type="button" onClick={() => start()} className={cn(cta, "w-full bg-[#FFC93C] text-[#18123F] lg:w-auto lg:px-12")}>{typed ? "Shu saytni davom ettirish" : "Saytimni boshlash"}</button><p className="mt-3 text-[16px] font-semibold text-white/90">Hozir bepul. Karta so&apos;ralmaydi.</p></div>
+        </div>
+      </section>
+    </div>
+  );
+}

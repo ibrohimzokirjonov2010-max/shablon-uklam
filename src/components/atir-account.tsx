@@ -1,144 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  ArrowRight, Check, ChevronDown, ChevronUp, CircleCheck, Clock, Crown, Download, ExternalLink, FileText, Gem, Globe, Headphones, HelpCircle, Info, Layers, Link2, Lock, MapPin, Package, Paperclip, Phone, Play, Plus, Search, Send, Settings, ShoppingCart, Smile, Truck, Upload, Zap, CreditCard, Clock3, CalendarDays,
+  ArrowRight, Check, ChevronDown, ChevronUp, CircleCheck, Clock, Crown, ExternalLink, FileText, Globe, Headphones, HelpCircle, Info, Layers, Link2, MapPin, Package, Paperclip, Phone, Play, Plus, Search, Send, Settings, ShoppingCart, Smile, Truck, Upload, Zap, CreditCard, 
 } from "lucide-react";
 import { rulesOf } from "@/lib/checkout";
 import { useApp } from "@/lib/data/store";
-import { downloadTable } from "@/lib/device";
 import { shrinkImage } from "@/lib/image";
 import { addressOf, useSite } from "@/lib/own";
 import { cn } from "@/lib/cn";
 import { cleanPhone, phoneField } from "@/lib/phone";
 import { readTickets, sendTicket, type TicketState } from "@/lib/support";
-import { rankOf, TARIFFS, usedAbove, type TariffId, type Ticket } from "@/lib/atir";
+import type { Ticket } from "@/lib/atir";
 import type { PaymentMethod } from "@/lib/data/types";
 import { useTouch } from "./food-kit";
-import { Card, Chips, clock, dateText, digits, field, IconTile, Label, mainBtn, Modal, monthStart, PageHead, PayLogo, PhoneTop, Pill, ShopLogo, softBtn, somText, spaced, stickyPhone, Switch, Title, useAtirData, useGo, useNow } from "./atir-kit";
-
-// ---------------------------------------------------------------- Tarif
-const ICONS = { start: Zap, biznes: Crown, pro: Gem };
-const ART = { start: "/design/atir/tarif-bleu.jpg", biznes: "/design/atir/tarif-creed.jpg", pro: "/design/atir/tarif-baccarat.jpg" };
-
-export function AtirTariff() {
-  const app = useAtirData();
-  const site = useSite();
-  const plan = (TARIFFS.some((one) => one.id === app.account.plan) ? app.account.plan : "start") as TariffId;
-  const current = TARIFFS.find((one) => one.id === plan)!;
-  const [ask, setAsk] = useState<TariffId | null>(null);
-  const params = useSearchParams();
-  const go = useGo();
-  const open = TARIFFS.find((one) => one.id === params.get("tarif"));
-  const [method, setMethod] = useState<string>("click");
-  const monthOrders = app.orders.filter((order) => (order.at ?? "") >= monthStart()).length;
-  const bytes = useMemo(() => app.products.reduce((sum, product) => sum + [product.image, ...(product.images ?? [])].reduce((all, src) => all + (src.startsWith("data:") ? src.length * 0.75 : 0), 0), 0), [app.products]);
-  const gb = app.sample ? 3.2 : bytes / 1024 ** 3;
-  const use = { products: app.products.length, monthOrders, discounts: Object.values(app.data.people).filter((card) => card.discount).length, deals: app.data.deals.length, promos: app.promos.length, bot: app.data.settings.botOn };
-  const bills = app.data.bills;
-  const clockNow = useNow();
-  const next = new Date(bills[0]?.at ?? clockNow); next.setMonth(next.getMonth() + 1);
-  const left = Math.max(0, Math.ceil((next.getTime() - clockNow) / 86_400_000));
-  const choose = (id: TariffId) => {
-    app.setPlan(id);
-    app.write((now) => ({ ...now, bills: [{ at: new Date().toISOString(), plan: id, sum: TARIFFS.find((one) => one.id === id)!.price }, ...now.bills] }));
-    app.toast("success", `${TARIFFS.find((one) => one.id === id)!.name} tarifi tanlandi`);
-    setAsk(null);
-  };
-  const receipt = (bill: (typeof bills)[number]) => downloadTable(`chek-${bill.at.slice(0, 10)}.csv`, [["Sayt Studio — tarif to'lovi"], ["Do'kon", site.name], ["Sana", dateText(bill.at)], ["Tarif", TARIFFS.find((one) => one.id === bill.plan)?.name ?? bill.plan], ["Summa", bill.sum]]);
-  const bar = (label: string, Icon: typeof ShoppingCart, now: string, max: string, part: number) => (
-    <div className="flex items-center gap-[14px]"><span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-white/10"><Icon className="size-[20px]" /></span><div className="min-w-0 flex-1"><div className="flex justify-between gap-3 text-[15.5px]"><span>{label}</span><span><b>{now}</b> / {max}</span></div><span className="mt-[6px] block h-[7px] rounded-full bg-white/20"><span className="block h-full rounded-full bg-white" style={{ width: `${Math.min(100, Math.max(3, part * 100))}%` }} /></span></div></div>
-  );
-  return (
-    <div className="space-y-[16px] max-md:space-y-[12px]">
-      {open ? <PlanPage tariff={open} mine={open.id === plan} blocked={rankOf(open.id) < rankOf(plan) ? usedAbove(open.id, use) : []} pick={() => setAsk(open.id)} /> : null}
-      <div className={cn("space-y-[16px] max-md:space-y-[12px]", open && "max-md:hidden")}>
-      <PageHead icon={Layers} title="Tarif" sub={`${site.name} saytining tarifi, limitlari va to'lovlari.`} />
-      <section className="relative max-md:hidden grid grid-cols-[1.25fr_0.8fr_1.6fr] items-center gap-[24px] overflow-hidden rounded-[22px] bg-[linear-gradient(100deg,#2a0d34,#3c1346_50%,#6a2378)] px-[30px] py-[20px] text-white shadow-[0_14px_34px_rgba(60,15,80,.2)] max-xl:grid-cols-1 max-md:px-[18px]">
-        <div><div className="flex items-center gap-[14px]"><span className="grid size-[58px] place-items-center rounded-[14px] bg-white/15"><Crown className="size-[32px] text-[#ffd36b]" /></span><b className="text-[38px] font-bold tracking-[-0.03em]">{current.name}</b><span className="rounded-full bg-[#22b14c] px-[14px] py-[4px] text-[17px] font-semibold">Faol</span></div><p className="mt-[8px] text-[17px] text-white/90">{site.name} saytingiz {current.name} tarifi imkoniyatlarida ishlayapti.</p></div>
-        <div className="border-white/20 xl:border-l xl:pl-[24px]"><span className="text-[15px] text-white/80">Keyingi to&apos;lov</span><b className="block text-[30px] font-bold">{dateText(next.toISOString())}</b><span className="text-[16px] text-white/85">({left} kun qoldi)</span></div>
-        <div className="space-y-[12px] border-white/20 pr-[150px] xl:border-l xl:pl-[24px] max-xl:pr-0">
-          {bar("Buyurtmalar (oylik)", ShoppingCart, spaced(monthOrders), current.orders === Infinity ? "cheksiz" : `${spaced(current.orders)} ta`, current.orders === Infinity ? 0.05 : monthOrders / current.orders)}
-          {bar("Mahsulotlar", Package, String(app.products.length), current.products === Infinity ? "cheksiz" : `${current.products} ta`, current.products === Infinity ? 0.05 : app.products.length / current.products)}
-          {bar("Saqlash hajmi", Layers, `${gb < 0.1 ? (gb * 1024).toFixed(1).replace(".", ",") + " MB" : gb.toFixed(1).replace(".", ",") + " GB"}`, `${current.gb} GB`, gb / current.gb)}
-        </div>
-        <img src="/design/atir/banner-tarif.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[170px] object-cover [mask-image:linear-gradient(to_right,transparent,#000_40%)] max-xl:hidden" />
-      </section>
-      <section className="relative overflow-hidden rounded-[20px] bg-[linear-gradient(100deg,#2a0d34,#3c1346_50%,#6a2378)] px-[16px] py-[16px] text-white md:hidden"><div className="relative z-10 flex items-center gap-[10px]"><Crown className="size-[30px] text-[#ffd36b]" /><b className="text-[28px] font-bold">{current.name}</b><span className="rounded-full bg-[#22b14c] px-[10px] py-[2px] text-[14px] font-semibold">Faol</span></div><p className="relative z-10 mt-[6px] max-w-[64%] text-[14.5px] text-white/90">{site.name} saytingiz {current.name} tarifida, {monthOrders} / {current.orders === Infinity ? "cheksiz" : spaced(current.orders)} buyurtma.</p><img src="/design/atir/banner-tarif.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[40%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_40%)]" /></section>
-      <div className="space-y-[10px] md:hidden">{TARIFFS.map((tariff) => { const Icon = ICONS[tariff.id]; const mine = tariff.id === plan; return <button key={tariff.id} type="button" onClick={() => go({ tarif: tariff.id })} className={cn("flex w-full items-center gap-[12px] rounded-[18px] border bg-white p-[12px] text-left shadow-[0_4px_16px_rgba(90,40,130,.06)]", mine ? "border-2 border-[#b47ddc] bg-[#fdf9ff]" : "border-[#f0e8f6]")}><Icon className="size-[30px] shrink-0 self-start text-[#7a2a9b]" strokeWidth={1.6} /><span className="min-w-0 flex-1"><span className="flex items-center gap-[8px]"><b className="text-[20px] font-bold">{tariff.name}</b>{mine ? <span className="rounded-full bg-[linear-gradient(90deg,#8a3db0,#6b2190)] px-[9px] py-[2px] text-[12.5px] font-semibold text-white">Joriy tarif</span> : null}</span><span className="block text-[13.5px] text-[#4f4860]">{tariff.text}</span><b className={cn("mt-[2px] block text-[20px] font-bold", mine && "text-[#6b2190]")}>{spaced(tariff.price)} so&apos;m <span className="text-[15px] font-normal">/ oy</span></b></span><img src={ART[tariff.id]} alt="" className="h-[86px] w-[70px] rounded-[10px] object-cover mix-blend-multiply" /><ChevronDown className="size-[20px] -rotate-90" /></button>; })}</div>
-      <div className="grid grid-cols-3 gap-[18px] max-xl:grid-cols-1 max-md:hidden">
-        {TARIFFS.map((tariff) => {
-          const Icon = ICONS[tariff.id];
-          const mine = tariff.id === plan;
-          const down = rankOf(tariff.id) < rankOf(plan);
-          const blocked = down ? usedAbove(tariff.id, use) : [];
-          return (
-            <Card key={tariff.id} className={cn("relative flex flex-col overflow-hidden p-[20px]", mine && "border-2 border-[#b47ddc] bg-[linear-gradient(180deg,#fbf6fe,#fff)] shadow-[0_16px_40px_rgba(120,50,160,.14)]")}>
-              <div className="flex items-start gap-[14px]"><IconTile icon={Icon} size={54} /><div className="min-w-0 flex-1"><h3 className="text-[25px] font-bold tracking-[-0.03em]">{tariff.name}</h3><p className="text-[15px] text-[#4f4860]">{tariff.text}</p></div>{mine ? <Pill className="bg-[linear-gradient(90deg,#8a3db0,#6b2190)] text-white">Joriy tarif</Pill> : null}</div>
-              <div className="mt-[14px] flex items-baseline gap-[8px]"><b className={cn("text-[34px] font-bold tracking-[-0.03em]", mine && "text-[#6b2190]")}>{spaced(tariff.price)} so&apos;m</b><span className="text-[18px]">/ oy</span></div>
-              <div className="relative mt-[10px] flex-1">
-                <ul className="relative z-10 space-y-[6px] pr-[120px] text-[15.5px] max-md:pr-[90px]">{tariff.list.map((text) => <li key={text} className="flex gap-[10px]"><Check className="mt-[2px] size-[18px] shrink-0 text-[#7a2a9b]" strokeWidth={2.4} />{text}</li>)}</ul>
-                <img src={ART[tariff.id]} alt="" className="absolute right-0 top-0 w-[120px] rounded-[12px] mix-blend-multiply max-md:w-[90px]" />
-              </div>
-              {blocked.length ? <p className="mt-[12px] flex gap-[8px] rounded-[12px] bg-[#fff4e6] px-[12px] py-[8px] text-[13.5px] leading-[1.4] text-[#9a4b00]"><Lock className="mt-[1px] size-[16px] shrink-0" /><span>{tariff.name}ga o&apos;tib bo&apos;lmaydi: {blocked.join("; ")}.</span></p> : null}
-              <button type="button" disabled={mine || blocked.length > 0} onClick={() => setAsk(tariff.id)} className={cn("mt-[14px] h-[52px] w-full text-[18px]", mine ? cn(mainBtn, "disabled:opacity-100") : cn("inline-flex items-center justify-center gap-[9px] rounded-[12px] bg-[#efe4fa] font-semibold text-[#5c1a7b] hover:bg-[#e6d6f7] disabled:cursor-not-allowed disabled:opacity-50"))}>{mine ? <><Check className="size-[22px]" />Joriy tarifingiz</> : `${tariff.name} tarifini tanlash`}</button>
-            </Card>
-          );
-        })}
-      </div>
-      <div className="grid grid-cols-[0.75fr_1fr] gap-[18px] max-xl:grid-cols-1">
-        <Card className="p-[18px]">
-          <Title icon={CreditCard} title="To'lov usullari" sub="Tarif to'lovini qulay usullar orqali amalga oshiring." />
-          <div className="mt-[16px] grid grid-cols-4 gap-[12px] max-md:grid-cols-2">{[["click", "Click"], ["payme", "Payme"], ["uzcard", "UZCARD"], ["humo", "HUMO"]].map(([id, name]) => <button key={id} type="button" aria-pressed={method === id} onClick={() => setMethod(id)} className={cn("flex h-[92px] flex-col items-center justify-center gap-[6px] rounded-[16px] border bg-white text-[16px] font-semibold shadow-[0_4px_14px_rgba(90,40,130,.06)]", method === id ? "border-[#8a3db0] ring-2 ring-[#8a3db0]/20" : "border-[#f0e8f6]")}>{id === "uzcard" ? <b className="text-[22px] font-black text-[#0a5fb4]">U</b> : id === "humo" ? <b className="text-[20px] font-black italic text-[#1e2a3a]">HUMO<span className="text-[#c2913a]">)))</span></b> : <PayLogo id={id} size={36} />}<span className={id === "uzcard" ? "text-[12px] tracking-[.2em] text-[#0a5fb4]" : id === "humo" ? "sr-only" : ""}>{name}</span></button>)}</div>
-          <p className="mt-[12px] text-[13.5px] text-[#7d7590]">Onlayn to&apos;lov tez orada ulanadi. Hozircha tarif tanlanadi, hisob alohida yuboriladi.</p>
-        </Card>
-        <Card className="p-[18px]">
-          <Title icon={Clock} title="To'lovlar tarixi" sub="Tarif bo'yicha amalga oshirilgan to'lovlar."><button type="button" onClick={() => downloadTable("tarif-tolovlari.csv", [["Sana", "Tarif", "Summa"], ...bills.map((bill) => [dateText(bill.at), bill.plan, bill.sum])])} className="flex items-center gap-1 text-[15.5px] font-semibold text-[#6b2190] max-md:hidden">Barcha to&apos;lovlar <ArrowRight className="size-[17px]" /></button></Title>
-          <div className="mt-[12px] grid grid-cols-[150px_100px_1fr_120px_120px_160px] gap-x-[10px] rounded-[10px] bg-[#f8f3fc] px-[12px] py-[8px] text-[14.5px] font-semibold max-md:hidden"><span>Sana</span><span>Tarif</span><span>Davr</span><span>Summa</span><span>Holat</span><span>Chek</span></div>
-          {bills.map((bill, index) => { const end = new Date(bill.at); end.setMonth(end.getMonth() + 1); const paid = app.sample; return (
-            <div key={index} className="grid grid-cols-[150px_100px_1fr_120px_120px_160px] items-center gap-x-[10px] border-b border-[#f6f1fa] px-[12px] py-[10px] text-[15px] last:border-0 max-md:grid-cols-[1fr_auto] max-md:gap-y-1">
-              <span className="flex items-center gap-[8px]"><CalendarDays className="size-[18px]" />{dateText(bill.at)}</span>
-              <Pill tone="purple" className="w-fit">{TARIFFS.find((one) => one.id === bill.plan)?.name}</Pill>
-              <span className="max-md:hidden">1 oy ({dateText(bill.at, false)} – {dateText(end.toISOString(), false)})</span>
-              <b className="font-semibold">{somText(bill.sum)}</b>
-              {paid ? <Pill tone="green" className="w-fit"><Check className="size-[14px]" />To&apos;langan</Pill> : <Pill tone="orange" className="w-fit"><Clock3 className="size-[14px]" />Kutilmoqda</Pill>}
-              <button type="button" onClick={() => receipt(bill)} className="flex items-center gap-[8px] text-[14.5px] font-medium text-[#6b2190] max-md:hidden"><Download className="size-[18px]" />Chek yuklab olish</button>
-            </div>
-          ); })}
-          {!bills.length ? <p className="py-8 text-center text-[15px] text-[#7d7590]">Hali to&apos;lov yo&apos;q. Sinov davri bepul.</p> : null}
-        </Card>
-      </div>
-      </div>
-      {ask ? (
-        <Modal label={`${TARIFFS.find((one) => one.id === ask)!.name} tarifiga o'tish`} close={() => setAsk(null)}>
-          <div className="space-y-[14px] p-[22px] text-[16px]">
-            <p>Oylik narx: <b>{somText(TARIFFS.find((one) => one.id === ask)!.price)}</b>. Yangi limitlar darhol ishlaydi.</p>
-            <p className="rounded-[12px] bg-[#f6eefc] px-[14px] py-[10px] text-[15px]">Onlayn to&apos;lov hali ulanmagan: tarif hozir o&apos;zgaradi, to&apos;lov hisobi keyin yuboriladi.</p>
-            <div className="flex justify-end gap-[10px]"><button type="button" onClick={() => setAsk(null)} className={cn(softBtn, "h-[48px] px-[20px]")}>Bekor qilish</button><button type="button" onClick={() => choose(ask)} className={cn(mainBtn, "h-[48px] px-[24px]")}>Tarifni tanlash</button></div>
-          </div>
-        </Modal>
-      ) : null}
-    </div>
-  );
-}
-
-/** One plan on its own phone page. */
-function PlanPage({ tariff, mine, blocked, pick }: { tariff: (typeof TARIFFS)[number]; mine: boolean; blocked: string[]; pick: () => void }) {
-  const Icon = ICONS[tariff.id];
-  return (
-    <div className="space-y-[12px] pb-[70px] md:hidden">
-      <PhoneTop title={`${tariff.name} tarifi`} back="/kabinet/tarif" />
-      <section className="relative overflow-hidden rounded-[20px] bg-[linear-gradient(100deg,#2a0d34,#3c1346_50%,#6a2378)] p-[18px] text-white"><div className="relative z-10 flex items-center gap-[10px]"><Icon className="size-[30px] text-[#ffd36b]" /><b className="text-[30px] font-bold">{tariff.name}</b></div><p className="relative z-10 mt-[6px] max-w-[60%] text-[16px] text-white/90">{tariff.text}</p><img src={ART[tariff.id]} alt="" className="absolute bottom-0 right-[10px] top-[10px] w-[34%] rounded-[12px] object-cover opacity-90" /></section>
-      <div className="flex items-center justify-between"><b className="text-[28px] font-bold text-[#6b2190]">{spaced(tariff.price)} so&apos;m <span className="text-[18px] font-normal text-ink">/ oy</span></b>{mine ? <span className="inline-flex h-[32px] items-center gap-[6px] rounded-full bg-[linear-gradient(90deg,#8a3db0,#6b2190)] px-[12px] text-[14px] font-semibold text-white"><Check className="size-[15px]" />Joriy tarif</span> : null}</div>
-      <Card className="p-[14px]"><Title icon={Layers} title="Tarif imkoniyatlari" className="[&>span]:!size-[38px]" /><ul className="mt-[10px] space-y-[8px] text-[15.5px]">{tariff.list.map((text) => <li key={text} className="flex gap-[10px]"><Check className="mt-[2px] size-[18px] shrink-0 text-[#7a2a9b]" strokeWidth={2.4} />{text}</li>)}</ul></Card>
-      <Card className="grid grid-cols-3 py-[12px] text-center">{[[ShoppingCart, tariff.orders === Infinity ? "∞" : `${spaced(tariff.orders)} ta`, "buyurtma / oy"], [Layers, `${tariff.gb} GB`, "saqlash hajmi"], [Package, tariff.products === Infinity ? "∞" : `${tariff.products} ta`, "mahsulot"]].map(([Glyph, value, label], index) => { const G = Glyph as typeof Layers; return <div key={index} className={cn(index > 0 && "border-l border-[#eee5f5]")}><G className="mx-auto size-[24px] text-[#7a2a9b]" /><b className="mt-1 block text-[17px] font-bold">{String(value)}</b><span className="text-[13px] text-[#4f4860]">{String(label)}</span></div>; })}</Card>
-      {blocked.length ? <p className="flex gap-[8px] rounded-[12px] bg-[#fff4e6] px-[12px] py-[8px] text-[14px] text-[#9a4b00]"><Lock className="mt-[1px] size-[16px] shrink-0" /><span>{tariff.name}ga o&apos;tib bo&apos;lmaydi: {blocked.join("; ")}.</span></p> : null}
-      <button type="button" disabled={mine || blocked.length > 0} onClick={pick} className={cn(mainBtn, stickyPhone, "h-[54px] text-[18px]")}><CreditCard className="size-[21px]" />{mine ? "Joriy tarifingiz" : "Tarifni o'zgartirish"}</button>
-    </div>
-  );
-}
+import { Card, Chips, clock, dateText, digits, field, IconTile, Label, mainBtn, Modal, PageHead, PayLogo, PhoneTop, Pill, ShopLogo, softBtn, spaced, stickyPhone, Switch, Title, useAtirData, useGo, } from "./atir-kit";
 
 // ---------------------------------------------------------------- Sozlamalar
 const HOURS = ["Har kuni, 09:00 – 21:00", "Har kuni, 10:00 – 22:00", "Du–Sha, 09:00 – 20:00", "Du–Ju, 09:00 – 18:00", "24/7"];

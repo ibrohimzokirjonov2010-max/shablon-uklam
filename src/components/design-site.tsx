@@ -51,6 +51,8 @@ const RESET = `
 .dz-edit [data-t]:focus{outline:2px solid #0060ff}
 .dz-edit [data-off]{opacity:.28;text-decoration:line-through}
 .dz-root [data-r="img"],.dz-root [data-hero="img"],.dz-root [data-slot]{background-color:rgba(0,0,0,.06)}
+/* On a wide monitor the picture is cropped from below, so a face or a product stays whole. */
+@media (min-width:1700px){.dz-root [data-hero="img"]{background-position:center 18%!important}.dz-root [data-hero="img"] img,.dz-root img[data-hero="img"]{object-position:center 18%!important}}
 .dz-stomatologiya-c3 [data-hero="img"]{box-shadow:inset 0 0 0 2000px rgba(12,11,10,.58)}
 .dz-root [data-contact]{padding:64px 40px;width:100%;max-width:1280px;margin:0 auto;box-sizing:border-box}
 .dz-root [data-contact] h2{margin:0 0 28px;font-size:36px;line-height:1.1;font-weight:600}

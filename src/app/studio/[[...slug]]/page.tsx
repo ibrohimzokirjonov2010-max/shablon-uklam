@@ -8,7 +8,8 @@ import { SettingsScreen } from "@/components/studio-settings";
 import { StudioWorkspace } from "@/components/studio-workspace";
 import { AccountScreen, BillingScreen, StatesScreen } from "@/components/studio-account";
 import { DomainCard, DomainScreen, HelpScreen, PreviewScreen, PublishScreen } from "@/components/studio-publish";
-import { Mine, OwnAccount, OwnAnalytics, OwnBilling, OwnDomain, OwnSettings } from "@/components/studio-own";
+import { PanelBilling } from "@/components/pricing";
+import { Mine, OwnAccount, OwnAnalytics, OwnDomain, OwnSettings } from "@/components/studio-own";
 import { AnalyticsScreen, CustomersScreen, OrdersScreen } from "@/components/studio-sales";
 
 const workspace = new Set([
@@ -42,7 +43,7 @@ export default function StudioPage() {
   if (slug === "buyurtmalar") return <OrdersScreen />;
   if (slug === "mijozlar") return <CustomersScreen />;
   if (slug === "statistika") return <Mine own={<OwnAnalytics />} sample={<AnalyticsScreen />} />;
-  if (slug === "tarif") return <Mine own={<OwnBilling />} sample={<BillingScreen />} />;
+  if (slug === "tarif") return <Mine own={<PanelBilling />} sample={<BillingScreen />} />;
   if (slug === "akkaunt") return <Mine own={<OwnAccount />} sample={<AccountScreen />} />;
   if (slug === "holatlar") return <StatesScreen />;
   return <StudioWorkspace view="structure" />;

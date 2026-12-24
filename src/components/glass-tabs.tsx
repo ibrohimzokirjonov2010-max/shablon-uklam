@@ -20,7 +20,7 @@ let lastAt: number | null = null;
 /** The drop's four edges, in shares of the row so page zoom never matters. `lift` is 1 under a finger. */
 function shape(at: number, count: number, speed: number, lift: number) {
   const pull = Math.min(0.42, Math.abs(speed) * 0.034);
-  const half = (1 + pull + lift * 0.16) / 2;
+  const half = (1.06 + pull + lift * 0.16) / 2;
   const flat = pull * 13 - lift * 7;
   return { "--l": `${((at + 0.5 - half) / count) * 100}%`, "--r": `${(1 - (at + 0.5 + half) / count) * 100}%`, "--y": `${flat}px`, "--lift": String(lift) };
 }
@@ -129,7 +129,7 @@ export function GlassTabs({ tabs, more, tone, mark, dark, className }: { tabs: G
   const face = (Glyph: Icon, label: string, badge = 0) => (
     <>
       <span className="gl-icon"><Glyph className="size-[24px]" strokeWidth={1.9} />{badge ? <span className="sr-only">{badge} ta yangi</span> : null}</span>
-      <span className="gl-label">{label}</span>
+      <span className={label.length > 10 ? "gl-label gl-long" : "gl-label"}>{label}</span>
     </>
   );
   return (

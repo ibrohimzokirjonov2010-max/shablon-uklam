@@ -129,8 +129,8 @@ function OrderList({ app }: { app: AtirApp }) {
         <Stat icon={Truck} label="Yetkazilgan" value={`${now.filter((order) => order.status === "yakunlangan").length} ta`} tone="!bg-[#e5f7e8] !text-[#1d9a3e]" />
         <Card className="relative flex min-h-[90px] items-center gap-[14px] overflow-hidden px-[16px] max-md:min-h-[74px] max-md:px-[11px]">
           <IconTile icon={Coins} size={52} className="max-md:!size-[40px]" />
-          <div className="relative z-10 min-w-0"><div className="text-[14.5px] font-medium max-md:text-[13px]">{period === "oy" ? "Oylik tushum" : "Tushum"}</div><div className="flex flex-wrap items-center gap-x-[12px]"><b className="whitespace-nowrap text-[27px] font-bold tracking-[-0.03em] max-md:text-[14px] max-md:tracking-[-0.04em]">{somText(money(now))}</b><Growth value={growth(money(now), money(before))} /></div></div>
-          <img src="/design/atir/banner-buyurtma.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[44%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_45%)] max-md:hidden" />
+          <div className="relative z-10 min-w-0"><div className="text-[14.5px] font-medium max-md:text-[13px]">{period === "oy" ? "Oylik tushum" : "Tushum"}</div><div className="flex flex-wrap items-center gap-x-[12px]"><b className="whitespace-nowrap text-[27px] md:max-lg:text-[20px] font-bold tracking-[-0.03em] max-md:text-[14px] max-md:tracking-[-0.04em]">{somText(money(now))}</b><Growth value={growth(money(now), money(before))} /></div></div>
+          <img src="/design/atir/banner-buyurtma.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[44%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_45%)] max-xl:hidden" />
         </Card>
       </div>
       <div className={cn("grid items-start gap-[18px]", current ? "grid-cols-[minmax(0,1fr)_380px] max-xl:grid-cols-1" : "grid-cols-1")}>

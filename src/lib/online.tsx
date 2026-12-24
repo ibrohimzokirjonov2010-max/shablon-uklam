@@ -5,6 +5,8 @@ import { useApp } from "@/lib/data/store";
 import { showPhone } from "@/lib/phone";
 import { alertStore, ring } from "@/lib/device";
 import { SAMPLE } from "@/lib/sample";
+import { useWords } from "@/lib/own";
+import { isTrial } from "@/lib/data/types";
 import type { AppState, Order, OrderItem, OrderStatus, PaymentMethod } from "@/lib/data/types";
 
 export type PublishResult = { state: "online" | "local"; token: string } | { state: "band" | "big" | "error" };
@@ -31,6 +33,7 @@ type Row = { id: string; number: number; customer: string; phone: string; addres
 
 /** Keeps the owner's order list fresh while the cabinet or the studio is open. */
 export function OrderSync() {
+  const words = useWords();
   const { own, online, slug, token, activeSiteId, products, orders, setOrders, toast } = useApp();
   useEffect(() => {
     if (!own || !online || !token) return;
@@ -47,10 +50,11 @@ export function OrderSync() {
       }));
       const fresh = list.filter((order) => order.status === "yangi" && !orders.some((old) => old.id === order.id)).length;
       if (fresh && orders.length) {
-        toast("info", `${fresh} ta yangi buyurtma keldi`);
+        const text = !words.service ? `${fresh} ta yangi buyurtma keldi` : words.list === "Arizalar" ? `${fresh} ta yangi ariza keldi` : `${fresh} ta ${words.person.toLowerCase()} yozildi`;
+        toast("info", text);
         const alerts = alertStore.read();
         if (alerts.sound) ring();
-        if (alerts.browser && "Notification" in window && Notification.permission === "granted") new Notification("Yangi buyurtma", { body: `${fresh} ta yangi buyurtma keldi` });
+        if (alerts.browser && "Notification" in window && Notification.permission === "granted") new Notification(`Yangi ${words.one.toLowerCase()}`, { body: text });
       }
       setOrders(activeSiteId, list);
     };
@@ -67,9 +71,10 @@ export function OrderSync() {
 export function useOrderStatus() {
   const { own, online, slug, token, orders, setOrderStatus, toast } = useApp();
   return async (id: string, status: OrderStatus) => {
-    const before = orders.find((order) => order.id === id)?.status;
+    const order = orders.find((one) => one.id === id);
+    const before = order?.status;
     setOrderStatus(id, status);
-    if (!own || !online || id.startsWith(`${SAMPLE}-`)) return;
+    if (!own || !online || id.startsWith(`${SAMPLE}-`) || (order && isTrial(order))) return;
     const response = await fetch("/api/buyurtma", { method: "PATCH", headers: { "Content-Type": "application/json", "x-sayt-token": token }, body: JSON.stringify({ slug, id, status }) }).catch(() => null);
     if (response?.ok || !before) return;
     setOrderStatus(id, before);

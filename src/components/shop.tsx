@@ -246,10 +246,10 @@ function Cart({ style, rules, promos, check, service, book, lines, total, change
         {done ? (
           <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
             <CheckCircle2 className="size-16 text-[#0f9d4c]" />
-            <p className="mt-4 text-[20px] font-bold">{service ? "Arizangiz" : "Buyurtmangiz"} №{done.number}</p>
+            <p className="mt-4 text-[20px] font-bold">{book ? "Yozildingiz," : service ? "Arizangiz" : "Buyurtmangiz"} №{done.number}</p>
             {book && when.time ? <p className="mt-2 text-[18px] font-semibold">{whenWords(when)}</p> : null}
             <p className="mt-2 text-[16px] leading-relaxed text-[#4a5468]">
-              {done.local ? "Bu sinov buyurtmasi: u faqat shu brauzerdagi kabinetda ko'rinadi. Boshqalardan buyurtma kelishi uchun baza ulanishi kerak." : book?.rules.auto ? "Sizni shu vaqtda kutamiz." : `Tez orada ${showPhone(cleanPhone(form.phone))} raqamiga qo'ng'iroq qilamiz.`}
+              {done.local ? "Bu sinov: u faqat shu brauzerdagi kabinetda ko'rinadi. Boshqalardan kelishi uchun baza ulanishi kerak." : book?.rules.auto ? "Sizni shu vaqtda kutamiz." : `Tez orada ${showPhone(cleanPhone(form.phone))} raqamiga qo'ng'iroq qilamiz.`}
             </p>
             <button type="button" onClick={onClose} className="mt-6 h-[50px] w-full rounded-[13px] text-[17px] font-semibold" style={main}>Yopish</button>
           </div>

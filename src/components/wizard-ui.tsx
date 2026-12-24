@@ -37,7 +37,7 @@ export function Brand({ small }: { small?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2.5">
       <span className={cn("grid place-items-center rounded-[11px] bg-[linear-gradient(145deg,#9B3BFF,#6A17E6)] font-black text-white shadow-[0_6px_16px_rgba(110,30,230,.3)]", small ? "size-[34px] text-[19px]" : "size-[42px] text-[24px]")}>S</span>
-      <span className={cn("font-extrabold tracking-[-0.04em]", small ? "text-[21px]" : "text-[25px]")} style={{ color: W.ink }}>Sayt Studio</span>
+      <span className={cn("whitespace-nowrap font-extrabold tracking-[-0.04em]", small ? "text-[21px]" : "text-[25px]")} style={{ color: W.ink }}>Sayt Studio</span>
     </Link>
   );
 }
@@ -226,7 +226,7 @@ export function MiniSite({ site, width = 1280, height, className }: { site: { se
   }, []);
   const scale = room ? room / width : 0;
   return (
-    <div ref={host} className={cn("relative overflow-hidden", className)} style={{ height }} aria-hidden>
+    <div ref={host} className={cn("relative overflow-hidden", className)} style={{ height }} aria-hidden inert>
       {scale ? (
         <div className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ width, transform: `scale(${scale})` }}>
           <Storefront site={site} live />

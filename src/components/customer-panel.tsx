@@ -50,9 +50,9 @@ export function CustomerPanel() {
         </nav>
         <div className="mt-auto rounded-[20px] bg-[#F4ECFF] p-5">
           <Crown className="size-8" style={{ color: W.primary }} />
-          <div className="mt-2 text-[19px] font-extrabold">Tarifingiz: {plan.name}</div>
-          <p className="mt-1 text-[14px] font-semibold" style={{ color: W.muted }}>Ko&apos;proq sayt va imkoniyatlar uchun tarifni yangilang.</p>
-          <Link href="/boshlash/tarif" className={cn(mainBtn, "mt-3 h-[46px] w-full text-[16px]")}>Tarifni yangilash <ArrowRight className="size-4" /></Link>
+          <div className="mt-2 text-[19px] font-extrabold">Sayt turi: {plan.name}</div>
+          <p className="mt-1 text-[14px] font-semibold" style={{ color: W.muted }}>Hozir hammasi bepul. Turini istalgan payt almashtirasiz.</p>
+          <Link href="/boshlash/tarif" className={cn(mainBtn, "mt-3 h-[46px] w-full text-[16px]")}>Turini almashtirish <ArrowRight className="size-4" /></Link>
         </div>
       </aside>
       <div className="min-w-0 flex-1">
@@ -111,12 +111,12 @@ export function CustomerPanel() {
           </section>
           <section className="lg:hidden">
             <h2 className="mb-2 text-[22px] font-black tracking-[-0.04em]">Tezkor amallar</h2>
-            {([[Plus, "Yangi sayt yaratish", start], [LayoutGrid, "Shablonlar katalogi", () => router.push("/shablonlar")], [Crown, "Tarifni yangilash", () => router.push("/boshlash/tarif")]] as const).map(([Icon, label, act]) => <button key={label} type="button" onClick={act} className="mb-2.5 flex w-full items-center gap-3.5 rounded-[16px] border bg-white px-4 py-4 text-[18px] font-bold" style={{ borderColor: W.line }}><Icon className="size-6" style={{ color: W.primary }} />{label}<ArrowRight className="ml-auto size-5" style={{ color: W.muted }} /></button>)}
+            {([[Plus, "Yangi sayt yaratish", start], [LayoutGrid, "Shablonlar katalogi", () => router.push("/shablonlar")], [Crown, "Sayt turini almashtirish", () => router.push("/boshlash/tarif")]] as const).map(([Icon, label, act]) => <button key={label} type="button" onClick={act} className="mb-2.5 flex w-full items-center gap-3.5 rounded-[16px] border bg-white px-4 py-4 text-[18px] font-bold" style={{ borderColor: W.line }}><Icon className="size-6" style={{ color: W.primary }} />{label}<ArrowRight className="ml-auto size-5" style={{ color: W.muted }} /></button>)}
           </section>
           <div className="hidden items-center gap-5 rounded-[22px] border bg-white p-5 lg:flex" style={{ borderColor: W.line }}>
             <span className="grid size-[56px] place-items-center rounded-[16px] bg-[#F3ECFF]" style={{ color: W.primary }}><Crown className="size-7" /></span>
-            <div className="flex-1"><div className="text-[19px] font-extrabold">Sizning tarifingiz: <span className="rounded-full bg-[#EFE4FF] px-3 py-0.5" style={{ color: W.primary }}>{plan.name}</span></div><div className="text-[14.5px] font-semibold" style={{ color: W.muted }}>{plan.sites} · {plan.products}. Onlayn to&apos;lov ulangach, to&apos;lov shu yerda ko&apos;rinadi.</div></div>
-            <Link href="/boshlash/tarif" className={cn(softBtn, "h-[50px] px-6 text-[16px]")}>Tarifni yangilash</Link>
+            <div className="flex-1"><div className="text-[19px] font-extrabold">Saytingiz turi: <span className="rounded-full bg-[#EFE4FF] px-3 py-0.5" style={{ color: W.primary }}>{plan.name}</span></div><div className="text-[14.5px] font-semibold" style={{ color: W.muted }}>{plan.goods}. Hozir bepul, onlayn to&apos;lov ulangach, to&apos;lov shu yerda ko&apos;rinadi.</div></div>
+            <Link href="/boshlash/tarif" className={cn(softBtn, "h-[50px] px-6 text-[16px]")}>Turini almashtirish</Link>
           </div>
         </main>
       </div>
