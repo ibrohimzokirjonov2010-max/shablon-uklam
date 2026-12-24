@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BarChart3, Bell, Boxes, Check, ChevronDown, ChevronRight, CircleHelp, Crown, Ellipsis, ExternalLink, FolderOpen, Home, LayoutGrid, Palette, Plus, Search, Settings, ShoppingCart, Tag, Users, Warehouse, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, Boxes, Check, ChevronDown, ChevronRight, CircleHelp, Crown, Ellipsis, ExternalLink, FolderOpen, Home, LayoutGrid, Palette, Plus, Search, Settings, ShoppingCart, Smartphone, Tag, Users, Warehouse, type LucideIcon } from "lucide-react";
 import { GlassTabs } from "./glass-tabs";
 import { Face, Photo, Sheet, box, card, muted } from "./shop-kit";
 import { cn } from "@/lib/cn";
@@ -76,6 +76,7 @@ function Switcher({ mini }: { mini?: boolean }) {
           <a href={`/s/${slug}`} target="_blank" rel="noopener" className={row}><ExternalLink className="size-5" /> Saytni ochish</a>
           <Link href="/studio" className={row}><Palette className="size-5" /> Sayt dizaynini o&apos;zgartirish</Link>
           <Link href="/kabinet/saytlar" onClick={() => setOpen(false)} className={row}><LayoutGrid className="size-5" /> Barcha saytlarim</Link>
+          <Link href="/kabinet/sozlamalar?bolim=hisob" onClick={() => setOpen(false)} className={row}><Smartphone className="size-5" /> Boshqa qurilmada ochish</Link>
           <Link href="/boshlash" className={cn(row, "text-[#5A0BCB]")}><Plus className="size-5" /> Yangi sayt</Link>
         </div>
       ) : null}

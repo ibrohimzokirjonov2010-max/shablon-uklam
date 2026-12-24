@@ -51,11 +51,12 @@ type Action =
   | { type: "support"; support: AppState["support"] }
   | { type: "set-plan"; plan: PlanId }
   | { type: "add-site"; niche: NicheId; name: string }
+  | { type: "link-site"; site: ServerSite }
   | { type: "restore-sites"; sites: ServerSite[]; phone: string }
   | { type: "apply-template"; id: string; title: string; info: TemplateInfo; primary?: string }
   | { type: "create-site"; pack: NewSite }
   | { type: "remove-order"; id: string }
-  | { type: "set-site"; sections: Section[]; style: SiteStyle; products: Product[] };
+  | { type: "set-site"; sections: Section[]; style: SiteStyle; products: Product[]; promos?: Promo[] };
 
 /** A finished site from the "Saytimni yaratish" flow: the template already filled with the owner's facts. */
 export type NewSite = { id: string; name: string; slug: string; niche: NicheId; template: string; sections: Section[]; style: SiteStyle; products: Product[]; owner: string; phone: string };
@@ -107,6 +108,20 @@ function restoreSites(state: AppState, list: ServerSite[], phone: string): AppSt
     ...base, ...contents[first.id], sites: cards, saved: rest, activeSiteId: first.id, selectedSectionId: "hero",
     account: { ...base.account, name: first.name, phone, email: "" },
   };
+}
+
+/** The owner opened the shop from another device: its server copy becomes the open site here. */
+function linkSite(state: AppState, one: ServerSite): AppState {
+  const { sections, style, products } = one.data;
+  if (!sections || !style || !products) return state;
+  const old = state.own ? state.sites.find((site) => site.slug === one.slug && site.status === "published") : undefined;
+  const id = old?.id ?? uid("site");
+  const card = { id, name: one.name, slug: one.slug, status: "published" as const, niche: one.data.niche ?? old?.niche ?? "boshqa", template: one.data.template ?? old?.template ?? "Shablon" };
+  const content: SiteContent = { sections, style, products, promos: one.data.promos ?? [], orders: [], published: true, slug: one.slug, domain: "", domainStatus: "idle", online: true, token: one.token };
+  if (!state.own) return { ...state, ...content, own: true, sites: [card], saved: {}, customers: [], activeSiteId: id, selectedSectionId: "hero", account: { ...state.account, name: "", phone: "", email: "" } };
+  const saved = { ...state.saved, ...(state.activeSiteId === id ? {} : { [state.activeSiteId]: contentOf(state) }) };
+  delete saved[id];
+  return { ...state, ...content, sites: [card, ...state.sites.filter((site) => site.id !== id)], saved, activeSiteId: id, selectedSectionId: "hero" };
 }
 
 function reducer(state: AppState, action: Action): AppState {
@@ -324,9 +339,11 @@ function reducer(state: AppState, action: Action): AppState {
       };
     }
     case "set-site":
-      return { ...state, sections: action.sections, style: action.style, products: action.products };
+      return { ...state, sections: action.sections, style: action.style, products: action.products, promos: action.promos ?? state.promos };
     case "remove-order":
       return { ...state, orders: state.orders.filter((order) => order.id !== action.id) };
+    case "link-site":
+      return linkSite(state, action.site);
     case "restore-sites":
       return restoreSites(state, action.sites, action.phone);
     case "add-site": {
@@ -369,7 +386,7 @@ function timeline(old: History, action: Action | { type: "undo" } | { type: "red
   }
   const now = reducer(old.now, action);
   if (now === old.now) return old;
-  if (["hydrate", "open-site", "delete-site", "apply-template", "create-site"].includes(action.type)) return { now, past: [], future: [], last: "" };
+  if (["hydrate", "open-site", "delete-site", "apply-template", "create-site", "link-site"].includes(action.type)) return { now, past: [], future: [], last: "" };
   if (now.sections === old.now.sections && now.style === old.now.style && now.products === old.now.products) return { ...old, now };
   // Bitta maydonga yozish yoki bitta surgichni surish bitta qadam hisoblanadi.
   const key = action.type === "patch-section" ? `${action.id}:${Object.keys(action.data)}` : action.type === "style" ? `style:${Object.keys(action.patch)}` : "";
@@ -413,11 +430,13 @@ export type Store = AppState & {
   setPlan: (plan: PlanId) => void;
   addSite: (niche: NicheId, name: string) => void;
   restoreSites: (sites: ServerSite[], phone: string) => void;
+  /** Opens the shop taken from another device. */
+  linkSite: (site: ServerSite) => void;
   applyTemplate: (id: string, title: string, info: TemplateInfo, primary?: string) => void;
   createSite: (pack: NewSite) => void;
   removeOrder: (id: string) => void;
   /** Applies an approved AI Editor change in one step, so "Orqaga" brings back the whole change. */
-  setSite: (site: { sections: Section[]; style: SiteStyle; products: Product[] }) => void;
+  setSite: (site: { sections: Section[]; style: SiteStyle; products: Product[]; promos?: Promo[] }) => void;
   newId: (prefix: string) => string;
 };
 
@@ -515,6 +534,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setPlan: (plan) => dispatch({ type: "set-plan", plan }),
       addSite: (niche, name) => dispatch({ type: "add-site", niche, name }),
       restoreSites: (sites, phone) => dispatch({ type: "restore-sites", sites, phone }),
+      linkSite: (site) => dispatch({ type: "link-site", site }),
       applyTemplate: (id, title, info, primary) => dispatch({ type: "apply-template", id, title, info, primary }),
       createSite: (pack) => dispatch({ type: "create-site", pack }),
       removeOrder: (id) => dispatch({ type: "remove-order", id }),

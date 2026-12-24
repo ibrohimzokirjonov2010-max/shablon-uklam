@@ -32,7 +32,7 @@ export function ShopHelp() {
     ["O'zgartirdim, lekin saytda ko'rinmayapti", "Pastda chiqadigan \"Saytga chiqarish\" tugmasini bosing. Shundan keyin mijozlar yangisini ko'radi."],
     ...(words.stock ? [["O'lcham va ranglarni qanday kiritaman?", "Mahsulotni oching, \"Variantlar\" qismida o'lcham va rang qo'shing, har biriga sonini yozing."] as [string, string], ["Bozordan yangi tovar keldi", "\"Ombor\"ga kiring, mahsulot yonidagi \"Kirim\"ni bosing va sonini yozing."] as [string, string]] : []),
     ["Chegirma qanday qilaman?", "\"Aksiyalar\"da bo'lim va foizni tanlang. Belgilangan kunda narxlar saytda o'zi tushadi va o'zi qaytadi."],
-    ["Boshqa telefondan kirsam bo'ladimi?", "SMS orqali kirish hali ulanmagan, shuning uchun panel hozir shu brauzerda ishlaydi. Brauzer ma'lumotlarini o'chirmang."],
+    ["Boshqa telefondan kirsam bo'ladimi?", "Ha. \"Sozlamalar\", keyin \"Hisobim\"ni oching va u yerdagi kodni telefoningiz kamerasi bilan skanerlang. Do'kon o'sha telefonda ham ochiladi."],
   ];
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();

@@ -4,24 +4,30 @@ import { useEffect } from "react";
 import { useApp } from "@/lib/data/store";
 import { showPhone } from "@/lib/phone";
 import { alertStore, ring } from "@/lib/device";
+import { markCopy, newToken, seenAt } from "@/lib/owner-copy";
 import { SAMPLE } from "@/lib/sample";
 import { useWords } from "@/lib/own";
 import { isTrial } from "@/lib/data/types";
 import type { AppState, Order, OrderItem, OrderStatus, PaymentMethod } from "@/lib/data/types";
 
-export type PublishResult = { state: "online" | "local"; token: string } | { state: "band" | "big" | "error" };
+export type PublishResult = { state: "online" | "local"; token: string } | { state: "band" | "big" | "error" | "newer" };
 
 /** Puts the open site on the server. "local" means the database is not connected yet. */
-export async function publishSite(app: AppState, slug: string, name: string): Promise<PublishResult> {
+export async function publishSite(app: AppState, slug: string, name: string, force = false): Promise<PublishResult> {
   const site = app.sites.find((one) => one.id === app.activeSiteId);
-  const token = app.token || [...crypto.getRandomValues(new Uint8Array(24))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const token = app.token || newToken();
   try {
     const response = await fetch("/api/sayt", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug, oldSlug: app.online ? app.slug : undefined, token, name, data: { sections: app.sections, style: app.style, products: app.products, promos: app.promos, niche: site?.niche, template: site?.template } }),
+      body: JSON.stringify({ slug, oldSlug: app.online ? app.slug : undefined, token, name, seen: force || !app.token ? undefined : seenAt(app.token), data: { sections: app.sections, style: app.style, products: app.products, promos: app.promos, niche: site?.niche, template: site?.template } }),
     });
-    if (response.ok) return { state: "online", token };
+    if (response.ok) {
+      const { at } = (await response.json()) as { at: string };
+      markCopy(token, at, app);
+      return { state: "online", token };
+    }
+    if (response.status === 412) return { state: "newer" };
     if (response.status === 503) return { state: "local", token };
     return { state: response.status === 409 ? "band" : response.status === 413 ? "big" : "error" };
   } catch {
