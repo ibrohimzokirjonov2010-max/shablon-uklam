@@ -3,6 +3,7 @@ import { som } from "@/lib/format";
 import { portionPrice, unitPrices } from "@/lib/goods";
 import { cleanPhone, showPhone } from "@/lib/phone";
 import { readJson } from "@/lib/section-presets";
+import { honest } from "@/lib/design-honest";
 
 /**
  * Puts the owner's facts into one of the 40 drawn designs (public/designs/<id>.json).
@@ -14,7 +15,7 @@ type Site = { sections: Section[]; style: SiteStyle; products: Product[] };
 export type Facts = {
   name: string; logo: string; phone: string; tel: string; address: string; hours: string;
   telegram: string; instagram: string; title: string; text: string; image: string; about: string; button: string;
-  products: Product[]; service: boolean;
+  products: Product[]; service: boolean; delivery: boolean;
 };
 
 const handle = (value: string) => value.trim().replace(/^https?:\/\/(www\.)?(t\.me|telegram\.me|instagram\.com)\//i, "").replace(/^@/, "").replace(/\/.*$/, "");
@@ -49,6 +50,7 @@ export function factsOf(site: Site): Facts {
     button: str(hero.button) || str(header.button),
     products,
     service,
+    delivery: JSON.stringify(of("features")?.data ?? "").includes("truck"),
   };
 }
 
@@ -63,7 +65,7 @@ function drop(el: Element | null) {
   while (parent && parent.parentElement && !parent.hasAttribute("data-dz-root") && !/^(SECTION|HEADER|FOOTER)$/.test(parent.tagName)) {
     const text = (parent.textContent ?? "").trim();
     if (text && !SEP.test(text)) break;
-    if (hasMedia(parent)) break;
+    if (hasMedia(parent) || parent.querySelector("[data-f]")) break;
     const up: Element | null = parent.parentElement;
     parent.remove();
     parent = up;
@@ -169,6 +171,40 @@ const LINKS: [RegExp, string][] = [
   [/aloqa|manzil|xarita|filial|yo'l|qanday borish/i, "contact"],
 ];
 
+/** Many drawings have no place for the address or the phone; the owner's contacts then get a plain block of their own. */
+function contactBlock(root: Element, facts: Facts) {
+  const rows: [string, string, string][] = [];
+  if (facts.address) rows.push(["Manzil", facts.address, ""]);
+  if (facts.phone) rows.push(["Telefon", facts.phone, `tel:${facts.tel}`]);
+  if (facts.hours) rows.push(["Ish vaqti", facts.hours, ""]);
+  if (facts.telegram) rows.push(["Telegram", `@${facts.telegram}`, `https://t.me/${facts.telegram}`]);
+  if (facts.instagram) rows.push(["Instagram", `@${facts.instagram}`, `https://instagram.com/${facts.instagram}`]);
+  if (facts.delivery) rows.push(["Yetkazib berish", "Manzilingizga yetkazamiz", ""]);
+  const shown = Array.from(root.querySelectorAll("section, footer")).filter((one) => !one.querySelector("[data-hero]")).map((one) => one.textContent ?? "").join(" ");
+  const need = (facts.phone && !shown.includes(facts.phone)) || (facts.address && !shown.includes(facts.address));
+  if (!need || !rows.length) return;
+  const doc = root.ownerDocument;
+  const box = doc.createElement("section");
+  box.setAttribute("data-contact", "");
+  const title = doc.createElement("h2");
+  title.textContent = "Biz bilan bog'laning";
+  const list = doc.createElement("div");
+  rows.forEach(([label, text, href]) => {
+    const row = doc.createElement(href ? "a" : "div");
+    if (href) { row.setAttribute("href", href); row.setAttribute("data-a", "link"); if (!href.startsWith("tel")) { row.setAttribute("target", "_blank"); row.setAttribute("rel", "noopener"); } }
+    const small = doc.createElement("small");
+    small.textContent = label;
+    const strong = doc.createElement("b");
+    strong.textContent = text;
+    row.append(small, strong);
+    list.append(row);
+  });
+  box.append(title, list);
+  const foot = Array.from(root.querySelectorAll("footer")).pop();
+  if (foot?.parentElement) foot.parentElement.insertBefore(box, foot);
+  else { let page: Element = root; while (page.children.length === 1) page = page.children[0]; page.append(box); }
+}
+
 /** Puts the owner's facts into a design page. Runs in the browser only. */
 export function bindDesign(html: string, given: Facts, texts: Record<string, string>, editing: boolean) {
   const facts = given;
@@ -183,12 +219,18 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     else if (editing) el.setAttribute("data-off", "");
     else drop(el);
   });
+  honest(root, texts, drop);
   const value: Record<string, string> = { name: facts.name, phone: facts.phone, addr: facts.address, hours: facts.hours, tg: facts.telegram ? `@${facts.telegram}` : "", ig: facts.instagram ? `@${facts.instagram}` : "" };
 
   root.querySelectorAll("[data-f]").forEach((el) => {
     const field = el.getAttribute("data-f")!;
     const text = value[field];
-    if (text) { el.textContent = text; return; }
+    if (text) {
+      // the drawing already has its own "@" before some of the names
+      const before = el.previousSibling;
+      el.textContent = before?.nodeType === 3 && /@\s*$/.test(before.textContent ?? "") ? text.replace(/^@/, "") : text;
+      return;
+    }
     drop(el.closest(`[data-need~="${field}"]`) ?? el);
   });
   root.querySelectorAll("[data-need]").forEach((el) => {
@@ -267,6 +309,16 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     }
     list.setAttribute("data-list-ready", "");
   };
+  // A few goods fit into one showcase: "Yangi kelganlar" with the same cards once more is left out.
+  if (facts.products.length <= 8) {
+    const cards = lists.filter((list) => !list.closest("section")?.querySelector("[data-hero]") && list.querySelector("[data-r='img']") && groups.get(blockOf(list))?.length === 1);
+    cards.slice(1).forEach((list) => {
+      const block = blockOf(list);
+      if (!block || block === root || block.querySelectorAll("[data-list]").length > 1 || block.querySelector("[data-hero],[data-f='addr'],[data-f='phone'],[data-about]")) return;
+      groups.delete(block);
+      block.remove();
+    });
+  }
   groups.forEach((group) => {
     if (!facts.products.length) { group.forEach((list) => drop(list.closest("section") ?? list)); return; }
     if (group.length === 1) {
@@ -286,7 +338,9 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
       let before: Element | null = list.previousElementSibling;
       while (before && !isHead(before) && !before.querySelector("h2,h3,h4,h5")) before = before.previousElementSibling;
       const label = before ? (isHead(before) ? before : before.querySelector("h2,h3,h4,h5")) : null;
-      if (label && cats.length === 1 && !list.querySelector(":scope > h2, :scope > h3, :scope > h4, :scope > h5")) label.textContent = cats[0];
+      const inner = list.querySelector(":scope > h2:not([data-head]), :scope > h3:not([data-head])");
+      if (inner && cats.length && !list.querySelector(":scope > [data-head]")) inner.textContent = `${/^\d\d · /.exec(inner.textContent ?? "")?.[0] ?? ""}${cats.join(", ")}`;
+      else if (label && cats.length && !list.querySelector(":scope > h2, :scope > h3, :scope > h4, :scope > h5")) label.textContent = `${/^\d\d · /.exec(label.textContent ?? "")?.[0] ?? ""}${cats.join(", ")}`;
       fill(list, cats, 24);
     });
   });
@@ -374,6 +428,8 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     picture(el, pool[next % pool.length], facts.name);
     next += 1;
   });
+
+  contactBlock(root, facts);
 
   // Links and buttons
   root.querySelectorAll<HTMLElement>("a, button").forEach((el) => {

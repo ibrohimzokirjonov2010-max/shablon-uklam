@@ -48,6 +48,15 @@ const RESET = `
 .dz-edit [data-t]:focus{outline:2px solid #0060ff}
 .dz-edit [data-off]{opacity:.28;text-decoration:line-through}
 .dz-root [data-r="img"],.dz-root [data-hero="img"],.dz-root [data-slot]{background-color:rgba(0,0,0,.06)}
+.dz-stomatologiya-c3 [data-hero="img"]{box-shadow:inset 0 0 0 2000px rgba(12,11,10,.58)}
+.dz-root [data-contact]{padding:64px 40px;width:100%;max-width:1280px;margin:0 auto;box-sizing:border-box}
+.dz-root [data-contact] h2{margin:0 0 28px;font-size:36px;line-height:1.1;font-weight:600}
+.dz-root [data-contact] > div{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:26px 32px}
+.dz-root [data-contact] small{display:block;margin-bottom:6px;font-size:14px;opacity:.72}
+.dz-root [data-contact] b{display:block;font-size:18px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+.dz-root [data-contact] a{color:inherit;text-decoration:none}
+.dz-m [data-contact]{padding:36px 20px}
+.dz-m [data-contact] h2{font-size:26px;margin-bottom:20px}
 .dz-m{display:none}
 @container (max-width: 860px){.dz-d{display:none}.dz-m{display:block}}
 `;
@@ -72,6 +81,26 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
   const facts = useMemo(() => factsOf(site), [site]);
   const html = useMemo(() => (data && typeof window !== "undefined" ? { d: bindDesign(data.d, facts, texts ?? {}, editing), m: bindDesign(data.m, facts, texts ?? {}, editing) } : null), [data, facts, texts, editing]);
   const box = useRef<HTMLDivElement>(null);
+
+  // A last row with one or two cards keeps the width of the rows above instead of stretching across the page.
+  useEffect(() => {
+    const root = box.current;
+    if (!root || !html) return;
+    const even = () => root.querySelectorAll<HTMLElement>("[data-list-ready]").forEach((list) => {
+      const cards = Array.from(list.querySelectorAll<HTMLElement>(":scope > [data-pid]")).filter((one) => one.style.display !== "none");
+      cards.forEach((one) => { one.style.maxWidth = ""; });
+      // goods drawn for a row of two do not get squeezed when there are more of them
+      if (cards.length > 2 && cards[0].offsetWidth && cards[0].offsetWidth < 110 && list.style.display === "flex") {
+        list.style.flexWrap = "wrap";
+        cards.forEach((one) => { one.style.flex = "1 1 140px"; });
+      }
+      const width = cards[0]?.offsetWidth ?? 0;
+      if (width && cards.some((one) => one.offsetWidth > width * 1.15)) cards.forEach((one) => { one.style.maxWidth = `${width}px`; });
+    });
+    const watch = new ResizeObserver(even);
+    watch.observe(root);
+    return () => watch.disconnect();
+  }, [html]);
 
   // In the editor every drawn text can be typed over; an empty text hides it on the site.
   useEffect(() => {
@@ -122,7 +151,7 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
       return;
     }
     if (act === "find") { page?.querySelector("[data-list-ready]")?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-    if (act === "contact") { page?.querySelector("footer")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (act === "contact") { (page?.querySelector("[data-contact]") ?? page?.querySelector("footer"))?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (act === "add") {
       if (!shop) return;
       const id = target.getAttribute("data-pid") ?? target.closest("[data-pid]")?.getAttribute("data-pid");
