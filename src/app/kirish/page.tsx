@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BellRing, Copy, ShoppingBag } from "lucide-react";
 import { Brand, W, mainBtn } from "@/components/wizard-ui";
@@ -170,6 +171,7 @@ export default function AuthPage() {
             {register ? "Akkauntingiz bormi?" : "Hali saytingiz yo'qmi?"}{" "}
             <button type="button" className="min-h-11 px-1 font-extrabold" style={{ color: W.deep }} onClick={() => { setError(""); patchAuth({ mode: register ? "login" : "register" }); }}>{register ? "Kirish" : "Ro'yxatdan o'tish"}</button>
           </p>}
+          <p className="mt-1 text-center"><Link href="/maxfiylik" className="inline-flex min-h-11 items-center text-[15px] font-semibold underline" style={{ color: W.muted }}>Maxfiylik siyosati</Link></p>
         </main>
       </div>
       <Showcase />

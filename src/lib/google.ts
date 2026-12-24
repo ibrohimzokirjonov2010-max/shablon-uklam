@@ -1,7 +1,8 @@
 import { createPublicKey, verify, type JsonWebKey } from "node:crypto";
 
 /** Checks the sign-in token Google's button gives. Server only; no password or secret of Google's is needed for it. */
-const ID = process.env.GOOGLE_CLIENT_ID?.trim() ?? "";
+// The client id is public (every visitor's browser gets it), so the live site's own one stands here.
+const ID = process.env.GOOGLE_CLIENT_ID?.trim() || "904051198335-45fs25gmtki76c2d208u7422rg0bq9fa.apps.googleusercontent.com";
 export const googleId = /^[\w-]+\.apps\.googleusercontent\.com$/.test(ID) ? ID : "";
 
 type Key = JsonWebKey & { kid: string };

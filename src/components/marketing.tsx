@@ -60,6 +60,7 @@ export function MarketingFooter() {
         <div className="[&_a>span:last-child]:!text-white"><Brand small /><p className="mt-3 text-[16px] text-white/80">Kichik bizneslar uchun sayt va boshqaruv paneli.</p><TeamContact dark className="mt-5" /></div>
         <nav aria-label="Pastki" className="flex flex-wrap gap-x-7">
           {links.map((link) => <Link key={link.href} href={link.href} className="flex min-h-11 items-center text-[16px] font-semibold text-white/90 hover:text-white hover:underline">{link.label}</Link>)}
+          <Link href="/maxfiylik" className="flex min-h-11 items-center text-[16px] font-semibold text-white/90 hover:text-white hover:underline">Maxfiylik</Link>
         </nav>
       </div>
     </footer>
