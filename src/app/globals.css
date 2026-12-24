@@ -483,3 +483,10 @@ select {
 .ss-paper { position: absolute; top: -24px; width: 10px; height: 16px; border-radius: 2px; opacity: 0; animation: ss-paper 2.4s cubic-bezier(0.25, 0.5, 0.6, 1) forwards; }
 @keyframes ss-paper { 0% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sway), 105vh) rotate(var(--turn)); } }
 @media (prefers-reduced-motion: reduce) { .ss-paper { display: none; } }
+
+/* Do'kon paneli: binafsha. Saytga chiqarish qatori ham shu rangda. */
+.shop-ui { --food: #5a0bcb; }
+.shop-ui [data-publish] { background: #6a11e8; border-radius: 12px; }
+.shop-ui .text-primary { color: #5a0bcb; }
+.shop-ui .bg-primary { background: #6a11e8; box-shadow: none; }
+.shop-ui .border-primary { border-color: #7a2bf0; }

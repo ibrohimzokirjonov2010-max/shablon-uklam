@@ -2,13 +2,14 @@
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { ArrowRight, CheckCircle2, Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
-import { billOf, cleanCode, codeOf, openAt, PAY, promoProblem, rulesOf, todayNumber } from "@/lib/checkout";
+import { billOf, cleanCode, codeOf, openAt, PAY, promoProblem, rateOf, rulesOf, todayNumber } from "@/lib/checkout";
+import { bannerDeal, withDeals } from "@/lib/deals";
 import { BookingTimes, whenWords, type Book, type When } from "./booking-times";
 import { bookingOf, hoursIn, lengthOf, tashkent, timeProblem, whenLine, whenOf } from "@/lib/booking";
 import { useApp } from "@/lib/data/store";
 import type { Checkout, PaymentMethod, Product, Promo, Section, SiteStyle } from "@/lib/data/types";
 import { money } from "@/lib/format";
-import { lineKey, needsChoice, portionPrice, priceOf, unitPrices, type Choice, sizesOf } from "@/lib/goods";
+import { lineKey, needsChoice, portionPrice, priceOf, unitPrices, type Choice, colorsOf, sizesOf } from "@/lib/goods";
 import { cleanPhone, phoneField, showPhone } from "@/lib/phone";
 import { cn } from "@/lib/cn";
 
@@ -63,6 +64,9 @@ const places: [RegExp, Section["type"][]][] = [
   [/bosh sahifa/i, ["header"]],
 ];
 
+/** The site with today's discounts already counted in. */
+export const withPrices = (site: ShopSite): ShopSite => (site.style.deals?.length ? { ...site, products: withDeals(site.products, site.style.deals) } : site);
+
 export function ShopProvider({ site, slug, local, children }: { site: ShopSite; slug: string; local: boolean; children: ReactNode }) {
   const { addOrder, newId, toast, promos, orders } = useApp();
   const rules = rulesOf(site.style);
@@ -80,6 +84,7 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
       }),
     [cart, site.products],
   );
+  const deal = bannerDeal(site.style.deals);
   const total = lines.reduce((sum, { price, qty }) => sum + price * qty, 0);
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
   const change = (key: string, by: number) => setCart((old) => old.map((item) => (lineKey(item) === key ? { ...item, qty: Math.min(99, item.qty + by) } : item)).filter((item) => item.qty > 0));
@@ -122,7 +127,7 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
       // Baza hali ulanmagan: buyurtma faqat shu brauzerdagi kabinetga tushadi.
       const found = form.promo && !form.call ? checkLocal(form.promo.code, phone) : null;
       if (found && "problem" in found) return { ok: false, text: found.problem };
-      const bill = billOf(rules, total, Boolean(form.pickup), found?.promo);
+      const bill = billOf(rules, total, Boolean(form.pickup), found?.promo, form.zone);
       const number = trialNumber();
       addOrder({
         id: newId("o"), number, customer: form.customer.trim(), phone: showPhone(phone), address: form.pickup ? "" : [form.zone, form.address?.trim()].filter(Boolean).join(", "), note,
@@ -180,6 +185,7 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
 
   return (
     <Ctx.Provider value={{ category, pick, count, service, add, openCart: () => setOpen(true), go, send }}>
+      {deal ? <p className="px-4 py-2.5 text-center text-[15px] font-semibold leading-snug" style={{ background: site.style.primary, color: readable(site.style.primary) }}>{deal.title}: {deal.category ? `${deal.category.toLowerCase()} uchun` : "hamma mahsulotga"} −{deal.percent}%, {deal.to.slice(0, 5)} gacha</p> : null}
       {children}
       {count && !open ? (
         <button type="button" onClick={() => setOpen(true)} className="fixed bottom-4 left-1/2 z-40 flex h-[54px] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full px-6 text-[16px] font-semibold shadow-[0_12px_34px_rgba(10,20,60,.3)]" style={{ background: site.style.primary, color: readable(site.style.primary) }}>
@@ -207,7 +213,8 @@ function Cart({ style, rules, promos, check, service, book, lines, total, change
   const [code, setCode] = useState("");
   const [promo, setPromo] = useState<Promo | null>(null);
   const change = (key: string, by: number) => { setQty(key, by); setError(""); };
-  const bill = billOf(rules, total, pickup, promo);
+  const bill = billOf(rules, total, pickup, promo, zone);
+  const rate = rateOf(rules, zone);
   const short = !service && !pickup && total < rules.min ? rules.min - total : 0;
   const closed = !service && openAt(rules.hours) === false;
   const main = { background: style.primary, color: readable(style.primary) };
@@ -227,7 +234,7 @@ function Cart({ style, rules, promos, check, service, book, lines, total, change
     if (busy) return;
     if (!form.customer.trim()) { setError("Ismingizni yozing"); return; }
     if (book && !when.time) { setError("Kun va vaqtni tanlang"); return; }
-    if (!service && !pickup && rules.zones.length && !zone) { setError("Tumanni tanlang"); return; }
+    if (!service && !pickup && rules.zones.length && !zone) { setError("Hududni tanlang"); return; }
     if (!service && !pickup && !form.address.trim()) { setError("Yetkazish manzilini yozing"); return; }
     if (short) { setError(`Yetkazish ${money(rules.min, style.currency)} dan. Yana ${money(short, style.currency)}lik tanlang.`); return; }
     setBusy(true);
@@ -285,7 +292,8 @@ function Cart({ style, rules, promos, check, service, book, lines, total, change
                 {book ? <BookingTimes book={book} minutes={lengthOf(lines.map((line) => line.product))} value={when} set={(next) => { setWhen(next); setError(""); }} main={main} again={again} /> : null}
                 <input name="ism" aria-label="Ismingiz" autoComplete="name" placeholder="Ismingiz" value={form.customer} onChange={set("customer")} className={input} />
                 <input name="telefon" aria-label="Telefon" autoComplete="tel" {...phoneField(form.phone, (phone) => { setForm((old) => ({ ...old, phone })); setError(""); })} className={input} />
-                {!service && !pickup && rules.zones.length ? <select name="tuman" aria-label="Tuman" value={zone} onChange={(event) => { setZone(event.target.value); setError(""); }} className={input}><option value="">Tumanni tanlang</option>{rules.zones.map((one) => <option key={one}>{one}</option>)}</select> : null}
+                {!service && !pickup && rules.zones.length ? <select name="tuman" aria-label="Tuman" value={zone} onChange={(event) => { setZone(event.target.value); setError(""); }} className={input}><option value="">Hududni tanlang</option>{rules.zones.map((one) => <option key={one}>{one}</option>)}</select> : null}
+                {!service && pickup && rules.points?.length ? <div className="rounded-[12px] bg-[#f3f5f9] px-4 py-3 text-[15px] leading-snug">{rules.points.map((one) => <p key={one.name + one.address}><b>{one.name}.</b> {one.address}</p>)}</div> : null}
                 {service || pickup ? null : <input name="manzil" aria-label="Yetkazish manzili" autoComplete="street-address" placeholder="Yetkazish manzili" value={form.address} onChange={set("address")} className={input} />}
                 <textarea name="izoh" aria-label="Izoh" placeholder={service && !book ? "Qulay kun va vaqt" : "Izoh (ixtiyoriy)"} value={form.note} onChange={set("note")} className={cn(input, "h-[76px] resize-none py-3")} />
                 {!service && rules.pay.length > 1 ? <div role="group" aria-label="To'lov turi"><div className="mb-2 text-[15px] font-semibold">To&apos;lov turi</div><div className="flex flex-wrap gap-2">{rules.pay.map((one) => <button key={one} type="button" data-pay={one} aria-pressed={payment === one} onClick={() => setPayment(one)} className="h-[44px] rounded-[12px] border border-[#cfd6e4] px-4 text-[15px] font-semibold" style={mark(payment === one)}>{PAY[one]}</button>)}</div></div> : null}
@@ -295,7 +303,7 @@ function Cart({ style, rules, promos, check, service, book, lines, total, change
             <footer className="border-t border-[#e6eaf2] px-5 pb-5 pt-4">
               {error ? <p role="alert" className="mb-3 rounded-[11px] bg-[#fdecee] px-4 py-2.5 text-[14.5px] font-medium text-[#a01525]">{error}</p> : null}
               {!service && bill.extra.length ? <div className="mb-2 space-y-1 text-[14.5px] text-[#4a5468]">{[{ name: "Tanlanganlar", price: total, meta: "" }, ...bill.extra].map((item) => <div key={item.name} className="flex justify-between gap-3"><span>{item.name}</span><span className="whitespace-nowrap">{item.price ? money(item.price, style.currency) : item.meta}</span></div>)}</div> : null}
-              {!service && !pickup && rules.free && rules.price && total < rules.free ? <p className="mb-2 text-[14px] text-[#4a5468]">{money(rules.free, style.currency)} dan yetkazish bepul.</p> : null}
+              {!service && !pickup && rate.free && rate.price && total < rate.free ? <p className="mb-2 text-[14px] text-[#4a5468]">{money(rate.free, style.currency)} dan yetkazish bepul.</p> : null}
               {total ? <div className="mb-3 flex items-baseline justify-between text-[16px]"><span className="text-[#4a5468]">{service ? "Boshlang'ich narx" : "Jami"}</span><b className="text-[20px]">{money(service ? total : bill.total, style.currency)}</b></div> : null}
               <button type="submit" disabled={busy} className="flex h-[54px] w-full items-center justify-center gap-3 rounded-[14px] text-[17.5px] font-semibold disabled:opacity-60" style={main}>{busy ? "Yuborilmoqda..." : service ? "Yozilish" : "Buyurtma berish"} <ArrowRight className="size-5" /></button>
               <p className="mt-2.5 text-center text-[13.5px] text-[#4a5468]">To&apos;lov {service ? "joyida" : "mahsulotni olganda"}.</p>
@@ -317,10 +325,13 @@ function Cart({ style, rules, promos, check, service, book, lines, total, change
 function DishSheet({ product, style, onClose, onAdd }: { product: Product; style: SiteStyle; onClose: () => void; onAdd: (choice: Choice, qty: number) => void }) {
   const [portion, setPortion] = useState(product.portions?.[0]?.name);
   const [extras, setExtras] = useState<string[]>([]);
+  const [color, setColor] = useState("");
+  const colors = colorsOf(product);
   const [qty, setQty] = useState(1);
   const photos = [product.image, ...(product.images ?? [])].filter(Boolean);
   const [photo, setPhoto] = useState(0);
-  const cost = priceOf(product, { portion, extras });
+  const cost = priceOf(product, { portion, extras, color });
+  const wait = colors.length > 0 && !color;
   const units = unitPrices(product);
   const mark = { borderColor: style.primary, background: `color-mix(in srgb, ${style.primary} 8%, white)` };
   return (
@@ -344,6 +355,11 @@ function DishSheet({ product, style, onClose, onAdd }: { product: Product; style
                 <div className="flex flex-wrap gap-2">{sizesOf(product).map((size) => <label key={size} className="relative grid min-h-[48px] min-w-[52px] cursor-pointer place-items-center rounded-[12px] border border-[#dbe1ec] px-3 text-[16px] font-semibold focus-within:outline focus-within:outline-2" style={portion === size ? mark : undefined}><input type="radio" name="olcham" value={size} checked={portion === size} onChange={() => setPortion(size)} className="absolute inset-0 cursor-pointer opacity-0" />{size}</label>)}</div>
               </fieldset>
             ) : null}
+            {colors.length ? (
+              <fieldset><legend className="mb-2 text-[16px] font-bold">Rangni tanlang</legend>
+                <div className="flex flex-wrap gap-2">{colors.map((one) => <label key={one} className="relative grid min-h-[48px] min-w-[52px] cursor-pointer place-items-center rounded-[12px] border border-[#dbe1ec] px-4 text-[16px] font-semibold focus-within:outline focus-within:outline-2" style={color === one ? mark : undefined}><input type="radio" name="rang" value={one} checked={color === one} onChange={() => setColor(one)} className="absolute inset-0 cursor-pointer opacity-0" />{one}</label>)}</div>
+              </fieldset>
+            ) : null}
             {product.extras?.length ? (
               <fieldset className="space-y-2"><legend className="mb-2 text-[16px] font-bold">Qo&apos;shimchalar</legend>
                 {product.extras.map((item) => { const on = extras.includes(item.name); return <label key={item.name} className="flex min-h-[50px] cursor-pointer items-center gap-3 rounded-[12px] border border-[#dbe1ec] px-4" style={on ? mark : undefined}><input type="checkbox" checked={on} onChange={() => setExtras(on ? extras.filter((name) => name !== item.name) : [...extras, item.name])} style={{ accentColor: style.primary }} className="size-5" /><span className="flex-1 text-[16px]">{item.name}</span><b className="text-[15px]">+{money(item.price, style.currency)}</b></label>; })}
@@ -353,7 +369,7 @@ function DishSheet({ product, style, onClose, onAdd }: { product: Product; style
         </div>
         <footer className="flex items-center gap-3 border-t border-[#e6eaf2] p-4">
           <span className="flex items-center rounded-full border border-[#dbe1ec]"><button type="button" aria-label="Kamaytirish" onClick={() => setQty(Math.max(1, qty - 1))} className="grid size-11 place-items-center"><Minus className="size-4" /></button><b className="min-w-6 text-center">{qty}</b><button type="button" aria-label="Ko'paytirish" onClick={() => setQty(Math.min(99, qty + 1))} className="grid size-11 place-items-center"><Plus className="size-4" /></button></span>
-          <button type="button" data-dish-add disabled={!cost} onClick={() => onAdd({ portion, extras }, qty)} className="flex h-[52px] min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] px-3 text-[16px] font-semibold" style={{ background: style.primary, color: readable(style.primary) }}>{cost ? <>Savatga {cost.price ? money(cost.price * qty, style.currency) : ""}</> : sizesOf(product).length ? "O'lchamni tanlang" : "Savatga"}</button>
+          <button type="button" data-dish-add disabled={!cost || wait} onClick={() => onAdd({ portion, extras, color: color || undefined }, qty)} className="flex h-[52px] min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] px-3 text-[16px] font-semibold" style={{ background: style.primary, color: readable(style.primary) }}>{cost && wait ? "Rangni tanlang" : cost ? <>Savatga {cost.price ? money(cost.price * qty, style.currency) : ""}</> : sizesOf(product).length ? "O'lchamni tanlang" : "Savatga"}</button>
         </footer>
       </section>
     </div>

@@ -58,6 +58,8 @@ export type SiteStyle = {
   checkout?: Checkout;
   /** Admin modules switched on by the functions chosen when the site was made; missing = on. */
   modules?: { orders?: boolean; delivery?: boolean; promos?: boolean; booking?: boolean };
+  /** Timed discounts of a shop: the site counts them by itself while they run. */
+  deals?: Deal[];
   /** Currency of all prices on the site; missing = so'm. */
   currency?: "uzs" | "usd";
   /** Clinic blocks the owner fills in the cabinet; a block shows on the site only when it has real entries. */
@@ -71,6 +73,11 @@ export type SitePeople = {
   reviews: { id: string; name: string; text: string; date: string }[];
 };
 
+export type Rate = { name: string; price: number; free: number; on: boolean };
+
+/** "Qishki kolleksiya, -30%": a percent off one category ("" = all goods) between two days (dd.mm.yyyy). */
+export type Deal = { id: string; title: string; percent: number; category: string; from: string; to: string; active: boolean; /** A line at the top of the site. */ banner: boolean };
+
 export type Checkout = {
   delivery: boolean;
   pickup: boolean;
@@ -79,6 +86,10 @@ export type Checkout = {
   min: number;
   free: number;
   zones: string[];
+  /** Price and free limit of single zones; a zone without a row uses the common ones. */
+  rates?: Rate[];
+  /** Where an order can be picked up. */
+  points?: { name: string; address: string }[];
   pay: PaymentMethod[];
   /** Mon–Fri, Saturday, Sunday; empty strings = closed. */
   hours: [string, string][];
@@ -99,6 +110,8 @@ export type Product = {
   description: string;
   sizes: string[];
   colors: string[];
+  /** Count by size and colour; `stock` is then their sum. */
+  variants?: Variant[];
   /** Cafe dishes: portions with their own price, paid extras, cooking time, more photos and marks. */
   portions?: Extra[];
   extras?: Extra[];
@@ -130,6 +143,9 @@ export type Product = {
   badge?: string;
   draft?: boolean;
 };
+
+/** One size and colour of a product with its own count. */
+export type Variant = { size: string; color: string; sku: string; stock: number };
 
 export type Extra = { name: string; price: number };
 

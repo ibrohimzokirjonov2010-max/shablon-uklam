@@ -1,13 +1,16 @@
 import type { Extra, Product, Section } from "@/lib/data/types";
 
 /** What a guest picked for one dish. */
-export type Choice = { portion?: string; extras?: string[] };
+export type Choice = { portion?: string; extras?: string[]; color?: string };
 
 /** The dish has something to pick before it goes to the cart. */
-export const needsChoice = (product: Product) => Boolean(product.portions?.length || product.extras?.length || sizesOf(product).length);
+export const needsChoice = (product: Product) => Boolean(product.portions?.length || product.extras?.length || sizesOf(product).length || colorsOf(product).length);
 
 /** Sizes a guest has to choose from: clothes and shoes with two or more of them. */
 export const sizesOf = (product: Product) => (!product.portions?.length && (product.sizes?.length ?? 0) > 1 ? product.sizes : []);
+
+/** Colours to choose from: two or more of them. */
+export const colorsOf = (product: Product) => ((product.colors?.length ?? 0) > 1 ? product.colors : []);
 
 /** Price of one portion with the discount of the dish. */
 export function portionPrice(product: Product, portion: Extra) {
@@ -30,17 +33,19 @@ export function priceOf(product: Product, choice: Choice = {}): { price: number;
   const portion = portions.length ? portions.find((item) => item.name === choice.portion) : undefined;
   const sizes = sizesOf(product);
   if (portions.length ? !portion : sizes.length ? !sizes.includes(choice.portion ?? "") : choice.portion) return null;
+  // An older open page does not send the colour yet: the order still goes through, only without it.
+  if (choice.color && !colorsOf(product).includes(choice.color)) return null;
   const names = [...new Set(choice.extras ?? [])];
   const extras = names.map((name) => product.extras?.find((item) => item.name === name));
   if (extras.some((item) => !item)) return null;
   const base = portion ? portionPrice(product, portion) : product.salePrice || product.price || 0;
-  return { price: base + extras.reduce((sum, item) => sum + item!.price, 0), meta: [portion?.name ?? (sizes.length ? `O'lcham: ${choice.portion}` : ""), ...names.map((name) => `+ ${name}`)].filter(Boolean).join(", ") };
+  return { price: base + extras.reduce((sum, item) => sum + item!.price, 0), meta: [portion?.name ?? (sizes.length ? `O'lcham: ${choice.portion}` : ""), choice.color ? `Rang: ${choice.color}` : "", ...names.map((name) => `+ ${name}`)].filter(Boolean).join(", ") };
 }
 
-export const lineKey = (line: { id: string } & Choice) => [line.id, line.portion ?? "", ...(line.extras ?? []).slice().sort()].join("|");
+export const lineKey = (line: { id: string } & Choice) => [line.id, line.portion ?? "", line.color ?? "", ...(line.extras ?? []).slice().sort()].join("|");
 
 /** One tile of the categories section. */
-export type Category = { title: string; image: string; text?: string; hidden?: boolean; home?: boolean; sale?: boolean; /** A small picture the cabinet shows beside the name. */ icon?: string };
+export type Category = { title: string; image: string; text?: string; hidden?: boolean; home?: boolean; sale?: boolean; /** The group the owner keeps it in, e.g. "Erkaklar"; seen only in the cabinet. */ parent?: string; /** A small picture the cabinet shows beside the name. */ icon?: string };
 
 /** A table saved from Excel as CSV: name; category; price. */
 export function readTable(text: string) {

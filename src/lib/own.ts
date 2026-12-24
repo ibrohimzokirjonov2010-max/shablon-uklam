@@ -79,8 +79,8 @@ const shop: Words = {
   item: "Mahsulot", stock: true, variants: ["O'lcham", "Rang"], ask: "Masalan: Ko'ylaklar",
   list: "Buyurtmalar", one: "Buyurtma", people: "Mijozlar", person: "Mijoz", goods: "Mahsulotlar", accept: "Qabul qilish", note: "Izoh",
   empty: "Hali buyurtma yo'q. Mijoz saytda buyurtma bersa, shu yerda chiqadi.", service: false,
-  status: { yangi: "Yangi", jarayonda: "Jarayonda", tayyor: "Tayyor", yolda: "Yetkazilmoqda", yakunlangan: "Yakunlangan", bekor: "Bekor qilingan" },
-  next: { yangi: ["jarayonda", "Qabul qilish"], jarayonda: ["yolda", "Yetkazishga berish"], yolda: ["yakunlangan", "Yakunlash"] },
+  status: { yangi: "Yangi", jarayonda: "Tasdiqlangan", tayyor: "Tayyor", yolda: "Yo'lda", yakunlangan: "Yetkazildi", bekor: "Bekor qilingan" },
+  next: { yangi: ["jarayonda", "Tasdiqlash"], jarayonda: ["yolda", "Kuryerga berish"], tayyor: ["yolda", "Kuryerga berish"], yolda: ["yakunlangan", "Yetkazildi"] },
   crm: { about: "Kim nima sotib olgani va qancha xarid qilgani.", count: "Buyurtmalar", spent: "Jami xarid", last: "Oxirgi buyurtma", best: "Ko'p oladi", hint: "Masalan: o'lchami, yoqtirgan rangi...", empty: "Hali mijoz yo'q. Birinchi buyurtmadan keyin shu yerda paydo bo'ladi." },
 };
 const cafe: Words = {

@@ -8,13 +8,16 @@ import { useSalon } from "@/components/salon-admin";
 import { SalonSettings } from "@/components/salon-settings";
 import { Mine, OwnAccount } from "@/components/studio-own";
 import { AccountScreen } from "@/components/studio-account";
+import { ShopSettings } from "@/components/shop-settings";
+import { useShopPanel } from "@/lib/shop-panel";
 import { useAtir } from "@/components/atir-kit";
 import { AtirSettings } from "@/components/atir-account";
 
 function Other() {
-  const [food, salon] = [useFood(), useSalon()];
+  const [food, salon, shop] = [useFood(), useSalon(), useShopPanel()];
   if (food) return <FoodSettings />;
   if (salon) return <SalonSettings />;
+  if (shop) return <ShopSettings />;
   return <Mine own={<OwnAccount />} sample={<AccountScreen />} />;
 }
 
