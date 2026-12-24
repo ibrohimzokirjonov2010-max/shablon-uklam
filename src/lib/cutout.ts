@@ -15,6 +15,8 @@ async function cut(src: string): Promise<string | null> {
   // Our own drawn bottles have a ready copy without the background.
   const own = /^\/design\/art\/(atir-[a-z]+\.svg)$/.exec(src);
   if (own) return `/design/art/kesim/${own[1]}`;
+  // The pictures of Aziz Parfums come without a background; those of the notes (-n) are whole photos.
+  if (src.startsWith("/aziz/")) return /-n\.webp$/.test(src) ? null : src;
   const image = await load(src);
   if (!image?.naturalWidth) return null;
   const scale = Math.min(1, SIDE / Math.max(image.naturalWidth, image.naturalHeight));

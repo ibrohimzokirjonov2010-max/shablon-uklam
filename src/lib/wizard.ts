@@ -1,5 +1,6 @@
 "use client";
 
+import { AZIZ_LEAD, azizGoods } from "@/lib/aziz";
 import { useSyncExternalStore } from "react";
 import { buildTemplate } from "@/lib/templates";
 import { cleanPhone, showPhone } from "@/lib/phone";
@@ -429,7 +430,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   atir: {
-    texts: ["Yashil va oltin: atir oilalari, asl nusxa va razliv.", "Toza va zamonaviy: hid testi va filtrli katalog.", "Qora va oltin: nota piramidasi va kolleksiyalar, butik uslubi.", "Oq fon, qatorlar: sinov to'plami va oddiy katalog.", "Quvnoq ranglar: kayfiyat bo'yicha tanlash va sovg'a qutisi.", "To'q yashil butik: qidiruv, bo'limlar va razliv hajmlari."],
+    texts: ["Yashil va oltin: atir oilalari, asl nusxa va razliv.", "Toza va zamonaviy: hid testi va filtrli katalog.", "Qora va oltin: nota piramidasi va kolleksiyalar, butik uslubi.", "Oq fon, qatorlar: sinov to'plami va oddiy katalog.", "Quvnoq ranglar: kayfiyat bo'yicha tanlash va sovg'a qutisi.", "Aziz Parfums ko'rinishi: aylanadigan flakon, katalog va 30 ta tayyor atir."],
     plans: [
       { hero: ART("hero-eliteparfum.jpg"), look: ["#9C6B2F", "#231913", "#FBF7F1", "Montserrat", 4, "solid"], cards: "rich", columns: 4 },
       { hero: "/design/atir.jpg", look: ["#DB2777", "#FFF1F5", "#FFFFFF", "Manrope", 18, "pill"], cards: "shadow", columns: 4 },
@@ -544,8 +545,10 @@ export function buildPack(wiz: Wiz): Pack {
   const cart = wiz.features.includes("cart");
   const delivery = wiz.features.includes("delivery");
   const showPrices = info.panel === "restaurant" || info.panel === "shop" ? wiz.answers.prices !== "yoq" : wiz.features.includes("prices");
-  const catalog = catalogOf(wiz);
-  const products: Product[] = catalog.map((item, index) => ({
+  // "Zumrad" comes with the goods of the shop it was taken from; the owner can leave them out in the goods step.
+  const aziz = concept.design === "atir-c6" && wiz.answers.tayyor !== "yoq";
+  const catalog = catalogOf(wiz).filter((item) => !aziz || !item.id?.startsWith("namuna-"));
+  const own: Product[] = catalog.map((item, index) => ({
     id: item.id || `p-${index + 1}`, name: item.name, sku: `P-${String(index + 1).padStart(3, "0")}`, category: item.category || "Asosiy", price: item.price ?? Math.max(0, ...(item.portions ?? []).map((one) => one.price)), ...(item.from && item.price ? { from: true } : {}), stock: 10, active: true,
     image: item.image || samplePhoto(item.name, wiz.niche, index) || "", description: "", colors: [],
     sizes: item.volume ? [item.volume] : item.category === "Aksessuarlar" ? [] : pickedOf(wiz, "olcham"),
@@ -553,6 +556,7 @@ export function buildPack(wiz: Wiz): Pack {
     ...(item.portions?.length ? { portions: [...item.portions, ...(item.price ? [{ name: `${item.volume ?? "100 ml"} flakon`, price: item.price }] : [])] } : {}),
     hidePrice: !showPrices || !(item.price || item.portions?.length),
   }));
+  const products = aziz ? [...own, ...azizGoods()] : own;
   const categories = [...new Set(products.map((product) => product.category))];
   const ownPhoto = catalog.find((item) => item.image && item.imageFrom === "client")?.image ?? "";
   const ctaGoal = wiz.goals[0] ?? (info.panel === "clinic" || info.panel === "salon" ? "booking" : "online_order");
@@ -580,7 +584,7 @@ export function buildPack(wiz: Wiz): Pack {
         Object.assign(data, { logoText: name, logoImage: wiz.logo || ({ stomatologiya: "/design/art/logo-tish.svg", soat: "/design/art/logo-soat.svg", krossovka: "/design/art/logo-krossovka.svg" } as Partial<Record<WizNiche, string>>)[wiz.niche ?? "boshqa"] || data.logoImage, button, buttonLink: link, showPhone: Boolean(phone), phone, showCart: cart, theme: concept.header });
         return { ...section, data };
       case "hero":
-        Object.assign(data, { image: (concept.own && ownPhoto) || concept.hero, imagePosition: "center", eyebrow: info.short, title: copy?.title || name, text: copy?.text || wiz.about.trim() || leadOf(wiz, catalog.map((item) => item.name)), button, buttonLink: link, button2: wiz.goals.includes("call") && phone ? "Qo'ng'iroq qilish" : "" });
+        Object.assign(data, { image: (concept.own && ownPhoto) || concept.hero, imagePosition: "center", eyebrow: info.short, title: copy?.title || name, text: copy?.text || wiz.about.trim() || (aziz ? AZIZ_LEAD : "") || leadOf(wiz, catalog.map((item) => item.name)), button, buttonLink: link, button2: wiz.goals.includes("call") && phone ? "Qo'ng'iroq qilish" : "" });
         return { ...section, data };
       case "categories": {
         const items = categories.map((title) => ({ title, image: products.find((product) => product.category === title && product.image)?.image ?? "" }));

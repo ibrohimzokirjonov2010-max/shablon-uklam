@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { shrinkImage } from "@/lib/image";
 import { useSite } from "@/lib/own";
-import { SCENTS } from "@/lib/design-bind";
+import { SCENTS } from "@/lib/scents";
 import { cn } from "@/lib/cn";
 import { BADGES, BRANDS, CATEGORIES, CONCENTRATIONS, offOf, short, VOLUMES } from "@/lib/atir";
 import type { Product } from "@/lib/data/types";

@@ -1,3 +1,4 @@
+import { AZIZ_LEAD, AZIZ_PHOTO, AZIZ_TITLE, azizGoods } from "./aziz";
 import { photos, templates } from "./data/seed";
 import type { NicheId, Product, Section, SiteStyle } from "./data/types";
 
@@ -244,6 +245,12 @@ const SPECS: Record<string, Spec> = {
     goods: { ...scent.goods, title: "Kolleksiya", list: [0, 6, 2, 4, 7, 1, 5, 3].map((index) => scent.goods.list[index]) },
     about: { ...scent.about, title: "{name} — kam uchraydigan hidlar" },
   },
+  azizparfums: {
+    ...scent, name: "Aziz Parfums", social: "atir_dokoni", foot: "#06251E",
+    look: { primary: "#0B3A2F", heroColor: "#06251E", page: "#FFFFFF", font: "Playfair", radius: 8, design: "atir-c6" },
+    hero: { ...scent.hero, eyebrow: "Atir do'koni", title: AZIZ_TITLE, text: AZIZ_LEAD, image: AZIZ_PHOTO(1388) },
+    contact: { ...scent.contact, hours: "Har kuni, 09:00 – 22:00" },
+  },
   umumiy: {
     ...clinic, niche: "boshqa", name: "Yangi sayt", logo: "logo-umumiy", social: "biznes", foot: "#0B1D3F",
     look: { primary: "#0060FF", heroColor: "#DCE8FF", page: "#FFFFFF", font: "Inter", radius: 12 },
@@ -282,7 +289,7 @@ export function buildTemplate(id: string, info: TemplateInfo = {}): TemplatePack
   const handle = (info.social?.trim() || spec.social).replace(/^https?:\/\/[^/]+\//, "").replace(/^@/, "");
   const about = info.about?.trim();
   const list = spec.goods.list;
-  const products: Product[] = list.map(([title, category, price, image, description, sizes], index) => ({
+  const products: Product[] = id === "azizparfums" ? azizGoods() : list.map(([title, category, price, image, description, sizes], index) => ({
     id: `${id}-${index + 1}`, name: title, sku: `${spec.niche.slice(0, 2).toUpperCase()}-${String(index + 1).padStart(3, "0")}`, category, price, stock: 10, active: true, image, description, sizes: sizes ?? [], colors: [],
   }));
   const section = (type: Section["type"], label: string, data: Section["data"]): Section => ({ id: type, type, label, hidden: false, data });

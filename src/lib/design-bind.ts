@@ -102,29 +102,9 @@ const priceText = (product: Product) => {
 /** What the search box of a design looks through. */
 const findText = (product: Product) => [product.name, product.brand, product.category, product.volume, ...(product.tags ?? [])].filter(Boolean).join(" ").toLowerCase().replace(/['‘’ʻʼ`]/g, "");
 
-/** Scent families, found in the tags, the description and the name the owner wrote. */
-export const SCENTS: [string, string, RegExp][] = [
-  ["gulli", "Gulli", /gulli|atirgul|yasmin|pion|iris|lavanda|binafsha|floral/],
-  ["sitrus", "Sitrusli", /sitrus|limon|bergamot|apelsin|mandarin|greyp/],
-  ["yogoch", "Yog'ochli", /yogoch|sandal|sadr|kedr|oud|pachuli|vetiver/],
-  ["shirin", "Shirin va iliq", /shirin|vanil|karamel|shokolad|qahva|amber|tonka|sharqona/],
-  ["toza", "Toza va salqin", /toza|salqin|dengiz|yalpiz|mushk|akva|yangi hid/],
-];
-const scentsOf = (product: Product) => {
-  const text = `${findText(product)} ${product.description ?? ""}`.toLowerCase().replace(/['‘’ʻʼ`]/g, "");
-  return SCENTS.filter(([, , test]) => test.test(text)).map(([id]) => id);
-};
-/** "Razliv, 10 / 20 ml" or "Butun flakon, 100 ml". */
-const amountText = (product: Product) => {
-  const sizes = (product.portions ?? []).map((one) => /^(\d+)\s*ml$/i.exec(one.name.trim())?.[1]).filter(Boolean);
-  if (sizes.length) return `Razliv, ${sizes.join(" / ")} ml`;
-  return product.volume ? `Butun flakon, ${product.volume}` : product.concentration ?? "";
-};
-
 function fillItem(item: Element, product: Product) {
   item.setAttribute("data-pid", product.id);
   item.setAttribute("data-q", findText(product));
-  item.setAttribute("data-scents", scentsOf(product).join(" "));
   if (item.hasAttribute("data-act-item")) item.setAttribute("data-a", "add");
   item.querySelectorAll("[data-r]").forEach((el) => {
     const role = el.getAttribute("data-r");
@@ -135,10 +115,6 @@ function fillItem(item: Element, product: Product) {
       else el.remove();
     } else if (role === "desc") {
       const text = product.description?.trim() || [product.brand, product.portions?.length ? product.portions.map((one) => one.name).join(", ") : product.volume].filter(Boolean).join(" · ");
-      if (text) el.textContent = text;
-      else el.remove();
-    } else if (role === "brand" || role === "amount") {
-      const text = role === "brand" ? product.brand?.trim() : amountText(product);
       if (text) el.textContent = text;
       else el.remove();
     } else if (role === "dur") {
@@ -250,10 +226,7 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     else if (editing) el.setAttribute("data-off", "");
     else drop(el);
   });
-  // Blocks shown only when the owner's goods fill them are not a sample shop's promise, so they step aside here.
-  const real = Array.from(root.querySelectorAll("[data-scent-box],[data-portions]")).map((el) => { const place = doc.createComment(""); el.replaceWith(place); return [place, el] as const; });
   honest(root, texts, drop);
-  real.forEach(([place, el]) => place.replaceWith(el));
   const value: Record<string, string> = { name: facts.name, phone: facts.phone, addr: facts.address, hours: facts.hours, tg: facts.telegram ? `@${facts.telegram}` : "", ig: facts.instagram ? `@${facts.instagram}` : "" };
 
   root.querySelectorAll("[data-f]").forEach((el) => {
@@ -431,48 +404,6 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
       else frame?.remove();
       box.appendChild(one);
     });
-  });
-
-  // The scene at the top: the first good with a photo turns and is shown by itself. A cover the owner chose stays still.
-  root.querySelectorAll("[data-scene]").forEach((scene) => {
-    const product = facts.products.find((one) => one.image);
-    const show = scene.querySelector("[data-show]");
-    const drawn = !facts.image || facts.image.startsWith("/design/") || facts.products.some((one) => one.image === facts.image);
-    if (!product || !show || !drawn || facts.service) { show?.remove(); return; }
-    scene.setAttribute("data-scene-src", product.image);
-    fillItem(show, product);
-    // it is not one of the listed goods, so the search never hides it
-    show.removeAttribute("data-q");
-    show.querySelectorAll("[data-r]").forEach((el) => { if (!(el.textContent ?? "").trim()) el.remove(); });
-  });
-  // The owner's first categories in the menu
-  root.querySelectorAll("[data-nav-cats]").forEach((nav) => {
-    if (categories.length < 2) return;
-    const before = nav.children[1] ?? null;
-    categories.slice(0, 2).forEach((name) => {
-      const link = doc.createElement("a");
-      link.setAttribute("href", "#");
-      link.setAttribute("data-a", "dept");
-      link.setAttribute("data-cat", name);
-      link.textContent = name;
-      nav.insertBefore(link, before);
-    });
-  });
-  // Scent families, only those the owner's goods have
-  root.querySelectorAll("[data-scent-box]").forEach((box) => {
-    const tile = box.querySelector("[data-scent-tile]");
-    const have = new Set(facts.products.flatMap(scentsOf));
-    const list = SCENTS.filter(([id]) => have.has(id));
-    if (!tile || list.length < 3) { box.remove(); return; }
-    list.forEach(([id, name]) => {
-      const one = tile.cloneNode(true) as HTMLElement;
-      one.setAttribute("data-a", "scent");
-      one.setAttribute("data-scent", id);
-      one.style.backgroundImage = `linear-gradient(transparent 45%,rgba(4,26,20,.72)),url("/design/art/hid/${id}.svg")`;
-      one.textContent = name;
-      tile.parentElement!.insertBefore(one, tile);
-    });
-    tile.remove();
   });
 
   // A product sold by volume, with the price of 1 ml; without one the block is left out.
