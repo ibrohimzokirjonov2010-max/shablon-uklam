@@ -54,7 +54,7 @@ import { BagIcon, CapIcon, DressIcon, HangerIcon, TeeIcon, TelegramIcon } from "
 import { Logo } from "./logo";
 import { ClassicFrame, field } from "./studio-canvas";
 import { publishSite } from "@/lib/online";
-import { SITE_HOST, useSite } from "@/lib/own";
+import { SITE_HOST, useSite, useWords } from "@/lib/own";
 import { cleanPhone } from "@/lib/phone";
 import { Storefront } from "./storefront";
 import { useApp } from "@/lib/data/store";
@@ -317,6 +317,7 @@ export function PublishScreen() {
   const app = useApp();
   const { slug, products, sections, publish, toast, own } = app;
   const site = useSite();
+  const words = useWords();
   const router = useRouter();
   const [working, setWorking] = useState(false);
   const run = async () => {
@@ -337,9 +338,9 @@ export function PublishScreen() {
   const short = value.length < 3;
   const header = sections.find((section) => section.type === "header")?.data ?? {};
   const checks: [string, LucideIcon, boolean][] = [
-    ["Logo bor", ImageIcon, Boolean(header.logoText)],
+    [header.logoImage ? "Logo bor" : "Logo yo'q: sayt nomi yoziladi", ImageIcon, Boolean(header.logoImage)],
     ["Telefon raqam bor", Phone, own ? Boolean(cleanPhone(header.phone)) : Boolean(header.phone)],
-    [`Mahsulotlar: ${products.filter((product) => product.active).length}`, Package, products.some((product) => product.active)],
+    [`${words.goods}: ${products.filter((product) => product.active).length}`, Package, products.some((product) => product.active)],
     ["Telefon versiyasi (mobil) tayyor", Smartphone, true],
   ];
   return (

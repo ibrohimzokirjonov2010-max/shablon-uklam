@@ -21,6 +21,8 @@ export type Item = {
   category: string;
   /** null = the owner has not given a price; the site then says "Narxini so'rang". */
   price: number | null;
+  /** The owner wrote "dan": a starting price. */
+  from?: boolean;
   image?: string;
   /** client = the owner's own photo, namuna = a sample photo from the template, shown until replaced. */
   imageFrom?: "client" | "namuna";
@@ -62,6 +64,8 @@ export type Wiz = {
   created: { siteId: string; slug: string; at: string } | null;
   testOrder: string | null;
   plan: "start" | "biznes" | "pro" | null;
+  /** The currency the owner writes prices in; missing = so'm. */
+  currency?: "uzs" | "usd";
 };
 
 const BLANK: Wiz = {
@@ -142,7 +146,7 @@ export type NicheInfo = {
 
 export const NICHES: NicheInfo[] = [
   { id: "fastfood", title: "Fast-food", text: "Burger, lavash, hot-dog kabi taomlar uchun", short: "Fast-food", niche: "kafe", template: "burgerhouse", panel: "restaurant", word: "taomlar", sample: { image: "/design/tpl/burgerhouse.jpg", name: "Namuna fast-food sayti", chips: ["Burger", "Lavash", "Hot-dog"] }, examples: "Masalan: burger, lavash, hot-dog" },
-  { id: "stomatologiya", title: "Stomatologiya", text: "Klinika va stomatologiya xizmatlari uchun", short: "Klinika", niche: "klinika", template: "medcare", panel: "clinic", word: "xizmatlar", sample: { image: "/design/tpl/medcare.jpg", name: "Namuna klinika sayti", chips: ["Ko'rik", "Plomba", "Tish oqartirish"] }, examples: "Masalan: ko'rik, plomba, implant" },
+  { id: "stomatologiya", title: "Stomatologiya", text: "Klinika va stomatologiya xizmatlari uchun", short: "Stomatologiya", niche: "klinika", template: "medcare", panel: "clinic", word: "xizmatlar", sample: { image: "/design/tpl/medcare.jpg", name: "Namuna klinika sayti", chips: ["Ko'rik", "Plomba", "Tish oqartirish"] }, examples: "Masalan: ko'rik, plomba, implant" },
   { id: "kiyim", title: "Kiyim", text: "Kiyim do'koni va brendlar uchun", short: "Kiyim do'koni", niche: "kiyim", template: "modawear", panel: "shop", word: "mahsulotlar", sample: { image: "/design/tpl/modawear.jpg", name: "Namuna kiyim do'koni", chips: ["Ko'ylak", "Kurtka", "Shim"] }, examples: "Masalan: ko'ylak, kurtka, shim" },
   { id: "atir", title: "Atir", text: "Atir va parfyumeriya mahsulotlari uchun", short: "Atir do'koni", niche: "atir", template: "aromalux", panel: "shop", word: "mahsulotlar", sample: { image: "/design/tpl/aromalux.jpg", name: "Namuna atir do'koni", chips: ["Ayollar atiri", "Erkaklar atiri", "Sovg'a to'plami"] }, examples: "Masalan: ayollar atiri, erkaklar atiri" },
   { id: "soat", title: "Soat", text: "Soat do'koni va aksessuarlar uchun", short: "Soat do'koni", niche: "kiyim", template: "gentleman", panel: "shop", word: "mahsulotlar", sample: { image: "/design/tpl/gentleman.jpg", name: "Namuna soat do'koni", chips: ["Qo'l soati", "Aqlli soat", "Tasma"] }, examples: "Masalan: qo'l soati, aqlli soat, tasma" },
@@ -337,11 +341,25 @@ export function catalogOf(wiz: Wiz): Item[] {
   return chosen.map((name, index) => ({ id: newItemId(), name, category: categoryGuess(name, wiz.niche), price: null, image: samplePhoto(name, wiz.niche, index), imageFrom: samplePhoto(name, wiz.niche, index) ? "namuna" as const : undefined }));
 }
 
+const USD = /\$|usd|dollar|dollor|доллар/i;
+const FROM = /(^|\s)(dan(\s+boshlab)?|от)(\s|$)/i;
+
+/** Reads a price as the owner typed it: "$1500" is dollars, "5 000 000 dan" is a starting price. */
+export function readPriceText(raw: string, inUsd = false): { price: number | null; usd: boolean; from: boolean } {
+  const usd = inUsd || USD.test(raw);
+  const from = FROM.test(raw.trim());
+  const text = raw.toLowerCase().replace(/\$|usd|dollar|dollor|доллар/g, " ").replace(FROM, " ").trim();
+  if (!usd) return { price: readPrice(text), usd, from };
+  const digits = text.replace(/[\s'`’]/g, "").replace(/,(?=\d{3}\b)/g, "").replace(",", ".");
+  const value = /^\d{1,7}(\.\d{1,2})?$/.test(digits) ? Math.round(Number(digits)) : null;
+  return { price: value && value > 0 ? value : null, usd, from };
+}
+
 /** Reads a price written by people: "32 000", "32.000 so'm", "32k". */
 export function readPrice(raw: unknown): number | null {
   if (typeof raw === "number") return raw > 0 ? Math.round(raw) : null;
   if (typeof raw !== "string") return null;
-  const text = raw.toLowerCase().replace(/so'?m|sum|uzs|сум/g, "").trim();
+  const text = raw.toLowerCase().replace(/so'?m|sum|uzs|сум/g, "").replace(FROM, " ").trim();
   const thousands = /^(\d+(?:[.,]\d+)?)\s*(k|ming)$/.exec(text);
   if (thousands) return Math.round(Number(thousands[1].replace(",", ".")) * 1000);
   const digits = text.replace(/[\s.,'`’]/g, "");
@@ -528,7 +546,7 @@ export function buildPack(wiz: Wiz): Pack {
   const showPrices = info.panel === "restaurant" || info.panel === "shop" ? wiz.answers.prices !== "yoq" : wiz.features.includes("prices");
   const catalog = catalogOf(wiz);
   const products: Product[] = catalog.map((item, index) => ({
-    id: item.id || `p-${index + 1}`, name: item.name, sku: `P-${String(index + 1).padStart(3, "0")}`, category: item.category || "Asosiy", price: item.price ?? Math.max(0, ...(item.portions ?? []).map((one) => one.price)), stock: 10, active: true,
+    id: item.id || `p-${index + 1}`, name: item.name, sku: `P-${String(index + 1).padStart(3, "0")}`, category: item.category || "Asosiy", price: item.price ?? Math.max(0, ...(item.portions ?? []).map((one) => one.price)), ...(item.from && item.price ? { from: true } : {}), stock: 10, active: true,
     image: item.image || samplePhoto(item.name, wiz.niche, index) || "", description: "", colors: [],
     sizes: item.volume ? [item.volume] : item.category === "Aksessuarlar" ? [] : pickedOf(wiz, "olcham"),
     ...(item.volume ? { volume: item.volume } : {}),
@@ -602,6 +620,7 @@ export function buildPack(wiz: Wiz): Pack {
 
   const style: SiteStyle = {
     ...base.style, ...concept.look, design: concept.design,
+    ...(wiz.currency === "usd" ? { currency: "usd" as const } : {}),
     checkout: { delivery, pickup: !delivery || (info.panel === "restaurant" && wiz.answers.olish !== "yetkazish"), price: 0, min: 0, free: 0, zones: [], pay: ["naqd"], hours: info.panel === "restaurant" ? hoursByDay(hours) : [] },
     modules,
     ...(base.style.booking || wiz.features.includes("booking") ? { booking: { on: wiz.features.includes("booking"), ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}),

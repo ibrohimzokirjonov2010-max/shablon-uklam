@@ -98,6 +98,7 @@ export default function HomePage() {
               <CirclePlay className="size-5" /> Shablonlarni ko&apos;rish
             </Link>
           </div>
+          <p className="mt-3 text-[13.5px] text-muted">Sayt yaratish va chiqarish hozir bepul: onlayn to&apos;lov hali ulanmagan, karta so&apos;ralmaydi.</p>
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-medium text-ink">
             <span className="inline-flex items-center gap-2"><CircleCheck className="size-5 text-primary" /> Texnik bilim kerak emas</span>
             <span className="inline-flex items-center gap-2"><Zap className="size-5 text-primary" /> Tez va oson</span>

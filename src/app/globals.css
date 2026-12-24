@@ -414,3 +414,16 @@ select {
   .sf-screen, .sf-screen > *, .sf-tick, .sf-badge, .sf-pop, .sf-swap, .sf-beat { animation: none; }
   .sf-tile { transition: none; }
 }
+/* Sayt yaratish oqimi katta ekran (1920) uchun chizilgan: noutbukda butun qadam ekranga sig'ishi uchun kichraytiriladi. */
+@media (min-width: 1024px) {
+  .ss-fit { zoom: 0.8; }
+}
+@media (min-width: 1024px) and (max-height: 800px) {
+  .ss-fit { zoom: 0.72; }
+}
+@media (min-width: 1680px) and (min-height: 900px) {
+  .ss-fit { zoom: 0.9; }
+}
+@media (min-width: 1900px) and (min-height: 1000px) {
+  .ss-fit { zoom: 1; }
+}

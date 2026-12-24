@@ -11,7 +11,7 @@ import { SAMPLE_OWNER } from "@/lib/data/seed";
 import { addressOf } from "@/lib/own";
 import { shrinkImage } from "@/lib/image";
 import { cleanPhone, phoneField, typePhone } from "@/lib/phone";
-import { som } from "@/lib/format";
+import { money } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import {
   isService, wordOf, buildPack, cap, categoryGuess, conceptsFor, newItemId, NICHES, nicheOf, patchWizard, readPrice, samplePhoto, slugOf, suggestFeatures, suggestGoals, useWizard, wizardNow,
@@ -368,6 +368,8 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [photo, setPhoto] = useState("");
+  const usd = wiz.currency === "usd";
+  const [from, setFrom] = useState(false);
   const perfume = wiz.niche === "atir";
   const pours = perfume && wiz.answers.razliv === "ha";
   const [volume, setVolume] = useState("100 ml");
@@ -379,8 +381,8 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
     const title = cap(name.trim().replace(/\s+/g, " "));
     if (!title) { nameBox.current?.focus(); return; }
     const image = photo || samplePhoto(title, wiz.niche, wiz.items.length);
-    const portions = pours ? POURS.flatMap((name) => { const cost = readPrice(poured[name] ?? ""); return cost ? [{ name, price: cost }] : []; }) : [];
-    patchWizard((old) => ({ items: [...old.items, { id: newItemId(), name: title, category: categoryFor(old, title), price: readPrice(price), image, imageFrom: photo ? "client" : image ? "namuna" : undefined, ...(perfume && !/plam/i.test(title) ? { volume, ...(portions.length ? { portions } : {}) } : {}) }] }));
+    const portions = pours ? POURS.flatMap((name) => { const cost = Number((poured[name] ?? "").replace(/\D/g, "")) || null; return cost ? [{ name, price: cost }] : []; }) : [];
+    patchWizard((old) => ({ items: [...old.items, { id: newItemId(), name: title, category: categoryFor(old, title), price: usd ? Number(price.replace(/\D/g, "")) || null : readPrice(price), ...(from && price ? { from: true } : {}), image, imageFrom: photo ? "client" : image ? "namuna" : undefined, ...(perfume && !/plam/i.test(title) ? { volume, ...(portions.length ? { portions } : {}) } : {}) }] }));
     setName(""); setPrice(""); setPhoto(""); setPoured({});
     beat();
     nameBox.current?.focus();
@@ -398,11 +400,12 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
           <input type="file" accept="image/*" className="sr-only" onChange={(event) => { void take(event.target.files?.[0]); event.target.value = ""; }} />
         </label>
         <input ref={nameBox} aria-label="Nomi" value={name} onChange={(event) => setName(event.target.value)} placeholder={nicheOf(wiz.niche).sample.chips[0]} className={cn(field, "h-[54px] px-4 text-[17px]")} />
-        <div className="relative"><input ref={priceBox} aria-label="Narxi, so'm" inputMode="numeric" value={price} onChange={(event) => setPrice(digits(event.target.value))} placeholder={perfume ? "Flakon narxi" : "Narxi"} className={cn(field, "h-[54px] px-4 pr-[64px] text-[17px] tabular-nums")} /><span className="absolute right-4 top-[15px] text-[16px] font-bold" style={{ color: W.muted }}>so&apos;m</span></div>
+        <div className="relative"><input ref={priceBox} aria-label="Narxi, so'm" inputMode="numeric" value={price} onChange={(event) => { if (event.target.value.includes("$") && !usd) patchWizard({ currency: "usd" }); setPrice(digits(event.target.value)); }} placeholder={perfume ? "Flakon narxi" : "Narxi"} className={cn(field, "h-[54px] px-4 pr-[64px] text-[17px] tabular-nums")} /><button type="button" aria-label={usd ? "Narx dollarda. So'mga o'tkazish" : "Narx so'mda. Dollarga o'tkazish"} onClick={() => patchWizard({ currency: usd ? "uzs" : "usd" })} className="absolute right-1.5 top-[5px] h-[44px] min-w-[52px] rounded-[11px] px-2 text-[16px] font-bold hover:bg-[#F1E8FF]" style={{ color: W.primary }}>{usd ? "$" : "so'm"}</button></div>
+        {isService(wiz) ? <label className="col-span-2 flex min-h-[44px] cursor-pointer items-center gap-3 px-1 text-[16px] font-semibold"><input type="checkbox" checked={from} onChange={(event) => setFrom(event.target.checked)} className="size-5" style={{ accentColor: W.primary }} />Boshlang&apos;ich narx (&quot;dan&quot; deb yoziladi)</label> : null}
         {perfume ? (
           <div className="col-span-2 grid gap-2.5">
             <div role="group" aria-label="Flakon hajmi" className="flex items-center gap-2 text-[15px] font-bold"><span className="mr-auto" style={{ color: W.muted }}>Flakon</span>{["50 ml", "75 ml", "100 ml"].map((one) => <button key={one} type="button" aria-pressed={volume === one} onClick={() => setVolume(one)} className={cn("h-[44px] rounded-[12px] border-2 px-3", volume === one ? "border-[#7B2CF0] bg-[#F3ECFF]" : "border-[#E4D8F8]")}>{one}</button>)}</div>
-            {pours ? <div className="grid grid-cols-3 gap-2">{POURS.map((one) => <label key={one} className="text-[14.5px] font-bold" style={{ color: W.muted }}>{one}, so&apos;m<input aria-label={`${one} razliv narxi`} inputMode="numeric" value={poured[one] ?? ""} onChange={(event) => { const value = digits(event.target.value); setPoured((old) => ({ ...old, [one]: value })); }} className={cn(field, "mt-1 h-[50px] px-3 text-[16px] tabular-nums")} style={{ color: W.ink }} /></label>)}</div> : null}
+            {pours ? <div className="grid grid-cols-3 gap-2">{POURS.map((one) => <label key={one} className="text-[14.5px] font-bold" style={{ color: W.muted }}>{one}, {usd ? "$" : "so'm"}<input aria-label={`${one} razliv narxi`} inputMode="numeric" value={poured[one] ?? ""} onChange={(event) => { const value = digits(event.target.value); setPoured((old) => ({ ...old, [one]: value })); }} className={cn(field, "mt-1 h-[50px] px-3 text-[16px] tabular-nums")} style={{ color: W.ink }} /></label>)}</div> : null}
           </div>
         ) : null}
         <button type="submit" disabled={!name.trim()} className="col-span-2 flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-[#EFE4FF] text-[17px] font-extrabold transition-opacity disabled:opacity-55" style={{ color: W.deep }}><Plus className="size-5" />Saytga qo&apos;shish</button>
@@ -416,7 +419,7 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
         {wiz.items.map((item) => (
           <li key={item.id} className="sf-pop flex items-center gap-3.5 rounded-[16px] bg-white p-2 pr-2.5 shadow-[0_2px_10px_rgba(80,40,160,.07)]">
             {item.image ? <img src={item.image} alt="" className="size-[56px] rounded-[11px] object-cover" /> : <span className="grid size-[56px] place-items-center rounded-[11px] bg-[#F3ECFF] text-[22px] font-extrabold">{item.name[0]}</span>}
-            <span className="min-w-0 flex-1"><b className="block truncate text-[17px] font-extrabold">{item.name}</b><span className="text-[15px] font-semibold" style={{ color: W.muted }}>{item.price ? som(item.price) : item.portions?.length ? `${som(Math.min(...item.portions.map((one) => one.price)))}dan` : "Narxini so'rang"}{item.portions?.length ? ", razliv" : ""}{item.imageFrom === "namuna" ? ", rasm namuna" : ""}</span></span>
+            <span className="min-w-0 flex-1"><b className="block truncate text-[17px] font-extrabold">{item.name}</b><span className="text-[15px] font-semibold" style={{ color: W.muted }}>{item.price ? `${money(item.price, wiz.currency)}${item.from ? " dan" : ""}` : item.portions?.length ? `${money(Math.min(...item.portions.map((one) => one.price)), wiz.currency)}dan` : "Narxini so'rang"}{item.portions?.length ? ", razliv" : ""}{item.imageFrom === "namuna" ? ", rasm namuna" : ""}</span></span>
             <button type="button" aria-label={`${item.name}: olib tashlash`} onClick={() => patchWizard((old) => ({ items: old.items.filter((one) => one.id !== item.id) }))} className="grid size-11 place-items-center rounded-full text-[#A01525] hover:bg-[#FDECEE]"><Trash2 className="size-5" /></button>
           </li>
         ))}

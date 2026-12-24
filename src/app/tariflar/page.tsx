@@ -11,7 +11,7 @@ import { useApp } from "@/lib/data/store";
 const faqs = [
   { q: "Tarifni keyinroq o'zgartira olamanmi?", a: "Ha. Kabinetdagi Tarif bo'limidan istalgan vaqtda o'tasiz." },
   { q: "O'z domenimni ulash qanday ishlaydi?", a: "Biznes va Pro da DNS yozuvlarini qo'yasiz. SSL avtomatik ulanadi." },
-  { q: "To'lovni qanday amalga oshirish mumkin?", a: "Click, Payme yoki Uzum." },
+  { q: "Hozir to'lov qilish kerakmi?", a: "Yo'q. Onlayn to'lov (Click, Payme) hali ulanmagan: saytni yaratish, sinab ko'rish va internetga chiqarish hozir bepul. To'lov ulangach, tanlagan tarifingiz uchun to'lov so'raladi." },
   { q: "Saytni necha kunda ishga tushiraman?", a: "Shablon va ma'lumotlar tayyor bo'lsa, o'sha kuniyoq." },
   { q: "Texnik yordam ko'rsatasizmi?", a: "Ha, chat va Telegram orqali." },
 ];
@@ -24,7 +24,7 @@ const compare = [
   { icon: Box, label: "Mahsulotlar (yoki xizmatlar)", cells: ["50 tagacha", "500 tagacha", "Cheksiz"] },
   { icon: Globe2, label: "O'z domeni ulash", cells: [false, true, true] },
   { icon: ShoppingCart, label: "Buyurtmalar paneli", cells: [true, true, true] },
-  { icon: Send, label: "Telegram xabarnoma", cells: [false, true, true] },
+  { icon: Send, label: "Telegram xabarnoma (tez orada)", cells: [false, true, true] },
 ];
 
 export default function PricingPage() {
@@ -40,6 +40,7 @@ export default function PricingPage() {
           <div>
             <h1 className="text-[36px] font-extrabold leading-tight text-ink">Tariflar</h1>
             <p className="text-[14.5px] text-muted">Biznesingiz ehtiyojiga mos tarifni tanlang va o&apos;z saytingizni bugunoq ishga tushiring.</p>
+            <p className="mt-1 text-[14px] font-semibold text-success">Hozir bepul: onlayn to&apos;lov hali ulanmagan, sayt yaratish va chiqarish uchun pul olinmaydi.</p>
           </div>
           <div className="inline-flex items-center gap-1">
             <button onClick={() => setYearly(false)} className={cn("h-[33px] rounded-[11px] px-7 text-[13.5px] font-semibold", !yearly ? "bg-primary text-white" : "border border-line bg-white text-ink")}>Oylik</button>
@@ -57,7 +58,7 @@ export default function PricingPage() {
               { bold: plan.products.split(" ")[0], text: plan.products.startsWith("Cheksiz") ? "mahsulot (yoki xizmat)" : "tagacha mahsulot (yoki xizmat)" },
               { bold: "O'z domeni", text: plan.domain ? "(bepul ulash)" : "— Biznes tarifidan", off: !plan.domain },
               { bold: plan.id === "pro" ? "Kengaytirilgan" : "Buyurtmalar", text: plan.id === "pro" ? "buyurtmalar paneli" : "paneli" },
-              { bold: "Telegram", text: plan.telegram ? "xabarnoma" : "xabarnoma — Biznes tarifidan", off: !plan.telegram },
+              { bold: "Telegram", text: plan.telegram ? "xabarnoma (tez orada)" : "xabarnoma — Biznes tarifidan", off: !plan.telegram },
             ];
             return (
               <article

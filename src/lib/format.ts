@@ -7,6 +7,16 @@ export function som(value: number, withUnit = true) {
   return withUnit ? `${core} so'm` : core;
 }
 
+export type Currency = "uzs" | "usd";
+
+/** A price in the site's own currency: "1 500 000 so'm" or "$1 500". */
+export function money(value: number, currency?: Currency, withUnit = true) {
+  if (currency !== "usd") return som(value, withUnit);
+  const core = som(value, false);
+  if (!withUnit) return core;
+  return core.startsWith("−") ? `−$${core.slice(1)}` : `$${core}`;
+}
+
 export function pct(value: number) {
   const sign = value > 0 ? "+" : "";
   return `${sign}${value.toLocaleString("uz-UZ", { maximumFractionDigits: 1 })}%`;

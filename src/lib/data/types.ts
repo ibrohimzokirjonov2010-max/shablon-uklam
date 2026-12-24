@@ -58,6 +58,17 @@ export type SiteStyle = {
   checkout?: Checkout;
   /** Admin modules switched on by the functions chosen when the site was made; missing = on. */
   modules?: { orders?: boolean; delivery?: boolean; promos?: boolean; booking?: boolean };
+  /** Currency of all prices on the site; missing = so'm. */
+  currency?: "uzs" | "usd";
+  /** Clinic blocks the owner fills in the cabinet; a block shows on the site only when it has real entries. */
+  people?: SitePeople;
+};
+
+/** Doctors, before/after photos and patient reviews: only what the owner typed or uploaded. */
+export type SitePeople = {
+  doctors: { id: string; name: string; job: string; years: string; photo: string }[];
+  cases: { id: string; title: string; before: string; after: string }[];
+  reviews: { id: string; name: string; text: string; date: string }[];
 };
 
 export type Checkout = {
@@ -102,6 +113,8 @@ export type Product = {
   masters?: string[];
   room?: string;
   offline?: boolean;
+  /** A starting price: the site writes "dan" after it. */
+  from?: boolean;
   /** Clinic services: the site shows "narxini so'rang" instead of the price. */
   hidePrice?: boolean;
   /** The "new" mark is shown until this day. */

@@ -3,12 +3,11 @@
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowDownUp, ArrowRight, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, ClipboardList, Clock, FileText, Filter, MoreHorizontal, Paperclip, Pencil, Phone, Plus, RefreshCw, Trash2, User, UserPlus, Users, X } from "lucide-react";
-import { Avatar, Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Pill, SampleOffer, Stat, Tabs, Tooth, dangerBtn, input, mainBtn, softBtn, useClinicData, useOpenVisit, type ClinicData, type Patient } from "./clinic-kit";
+import { Avatar, Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Pill, SampleOffer, Stat, Tabs, Tooth, dangerBtn, input, mainBtn, softBtn, useClinicData, useOpenVisit, type ClinicData, type Patient, useMoney } from "./clinic-kit";
 import { TeethChart, TeethLegend } from "./clinic-teeth";
 import { VisitPill } from "./clinic-visits";
 import { useApp } from "@/lib/data/store";
 import { cleanPhone, phoneField, showPhone } from "@/lib/phone";
-import { som } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { PATIENT_STATES, ageOf, dayText, type PatientState } from "@/lib/clinic";
 import { WEEK, dateOf, nameOf } from "@/lib/salon";
@@ -81,6 +80,7 @@ function PatientForm({ patient, data, close }: { patient?: Patient; data: Clinic
 }
 
 function Detail({ patient, id, data, close, edit, phone, start }: { patient: Patient; id: string; data: ClinicData; close: () => void; edit: () => void; phone?: boolean; start?: string | null }) {
+  const cash = useMoney();
   const openVisit = useOpenVisit();
   const { toast } = useApp();
   const [tab, setTab] = useState<"profil" | "tarix" | "tish" | "izoh">(start === "tish" ? "tish" : "profil");
@@ -156,7 +156,7 @@ function Detail({ patient, id, data, close, edit, phone, start }: { patient: Pat
             {patient.list.map((visit) => (
               <li key={visit.id} className="flex items-center gap-[12px] px-[14px] py-[11px]">
                 <span className="w-[96px] shrink-0 text-[14px] font-semibold leading-[1.3]">{dayText(visit.date)}<span className="block font-medium text-muted">{visit.time}</span></span>
-                <span className="min-w-0 flex-1 text-[14.5px] leading-[1.35]"><span className="block truncate">{nameOf(visit)}</span>{visit.price ? <span className="text-[13.5px] text-muted">{som(visit.price)}</span> : null}</span>
+                <span className="min-w-0 flex-1 text-[14.5px] leading-[1.35]"><span className="block truncate">{nameOf(visit)}</span>{visit.price ? <span className="text-[13.5px] text-muted">{cash(visit.price)}</span> : null}</span>
                 <VisitPill visit={visit} />
               </li>
             ))}

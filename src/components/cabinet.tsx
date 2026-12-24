@@ -87,7 +87,7 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
         <Link href="/kabinet/sozlamalar" className="mt-auto flex items-center gap-3 border-t border-line px-2 pt-4 max-md:hidden">
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#cfe0fd] text-[16px] font-bold text-[#0a2a8a]">{own ? account.name.trim().slice(0, 1).toUpperCase() || "S" : "M"}</span>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[15px] font-semibold text-ink">{own ? account.name : "Mehmon"}</div>
+            <div className="truncate text-[15px] font-semibold text-ink">{own ? account.name.trim() || "Mening hisobim" : "Mehmon"}</div>
             <div className="text-[13.5px] text-muted">{own ? "Sinov, bepul" : "Hali sayt yo'q"}</div>
           </div>
           <ChevronDown className="size-4 text-ink" />

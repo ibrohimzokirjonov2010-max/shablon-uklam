@@ -59,7 +59,7 @@ import {
   type FooterColumn,
   type SocialItem,
 } from "@/lib/section-presets";
-import { som } from "@/lib/format";
+import { money, type Currency } from "@/lib/format";
 import type { Category } from "@/lib/goods";
 import { useApp } from "@/lib/data/store";
 import { SiteMark } from "./site-logo";
@@ -230,9 +230,9 @@ export function SectionView({ section, header, products, style, selected, short,
     case "hero":
       return peek ? <div className="flex h-[76px] flex-col justify-end overflow-hidden rounded-b-[9px]"><div className="shrink-0"><HeroView data={data} style={style} short /></div></div> : <HeroView data={data} style={style} short={short} />;
     case "categories":
-      return <CategoriesView data={data} products={products} />;
+      return <CategoriesView data={data} products={products} currency={style.currency} />;
     case "products":
-      return <ProductsView data={data} products={products} primary={style.primary} teaser={teaser} />;
+      return <ProductsView data={data} products={products} primary={style.primary} teaser={teaser} currency={style.currency} />;
     case "features":
       return <FeaturesView data={data} primary={style.primary} selected={selected} compact={compact} />;
     case "promo":
@@ -381,7 +381,7 @@ const categories = [
   ["Sumkalar", photos.catBag],
 ];
 
-function CategoriesView({ data, products }: { data: Data; products: Product[] }) {
+function CategoriesView({ data, products, currency }: { data: Data; products: Product[]; currency?: Currency }) {
   const act = useAct();
   const shop = useShop();
   const own = readJson<Category[] | null>(data.items, null)?.filter((item) => !item.hidden);
@@ -406,7 +406,7 @@ function CategoriesView({ data, products }: { data: Data; products: Product[] })
             {block.goods.map((product) => (
               <div key={product.id} {...act((live) => live.add(product))} className="overflow-hidden rounded-[13px] border border-line/60 bg-white">
                 <img src={product.image} alt="" className="h-[110px] w-full bg-[#f1f2f4] object-cover" />
-                <div className="p-[9px]"><div className="truncate text-[12.5px] font-bold text-ink">{product.name}</div><div className="text-[12.5px] font-semibold text-ink">{product.price && !product.hidePrice ? som(product.salePrice || product.price) : "Narxini so'rang"}</div></div>
+                <div className="p-[9px]"><div className="truncate text-[12.5px] font-bold text-ink">{product.name}</div><div className="text-[12.5px] font-semibold text-ink">{product.price && !product.hidePrice ? money(product.salePrice || product.price, currency) : "Narxini so'rang"}</div></div>
               </div>
             ))}
           </div>
@@ -427,7 +427,7 @@ function CategoriesView({ data, products }: { data: Data; products: Product[] })
   );
 }
 
-function ProductsView({ data, products, primary, teaser }: { data: Data; products: Product[]; primary: string; teaser: boolean }) {
+function ProductsView({ data, products, primary, teaser, currency }: { data: Data; products: Product[]; primary: string; teaser: boolean; currency?: Currency }) {
   const shown = productsForSection(products, data).slice(0, teaser ? 3 : undefined);
   const [liked, setLiked] = useState<string[]>([]);
   const look = String(data.cardStyle);
@@ -458,7 +458,7 @@ function ProductsView({ data, products, primary, teaser }: { data: Data; product
             return (
               <div key={key} className="flex flex-col rounded-[14px] border border-line/60 bg-white p-[14px] shadow-[0_3px_14px_rgba(30,40,80,.05)]">
                 <div className="flex items-center gap-[12px]"><img src={product.image} alt="" className="size-[54px] shrink-0 rounded-[13px] object-cover" /><div className="min-w-0"><div className="text-[14px] font-bold leading-tight text-ink">{product.name}{product.newTill && product.newTill >= today ? <span className="ml-[6px] whitespace-nowrap rounded-full px-[7px] py-[2px] text-[9.5px] font-semibold" style={{ background: primary, color: onColor(primary) }}>Yangi</span> : null}{off ? <span className="ml-[6px] whitespace-nowrap rounded-full bg-[#d81f3c] px-[7px] py-[2px] text-[9.5px] font-semibold text-white">−{off}%</span> : null}</div>{product.minutes ? <div className="mt-[3px] text-[11px] text-muted">{product.minutes} daqiqa</div> : null}<p className="mt-[4px] text-[11.5px] leading-[1.35] text-body">{product.description}</p></div></div>
-                <div className="mt-[14px] flex flex-1 flex-wrap items-end justify-between gap-2 border-t border-line/60 pt-[11px]">{data.showPrice !== false ? <span className="whitespace-nowrap text-[12.5px] font-bold leading-[28px] text-ink">{cost ? <>{som(cost)} {off ? <s className="text-[10.5px] font-normal text-muted">{som(product.price)}</s> : <span className="font-medium text-muted">dan</span>}</> : "Narxini so'rang"}</span> : <span />}<span {...act((live) => live.add(product))} className="whitespace-nowrap rounded-full px-[13px] py-[6px] text-[11.5px] font-semibold" style={{ background: "var(--site-soft,#dfeaff)", color: "var(--site-deep,#0b2f8f)" }}>{product.offline ? "Qo'ng'iroq qilish" : action}</span></div>
+                <div className="mt-[14px] flex flex-1 flex-wrap items-end justify-between gap-2 border-t border-line/60 pt-[11px]">{data.showPrice !== false ? <span className="whitespace-nowrap text-[12.5px] font-bold leading-[28px] text-ink">{cost ? <>{money(cost, currency)} {off ? <s className="text-[10.5px] font-normal text-muted">{money(product.price, currency)}</s> : product.from ? <span className="font-medium text-muted">dan</span> : null}</> : "Narxini so'rang"}</span> : <span />}<span {...act((live) => live.add(product))} className="whitespace-nowrap rounded-full px-[13px] py-[6px] text-[11.5px] font-semibold" style={{ background: "var(--site-soft,#dfeaff)", color: "var(--site-deep,#0b2f8f)" }}>{product.offline ? "Qo'ng'iroq qilish" : action}</span></div>
               </div>
             );
           }
@@ -473,7 +473,7 @@ function ProductsView({ data, products, primary, teaser }: { data: Data; product
                 <div className="flex flex-1 flex-col p-[11px]">
                   <div className="truncate text-[13px] font-bold text-ink">{product.name}</div>
                   <p className="mt-[3px] line-clamp-2 min-h-[30px] text-[11px] leading-[1.35] text-body">{product.description}</p>
-                  {data.showPrice !== false ? <div className="mt-[7px] flex items-baseline gap-[7px] whitespace-nowrap text-[13px] font-bold text-ink">{cost ? som(cost) : "Narxini so'rang"}{product.salePrice ? <s className="text-[10px] font-normal text-muted">{som(product.price)}</s> : null}</div> : null}
+                  {data.showPrice !== false ? <div className="mt-[7px] flex items-baseline gap-[7px] whitespace-nowrap text-[13px] font-bold text-ink">{cost ? money(cost, currency) : "Narxini so'rang"}{product.salePrice ? <s className="text-[10px] font-normal text-muted">{money(product.price, currency)}</s> : null}</div> : null}
                   <span {...act((live) => live.add(product))} className="mt-[9px] flex h-[31px] items-center justify-center gap-[8px] rounded-[var(--site-btn,9px)] text-[11.5px] font-semibold" style={{ background: primary, color: onColor(primary) }}><ShoppingCart className="size-[14px]" /> {action}</span>
                 </div>
               </div>
@@ -488,7 +488,7 @@ function ProductsView({ data, products, primary, teaser }: { data: Data; product
               </div>
               <div className="relative h-[54px] px-[8px] pt-[6px] leading-[1.25]">
                 <div className="truncate text-[10.5px] font-medium text-ink">{product.name}</div>
-                {data.showPrice !== false ? <><div className="whitespace-nowrap text-[11.5px] font-bold text-ink">{cost ? som(cost) : "Narxini so'rang"}</div>{product.salePrice ? <div className="text-[9px] text-muted line-through">{som(product.price)}</div> : null}</> : null}
+                {data.showPrice !== false ? <><div className="whitespace-nowrap text-[11.5px] font-bold text-ink">{cost ? money(cost, currency) : "Narxini so'rang"}</div>{product.salePrice ? <div className="text-[9px] text-muted line-through">{money(product.price, currency)}</div> : null}</> : null}
                 <span {...act((live) => live.add(product))} aria-label={shop ? `${product.name}: savatga` : undefined} className="absolute right-[6px] top-[17px] grid h-[23px] w-[27px] place-items-center rounded-[6px]" style={{ background: primary, color: onColor(primary) }}><ShoppingCart className="size-[14px]" /></span>
               </div>
             </div>

@@ -1,5 +1,5 @@
 import type { Product, Section, SiteStyle } from "@/lib/data/types";
-import { som } from "@/lib/format";
+import { money, type Currency } from "@/lib/format";
 import { portionPrice, unitPrices } from "@/lib/goods";
 import { cleanPhone, showPhone } from "@/lib/phone";
 import { readJson } from "@/lib/section-presets";
@@ -15,7 +15,7 @@ type Site = { sections: Section[]; style: SiteStyle; products: Product[] };
 export type Facts = {
   name: string; logo: string; phone: string; tel: string; address: string; hours: string;
   telegram: string; instagram: string; title: string; text: string; image: string; about: string; button: string;
-  products: Product[]; service: boolean; delivery: boolean; pickup: boolean;
+  products: Product[]; service: boolean; delivery: boolean; pickup: boolean; currency?: Currency;
 };
 
 const handle = (value: string) => value.trim().replace(/^https?:\/\/(www\.)?(t\.me|telegram\.me|instagram\.com)\//i, "").replace(/^@/, "").replace(/\/.*$/, "");
@@ -52,6 +52,7 @@ export function factsOf(site: Site): Facts {
     service,
     delivery: JSON.stringify(of("features")?.data ?? "").includes("truck"),
     pickup: Boolean(site.style.checkout?.pickup),
+    currency: site.style.currency,
   };
 }
 
@@ -88,11 +89,15 @@ function tidy(box: Element) {
   });
 }
 
+/** The currency of the design being filled; bindDesign sets it before it fills anything. */
+let currency: Currency | undefined;
 const priceText = (product: Product) => {
   if (product.hidePrice) return "Narxini so'rang";
   // several sizes: the smallest price, "200 000 so'mdan"
-  if (product.portions?.length) return `${som(Math.min(...product.portions.map((one) => portionPrice(product, one))))}dan`;
-  return product.price ? som(product.salePrice && product.salePrice < product.price ? product.salePrice : product.price) : "Narxini so'rang";
+  if (product.portions?.length) return `${money(Math.min(...product.portions.map((one) => portionPrice(product, one))), currency)}dan`;
+  if (!product.price) return "Narxini so'rang";
+  const sale = Boolean(product.salePrice && product.salePrice < product.price);
+  return `${money(sale ? product.salePrice! : product.price, currency)}${product.from && !sale ? " dan" : ""}`;
 };
 /** What the search box of a design looks through. */
 const findText = (product: Product) => [product.name, product.brand, product.category, product.volume, ...(product.tags ?? [])].filter(Boolean).join(" ").toLowerCase().replace(/['‘’ʻʼ`]/g, "");
@@ -106,7 +111,7 @@ function fillItem(item: Element, product: Product) {
     if (role === "name") el.textContent = product.name;
     else if (role === "price") el.textContent = priceText(product);
     else if (role === "old") {
-      if (!product.hidePrice && product.salePrice && product.salePrice < product.price) el.textContent = som(product.price);
+      if (!product.hidePrice && product.salePrice && product.salePrice < product.price) el.textContent = money(product.price, currency);
       else el.remove();
     } else if (role === "desc") {
       const text = product.description?.trim() || [product.brand, product.portions?.length ? product.portions.map((one) => one.name).join(", ") : product.volume].filter(Boolean).join(" · ");
@@ -209,6 +214,7 @@ function contactBlock(root: Element, facts: Facts) {
 /** Puts the owner's facts into a design page. Runs in the browser only. */
 export function bindDesign(html: string, given: Facts, texts: Record<string, string>, editing: boolean) {
   const facts = given;
+  currency = facts.currency;
   const doc = new DOMParser().parseFromString(`<div data-dz-root>${html}</div>`, "text/html");
   const root = doc.body.firstElementChild as HTMLElement;
 
@@ -413,7 +419,7 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
       const line = row?.cloneNode(true) as Element | undefined;
       if (!line) return;
       line.querySelector("[data-por='size']")!.textContent = one.name;
-      line.querySelector("[data-por='unit']")!.textContent = `1 ml: ${som(one.unit)}`;
+      line.querySelector("[data-por='unit']")!.textContent = `1 ml: ${money(one.unit, currency)}`;
       line.querySelector<HTMLElement>("[data-por='bar']")!.style.width = `${Math.round((one.unit / top) * 100)}%`;
       row!.parentElement!.insertBefore(line, row);
     });

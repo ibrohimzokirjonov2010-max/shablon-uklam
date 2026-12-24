@@ -374,10 +374,11 @@ export function createSeed(): AppState {
     online: false,
     token: "",
     saved: {},
+    // Hech kim kirmagan: ism, telefon va email bo'sh. Ular kirishda yoki sayt yaratishda to'ldiriladi.
     account: {
-      name: SAMPLE_OWNER,
-      phone: "+998 90 123 45 67",
-      email: "ibrohim@modauz.uz",
+      name: "",
+      phone: "",
+      email: "",
       plan: "biznes",
       language: "uz",
     },

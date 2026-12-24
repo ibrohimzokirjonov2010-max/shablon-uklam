@@ -6,6 +6,7 @@ import { useShop } from "./shop";
 import type { Product, Section, SiteStyle } from "@/lib/data/types";
 import { cleanPhone } from "@/lib/phone";
 import { bindDesign, factsOf, type Facts } from "@/lib/design-bind";
+import { PEOPLE_CSS, addPeople } from "@/lib/site-people";
 
 /**
  * The ready designs (8 directions x 5, perfume has a sixth): each is a drawn page for a computer and one for a phone,
@@ -134,6 +135,14 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
     return () => root.removeEventListener("focusout", done);
   }, [editing, html, onText]);
 
+  // Shifokorlar, oldin/keyin va bemorlar fikri: egasi kabinetda yozganlari dizaynning o'z uslubida qo'shiladi.
+  const people = site.style.people;
+  useEffect(() => {
+    const root = box.current;
+    if (!root || !html || !data) return;
+    root.querySelectorAll<HTMLElement>(".dz-d, .dz-m").forEach((page) => addPeople(page, people, site.style.primary || "#0060FF", data.bg));
+  }, [html, data, people, site.style.primary]);
+
   const onClick = (event: React.MouseEvent) => {
     if (editing) { if ((event.target as Element).closest("[data-t]")) event.stopPropagation(); event.preventDefault(); return; }
     const target = (event.target as Element).closest("[data-a]") as HTMLElement | null;
@@ -256,7 +265,7 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
   return (
     <>
     <div ref={box} className={`dz-root dz-${data.id}${editing ? " dz-edit" : ""}`} style={{ background: data.bg }} onClick={onClick} onSubmit={(event) => event.preventDefault()} onInput={(event) => { const input = inputOf(event); if (input) search(input, false); }} onKeyDown={(event) => { if (event.key === "Enter") sendForm(event); const input = event.key === "Enter" ? inputOf(event) : null; if (input) { search(input, true); input.blur(); } }}>
-      <style>{RESET + data.css}</style>
+      <style>{RESET + PEOPLE_CSS + data.css}</style>
       <div className={`dz-d dz-${data.id}-d`} dangerouslySetInnerHTML={{ __html: html.d }} />
       <div className={`dz-m dz-${data.id}-m`} dangerouslySetInnerHTML={{ __html: html.m }} />
     </div>

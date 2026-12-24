@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Bell, CalendarDays, ChevronDown, ChevronRight, Globe, House, Layers, MoreHorizontal, Plus, Search, Settings, Sparkles, Stethoscope, User, UserPlus, Users, X, type LucideIcon } from "lucide-react";
 import { Logo } from "./logo";
 import { useApp } from "@/lib/data/store";
+import { money } from "@/lib/format";
 import { useSite } from "@/lib/own";
 import { useShopId } from "@/lib/sample-mode";
 import { cn } from "@/lib/cn";
@@ -19,6 +20,12 @@ export function useClinic() {
 }
 
 /** Visits, patients and the doctor's own notes, all in one place. */
+/** Prices and takings in the site's own currency (so'm or $). */
+export function useMoney() {
+  const { style } = useApp();
+  return (value: number) => money(value, style.currency);
+}
+
 export function useClinicData() {
   const data = useSalonData();
   const { activeSiteId } = useApp();
@@ -177,6 +184,7 @@ const MENU: { href: string; label: string; icon: Glyph; phone?: Glyph; also?: st
   { href: "/kabinet/mijozlar", label: "Bemorlar", icon: Users },
   { href: "/kabinet/kalendar", label: "Uchrashuvlar", icon: CalendarDays, also: ["/kabinet/buyurtmalar"] },
   { href: "/kabinet/menyu", label: "Xizmatlar", icon: Layers, phone: Tooth },
+  { href: "/kabinet/sayt", label: "Saytdagi bo'limlar", icon: Globe },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
 ];
 const SEARCH: [string, string][] = [["/kabinet/menyu", "Xizmat nomi bo'yicha qidirish..."], ["/kabinet/kalendar", "Bemor nomi yoki telefon raqamini qidirish..."], ["/kabinet/sozlamalar", "Bemor, xizmat yoki sozlama bo'yicha qidirish..."], ["/kabinet/mijozlar", "Bemor nomi yoki telefon raqamini qidirish..."], ["", "Bemor, telefon yoki karta raqamini qidirish..."]];
@@ -286,7 +294,7 @@ function DoctorBadge({ data }: { data: ClinicData }) {
 
 /** The fifth tab on a phone: the rest of the panel. */
 function MoreSheet({ close }: { close: () => void }) {
-  const items: [string, string, Glyph][] = [["/kabinet/sozlamalar", "Sozlamalar", Settings], ["/kabinet/sozlamalar?bolim=shifokor", "Shifokor profili", User], ["/kabinet/mijozlar?yangi=1", "Yangi bemor qo'shish", UserPlus], ["/kabinet/saytlar", "Saytlarim", Globe]];
+  const items: [string, string, Glyph][] = [["/kabinet/sayt", "Saytdagi bo'limlar", Globe], ["/kabinet/sozlamalar", "Sozlamalar", Settings], ["/kabinet/sozlamalar?bolim=shifokor", "Shifokor profili", User], ["/kabinet/mijozlar?yangi=1", "Yangi bemor qo'shish", UserPlus], ["/kabinet/saytlar", "Saytlarim", Globe]];
   return (
     <div className="fixed inset-0 z-[56] flex items-end bg-[#0f1a33]/40 md:hidden" onClick={close}>
       <nav aria-label="Yana" onClick={(event) => event.stopPropagation()} className="w-full rounded-t-[22px] bg-white px-[14px] pb-[calc(18px+env(safe-area-inset-bottom))] pt-[10px]">
