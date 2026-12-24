@@ -36,7 +36,7 @@ const FAQ: [string, string][] = [
 export default function PricingPage() {
   const router = useRouter();
   const { own, setPlan } = useApp();
-  const start = (plan: PlanId) => { setPlan(plan); patchWizard({ plan }); router.push(own ? "/boshlash" : "/kirish"); };
+  const start = (plan: PlanId) => { setPlan(plan); patchWizard({ plan }); router.push(own ? "/boshlash" : "/royxatdan-otish"); };
   const h2 = "text-balance text-[31px] font-black leading-[1.08] tracking-[-0.045em] sm:text-[42px]";
   return (
     <MarketingShell>
