@@ -102,3 +102,72 @@ create index if not exists ss_sites_edit on public.ss_sites (edit_hash);
 alter table public.ss_accounts enable row level security;
 revoke all on public.ss_accounts from anon, authenticated;
 grant select, insert, update on public.ss_accounts to service_role;
+
+-- Foydalanuvchilar: ro'yxatdan o'tgan yoki sayt ochishni boshlagan har bir egasi. key_hash: uning brauzeridagi maxfiy kalitning izi.
+-- Telefon SMS bilan tekshirilmagan, shuning uchun u bilan hech narsa ochilmaydi: faqat bog'lanish uchun.
+create table if not exists public.ss_people (
+  id uuid primary key default gen_random_uuid(),
+  number bigint generated always as identity (start with 1) unique,
+  key_hash text not null unique,
+  name text not null default '' check (length(name) <= 120),
+  phone text check (phone is null or phone ~ '^\+998[0-9]{9}$'),
+  google_sub text references public.ss_accounts (sub) on delete set null,
+  niche text not null default '' check (length(niche) <= 40),
+  business text not null default '' check (length(business) <= 120),
+  step text not null default '' check (length(step) <= 40),
+  draft jsonb,
+  created_at timestamptz not null default now(),
+  last_seen timestamptz not null default now()
+);
+create index if not exists ss_people_time on public.ss_people (created_at desc);
+create index if not exists ss_people_google on public.ss_people (google_sub, last_seen desc) where google_sub is not null;
+
+alter table public.ss_sites add column if not exists person_id uuid references public.ss_people (id) on delete set null;
+create index if not exists ss_sites_person on public.ss_sites (person_id) where person_id is not null;
+
+-- Amallar tarixi: kim, qaysi saytda, nima qildi.
+create table if not exists public.ss_events (
+  id bigint generated always as identity primary key,
+  person_id uuid references public.ss_people (id) on delete cascade,
+  site_id uuid references public.ss_sites (id) on delete cascade,
+  kind text not null check (length(kind) between 1 and 40),
+  text text not null default '' check (length(text) <= 200),
+  created_at timestamptz not null default now()
+);
+create index if not exists ss_events_time on public.ss_events (created_at desc);
+create index if not exists ss_events_person on public.ss_events (person_id, created_at desc);
+create index if not exists ss_events_site on public.ss_events (site_id, created_at desc);
+
+-- Panel daftarlari: mijozlar, moliya, xodimlar, klinika va salon yozuvlari. Egasi istalgan qurilmada ko'radi.
+create table if not exists public.ss_notes (
+  site_id uuid not null references public.ss_sites (id) on delete cascade,
+  key text not null check (length(key) between 1 and 40),
+  data jsonb not null,
+  updated_at timestamptz not null default now(),
+  primary key (site_id, key)
+);
+
+alter table public.ss_people enable row level security;
+alter table public.ss_events enable row level security;
+alter table public.ss_notes enable row level security;
+revoke all on public.ss_people, public.ss_events, public.ss_notes from anon, authenticated;
+grant select, insert, update on public.ss_people, public.ss_events, public.ss_notes to service_role;
+
+-- Admin paneli uchun: sayt mazmunisiz, faqat sonlar.
+create or replace view public.ss_site_list with (security_invoker = true) as
+  select s.id, s.slug, s.name, coalesce(s.data ->> 'niche', '') as niche, s.published, s.person_id, s.owner_google, s.owner_phone,
+    s.created_at, s.updated_at, jsonb_array_length(case when jsonb_typeof(s.data -> 'products') = 'array' then s.data -> 'products' else '[]'::jsonb end) as products,
+    count(o.id) as orders, coalesce(sum(o.total) filter (where o.status <> 'bekor'), 0) as total, max(o.created_at) as last_order
+  from public.ss_sites s left join public.ss_orders o on o.site_id = s.id group by s.id;
+
+create or replace view public.ss_overview with (security_invoker = true) as
+  select (select count(*) from public.ss_people) as people,
+    (select count(*) from public.ss_people where created_at >= date_trunc('day', now() at time zone 'Asia/Tashkent') at time zone 'Asia/Tashkent') as people_today,
+    (select count(*) from public.ss_people where last_seen > now() - interval '7 days') as active,
+    (select count(*) from public.ss_sites where published) as sites,
+    (select count(*) from public.ss_orders) as orders,
+    (select count(*) from public.ss_orders where created_at >= date_trunc('day', now() at time zone 'Asia/Tashkent') at time zone 'Asia/Tashkent') as orders_today,
+    (select coalesce(sum(total), 0) from public.ss_orders where status <> 'bekor') as total,
+    (select count(*) from public.ss_tickets where state = 'yangi') as tickets;
+revoke all on public.ss_site_list, public.ss_overview from anon, authenticated;
+grant select on public.ss_site_list, public.ss_overview to service_role;

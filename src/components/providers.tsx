@@ -1,8 +1,9 @@
 "use client";
 
 import { AppStoreProvider, useApp } from "@/lib/data/store";
+import { Track } from "@/components/track";
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 function Toasts() {
   const { toasts, dismissToast } = useApp();
@@ -34,6 +35,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <AppStoreProvider>
       {children}
       <Toasts />
+      <Suspense fallback={null}><Track /></Suspense>
     </AppStoreProvider>
   );
 }

@@ -210,14 +210,14 @@ export function OwnAccount() {
     toast("success", "Profil saqlandi");
   };
   return (
-    <Frame icon={User} title="Akkaunt" text="Bu ma'lumotlar faqat sizga ko'rinadi, saytda chiqmaydi.">
+    <Frame icon={User} title="Akkaunt" text="Bu ma'lumotlar saytda chiqmaydi.">
       <section className={cn(card, "grid gap-4 p-5 sm:grid-cols-2")}>
         <Line label="Ism"><input className={input} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></Line>
         <Line label="Telefon raqam" error={error}><input className={input} {...phoneField(form.phone, (phone) => { setForm((old) => ({ ...old, phone })); setError(""); })} /></Line>
         <Line label="Email (ixtiyoriy)"><input type="email" className={input} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></Line>
         <div className="sm:col-span-2"><button type="button" onClick={save} className={main}><Check className="size-5" /> Saqlash</button></div>
       </section>
-      <p className="text-[15px] leading-relaxed text-body">Login va parol hali yo&apos;q: sayt shu brauzerda saqlanadi. Brauzer ma&apos;lumotlarini tozalasangiz, tahrirlash huquqi yo&apos;qoladi.</p>
+      <p className="text-[15px] leading-relaxed text-body">Boshqa qurilmada ham ochish uchun shu yerda ham, u yerda ham bitta Google hisobi bilan kiring. Shunda brauzer tozalansa ham panelingiz qaytadi.</p>
     </Frame>
   );
 }

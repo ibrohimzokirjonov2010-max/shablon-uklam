@@ -1,3 +1,4 @@
+import { addEvents } from "@/lib/events";
 import { db, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrigin, tooMany } from "@/lib/db";
 import { bookingOf, hoursIn, lengthOf, tashkent, timeProblem, whenOf } from "@/lib/booking";
 import { takenOn } from "@/lib/booking-db";
@@ -71,6 +72,7 @@ export async function POST(request: Request) {
       method: "POST",
       body: { site_id: site.id, customer, phone, address, payment, note, status, items, total },
     });
+    await addEvents([{ site_id: site.id, kind: "buyurtma", text: `№${row.number}` }]);
     return Response.json({ ok: true, number: String(row.number), total });
   } catch (error) {
     return dbFail(error);
@@ -106,7 +108,8 @@ export async function PATCH(request: Request) {
   try {
     const site = await ownSite(body.slug, request.headers.get("x-sayt-token"), ownerOf(request));
     if (!site) return fail("owner", 403);
-    const done = await db(`ss_orders?id=eq.${body.id}&site_id=eq.${site.id}&select=id`, { method: "PATCH", body: { status: body.status } });
+    const done = await db<Row>(`ss_orders?id=eq.${body.id}&site_id=eq.${site.id}&select=id,number`, { method: "PATCH", body: { status: body.status } });
+    if (done.length) await addEvents([{ site_id: site.id, kind: "holat", text: `№${done[0].number}: ${body.status}` }]);
     return done.length ? Response.json({ ok: true }) : fail("none", 404);
   } catch (error) {
     return dbFail(error);

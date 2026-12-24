@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AuthFrame, GoogleMark, secondBtn, useGoOn } from "./auth-kit";
 import { W, mainBtn } from "./wizard-ui";
-import { useApp, type ServerSite } from "@/lib/data/store";
+import { useApp, type NewSite, type ServerSite } from "@/lib/data/store";
 import { SAMPLE_OWNER } from "@/lib/data/seed";
 import { backFromGoogle, forgetGoogle } from "@/lib/google-go";
 import { cn } from "@/lib/cn";
@@ -26,12 +26,15 @@ export function AuthBack() {
       const response = await fetch("/api/kirish/google", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ credential: back.credential, nonce: back.nonce, tokens }) }).catch(() => null);
       forgetGoogle();
       if (!response?.ok) { setProblem(response?.status === 429 ? "Juda ko'p urinish bo'ldi. Birozdan keyin qayta urinib ko'ring." : response ? "Google hisobini tekshirib bo'lmadi. Qayta urinib ko'ring." : "Internet uzildi. Ulanishni tekshirib, qayta urinib ko'ring."); return; }
-      const answer = (await response.json()) as { name: string; email: string; sites: ServerSite[] };
+      const answer = (await response.json()) as { name: string; email: string; sites: ServerSite[]; draft: Omit<NewSite, "id" | "owner" | "phone"> | null };
       const mine = app.account.name && app.account.name !== SAMPLE_OWNER ? app.account.name : "";
       if (answer.sites.length) app.restoreSites(answer.sites, app.account.phone);
+      // Chiqarilmagan sayt boshqa qurilmada boshlangan bo'lsa, shu yerda davom etadi.
+      const draft = !app.own && !answer.sites.length && answer.draft?.sections && answer.draft.style && answer.draft.products ? answer.draft : null;
+      if (draft) app.createSite({ ...draft, id: app.newId("site"), owner: mine || answer.name, phone: app.account.phone });
       app.patchAccount({ email: answer.email, ...(mine || answer.name ? { name: mine || answer.name } : {}) });
-      if (!back.register && !answer.sites.length && !app.own) app.toast("info", "Bu hisobda hali sayt yo'q. Yangisini yarating");
-      goOn(answer.sites.length);
+      if (!back.register && !answer.sites.length && !app.own && !draft) app.toast("info", "Bu hisobda hali sayt yo'q. Yangisini yarating");
+      goOn(answer.sites.length + (draft ? 1 : 0));
     }, 80);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once for one return from Google

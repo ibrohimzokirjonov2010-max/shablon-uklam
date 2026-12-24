@@ -1,4 +1,5 @@
 import { ownerOf, sealToken, type Owned } from "@/lib/session";
+import { addEvents } from "@/lib/events";
 import { db, DbError, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrigin, tooMany } from "@/lib/db";
 
 /** Publishes a site and gives it to visitors. The owner is whoever holds the secret token made at the first publish. */
@@ -54,6 +55,10 @@ export async function POST(request: Request) {
   };
   try {
     const old = goodSlug(body?.oldSlug) && body.oldSlug !== slug ? body.oldSlug : null;
+    const event = async (id: string, first: boolean) => {
+      const [site] = await db<{ person_id: string | null }>(`ss_sites?id=eq.${id}&select=person_id`).catch(() => []);
+      await addEvents([{ person_id: site?.person_id, site_id: id, kind: first ? "chiqdi" : "yangiladi", text: name }]);
+    };
     const found = await db<Row>(`ss_sites?slug=in.(${[slug, old].filter(Boolean).join(",")})&select=id,slug,edit_hash,owner_phone,owner_google,updated_at`);
     // Saytni tokeni bor brauzer yoki saytga bog'langan egasi o'zgartira oladi; boshqa egasining saytiga yozib bo'lmaydi.
     const allowed = (item: Row) => sameHash(item.edit_hash, edit_hash) || owner.owns(item);
@@ -67,8 +72,12 @@ export async function POST(request: Request) {
       const sameToken = sameHash(mine.edit_hash, edit_hash);
       const { edit_token_enc, ...rest } = row as typeof row & { edit_token_enc?: string };
       await db(`ss_sites?id=eq.${mine.id}&select=id`, { method: "PATCH", body: sameToken ? { ...rest, ...(edit_token_enc ? { edit_token_enc } : {}) } : rest });
+      await event(mine.id, false);
     }
-    else await db("ss_sites?select=id", { method: "POST", body: { ...row, edit_hash } });
+    else {
+      const [made] = await db<{ id: string }>("ss_sites?select=id", { method: "POST", body: { ...row, edit_hash } });
+      await event(made.id, true);
+    }
     return Response.json({ ok: true, slug, at: row.updated_at });
   } catch (error) {
     if (error instanceof DbError && error.code === "23505") return fail("band", 409);

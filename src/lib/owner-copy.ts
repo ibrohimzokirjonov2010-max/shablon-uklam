@@ -19,6 +19,7 @@ function sum(text: string) {
 }
 /** The database gives keys back in its own order, so they are sorted before comparing. */
 const plain = (value: unknown) => JSON.stringify(value, (_, one) => (one && typeof one === "object" && !Array.isArray(one) ? Object.fromEntries(Object.entries(one).sort(([a], [b]) => (a < b ? -1 : 1))) : one));
+export const digest = (value: unknown) => sum(plain(value) ?? "");
 /** Counting goods moves only these; everything else is the owner's own edit. */
 const bare = (product: Product) => ({ ...product, stock: 0, active: product.autoOut ? true : product.active, variants: product.variants?.map((one) => ({ ...one, stock: 0 })) });
 const sumsOf = ({ sections, style, products, promos }: Part) => ({ all: sum(plain([sections, style, products, promos])), core: sum(plain([sections, style, products.map(bare), promos])) });

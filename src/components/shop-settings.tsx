@@ -167,9 +167,9 @@ export function ShopSettings() {
       {tab === "hisob" ? (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-2">
         <Card className="p-4 md:p-5">
-          <Title sub="Saytda ko'rinmaydi, faqat siz uchun">Hisobim</Title>
+          <Title sub="Saytda ko'rinmaydi">Hisobim</Title>
           <div className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="Ismingiz"><input value={me.name} onChange={(event) => mine({ name: event.target.value })} className={cn(box, "h-12")} /></Field><Field label="Telefoningiz"><input {...phoneField(me.phone, (phone) => mine({ phone }))} className={cn(box, "h-12")} /></Field><Field label="Email" note="ixtiyoriy" className="sm:col-span-2"><input type="email" value={me.email} onChange={(event) => mine({ email: event.target.value })} className={cn(box, "h-12")} /></Field></div>
-          <div className="mt-5"><Info icon={InfoIcon}>Ombor tarixi, mijoz eslatmalari va &quot;to&apos;langan&quot; belgilari shu qurilmada saqlanadi. Boshqa qurilmada ular ko&apos;rinmaydi.</Info></div>
+          <div className="mt-5"><Info icon={InfoIcon}>Buyurtma, mijoz, ombor va eslatmalar serverda saqlanadi: ulangan hamma qurilmangizda bir xil ko&apos;rinadi.</Info></div>
         </Card>
         <DeviceCard />
         </div>

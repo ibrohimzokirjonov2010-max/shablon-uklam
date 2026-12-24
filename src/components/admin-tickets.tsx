@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Headphones, Phone, RefreshCw } from "lucide-react";
+import { Phone, RefreshCw } from "lucide-react";
 import { AdminShell, Card, Pill } from "./admin-kit";
 import { cn } from "@/lib/cn";
 import { showPhone } from "@/lib/phone";
@@ -44,7 +44,7 @@ export function TeamTickets() {
   };
   const button = "h-[40px] rounded-[10px] px-4 text-[14px] font-semibold";
   return (
-    <AdminShell icon={Headphones} title="Murojaatlar" subtitle="Yordam sahifasi va egalar panelidan kelgan savollar.">
+    <AdminShell title="Savollar">
       <div className="flex flex-wrap items-center gap-2">
         {(Object.keys(NAME) as State[]).map((state) => <button key={state} type="button" aria-pressed={tab === state} onClick={() => { setTab(state); setOpen(""); }} className={cn(button, tab === state ? "bg-primary text-white" : "border border-[#e3ebf9] bg-white text-ink")}>{NAME[state][0]} {rows ? rows.filter((row) => row.state === state).length : ""}</button>)}
         <button type="button" aria-label="Yangilash" onClick={() => setAgain((old) => old + 1)} className="grid size-[40px] place-items-center rounded-[10px] border border-[#e3ebf9] bg-white text-primary"><RefreshCw className="size-[18px]" /></button>

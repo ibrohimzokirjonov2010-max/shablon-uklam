@@ -263,7 +263,7 @@ export function FoodTables() {
               ))}
             </ul>
           ) : <Nothing icon={CalendarDays} title="Bu kunga bandlov yo'q" text="Mehmon qo'ng'iroq qilsa, «Stol band qilish» ni bosib yozib qo'ying." />}
-          <p className="mt-2 rounded-[12px] bg-[#f6f3fd] px-3 py-2 text-[13.5px] text-body">Bandlovlar shu qurilmada saqlanadi. Saytda mijozning o&apos;zi stol band qilishi hali yo&apos;q.</p>
+          <p className="mt-2 rounded-[12px] bg-[#f6f3fd] px-3 py-2 text-[13.5px] text-body">Saytda mijozning o&apos;zi stol band qilishi hali yo&apos;q.</p>
         </Card>
       </div>
       {form ? <BookingForm start={form} tables={hall.tables} today={today} onClose={() => setForm(null)} onSave={save} /> : null}
@@ -463,7 +463,6 @@ export function FoodStaff() {
       ) : tab === "Rollar va ruxsatlar" ? (
         <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">{ROLES.map((one) => <Card key={one}><div className="flex items-center gap-3"><RoleChip role={one} /><span className="ml-auto text-[14px] text-body">{count(one)} nafar</span></div><ul className="mt-3 space-y-2 text-[14.5px]">{DUTIES[one].map((duty) => <li key={duty} className="flex items-center gap-2"><Check className="size-4 text-[#16a523]" strokeWidth={3} />{duty}</li>)}</ul></Card>)}<p className="rounded-[12px] bg-[#f6f3fd] px-4 py-3 text-[14px] text-body md:col-span-2 xl:col-span-3">Xodimlar uchun alohida kirish (login) hali yo&apos;q: panelga faqat siz kirasiz. Bu yerda har bir lavozimning vazifasi yozilgan.</p></div>
       ) : later(tab)}
-      <p className="mt-3 text-[13px] text-muted">Xodimlar ro&apos;yxati shu qurilmada saqlanadi.</p>
       {form ? <WorkerForm start={form} onClose={() => setForm(null)} onSave={save} /> : null}
     </Page>
   );
