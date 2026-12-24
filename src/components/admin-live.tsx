@@ -27,7 +27,7 @@ const CATS: Record<string, string> = { kafe: "Fast-food", klinika: "Klinika", ki
 const nicheName = (id: string) => NICHES.find((one) => one.id === id)?.title ?? CATS[id] ?? "";
 const nameOf = (one: Raw) => one.name || one.account?.name || one.business || `Mehmon ${one.number}`;
 const STATUS: Record<string, [string, "blue" | "green" | "orange" | "gray" | "red"]> = { yangi: ["Yangi", "blue"], jarayonda: ["Tasdiqlangan", "orange"], tayyor: ["Tayyor", "orange"], yolda: ["Yo'lda", "orange"], yakunlangan: ["Yakunlangan", "green"], bekor: ["Bekor qilingan", "red"] };
-const SAID: Record<string, string> = { royxat: "Ro'yxatdan o'tdi", google: "Google hisobini uladi", kirdi: "Panelga kirdi", yonalish: "Yo'nalish tanladi", nom: "Biznes nomini yozdi", sayt: "Sayt yaratdi", chiqdi: "Saytni internetga chiqardi", yangiladi: "Saytni yangiladi", mahsulot: "Mahsulot qo'shdi", narx: "Narxni o'zgartirdi", ochirdi: "Mahsulotni o'chirdi", aksiya: "Aksiya yoki promokodni o'zgartirdi", dizayn: "Dizayn yoki matnni o'zgartirdi", daftar: "Panelda yozuv saqladi", holat: "Buyurtma holatini o'zgartirdi", buyurtma: "Yangi buyurtma keldi" };
+const SAID: Record<string, string> = { royxat: "Ro'yxatdan o'tdi", google: "Google hisobini uladi", kirdi: "Panelga kirdi", yonalish: "Yo'nalish tanladi", nom: "Biznes nomini yozdi", sayt: "Sayt yaratdi", chiqdi: "Saytni internetga chiqardi", yangiladi: "Saytni yangiladi", mahsulot: "Mahsulot qo'shdi", narx: "Narxni o'zgartirdi", ochirdi: "Mahsulotni o'chirdi", aksiya: "Aksiya yoki promokodni o'zgartirdi", dizayn: "Dizayn yoki matnni o'zgartirdi", daftar: "Panelda yozuv saqladi", holat: "Buyurtma holatini o'zgartirdi", buyurtma: "Yangi buyurtma keldi", tolov: "Tarif uchun to'ladi" };
 const saidText = (event: Event) => (event.kind === "holat" ? event.text.replace(/: (\w+)$/, (_, status: string) => `, ${(STATUS[status]?.[0] ?? status).toLowerCase()}`) : event.text);
 
 const LEVELS = ["Boshlagan", "Sayt yaratgan", "Internetga chiqargan", "Buyurtma olgan"] as const;
@@ -87,7 +87,7 @@ function Feed({ events, people, sites, named = true }: { events: Event[]; people
       const text = saidText(event);
       return (
         <li key={event.id} className="flex items-start gap-3 px-5 py-3.5">
-          <span aria-hidden className={cn("mt-2 size-2.5 shrink-0 rounded-full", ["buyurtma", "chiqdi"].includes(event.kind) ? "bg-[#16A34A]" : ["royxat", "google", "sayt"].includes(event.kind) ? "bg-[#6A11E8]" : "bg-[#C9BFE2]")} />
+          <span aria-hidden className={cn("mt-2 size-2.5 shrink-0 rounded-full", ["buyurtma", "chiqdi", "tolov"].includes(event.kind) ? "bg-[#16A34A]" : ["royxat", "google", "sayt"].includes(event.kind) ? "bg-[#6A11E8]" : "bg-[#C9BFE2]")} />
           <span className="min-w-0 flex-1 leading-snug"><span className="font-semibold">{SAID[event.kind] ?? event.kind}</span>{text ? <span className="break-words">: {text}</span> : null}{named ? <span className={cn("block text-[14.5px]", muted)}>{[who ? nameOf(who) : "", site?.name].filter((one, index, all) => one && all.indexOf(one) === index).join(", ") || "Noma'lum"}</span> : null}</span>
           <time dateTime={event.created_at} className={cn("shrink-0 text-[14px]", muted)}>{when(event.created_at)}</time>
         </li>
@@ -227,7 +227,7 @@ export function AdminOrders() {
   );
 }
 
-const GROUPS: [string, string[]][] = [["Hammasi", []], ["Yangi egalar", ["royxat", "google", "yonalish", "nom"]], ["Saytlar", ["sayt", "chiqdi", "yangiladi", "dizayn"]], ["Mahsulotlar", ["mahsulot", "narx", "ochirdi", "aksiya"]], ["Buyurtmalar", ["buyurtma", "holat"]], ["Panel", ["kirdi", "daftar"]]];
+const GROUPS: [string, string[]][] = [["Hammasi", []], ["Yangi egalar", ["royxat", "google", "yonalish", "nom"]], ["Saytlar", ["sayt", "chiqdi", "yangiladi", "dizayn"]], ["Mahsulotlar", ["mahsulot", "narx", "ochirdi", "aksiya"]], ["Buyurtmalar", ["buyurtma", "holat"]], ["To'lovlar", ["tolov"]], ["Panel", ["kirdi", "daftar"]]];
 export function AdminEvents() {
   const { data, people, error, load } = useData();
   const [tab, setTab] = useState(0);

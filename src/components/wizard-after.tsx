@@ -15,6 +15,7 @@ import { addressOf, useWords } from "@/lib/own";
 import { publishSite, useOrderStatus } from "@/lib/online";
 import { PANEL, PLANS, som } from "@/lib/format";
 import { cleanPhone } from "@/lib/phone";
+import { PAY_LATER, usePayOn } from "@/lib/pay-on";
 import { cn } from "@/lib/cn";
 import { askStudio } from "@/lib/wizard-ai";
 import { applyOps, ruleEdit, snapshotOf, type Proposal, type Site } from "@/lib/editor-ops";
@@ -410,6 +411,7 @@ export function AdminTest() {
 const PLAN_ICON = { start: Zap, biznes: Briefcase, pro: Rocket };
 
 export function Plans() {
+  const payOn = usePayOn();
   const { wiz, app } = useMade();
   const router = useRouter();
   const [chosen, setChosen] = useState<PlanId>(wiz.plan ?? (app.account.plan === "start" ? "biznes" : app.account.plan));
@@ -443,9 +445,9 @@ export function Plans() {
       </div>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <span className="text-[18px] font-extrabold">To&apos;lov usuli:</span>
-        {["Payme", "Click", "Karta"].map((name) => <span key={name} className="rounded-[14px] border bg-white px-5 py-2.5 text-[17px] font-extrabold opacity-70" style={{ borderColor: W.line }}>{name}</span>)}
+        {["HUMO", "UZCARD"].map((name) => <span key={name} className="rounded-[14px] border bg-white px-5 py-2.5 text-[17px] font-extrabold opacity-70" style={{ borderColor: W.line }}>{name}</span>)}
       </div>
-      <p className="mx-auto mt-3 max-w-[720px] text-center text-[14.5px] font-semibold" style={{ color: W.muted }}>Hozir hammasi bepul: Click va Payme hali ulanmagan. Siz faqat turini belgilaysiz, narxlar to&apos;lov ulangandan keyin ishlaydi.</p>
+      <p className="mx-auto mt-3 max-w-[720px] text-center text-[14.5px] font-semibold" style={{ color: W.muted }}>{payOn ? PAY_LATER : "Hozir hammasi bepul: onlayn to'lov hali ulanmagan. Siz faqat turini belgilaysiz, narxlar to'lov ulangandan keyin ishlaydi."}</p>
       <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-4 py-3 backdrop-blur lg:sticky lg:mt-4 lg:flex lg:justify-center lg:border-0 lg:bg-transparent lg:bg-[linear-gradient(transparent,#F9F6FF_30%)] lg:px-0 lg:py-3 lg:backdrop-blur-none" style={{ borderColor: W.line }}>
         <button type="button" onClick={go} className={cn(mainBtn, "h-[60px] w-full text-[20px] lg:w-[420px]")}>Davom etish <ArrowRight className="size-5" /></button>
       </div>
