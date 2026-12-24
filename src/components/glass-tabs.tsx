@@ -129,7 +129,7 @@ export function GlassTabs({ tabs, more, tone, mark, dark, className }: { tabs: G
   const face = (Glyph: Icon, label: string, badge = 0) => (
     <>
       <span className="gl-icon"><Glyph className="size-[24px]" strokeWidth={1.9} />{badge ? <span className="sr-only">{badge} ta yangi</span> : null}</span>
-      <span className="gl-label">{label}</span>
+      <span className={label.length > 11 ? "gl-label gl-long" : "gl-label"}>{label}</span>
     </>
   );
   return (

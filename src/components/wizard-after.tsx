@@ -4,10 +4,12 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowRight, Bell, Briefcase, Check, ChevronDown, ChevronUp, ClipboardList, Copy, Crown, ExternalLink, Globe, LayoutGrid, LoaderCircle, Maximize2, Minus, Monitor, Palette, Pencil, Plus, Redo2,
+  ArrowRight, Bell, Briefcase, CalendarDays, Check, ChevronDown, ChevronUp, ClipboardList, Copy, Crown, ExternalLink, Globe, LayoutGrid, LoaderCircle, Maximize2, Minus, Monitor, Palette, Pencil, Plus, Redo2,
   Rocket, Save, SendHorizontal, ShieldCheck, ShoppingBag, Smartphone, Sparkles, Tablet, Undo2, Zap, ImageIcon,
 } from "lucide-react";
 import { Brand, BrowserBar, MiniSite, PhoneStep, UserChip, W, mainBtn, softBtn } from "./wizard-ui";
+import { BookingTimes, whenWords, type Book, type When } from "./booking-times";
+import { bookingOf, hoursIn, lengthOf, whenLine, whenOf, type Taken } from "@/lib/booking";
 import { useApp } from "@/lib/data/store";
 import { addressOf, useWords } from "@/lib/own";
 import { publishSite, useOrderStatus } from "@/lib/online";
@@ -87,6 +89,7 @@ function CopyBox({ text }: { text: string }) {
 /* ------------------------------------------------------------ Tayyor sayt */
 
 export function SiteReady() {
+  const trial = useTrial();
   const { wiz, app, ready } = useMade();
   const router = useRouter();
   const narrow = useSyncExternalStore((fn) => { window.addEventListener("resize", fn); return () => window.removeEventListener("resize", fn); }, () => window.innerWidth < 1024, () => false);
@@ -115,7 +118,7 @@ export function SiteReady() {
           <CopyBox text={address} />
           <p className="mt-2 text-left text-[13px] font-semibold" style={{ color: W.muted }}>Hozir qoralama: nashr qilinguncha sayt faqat sizga ko&apos;rinadi.</p>
           <div className="mt-5 space-y-3">
-            <button type="button" onClick={() => router.push("/boshlash/sinov")} className={cn(mainBtn, "h-[60px] w-full text-[19px]")}><ClipboardList className="size-6" /> Admin panelni sinash <ArrowRight className="size-5" /></button>
+            <button type="button" onClick={() => router.push("/boshlash/sinov")} className={cn(mainBtn, "h-[60px] w-full text-[19px]")}><ClipboardList className="size-6" /> {trial.title} <ArrowRight className="size-5" /></button>
             <button type="button" onClick={() => router.push("/boshlash/ai-editor")} className={cn(softBtn, "h-[58px] w-full text-[19px]")}><Pencil className="size-5" /> AI bilan tahrirlash</button>
             <button type="button" onClick={() => router.push("/boshlash/tarif")} className="inline-flex items-center gap-2 text-[16px] font-bold" style={{ color: W.primary }}><Crown className="size-5" /> Tarifni tanlash</button>
           </div>
@@ -239,93 +242,154 @@ export function AiEditor() {
   );
 }
 
-/* ------------------------------------------------------------ Admin panel sinovi */
+/* ------------------------------------------------------------ Sinov: buyurtma, qabul yoki ariza */
+
+/** A clinic's patient books a visit, a shop's customer orders: the trial says and does what the owner's own site will. */
+const TRIAL = {
+  buyurtma: { title: "Buyurtmani sinab ko'ring", sub: "Mijoz bo'lib buyurtma bering, keyin uni qabul qiling", first: "1. Buyurtma bering", pick: "Mahsulot tanlang", send: "Buyurtma berish", second: "2. Panelda qabul qiling", empty: "Yuqorida mahsulot tanlab, buyurtma bering. U shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, mijozlar buyurtmasi ham shu yerga tushadi.", done: "Buyurtma saytdan panelga yetib keldi va siz uni qabul qildingiz.", who: "Sinov mijozi", drop: "Sinov buyurtmasini o'chirish", dropped: "Sinov buyurtmasi o'chirildi" },
+  qabul: { title: "Qabulni sinab ko'ring", sub: "Bemor bo'lib yoziling, keyin qabulni tasdiqlang", first: "1. Qabulga yoziling", pick: "Xizmat tanlang", send: "Qabulga yozilish", second: "2. Qabulni tasdiqlang", empty: "Yuqorida xizmat, kun va vaqtni tanlab yoziling. Qabul shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, qabulga yozilgan bemorlar ham shu yerga tushadi.", done: "Bemor saytdan yozildi va siz qabulni tasdiqladingiz.", who: "Sinov bemori", drop: "Sinov qabulini o'chirish", dropped: "Sinov qabuli o'chirildi" },
+  yozilish: { title: "Yozilishni sinab ko'ring", sub: "Mijoz bo'lib yoziling, keyin uni tasdiqlang", first: "1. Saytdan yoziling", pick: "Xizmat tanlang", send: "Yozilish", second: "2. Yozilishni tasdiqlang", empty: "Yuqorida xizmat, kun va vaqtni tanlab yoziling. Yozilish shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, yozilgan mijozlar ham shu yerga tushadi.", done: "Mijoz saytdan yozildi va siz uni tasdiqladingiz.", who: "Sinov mijozi", drop: "Sinov yozilishini o'chirish", dropped: "Sinov yozilishi o'chirildi" },
+  ariza: { title: "Arizani sinab ko'ring", sub: "Mijoz bo'lib ariza qoldiring, keyin uni ishga oling", first: "1. Ariza qoldiring", pick: "Xizmat tanlang", send: "Ariza qoldirish", second: "2. Arizani ishga oling", empty: "Yuqorida xizmat tanlab, ariza qoldiring. U shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, mijozlar arizasi ham shu yerga tushadi.", done: "Ariza saytdan panelga yetib keldi va siz uni ishga oldingiz.", who: "Sinov mijozi", drop: "Sinov arizasini o'chirish", dropped: "Sinov arizasi o'chirildi" },
+};
+function useTrial() {
+  const words = useWords();
+  return TRIAL[!words.service ? "buyurtma" : words.list === "Qabullar" ? "qabul" : words.list === "Yozilishlar" ? "yozilish" : "ariza"];
+}
+/** Is the site's own colour light enough to need dark letters? */
+function isLight(color: string) {
+  const hex = /^#([0-9a-f]{6})$/i.exec(color)?.[1];
+  if (!hex) return false;
+  const [r, g, b] = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));
+  return (r * 299 + g * 587 + b * 114) / 1000 > 140;
+}
 
 export function AdminTest() {
   const { wiz, app, ready } = useMade();
   const router = useRouter();
   const words = useWords();
+  const t = useTrial();
   const setStatus = useOrderStatus();
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const [when, setWhen] = useState<When>({ date: "", time: "" });
   const [filter, setFilter] = useState<"all" | "new" | "done">("all");
-  if (!ready) return <Waiting />;
-  const goods = app.products.filter((product) => product.active).slice(0, 6);
-  const lines = goods.filter((product) => counts[product.id]);
+  const [sent, setSent] = useState(0);
+  const panel = useRef<HTMLElement>(null);
+  const result = useRef<HTMLDivElement>(null);
   const test = app.orders.find((order) => order.id === wiz.testOrder);
-  const accepted = test && test.status !== "yangi";
+  const accepted = Boolean(test && test.status !== "yangi");
+  // On a phone the next step is below the screen, so it is brought to the owner.
+  useEffect(() => { if (sent) panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [sent]);
+  useEffect(() => { if (sent && accepted) result.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }, [sent, accepted]);
+  if (!ready) return <Waiting />;
+  const goods = app.products.filter((product) => product.active && (!words.service || product.kind !== "mahsulot")).slice(0, 6);
+  const lines = goods.filter((product) => counts[product.id]);
   const list = app.orders.filter((order) => (filter === "all" ? true : filter === "new" ? order.status === "yangi" : order.status !== "yangi"));
   const next = words.next.yangi;
+  const minutesIn = (names: string[]) => lengthOf(names.map((name) => app.products.find((product) => product.name === name)));
+  const book: Book | null = words.service && app.style.booking?.on ? {
+    rules: bookingOf(app.style, hoursIn(app.sections)),
+    taken: async (date) => app.orders.flatMap((order): Taken => {
+      const at = order.status === "bekor" ? null : whenOf(order.note ?? "");
+      return at?.date === date ? [[at.time, minutesIn(order.items.map((item) => item.name))]] : [];
+    }),
+  } : null;
+  const full = lines.length > 0 && (!book || Boolean(when.time));
+  const hero = app.style.heroColor && app.style.heroColor !== "#FAFAF7" ? app.style.heroColor : "";
+  const light = words.service ? !hero || isLight(hero) : isLight(hero);
+  const count = (id: string, by: number) => setCounts((old) => ({ ...old, [id]: Math.max(0, (old[id] ?? 0) + by) }));
+  const tile = (picked: boolean) => ({ className: cn("rounded-[16px] border p-2.5 text-center", light ? "border-[#18123F]/10 bg-white" : "border-white/10 bg-white/8"), style: picked ? { borderColor: "#8A33F6", boxShadow: "0 0 0 2px #8A33F6" } : undefined });
+  const face = (product: (typeof goods)[number]) => (
+    <>
+      {product.image ? <img src={product.image} alt="" className="mx-auto h-[70px] w-full rounded-[10px] object-cover" /> : <span className={cn("mx-auto grid h-[70px] w-full place-items-center rounded-[10px] text-[26px] font-black", light ? "bg-[#18123F]/6" : "bg-white/10")}>{product.name[0]}</span>}
+      <span className="mt-1.5 line-clamp-2 text-[15px] font-extrabold leading-[1.2]">{product.name}</span>
+      <span className={cn("block text-[13px] font-semibold", light ? "text-[#4E4682]" : "text-white/80")}>{product.hidePrice || !product.price ? "Narxini so'rang" : som(product.price)}</span>
+    </>
+  );
   const order = () => {
     const id = app.newId("o");
     const total = lines.reduce((sum, product) => sum + (product.hidePrice ? 0 : product.price) * counts[product.id], 0);
     app.addOrder({
-      id, number: `TB-${String(app.orders.length + 1).padStart(4, "0")}`, customer: "Test buyurtma", phone: cleanPhone(app.account.phone) ? app.account.phone : "Sinov", address: "", note: "Admin panel sinovi",
+      id, number: `TB-${String(app.orders.length + 1).padStart(4, "0")}`, customer: t.who, phone: cleanPhone(app.account.phone) ? app.account.phone : "Sinov", address: "", note: book ? `${whenLine(when.date, when.time)} Sinov` : "Sinov",
       payment: "naqd", status: "yangi", time: "", at: new Date().toISOString(), total,
       items: lines.map((product) => ({ name: product.name, qty: counts[product.id], price: product.hidePrice ? 0 : product.price, image: product.image, meta: "" })),
     });
     patchWizard({ testOrder: id });
     setCounts({});
+    setWhen({ date: "", time: "" });
+    setFilter("all");
+    setSent((old) => old + 1);
   };
+  const chosen = lines.length ? lines.map((product) => (words.service ? product.name : `${product.name} × ${counts[product.id]}`)).join(", ") : t.pick;
   return (
-    <AfterShell title="Admin panel sinovi" sub="Test buyurtmani qabul qilib ko'ring" back="/boshlash/sayt-tayyor" progress={accepted ? 70 : 55}>
+    <AfterShell title={t.title} sub={t.sub} back="/boshlash/sayt-tayyor" progress={accepted ? 70 : 55}>
       <div className="mb-5 hidden items-center gap-4 lg:flex">
         <span className="grid size-[56px] place-items-center rounded-[16px] text-white" style={{ background: "linear-gradient(145deg,#8E37F8,#6619E5)" }}><ShieldCheck className="size-7" /></span>
-        <div><h1 className="text-[34px] font-black tracking-[-0.05em]">Admin panel sinovi</h1><p className="text-[17px] font-semibold" style={{ color: W.muted }}>Saytingiz orqali test buyurtma bering va u admin panelda qanday ko&apos;rinishini tekshiring. Sayt hali nashr qilinmagan.</p></div>
+        <div><h1 className="text-[34px] font-black tracking-[-0.05em]">{t.title}</h1><p className="text-[17px] font-semibold" style={{ color: W.muted }}>{t.sub}.{app.online ? "" : " Sayt hali internetga chiqmagan."}</p></div>
       </div>
-      {accepted ? (
-        <div className="mb-5 rounded-[24px] border border-[#BFE8CC] bg-[#EAF8EF] p-5 text-center">
+      {test && accepted ? (
+        <div ref={result} role="status" className="mb-5 rounded-[24px] border border-[#BFE8CC] bg-[#EAF8EF] p-5 text-center">
           <span className="mx-auto grid size-[64px] place-items-center rounded-full bg-[#16A34A] text-white"><Check className="size-9" strokeWidth={3} /></span>
-          <div className="mt-2 text-[28px] font-black tracking-[-0.04em] text-[#146C35]">Test muvaffaqiyatli!</div>
-          <p className="text-[16.5px] font-semibold" style={{ color: "#4A6B55" }}>Buyurtma saytdan admin panelga to&apos;g&apos;ri kelib tushdi va qabul qilindi.</p>
+          <div className="mt-2 text-[28px] font-black tracking-[-0.04em] text-[#146C35]">Hammasi ishlayapti!</div>
+          <p className="text-[16.5px] font-semibold" style={{ color: "#4A6B55" }}>{t.done}</p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
             <button type="button" onClick={() => router.push("/boshlash/tarif")} className={cn(mainBtn, "h-[54px] px-7 text-[18px]")}>Tarifni tanlash <ArrowRight className="size-5" /></button>
             <Link href="/kabinet/buyurtmalar" className={cn(softBtn, "h-[54px] px-6 text-[17px]")}><ExternalLink className="size-5" /> Panelda ko&apos;rish</Link>
           </div>
-          <button type="button" onClick={() => { app.removeOrder(test.id); patchWizard({ testOrder: null }); app.toast("info", "Sinov buyurtmasi o'chirildi"); }} className="mt-3 text-[14px] font-bold underline" style={{ color: W.muted }}>Sinov buyurtmasini paneldan o&apos;chirish</button>
+          <button type="button" onClick={() => { app.removeOrder(test.id); patchWizard({ testOrder: null }); app.toast("info", t.dropped); }} className="mt-3 min-h-11 text-[14.5px] font-bold underline" style={{ color: W.muted }}>{t.drop}</button>
         </div>
       ) : null}
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-2">
         <section className="rounded-[26px] border bg-white p-4 sm:p-5" style={{ borderColor: W.line }}>
-          <div className="mb-3 inline-flex items-center gap-2.5 rounded-[14px] bg-[#F1E8FF] px-4 py-2.5 text-[18px] font-extrabold"><ShoppingBag className="size-5" style={{ color: W.primary }} />1. Saytda test buyurtma bering</div>
-          <div className="overflow-hidden rounded-[20px] p-4 text-white" style={{ background: app.style.heroColor && app.style.heroColor !== "#FAFAF7" ? `linear-gradient(160deg, ${app.style.heroColor}, #1b0a0a)` : "linear-gradient(160deg,#3A0B0B,#160606)" }}>
+          <h2 className="mb-3 flex w-fit items-center gap-2.5 rounded-[14px] bg-[#F1E8FF] px-4 py-2.5 text-[18px] font-extrabold leading-tight">{words.service ? <CalendarDays className="size-5 shrink-0" style={{ color: W.primary }} /> : <ShoppingBag className="size-5 shrink-0" style={{ color: W.primary }} />}{t.first}</h2>
+          <div className={cn("overflow-hidden rounded-[20px] p-4", light ? "text-[#18123F]" : "text-white")} style={{ background: light ? `linear-gradient(160deg, ${hero || "#EAF3FB"}, #F6F8FC)` : `linear-gradient(160deg, ${hero || "#3A0B0B"}, #160606)` }}>
             <div className="mb-3 flex items-center gap-2 text-[17px] font-extrabold">{wiz.logo ? <img src={wiz.logo} alt="" className="size-9 rounded-full bg-white object-contain" /> : null}{wiz.name}</div>
-            <div className="text-[28px] font-black tracking-[-0.04em]">{nicheOf(wiz.niche).panel === "restaurant" ? "Menyu" : "Katalog"}</div>
+            <div className="text-[28px] font-black tracking-[-0.04em]">{words.service ? "Xizmatlar" : nicheOf(wiz.niche).panel === "restaurant" ? "Menyu" : "Katalog"}</div>
             {goods.length ? (
               <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                {goods.map((product) => (
-                  <div key={product.id} className="rounded-[16px] border border-white/10 bg-white/8 p-2.5 text-center" style={counts[product.id] ? { borderColor: "#B983FF", boxShadow: "0 0 0 2px #B983FF" } : undefined}>
-                    {product.image ? <img src={product.image} alt="" className="mx-auto h-[70px] w-full rounded-[10px] object-cover" /> : <span className="mx-auto grid h-[70px] place-items-center rounded-[10px] bg-white/10 text-[26px] font-black">{product.name[0]}</span>}
-                    <div className="mt-1.5 truncate text-[15px] font-extrabold">{product.name}</div>
-                    <div className="text-[12.5px] font-semibold text-white/70">{product.hidePrice || !product.price ? "Narxini so'rang" : som(product.price)}</div>
-                    <div className="mt-1.5 flex items-center justify-center gap-2">
-                      <button type="button" aria-label="Kamaytirish" onClick={() => setCounts((old) => ({ ...old, [product.id]: Math.max(0, (old[product.id] ?? 0) - 1) }))} className="grid size-8 place-items-center rounded-[9px] bg-white/12"><Minus className="size-4" /></button>
-                      <span className="w-5 text-[16px] font-extrabold">{counts[product.id] ?? 0}</span>
-                      <button type="button" aria-label="Ko'paytirish" onClick={() => setCounts((old) => ({ ...old, [product.id]: (old[product.id] ?? 0) + 1 }))} className="grid size-8 place-items-center rounded-[9px] bg-white/12"><Plus className="size-4" /></button>
+                {goods.map((product) => words.service ? (
+                  <button key={product.id} type="button" data-trial aria-pressed={Boolean(counts[product.id])} onClick={() => { setCounts((old) => ({ ...old, [product.id]: old[product.id] ? 0 : 1 })); setWhen((old) => ({ ...old, time: "" })); }} className={cn("relative flex flex-col items-center [&>span]:max-w-full", tile(false).className)} style={tile(Boolean(counts[product.id])).style}>
+                    {face(product)}
+                    {counts[product.id] ? <span className="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-[#7A25EE] text-white"><Check className="size-4" strokeWidth={3.5} /></span> : null}
+                  </button>
+                ) : (
+                  <div key={product.id} {...tile(Boolean(counts[product.id]))}>
+                    {face(product)}
+                    <div className="mt-1.5 flex items-center justify-center gap-1.5">
+                      <button type="button" aria-label={`${product.name}: kamaytirish`} onClick={() => count(product.id, -1)} className={cn("grid size-10 place-items-center rounded-[11px]", light ? "bg-[#18123F]/7" : "bg-white/12")}><Minus className="size-4" /></button>
+                      <span className="w-6 text-[16px] font-extrabold">{counts[product.id] ?? 0}</span>
+                      <button type="button" aria-label={`${product.name}: ko'paytirish`} onClick={() => count(product.id, 1)} className={cn("grid size-10 place-items-center rounded-[11px]", light ? "bg-[#18123F]/7" : "bg-white/12")}><Plus className="size-4" /></button>
                     </div>
                   </div>
                 ))}
               </div>
-            ) : <p className="mt-3 text-[15px] font-semibold text-white/80">Saytda mahsulot yo&apos;q: avval Kontent qadamida qo&apos;shing.</p>}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[16px] bg-white p-3 text-[#18123F]">
-              <div className="min-w-0"><div className="text-[15px] font-extrabold">Buyurtmangiz:</div><div className="truncate text-[14px] font-semibold" style={{ color: W.muted }}>{lines.length ? lines.map((product) => `${product.name} × ${counts[product.id]}`).join(", ") : "Mahsulot tanlang"}</div></div>
-              <button type="button" disabled={!lines.length} onClick={order} className={cn(mainBtn, "h-[48px] px-5 text-[16px]")}><SendHorizontal className="size-5" /> Buyurtma berish</button>
+            ) : <p className="mt-3 text-[15px] font-semibold opacity-85">{words.service ? "Hali xizmat yo'q: avval xizmat qo'shing." : "Hali mahsulot yo'q: avval mahsulot qo'shing."}</p>}
+            <div className="mt-4 rounded-[16px] bg-white p-3.5 text-[#18123F] shadow-[0_2px_12px_rgba(24,18,63,.06)]">
+              {book && lines.length ? <div className="mb-3 border-b border-[#EEE6FA] pb-4"><BookingTimes book={book} minutes={minutesIn(lines.map((product) => product.name))} value={when} set={setWhen} main={{ background: W.primary, borderColor: W.primary, color: "#fff" }} again={sent} /></div> : null}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0"><div className="text-[15.5px] font-extrabold">{chosen}</div>{book ? <div className="text-[14.5px] font-semibold" style={{ color: W.muted }}>{when.time ? whenWords(when) : lines.length ? "Kun va vaqtni tanlang" : "So'ng kun va vaqt chiqadi"}</div> : null}</div>
+                <button type="button" data-trial-send disabled={!full} onClick={order} className={cn(mainBtn, "h-[52px] px-6 text-[16.5px] max-sm:w-full")}>{words.service ? <CalendarDays className="size-5" /> : <SendHorizontal className="size-5" />} {t.send}</button>
+              </div>
             </div>
           </div>
         </section>
-        <section className="rounded-[26px] border bg-white p-4 sm:p-5" style={{ borderColor: W.line }}>
-          <div className="mb-3 inline-flex items-center gap-2.5 rounded-[14px] bg-[#F1E8FF] px-4 py-2.5 text-[18px] font-extrabold"><Monitor className="size-5" style={{ color: W.primary }} />2. Admin panelda buyurtmani qabul qiling</div>
-          <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">{([["all", "Barchasi", app.orders.length], ["new", "Yangi", app.orders.filter((one) => one.status === "yangi").length], ["done", words.status.jarayonda, app.orders.filter((one) => one.status !== "yangi").length]] as const).map(([key, label, count]) => <button key={key} type="button" onClick={() => setFilter(key)} className={cn("inline-flex h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[15px] font-bold", filter === key ? "text-white" : "bg-[#F3EEFB]")} style={filter === key ? { background: W.primary } : { color: W.ink }}>{label}{count ? <span className={cn("grid min-w-6 place-items-center rounded-full px-1.5 text-[12.5px]", filter === key ? "bg-white/25" : "bg-white")}>{count}</span> : null}</button>)}</div>
-          {list.length ? list.slice(0, 5).map((one) => (
-            <div key={one.id} className="mb-3 rounded-[18px] border-2 p-4" style={{ borderColor: one.id === wiz.testOrder ? "#B983FF" : "#EFE7FB" }}>
-              <div className="flex items-start justify-between gap-3"><div><div className="text-[19px] font-extrabold">{one.customer}</div><div className="text-[14.5px] font-bold" style={{ color: W.muted }}>#{one.number}</div></div><div className="text-[14px] font-bold" style={{ color: W.muted }}>{one.at ? `Bugun, ${new Date(one.at).toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit", hour12: false })}` : one.time}</div></div>
-              <div className="mt-2 space-y-1">{one.items.map((item) => <div key={item.name} className="flex items-center gap-3 rounded-[12px] bg-[#F8F5FE] p-2 text-[16px] font-extrabold">{item.image ? <img src={item.image} alt="" className="size-10 rounded-[8px] object-cover" /> : null}{item.name} × {item.qty}</div>)}</div>
-              <div className="mt-3 flex items-center gap-3">
-                <span className="rounded-full bg-[#EFE4FF] px-4 py-2 text-[15px] font-bold text-[#6A22E0]">{words.status[one.status]}</span>
-                {one.status === "yangi" && next ? <><ArrowRight className="size-5" style={{ color: W.muted }} /><button type="button" onClick={() => void setStatus(one.id, next[0])} className="inline-flex h-[42px] items-center gap-2 rounded-full bg-[#E4F7E9] px-4 text-[15px] font-extrabold text-[#15803D] hover:bg-[#D2F1DC]"><Check className="size-5" strokeWidth={3} />{next[1]}</button></> : null}
+        <section ref={panel} className="scroll-mt-4 rounded-[26px] border bg-white p-4 sm:p-5" style={{ borderColor: W.line }}>
+          <h2 className="mb-3 flex w-fit items-center gap-2.5 rounded-[14px] bg-[#F1E8FF] px-4 py-2.5 text-[18px] font-extrabold leading-tight"><Monitor className="size-5 shrink-0" style={{ color: W.primary }} />{t.second}</h2>
+          <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">{([["all", "Barchasi", app.orders.length], ["new", "Yangi", app.orders.filter((one) => one.status === "yangi").length], ["done", words.status.jarayonda, app.orders.filter((one) => one.status !== "yangi").length]] as const).map(([key, label, count]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className={cn("inline-flex h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[15px] font-bold", filter === key ? "text-white" : "bg-[#F3EEFB]")} style={filter === key ? { background: W.primary } : { color: W.ink }}>{label}{count ? <span className={cn("grid min-w-6 place-items-center rounded-full px-1.5 text-[12.5px]", filter === key ? "bg-white/25" : "bg-white")}>{count}</span> : null}</button>)}</div>
+          {list.length ? list.slice(0, 5).map((one) => {
+            const at = whenOf(one.note ?? "");
+            return (
+              <div key={one.id} data-trial-card className="mb-3 rounded-[18px] border-2 p-4" style={{ borderColor: one.id === wiz.testOrder ? "#B983FF" : "#EFE7FB" }}>
+                <div className="flex items-start justify-between gap-3"><div><div className="text-[19px] font-extrabold">{one.customer}</div><div className="text-[14.5px] font-bold" style={{ color: W.muted }}>№{one.number}</div></div>{at ? null : <div className="text-[14px] font-bold" style={{ color: W.muted }}>{one.at ? `Bugun, ${new Date(one.at).toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit", hour12: false })}` : one.time}</div>}</div>
+                {at ? <div className="mt-2 flex items-center gap-2.5 rounded-[12px] bg-[#F1E8FF] px-3 py-2.5 text-[16px] font-extrabold"><CalendarDays className="size-5 shrink-0" style={{ color: W.primary }} />{whenWords(at)}</div> : null}
+                <div className="mt-2 space-y-1">{one.items.map((item) => <div key={item.name} className="flex items-center gap-3 rounded-[12px] bg-[#F8F5FE] p-2 text-[16px] font-extrabold">{item.image ? <img src={item.image} alt="" className="size-10 rounded-[8px] object-cover" /> : null}{item.name}{words.service ? "" : ` × ${item.qty}`}</div>)}</div>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <span className="rounded-full bg-[#EFE4FF] px-4 py-2 text-[15px] font-bold text-[#6A22E0]">{words.status[one.status]}</span>
+                  {one.status === "yangi" && next ? <button type="button" data-trial-next onClick={() => void setStatus(one.id, next[0])} className="inline-flex h-[48px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#15803D] px-5 text-[16px] font-extrabold text-white hover:bg-[#126B33]"><Check className="size-5" strokeWidth={3} />{next[1]}</button> : null}
+                </div>
               </div>
-            </div>
-          )) : <div className="rounded-[18px] border-2 border-dashed p-6 text-center text-[16px] font-semibold" style={{ borderColor: W.line, color: W.muted }}>Chapda mahsulot tanlab, &quot;Buyurtma berish&quot;ni bosing: buyurtma shu yerda paydo bo&apos;ladi.</div>}
-          <p className="mt-2 text-[13.5px] font-semibold" style={{ color: W.muted }}>Bu sizning haqiqiy admin panelingizdagi Buyurtmalar ro&apos;yxati. Nashrdan keyin mijozlar buyurtmasi ham shu yerga tushadi.</p>
+            );
+          }) : <div className="rounded-[18px] border-2 border-dashed p-6 text-center text-[16px] font-semibold" style={{ borderColor: W.line, color: W.muted }}>{t.empty}</div>}
+          <p className="mt-2 text-[14px] font-semibold" style={{ color: W.muted }}>{t.note}</p>
         </section>
       </div>
     </AfterShell>
@@ -341,6 +405,7 @@ const PERKS: Record<PlanId, { text: string; list: string[]; icon: typeof Zap }> 
 };
 
 export function Plans() {
+  const words = useWords();
   const { wiz, app } = useMade();
   const router = useRouter();
   const [chosen, setChosen] = useState<PlanId>(wiz.plan ?? (app.account.plan === "start" ? "biznes" : app.account.plan));
@@ -366,7 +431,7 @@ export function Plans() {
               <button type="button" onClick={(event) => { event.stopPropagation(); setOpen(open === plan.id ? null : plan.id); }} className="mt-3 flex w-full items-center gap-2.5 rounded-[14px] bg-[#F3ECFF] px-4 py-2.5 text-[16px] font-bold lg:hidden"><Sparkles className="size-5" style={{ color: W.primary }} />Nimalar kiradi?<ChevronDown className={cn("ml-auto size-5 transition", show && "rotate-180")} /></button>
               <ul className={cn("mt-3 space-y-2", !show && "max-lg:hidden")}>
                 <li className="flex items-center gap-2.5 rounded-[12px] bg-[#F3ECFF] px-3 py-2 text-[16px] font-extrabold" style={{ color: W.primary }}><Check className="size-5" strokeWidth={3} />AI bilan sayt yaratish</li>
-                {perk.list.map((line) => <li key={line} className="flex items-center gap-2.5 px-1 text-[15.5px] font-semibold"><Check className="size-5 shrink-0" style={{ color: W.primary }} strokeWidth={3} />{line}</li>)}
+                {perk.list.map((line) => <li key={line} className="flex items-center gap-2.5 px-1 text-[15.5px] font-semibold"><Check className="size-5 shrink-0" style={{ color: W.primary }} strokeWidth={3} />{line.replace("Buyurtmalar va", `${words.list} va`)}</li>)}
               </ul>
             </div>
           );
@@ -387,6 +452,7 @@ export function Plans() {
 /* ------------------------------------------------------------ Nashr */
 
 export function Publish() {
+  const words = useWords();
   const { wiz, app, ready } = useMade();
   const router = useRouter();
   const [typed, setValue] = useState<string | null>(null);
@@ -454,7 +520,7 @@ export function Publish() {
               </div>
               <div className="mt-4 rounded-[16px] bg-white p-4">
                 <div className="mb-1.5 text-[16px] font-extrabold">Nashr paytida nimalar sozlandi?</div>
-                {["Sayt ommaga ochildi", "HTTPS (xavfsiz ulanish) yoqilgan", "Mobil versiya tayyor", "Buyurtmalar admin panelga tushadi"].map((line) => <div key={line} className="flex items-center gap-2 py-0.5 text-[15px] font-bold"><Check className="size-4 text-[#16A34A]" strokeWidth={3} />{line}</div>)}
+                {["Sayt ommaga ochildi", "HTTPS (xavfsiz ulanish) yoqilgan", "Mobil versiya tayyor", `${words.list} panelingizga tushadi`].map((line) => <div key={line} className="flex items-center gap-2 py-0.5 text-[15px] font-bold"><Check className="size-4 text-[#16A34A]" strokeWidth={3} />{line}</div>)}
               </div>
               <button type="button" onClick={() => router.push("/panel")} className={cn(mainBtn, "mt-4 h-[56px] w-full text-[18px]")}>Shaxsiy panelga o&apos;tish <ArrowRight className="size-5" /></button>
             </div>

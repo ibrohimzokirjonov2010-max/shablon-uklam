@@ -151,6 +151,9 @@ export type Order = {
   at?: string;
 };
 
+/** The owner's own trial made before opening the site: it lives in this browser only and is dropped after a day. */
+export const isTrial = (order: Order) => order.number.startsWith("TB-");
+
 export type Customer = {
   id: string;
   name: string;
