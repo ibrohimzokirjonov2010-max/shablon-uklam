@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Ban, Check, ChevronDown, ChevronRight, ChevronUp, Eye, EyeOff, Hamburger, Image as ImageIcon, Layers, LayoutGrid, List, Monitor, MoreHorizontal, Pencil, Plus, Search, Settings, Trash2 } from "lucide-react";
 import { Card, FoodHead, Tile, Title } from "./food-admin";
-import { BackHead, Stepper, Choice, Field, Page, Toggle, box, digits, plainButton, redButton, useMenu } from "./food-kit";
+import { AddBtn, BackHead, Stepper, Choice, Field, Page, Toggle, box, digits, plainButton, redButton, useMenu } from "./food-kit";
 import { useApp } from "@/lib/data/store";
 import { ICONS, iconOf, type Category } from "@/lib/goods";
 import { shrinkImage } from "@/lib/image";
@@ -89,13 +88,12 @@ export function FoodCategories() {
   const shift = (title: string, by: number) => { const list = [...menu.list]; const from = list.findIndex((item) => item.title === title); const to = from + by; if (to < 0 || to >= list.length) return; [list[from], list[to]] = [list[to], list[from]]; menu.saveCategories(list); setMore(""); };
   const hide = (title: string) => { menu.saveCategories(menu.list.map((item) => (item.title === title ? { ...item, hidden: !item.hidden } : item))); setMore(""); };
   const hidden = menu.list.filter((item) => item.hidden).length;
-  const tiles = [["Jami kategoriyalar", menu.list.length, Layers, "red"], ["Jami taomlar", menu.products.length, Hamburger, "orange"], ["Faol kategoriyalar", menu.list.length - hidden, Eye, "green"], ["Nofaol kategoriyalar", hidden, Ban, "red"]] as const;
+  const tiles = [["Kategoriyalar", menu.list.length, Layers, "red"], ["Taomlar", menu.products.length, Hamburger, "orange"], ["Faol", menu.list.length - hidden, Eye, "green"], ["Nofaol", hidden, Ban, "red"]] as const;
   return (
     <Page>
-      <FoodHead icon={Layers} title="Kategoriyalar" sub="Menyuni qulay boshqarish uchun taomlarni kategoriyalarga ajrating." brief="Menyudagi taomlarni kategoriyalarga ajrating." />
-      <div className="mt-[14px] grid grid-cols-2 items-center gap-[10px] md:grid-cols-4 md:gap-[16px] xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
+      <FoodHead icon={Layers} title="Kategoriyalar"><AddBtn href="/kabinet/kategoriyalar/yangi" label="Yangi kategoriya" short="Yangi" /></FoodHead>
+      <div className="mt-[14px] grid grid-cols-2 items-center gap-[10px] md:grid-cols-4 md:gap-[16px] ">
         {tiles.map(([label, value, Icon, tone]) => <Tile key={label} className="min-w-0 [&_.whitespace-nowrap]:truncate" icon={Icon} tone={tone} label={label} value={`${value} ta`} />)}
-        <Link href="/kabinet/kategoriyalar/yangi" className={cn(redButton, "h-[54px] whitespace-nowrap px-7 text-[18px] font-medium max-md:hidden md:col-span-4 md:justify-self-end xl:col-span-1")}><Plus className="size-5" /> Yangi kategoriya qo&apos;shish</Link>
       </div>
       <div className="mt-[18px] grid items-start gap-[24px] max-md:mt-[16px] xl:grid-cols-[minmax(0,884fr)_minmax(400px,464fr)]">
         <div className="min-w-0">
@@ -122,7 +120,6 @@ export function FoodCategories() {
               </div>
             ))}
           </div>
-          <Link href="/kabinet/kategoriyalar/yangi" className={cn(redButton, "sticky bottom-[100px] z-20 mx-auto mt-[18px] h-[52px] w-[88%] !rounded-[16px] text-[19px] font-medium md:hidden")}><Plus className="size-[24px]" /> Yangi kategoriya qo&apos;shish</Link>
           {!rows.length ? <p className="py-14 text-center text-[15.5px] text-muted">{query ? "Bunday kategoriya topilmadi." : "Hali kategoriya yo'q. Birinchisini qo'shing."}</p> : null}
         </div>
         {current ? (
@@ -211,7 +208,7 @@ export function FoodCategoryNew() {
   };
   return (
     <Page>
-      <BackHead href="/kabinet/kategoriyalar" title="Yangi kategoriya qo'shish" sub="Menyuni tartibli va qulay ko'rsatish uchun yangi kategoriya yarating." />
+      <BackHead href="/kabinet/kategoriyalar" title="Yangi kategoriya qo'shish" />
       <Stepper steps={["Asosiy ma'lumotlar", "Ko'rinish sozlamalari", "Sayt sozlamalari"]} at={step} go={setStep} />
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] items-stretch gap-4 max-md:mt-[12px] xl:grid-cols-[minmax(0,1.86fr)_minmax(0,1fr)]">
         <Card className={cn("max-md:space-y-[10px] max-md:bg-transparent max-md:p-0 max-md:shadow-none", step === 1 && "max-md:hidden")}>

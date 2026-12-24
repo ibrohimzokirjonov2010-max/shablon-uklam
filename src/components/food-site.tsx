@@ -88,7 +88,7 @@ export function FoodSite() {
 
   return (
     <Page red>
-      <FoodHead icon={Monitor} title="Sayt" sub={`${site.name} saytini boshqaring, dizaynini sozlang va natijani ko'ring.`} />
+      <FoodHead icon={Monitor} title="Sayt" />
       <nav aria-label="Sayt bo'limlari" className="side-scroll mt-[14px] flex gap-2 overflow-x-auto">
         <span aria-current="page" className="flex h-[44px] shrink-0 items-center gap-2.5 rounded-[13px] bg-[linear-gradient(90deg,#d60b0b,#6b0303)] px-[18px] text-[16px] font-medium text-white"><LayoutGrid className="size-5" strokeWidth={1.9} />Umumiy ko&apos;rinish</span>
         {marks.map(([label, href, Icon]) => <Link key={label} href={href} className="flex h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[13px] bg-white/70 px-[18px] text-[16px] font-medium text-ink shadow-[0_2px_10px_rgba(70,40,90,.04)] hover:bg-white"><Icon className="size-5" strokeWidth={1.9} />{label}</Link>)}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowLeft, ArrowDown, ArrowLeftRight, ArrowUp, BarChart3, CalendarDays, ChevronDown, ChevronRight, Coins, CreditCard, House, Megaphone, Package, Sigma, Truck, Users, Download, FileText, Percent, Plus, ReceiptText, ShoppingBasket, Target, Trash2, TrendingUp, Wallet, X, type LucideIcon } from "lucide-react";
 import { AreaChart, Donut } from "./charts";
 import { Change, Card, FoodHead, Title, ToneIcon, foodStatus, paid, useAccent } from "./food-admin";
-import { Field, Page, Tabs, Tiles, box, digits, plainButton, redButton, spaced } from "./food-kit";
+import { AddBtn, Field, Page, Tabs, Tiles, box, digits, plainButton, redButton, spaced } from "./food-kit";
 import { PayMark } from "./food-settings";
 import { short } from "./food-stats";
 import { useApp } from "@/lib/data/store";
@@ -129,10 +129,9 @@ export function FoodMoney() {
 
   return (
     <Page red>
-      <FoodHead icon={Wallet} title="Moliya" sub="Daromad, xarajat, foyda va pullar harakatini to'liq nazorat qiling." brief="Daromad, xarajat va foydani nazorat qiling." />
+      <FoodHead icon={Wallet} title="Moliya"><AddBtn label="Xarajat qo'shish" short="Xarajat" onClick={() => setForm(true)} /></FoodHead>
       <Tabs items={TABS} value={tab} set={setTab}>
         <label className="relative flex h-[50px] items-center gap-3 rounded-[12px] border border-line bg-white pl-[14px] pr-9 text-ink"><CalendarDays className="size-[22px]" /><span className="leading-[1.25]"><select aria-label="Davr" value={days} onChange={(event) => setDays(Number(event.target.value))} className="-ml-0.5 appearance-none bg-transparent text-[15px] font-medium outline-none"><option value={7}>So&apos;nggi 7 kun</option><option value={30}>So&apos;nggi 30 kun</option><option value={90}>So&apos;nggi 90 kun</option></select><span className="block text-[13.5px] text-body">{human(dates[0])} – {human(dates[days - 1])}, {dates[days - 1].slice(0, 4)}</span></span><ChevronDown className="pointer-events-none absolute right-3 size-4" /></label>
-        {addButton}
       </Tabs>
       <Tiles className="xl:grid-cols-[minmax(0,336fr)_minmax(0,332fr)_minmax(0,335fr)_minmax(0,324fr)]" items={[
         ["Jami tushum", som(income), Coins, <Change key="a" now={income} before={oldIncome} title="Oldingi shuncha kunga nisbatan" />, "green"],

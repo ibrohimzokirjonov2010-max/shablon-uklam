@@ -61,7 +61,7 @@ export function ShopCats() {
   const treeRow = "flex min-h-11 w-full items-center gap-3 rounded-[11px] px-3 text-left text-[16px]";
   return (
     <>
-      <Head title="Kategoriyalar" sub={`${words.goods}ni bo'limlarga ajrating, mijoz tez topadi`}><button type="button" onClick={() => setEdit("yangi")} className={cn(mainBtn, "h-[48px] px-5 text-[15.5px]")}><Plus className="size-5" />Kategoriya qo&apos;shish</button></Head>
+      <Head title="Kategoriyalar"><button type="button" onClick={() => setEdit("yangi")} className={cn(mainBtn, "h-[48px] px-5 text-[15.5px]")}><Plus className="size-5" /><span><span className="max-md:hidden">Kategoriya qo&apos;shish</span><span className="md:hidden">Yangi</span></span></button></Head>
       {list.length ? (
         <div className={cn("grid grid-cols-[minmax(0,1fr)] items-start gap-4", "lg:grid-cols-[290px_minmax(0,1fr)]")}>
           <Card className="p-3 max-lg:hidden">

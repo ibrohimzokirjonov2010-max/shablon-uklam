@@ -40,7 +40,7 @@ export function ShopHome() {
   const left = steps.filter((step) => !step[2]).length;
   return (
     <>
-      <Head title="Bosh sahifa" sub="Do'koningizdagi asosiy ko'rsatkichlar"><Period value={days} set={setDays} /></Head>
+      <Head title="Bosh sahifa"><Period value={days} set={setDays} /></Head>
 
       {!orders.length || (left && !sample && orders.length < 5) ? (
         <Card className="mb-4 p-4 md:p-6">
@@ -85,7 +85,7 @@ export function ShopHome() {
         </Card>
         <Card className="p-4 md:p-5">
           <Title sub={`${EXTRA} bo'yicha, ${days} kun`}>Savdo taqsimoti</Title>
-          {total ? <div className="mt-4 flex flex-wrap items-center gap-5"><Ring size={150} parts={cats.map(([, value], index) => ({ value, color: HUES[index] }))}><span className="text-[17px] font-black leading-tight tracking-[-0.03em]">{total >= 1_000_000 ? <>{String(Math.round(total / 100_000) / 10).replace(".", ",")}<span className="block text-[13.5px] font-semibold">mln so&apos;m</span></> : cash(total)}</span></Ring><ul className="min-w-[150px] flex-1 space-y-2">{cats.map(([name, value], index) => <li key={name} className="flex items-center gap-2.5 text-[15px]"><i className="size-3 shrink-0 rounded-full" style={{ background: HUES[index] }} /><span className="min-w-0 flex-1 truncate">{name}</span><b className="tabular-nums">{Math.round((value / total) * 100)}%</b></li>)}</ul></div> : <div className="py-4"><p className={cn("mb-4 text-[15.5px]", muted)}>Sotuv bo&apos;lsa, qaysi bo&apos;lim ko&apos;proq pul keltirgani chiqadi.</p><Link href="/kabinet/mahsulotlar?yangi=1" className={cn(mainBtn, "h-[46px] px-5 text-[15.5px]")}><Plus className="size-5" />{words.item} qo&apos;shish</Link></div>}
+          {total ? <div className="mt-4 flex flex-wrap items-center gap-5"><Ring size={150} parts={cats.map(([, value], index) => ({ value, color: HUES[index] }))}><span className="text-[17px] font-black leading-tight tracking-[-0.03em]">{total >= 1_000_000 ? <>{String(Math.round(total / 100_000) / 10).replace(".", ",")}<span className="block text-[13.5px] font-semibold">mln so&apos;m</span></> : total >= 1000 ? <>{Math.round(total / 1000)}<span className="block text-[13.5px] font-semibold">ming so&apos;m</span></> : cash(total)}</span></Ring><ul className="min-w-[150px] flex-1 space-y-2">{cats.map(([name, value], index) => <li key={name} className="flex items-center gap-2.5 text-[15px]"><i className="size-3 shrink-0 rounded-full" style={{ background: HUES[index] }} /><span className="min-w-0 flex-1 truncate">{name}</span><b className="tabular-nums">{Math.round((value / total) * 100)}%</b></li>)}</ul></div> : <div className="py-4"><p className={cn("mb-4 text-[15.5px]", muted)}>Sotuv bo&apos;lsa, qaysi bo&apos;lim ko&apos;proq pul keltirgani chiqadi.</p><Link href="/kabinet/mahsulotlar?yangi=1" className={cn(mainBtn, "h-[46px] px-5 text-[15.5px]")}><Plus className="size-5" />{words.item} qo&apos;shish</Link></div>}
         </Card>
         {words.stock ? null : <Card className="p-4 md:p-5"><Title><span className="flex items-center gap-2.5"><Package className="size-6 text-[#5A0BCB]" />{words.goods}</span></Title><p className={cn("py-4 text-[15.5px]", muted)}>Saytda {products.filter((product) => product.active).length} ta ko&apos;rinib turibdi.</p><More href="/kabinet/mahsulotlar" /></Card>}
       </div>

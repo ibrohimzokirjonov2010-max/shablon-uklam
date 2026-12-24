@@ -150,18 +150,18 @@ export function OwnOverview() {
   const { orders, products, published, online } = useApp();
   const site = useSite();
   const today = live(orders).filter((order) => order.at && dayOf(new Date(order.at)) === dayOf(new Date()));
-  const cards: [string, string][] = [[`Bugungi ${words.list.toLowerCase()}`, String(today.length)], [`Jami ${words.list.toLowerCase()}`, String(orders.length)], ["Tushum", som(sumOf(live(orders)))], [words.people, String(buyersOf(orders).length)]];
+  const cards: [string, string][] = [["Bugun kelgan", String(today.length)], [`Jami ${words.list.toLowerCase()}`, String(orders.length)], ["Tushum", som(sumOf(live(orders)))], [words.people, String(buyersOf(orders).length)]];
   const steps: [string, string, boolean, string][] = [
     ["Saytni chop eting", "Manzil tanlang va tugmani bosing.", published, "/studio/chop-etish"],
     [words.service ? "O'z xizmatlaringizni kiriting" : "O'z mahsulotlaringizni kiriting", "Shablondagi namuna nom va narxlarni o'zingiznikiga almashtiring.", products.some((product) => product.id.startsWith("p-")), "/studio/mahsulotlar"],
-    ["Telefon va manzilni tekshiring", `${site.phone}, ${site.address}`, Boolean(cleanPhone(site.phone) && site.address), "/studio/sozlamalar"],
+    ["Telefon va manzilni tekshiring", [site.phone, site.address].filter(Boolean).join(", "), Boolean(cleanPhone(site.phone) && site.address), "/studio/sozlamalar"],
   ];
   return (
     <div className="px-4 pb-8 pt-5 text-ink md:px-[26px]">
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4 max-sm:gap-3">
         {site.image ? <img src={site.image} alt="" className="h-[72px] w-[112px] rounded-[13px] object-cover" /> : null}
-        <div className="min-w-0 flex-1">
-          <h1 className="text-[27px] font-extrabold leading-tight">{site.name}</h1>
+        <div className="min-w-0 flex-1 max-sm:basis-[180px]">
+          <h1 className="text-[27px] max-sm:text-[23px] font-extrabold leading-tight">{site.name}</h1>
           <div className="mt-1 flex flex-wrap items-center gap-3 text-[15px]"><span className="truncate text-body">{site.link}</span>{published ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#e2f8ea] px-2.5 py-1 text-[13.5px] font-medium text-[#0c8a41]"><CircleCheck className="size-4" /> {online ? "Hammaga ochiq" : "Chop etilgan"}</span> : <span className="rounded-lg bg-[#fff1d6] px-2.5 py-1 text-[13.5px] font-medium text-[#8a5200]">Qoralama</span>}</div>
         </div>
         <Link href={`/s/${site.slug}`} className={side}><ExternalLink className="size-[18px]" /> Saytni ochish</Link>

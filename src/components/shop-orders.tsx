@@ -61,9 +61,9 @@ function List({ app, start }: { app: ShopData; start: boolean }) {
   const open = (order: Order) => router.push(`/kabinet/buyurtmalar?id=${order.id}`);
   return (
     <>
-      <Head title={words.list} sub={`Do'koningizdagi barcha ${words.list.toLowerCase()}`}>
-        <button type="button" disabled={!shown.length} onClick={save} className={cn(lineBtn, "h-[48px] px-5 text-[15.5px]")}><Download className="size-5" />Excel</button>
-        <button type="button" onClick={() => setAdding(true)} className={cn(mainBtn, "h-[48px] px-5 text-[15.5px]")}><Plus className="size-5" />Yangi {words.one.toLowerCase()}</button>
+      <Head title={words.list}>
+        <button type="button" disabled={!shown.length} onClick={save} className={cn(lineBtn, "h-[48px] px-5 text-[15.5px]")}><Download className="size-5" /><span className="max-md:sr-only">Excel</span></button>
+        <button type="button" onClick={() => setAdding(true)} className={cn(mainBtn, "h-[48px] px-5 text-[15.5px]")}><Plus className="size-5" /><span>Yangi<span className="max-md:hidden"> {words.one.toLowerCase()}</span></span></button>
       </Head>
       <Stats>{cards.map((status) => <Stat key={status} icon={ICON[status]} tone={STATUS_TONE[status]} label={words.status[status]} value={`${count(status)} ta`} on={tab === status} onClick={() => reset(setTab)(tab === status ? "" : status)} />)}</Stats>
       <Card className="max-md:!border-0 max-md:!bg-transparent max-md:!shadow-none">
@@ -136,8 +136,8 @@ function Detail({ app, order }: { app: ShopData; order: Order }) {
   const row = "flex items-start gap-3 text-[16px]";
   return (
     <>
-      <Head title={`${words.one} tafsiloti`} sub={`${words.one} haqida to'liq ma'lumot`} back="/kabinet/buyurtmalar">
-        <button type="button" onClick={bill} className={cn(lineBtn, "h-[48px] px-5 text-[15.5px]")}><Printer className="size-5" />Chek chiqarish</button>
+      <Head title={words.one} back="/kabinet/buyurtmalar">
+        <button type="button" onClick={bill} className={cn(lineBtn, "h-[48px] px-5 text-[15.5px]")}><Printer className="size-5" /><span className="max-md:sr-only">Chek chiqarish</span></button>
         {next ? <button type="button" onClick={() => void change(next[0])} className={cn(mainBtn, "h-[48px] px-5 text-[15.5px]")}>{next[0] === "yolda" ? <Truck className="size-5" /> : <Check className="size-5" strokeWidth={3} />}{next[1]}</button> : null}
       </Head>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">

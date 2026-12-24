@@ -170,7 +170,7 @@ export function SalonSettings() {
 
   return (
     <>
-      <Head icon={Settings} title="Sozlamalar" sub="Salon, yozilish, to'lov va sayt sozlamalarini boshqaring.">
+      <Head icon={Settings} title="Sozlamalar">
         <Link href={published ? `/s/${slug}` : "/studio/korish"} className={cn(softButton, "h-[44px] px-[18px] text-[15px] max-md:px-2")}><Eye className="size-[20px]" /> Saytni ko&apos;rish</Link>
         <button type="button" data-save onClick={save} disabled={!dirty} className={cn(mainButton, "h-[48px] px-[20px] text-[15px] max-md:h-[44px] max-md:px-2")}><Check className="size-[20px]" /> {dirty ? <><span className="max-md:hidden">O&apos;zgarishlarni saqlash</span><span className="md:hidden">Saqlash</span></> : "Saqlangan"}</button>
       </Head>

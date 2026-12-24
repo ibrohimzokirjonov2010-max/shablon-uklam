@@ -43,7 +43,7 @@ export function ShopStats() {
   ].filter(Boolean);
   return (
     <>
-      <Head title="Statistika" sub="Do'koningiz savdosi va mijozlari bo'yicha tahlil"><Period value={days} set={setDays} /></Head>
+      <Head title="Statistika"><Period value={days} set={setDays} /></Head>
       <Stats>
         <Stat icon={ShoppingBag} label="Jami savdo" value={cash(sumOf(now))}><Grow value={grow} note="oldingidan" /></Stat>
         <Stat icon={ShoppingCart} tone="green" label={words.list} value={`${now.length} ta`}><Grow value={growOf(now.length, before.length)} note="oldingidan" /></Stat>
@@ -58,7 +58,7 @@ export function ShopStats() {
           </Card>
           <Card className="p-4 md:p-5">
             <Title>Kategoriyalar ulushi</Title>
-            {total ? <div className="mt-5 flex flex-wrap items-center gap-6"><Ring size={176} parts={cats.map(([, value], index) => ({ value, color: HUES[index] }))}><span className="text-[19px] font-black leading-tight tracking-[-0.04em]">{total >= 1_000_000 ? String(Math.round(total / 100_000) / 10).replace(".", ",") : cash(total)}{total >= 1_000_000 ? <span className="block text-[14px] font-semibold">mln so&apos;m</span> : null}</span></Ring><ul className="min-w-[170px] flex-1 divide-y divide-[#EDE8F7]">{cats.map(([name, value], index) => <li key={name} className="flex items-center gap-2.5 py-2 text-[15.5px]"><i className="size-3.5 shrink-0 rounded-full" style={{ background: HUES[index] }} /><span className="min-w-0 flex-1 truncate">{name}</span><b className="tabular-nums">{String(Math.round((value / total) * 1000) / 10).replace(".", ",")}%</b></li>)}</ul></div> : <p className={cn("py-6 text-[15.5px]", muted)}>Bu davrda narxi yozilgan sotuv yo&apos;q.</p>}
+            {total ? <div className="mt-5 flex flex-wrap items-center gap-6"><Ring size={176} parts={cats.map(([, value], index) => ({ value, color: HUES[index] }))}><span className="text-[19px] font-black leading-tight tracking-[-0.04em]">{total >= 1_000_000 ? String(Math.round(total / 100_000) / 10).replace(".", ",") : total >= 1000 ? Math.round(total / 1000) : cash(total)}{total >= 1000 ? <span className="block text-[14px] font-semibold">{total >= 1_000_000 ? "mln" : "ming"} so&apos;m</span> : null}</span></Ring><ul className="min-w-[170px] flex-1 divide-y divide-[#EDE8F7]">{cats.map(([name, value], index) => <li key={name} className="flex items-center gap-2.5 py-2 text-[15.5px]"><i className="size-3.5 shrink-0 rounded-full" style={{ background: HUES[index] }} /><span className="min-w-0 flex-1 truncate">{name}</span><b className="tabular-nums">{String(Math.round((value / total) * 1000) / 10).replace(".", ",")}%</b></li>)}</ul></div> : <p className={cn("py-6 text-[15.5px]", muted)}>Bu davrda narxi yozilgan sotuv yo&apos;q.</p>}
           </Card>
           <Card className="p-4 md:p-5">
             <Title><span className="flex items-center gap-2.5"><Trophy className="size-6 text-[#C46A00]" />Eng ko&apos;p sotilganlar</span></Title>

@@ -45,9 +45,9 @@ export function ShopStock() {
   const buttons = (row: Row) => <span className="flex gap-2"><button type="button" onClick={() => step(row, 1)} aria-label={`${row.product.name} ${row.name}: kirim`} className={cn(lineBtn, "h-11 flex-1 px-3 text-[15px]")}><Plus className="size-[18px]" />Kirim</button><button type="button" disabled={!row.stock} onClick={() => step(row, -1)} aria-label={`${row.product.name} ${row.name}: chiqim`} className={cn(softBtn, "h-11 flex-1 px-3 text-[15px]")}><Minus className="size-[18px]" />Chiqim</button></span>;
   return (
     <>
-      <Head title="Ombor" sub="Qoldiq, kirim-chiqim va ombor tarixi">
-        <button type="button" onClick={() => setPast(true)} className={cn(softBtn, "h-[48px] px-4 text-[15.5px] xl:hidden")}><History className="size-5" />Tarix</button>
-        <button type="button" disabled={!goods.length} onClick={() => setAct({ sign: -1 })} className={cn(lineBtn, "h-[48px] px-4 text-[15.5px]")}><Minus className="size-5" />Chiqim</button>
+      <Head title="Ombor">
+        <button type="button" onClick={() => setPast(true)} className={cn(softBtn, "h-[48px] px-4 text-[15.5px] xl:hidden")}><History className="size-5" /><span className="max-md:sr-only">Tarix</span></button>
+        <button type="button" disabled={!goods.length} onClick={() => setAct({ sign: -1 })} className={cn(lineBtn, "h-[48px] px-4 text-[15.5px]")}><Minus className="size-5" /><span className="max-md:sr-only">Chiqim</span></button>
         <button type="button" disabled={!goods.length} onClick={() => setAct({ sign: 1 })} className={cn(mainBtn, "h-[48px] px-5 text-[15.5px]")}><Plus className="size-5" />Kirim</button>
       </Head>
       <Stats>

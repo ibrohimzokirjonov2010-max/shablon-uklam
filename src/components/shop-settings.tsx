@@ -93,7 +93,7 @@ export function ShopSettings() {
   const line = "flex items-center gap-3 border-t border-[#EDE8F7] py-3 first:border-0 md:gap-4";
   return (
     <>
-      <Head title="Sozlamalar" sub="Do'kon ma'lumotlari, yetkazish, to'lov va ulanishlar" />
+      <Head title="Sozlamalar" />
       <Card className="mb-4"><Tabs label="Sozlamalar bo'limi" value={tab} set={setTab} items={[["umumiy", "Umumiy", Store], ...(words.service ? [] : [["yetkazish", "Yetkazish va to'lov", Truck] as const]), ["ulanish", "Domen va xabarlar", Link2], ["hisob", "Hisobim", UserRound]]} /></Card>
       {error ? <p role="alert" className="mb-4 rounded-[14px] bg-[#FFE1E3] px-4 py-3 text-[16px] font-semibold text-[#8F0D18]">{error}</p> : null}
 

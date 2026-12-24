@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bell, BriefcaseBusiness, Building2, Camera, CalendarDays, Check, ChevronDown, ChevronRight, Clock, Coffee, Crown, FileText, Layers, Mail, MapPin, MessageSquareText, Palette, Pencil, Phone, Plus, Send, Settings, Star, User, UserCheck, Volume2, X, type LucideIcon } from "lucide-react";
+import { Bell, BriefcaseBusiness, Building2, Camera, CalendarDays, Check, ChevronDown, ChevronRight, Clock, Coffee, Crown, FileText, Layers, Mail, MapPin, Palette, Pencil, Phone, Plus, Settings, Star, User, UserCheck, Volume2, X, type LucideIcon } from "lucide-react";
 import { Card, Field, PhoneScreen, Toggle, Tooth, input, mainBtn, softBtn, useClinicData, wide, type Glyph } from "./clinic-kit";
 import { useTouch } from "./food-kit";
 import { useApp } from "@/lib/data/store";
@@ -15,7 +15,7 @@ import { cn } from "@/lib/cn";
 import { KINDS, POSITIONS, SPECIALTIES, type ClinicSettings } from "@/lib/clinic";
 import { longTime } from "@/lib/salon";
 
-const MENU = [["klinika", "Klinika ma'lumotlari", Building2, "Klinikangiz haqidagi asosiy ma'lumotlar"], ["shifokor", "Shifokor profili", User, "Shifokor haqidagi ma'lumotlar va ish sozlamalari"], ["ish", "Ish vaqti", Clock, "Ish kunlari va qabul soatlarini sozlash"], ["qabul", "Qabul sozlamalari", CalendarDays, "Uchrashuv vaqti, davomiyligi va qoidalar"], ["xabar", "Bildirishnomalar", Bell, "Telegram, Email va SMS sozlamalari"], ["korinish", "Ko'rinish va til", Palette, "Tizim tili va interfeys sozlamalari"]] as const;
+const MENU = [["klinika", "Klinika ma'lumotlari", Building2, "Klinikangiz haqidagi asosiy ma'lumotlar"], ["shifokor", "Shifokor profili", User, "Shifokor haqidagi ma'lumotlar va ish sozlamalari"], ["ish", "Ish vaqti", Clock, "Ish kunlari va qabul soatlarini sozlash"], ["qabul", "Qabul sozlamalari", CalendarDays, "Uchrashuv vaqti, davomiyligi va qoidalar"], ["xabar", "Bildirishnomalar", Bell, "Yangi yozilish kelganda ovoz va xabar"], ["korinish", "Ko'rinish va til", Palette, "Tizim tili va interfeys sozlamalari"]] as const;
 type Part = (typeof MENU)[number][0];
 const DAYS = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"];
 const TIMES = Array.from({ length: 35 }, (_, index) => `${String(Math.floor(index / 2) + 6).padStart(2, "0")}:${index % 2 ? "30" : "00"}`);
@@ -112,7 +112,6 @@ export function ClinicSettings() {
     if ((await Notification.requestPermission()) !== "granted") { toast("error", "Brauzer ruxsat bermadi. Manzil yonidagi qulfdan yoqing"); return; }
     alertStore.write({ ...alerts, browser: true });
   };
-  const soon = <span className="whitespace-nowrap rounded-full bg-[#f1f3f7] px-[10px] py-[3px] text-[12.5px] font-medium text-[#4a5272]">Tez orada</span>;
   const icon = (Icon: LucideIcon) => <Icon className="size-[21px] shrink-0 text-[#2c3350]" strokeWidth={1.8} />;
 
   const workDays = (
@@ -147,9 +146,6 @@ export function ClinicSettings() {
     <>
       <Row>{icon(Volume2)}<span className="min-w-0 flex-1">Ovozli signal<span className="block text-[12.5px] text-muted">shu qurilmada, yangi yozilishda</span></span><Toggle on={alerts.sound} set={(sound) => alertStore.write({ ...alerts, sound })} name="Ovozli signal" /></Row>
       <Row>{icon(Bell)}<span className="min-w-0 flex-1">Brauzer xabari</span><Toggle on={alerts.browser} set={browser} name="Brauzer xabari" /></Row>
-      <Row>{icon(Send)}<span className="min-w-0 flex-1">Telegram</span>{soon}<Toggle on={false} set={() => undefined} name="Telegram" disabled /></Row>
-      <Row>{icon(Mail)}<span className="min-w-0 flex-1">Email</span>{soon}<Toggle on={false} set={() => undefined} name="Email" disabled /></Row>
-      <Row last>{icon(MessageSquareText)}<span className="min-w-0 flex-1">SMS</span>{soon}<Toggle on={false} set={() => undefined} name="SMS" disabled /></Row>
     </>
   );
   const look = (
@@ -157,7 +153,7 @@ export function ClinicSettings() {
       <span className="mb-[10px] block text-[14.5px] font-medium">Saytning asosiy rangi</span>
       <div className="flex flex-wrap gap-[12px]">{COLORS.map((color) => <button key={color} type="button" aria-label={color} aria-pressed={form.color.toLowerCase() === color.toLowerCase()} onClick={() => change({ color })} className={cn("grid size-[44px] place-items-center rounded-full ring-offset-2", form.color.toLowerCase() === color.toLowerCase() && "ring-2 ring-[#0060FF]")} style={{ background: color }}>{form.color.toLowerCase() === color.toLowerCase() ? <Check className="size-[20px] text-white" /> : null}</button>)}</div>
       <span className="mb-[10px] mt-[22px] block text-[14.5px] font-medium">Panel tili</span>
-      <div className="flex flex-wrap items-center gap-[10px]"><span className="rounded-[11px] border border-[#0060FF] bg-[#eef4ff] px-[16px] py-[10px] text-[15px] font-semibold text-[#0060FF]">O&apos;zbekcha (lotin)</span><span className="flex items-center gap-2 rounded-[11px] border border-[#e3e8f2] px-[16px] py-[10px] text-[15px] text-muted">Русский {soon}</span></div>
+      <div className="flex flex-wrap items-center gap-[10px]"><span className="rounded-[11px] border border-[#0060FF] bg-[#eef4ff] px-[16px] py-[10px] text-[15px] font-semibold text-[#0060FF]">O&apos;zbekcha (lotin)</span></div>
     </>
   );
   const logoTile = (size: string) => (
@@ -325,7 +321,7 @@ export function ClinicSettings() {
     </div>
   ) : (
     <>
-      <header className="flex items-center gap-4"><Settings className="size-[46px] shrink-0 text-[#0060FF]" strokeWidth={1.6} /><div><h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.035em]">Sozlamalar</h1><p className="text-[15.5px] text-[#4a5272]">Klinika va tizim sozlamalarini boshqaring</p></div></header>
+      <header className="flex items-center gap-4"><Settings className="size-[46px] shrink-0 text-[#0060FF]" strokeWidth={1.6} /><div><h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.035em]">Sozlamalar</h1></div></header>
       <div className="mt-[18px] grid gap-[16px] lg:grid-cols-[minmax(240px,290px)_minmax(0,1fr)]">
         {settingsNav}
         <div className="min-w-0">
@@ -398,7 +394,7 @@ export function ClinicSettings() {
     <>
       <div className="max-md:hidden">{desktop}</div>
       <div className="md:hidden">
-        <header className="flex items-center gap-[14px]"><Settings className="size-[40px] shrink-0 text-[#0060FF]" strokeWidth={1.6} /><div><h1 className="text-[25px] font-bold leading-[1.15] tracking-[-0.035em]">Sozlamalar</h1><p className="text-[14.5px] text-[#4a5272]">Klinika va tizim sozlamalarini boshqaring</p></div></header>
+        <header className="flex items-center gap-[14px]"><Settings className="size-[40px] shrink-0 text-[#0060FF]" strokeWidth={1.6} /><div><h1 className="text-[25px] font-bold leading-[1.15] tracking-[-0.035em]">Sozlamalar</h1></div></header>
         <nav aria-label="Sozlamalar bo'limlari" className="mt-[16px] space-y-[10px]">
           {MENU.map(([key, text, Icon, sub]) => (
             <button key={key} type="button" onClick={() => openScreen(key)} className="flex min-h-[74px] w-full items-center gap-[16px] rounded-[16px] border border-[#eef1f7] bg-white px-[16px] text-left shadow-[0_2px_12px_rgba(20,40,90,.05)] active:bg-[#f2f6ff]">

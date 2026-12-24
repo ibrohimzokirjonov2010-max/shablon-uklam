@@ -30,16 +30,15 @@ export function SitesPage() {
   return (
     <>
       <div className="px-4 py-6 md:px-[26px] md:pb-8 md:pt-[26px]">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
           <div>
-            <h1 className="text-[40px] font-extrabold leading-tight text-ink">Saytlarim</h1>
-            <p className="text-[17px] text-muted">Barcha saytlaringiz shu yerda. Tahrirlang, statistikani ko&apos;ring yoki yangi sayt yarating.</p>
+            <h1 className="text-[32px] font-extrabold leading-tight tracking-[-0.03em] text-ink max-md:text-[27px]">Saytlarim</h1>
           </div>
-          <Link href="/boshlash" className="inline-flex h-[51px] items-center gap-4 rounded-[13px] bg-primary px-7 text-[19px] font-semibold text-white">
+          <Link href="/boshlash" className="inline-flex h-[46px] shrink-0 items-center gap-2 rounded-[13px] bg-primary px-5 text-[16px] max-md:h-[44px] max-md:px-4 font-semibold text-white">
             <Plus className="size-5" /> Yangi sayt
           </Link>
         </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {sites.map((site) => {
             const live = site.status === "published";
             return (
@@ -51,12 +50,12 @@ export function SitesPage() {
                   <Link href={`/kabinet/${site.id}`} className="truncate text-[17.5px] font-bold text-ink">{site.name}</Link>
                   <span className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-1 text-[13px] font-medium ${live ? "bg-[#e2f8ea] text-[#0c8a41]" : "bg-slate-100 text-ink"}`}>
                     {live ? <CircleCheck className="size-4 fill-[#0f9d4c] text-white" /> : <Pencil className="size-4" />}
-                    {live ? "Chop etilgan" : "Qoralama"}
+                    {live ? "Internetda" : "Qoralama"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-[14px] text-muted"><Link2 className="size-4 -rotate-45" /> <span className="truncate">{own ? addressOf(site.slug) : `${site.slug}.saytstudio.uz`}</span></div>
                 <div className="mt-2.5 flex gap-2">
-                  <Link href={`/studio?site=${site.id}`} onClick={(event) => { if (!own) return; event.preventDefault(); openSite(site.id); router.push("/studio"); }} className="inline-flex h-[36px] flex-1 items-center justify-center gap-3 rounded-[9px] bg-[#e3edff] text-[15.5px] font-semibold text-primary hover:bg-[#d5e4ff]">
+                  <Link href={`/studio?site=${site.id}`} onClick={(event) => { if (!own) return; event.preventDefault(); openSite(site.id); router.push("/studio"); }} className="inline-flex h-[36px] flex-1 items-center justify-center gap-3 rounded-[9px] bg-primary/10 text-[15.5px] font-semibold text-primary hover:bg-primary/15">
                     <Pencil className="size-[18px]" /> Tahrirlash
                   </Link>
                   {own && !live ? <button type="button" aria-label="Saytni internetga chiqarish" onClick={() => { openSite(site.id); router.push("/studio/chop-etish"); }} className="inline-flex h-[36px] flex-1 items-center justify-center gap-2 rounded-[9px] bg-primary text-[15.5px] font-semibold text-white">
@@ -78,8 +77,8 @@ export function SitesPage() {
               </article>
             );
           })}
-          <Link href="/boshlash" className="flex min-h-[290px] flex-col items-center justify-center rounded-[18px] border-2 border-dashed border-[#a9c4f5] bg-[#f6faff] p-6 text-center hover:bg-[#edf4ff]">
-            <span className="grid h-[58px] w-[64px] place-items-center rounded-[14px] bg-[#dfeaff] text-primary"><Plus className="size-8" /></span>
+          <Link href="/boshlash" className="flex min-h-[290px] flex-col items-center justify-center rounded-[18px] border-2 border-dashed border-primary/35 bg-primary/5 p-6 text-center hover:bg-primary/10">
+            <span className="grid h-[58px] w-[64px] place-items-center rounded-[14px] bg-primary/10 text-primary"><Plus className="size-8" /></span>
             <span className="mt-4 text-[21px] font-bold tracking-tight text-ink">Yangi sayt yaratish</span>
             <span className="mt-2 max-w-[280px] text-[15px] leading-snug text-muted">Shablon tanlang, ma&apos;lumotlaringizni kiriting va 10 daqiqada saytga ega bo&apos;ling.</span>
           </Link>

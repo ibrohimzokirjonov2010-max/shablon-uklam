@@ -7,7 +7,7 @@ import {
   ArrowRight, Camera, Check, CircleDollarSign, Clock, Copy, Download, Eye, EyeOff, FileText, Image as ImageIcon, LayoutGrid, List, Monitor, MoreHorizontal, Pencil, Plus, Search, Settings, Hamburger, Infinity as Endless, ShoppingBag, ShoppingCart, Soup, Trash2, Upload, X, ArrowLeft, SlidersHorizontal,
 } from "lucide-react";
 import { Card, FoodHead, Title } from "./food-admin";
-import { BackHead, Stepper, Choice, Field, Page, Toggle, box, digits, plainButton, redButton, spaced, useMenu } from "./food-kit";
+import { AddBtn, BackHead, Stepper, Choice, Field, Page, Toggle, box, digits, plainButton, redButton, spaced, useMenu } from "./food-kit";
 import { useApp } from "@/lib/data/store";
 import { downloadTable } from "@/lib/device";
 import { iconOf, readTable } from "@/lib/goods";
@@ -237,19 +237,18 @@ export function FoodMenu() {
 
   return (
     <Page>
-      <div className={cn(inside && "max-md:hidden")}><FoodHead icon={Hamburger} title="Menyu va taomlar" sub="Taomlaringizni qo'shing, tahrirlang va narxlarini boshqaring." brief="Taomlaringizni qo'shing, tahrirlang va boshqaring." /></div>
+      <div className={cn(inside && "max-md:hidden")}><FoodHead icon={Hamburger} title="Menyu"><AddBtn href="/kabinet/menyu/taom" label="Yangi taom qo'shish" short="Taom" /></FoodHead></div>
       {inside ? <header className="flex items-center gap-[10px] md:hidden"><button type="button" aria-label="Menyuga qaytish" onClick={() => { setCategory(""); setFull(false); setState("all"); setQuery(""); }} className="grid size-[42px] shrink-0 place-items-center"><ArrowLeft className="size-[27px]" strokeWidth={1.9} /></button><span aria-hidden className="text-[42px] leading-none">{category ? iconOf(menu.list.find((item) => item.title === category) ?? { title: category, image: "" }) : "🍽️"}</span><span className="min-w-0"><h1 className="truncate text-[29px] font-bold leading-[1.2] tracking-[-0.035em] text-ink">{category || "Barcha taomlar"}</h1><p className="text-[16px] text-[#4a4f73]">{category ? `${category} kategoriyasidagi taomlar (${menu.of(category).length} ta)` : `Menyuda ${menu.products.length} ta taom`}</p></span></header> : null}
       <div className="mt-[14px] flex flex-wrap items-center gap-2.5 max-md:gap-[8px]">
         {([["all", "Barcha taomlar", menu.products.length], ["on", "Faol", on], ["off", "Nofaol", menu.products.length - on]] as const).map(([key, label, count]) => (
           <button key={key} type="button" data-state={key} aria-pressed={state === key} onClick={() => { setState(key); if (key === "all") setCategory(""); }} className={cn("flex h-[44px] items-center gap-2.5 rounded-[13px] px-4 text-[16px] font-medium max-md:h-[40px] max-md:gap-[6px] max-md:whitespace-nowrap max-md:px-[10px] max-md:text-[15px]", state === key ? "bg-[linear-gradient(90deg,#c40909,#5c0202)] text-white" : "text-ink hover:bg-white max-md:bg-white max-md:shadow-[0_2px_10px_rgba(70,40,90,.06)]")}>
-            {key === "all" ? <LayoutGrid className="size-5" /> : <span className={cn("size-3 rounded-full", key === "on" ? "bg-[#16a34a]" : "bg-[#9a9fb4]")} />}{label}
+            {key === "all" ? <LayoutGrid className="size-5" /> : <span className={cn("size-3 rounded-full", key === "on" ? "bg-[#16a34a]" : "bg-[#9a9fb4]")} />}{key === "all" ? <><span className="max-md:hidden">{label}</span><span className="md:hidden">Barchasi</span></> : label}
             <span className={cn("rounded-full px-2 py-0.5 text-[13.5px]", state === key ? "bg-white/20" : "bg-[#f1f1f7]")}><span className="max-md:hidden">{count}</span><span className="md:hidden">{(category ? menu.of(category) : menu.products).filter((product) => key === "all" || product.active === (key === "on")).length}</span></span>
           </button>
         ))}
         <span className="flex-1 max-md:hidden" />
         <label title="CSV fayl. Ustunlar: nomi, kategoriya, narx" className={cn(plainButton, "h-[44px] cursor-pointer px-4 text-[15px] max-md:flex-1", !tools && "max-md:hidden")}><Download className="size-5" /> Import (Excel)<input type="file" accept=".csv,text/csv" onChange={(event) => { void load(event.target.files?.[0]); event.target.value = ""; }} className="sr-only" /></label>
         <button type="button" onClick={() => downloadTable("menyu.csv", [["Nomi", "Kategoriya", "Narx", "Chegirmadagi narx", "Holat"], ...menu.products.map((product) => [product.name, product.category, product.price, product.salePrice ?? "", product.active ? "Faol" : "Nofaol"])])} className={cn(plainButton, "h-[44px] px-4 text-[15px] max-md:flex-1", !tools && "max-md:hidden")}><Upload className="size-5" /> Eksport</button>
-        <Link href="/kabinet/menyu/taom" className={cn(redButton, "h-[44px] min-w-[250px] px-6 text-[17px] font-medium max-md:hidden")}><Plus className="size-5" /> Yangi taom qo&apos;shish</Link>
       </div>
 
       <div className="mt-[12px] flex gap-[10px] md:hidden">
@@ -329,7 +328,6 @@ export function FoodMenu() {
           </div>
         ) : null}
       </div>
-      <Link href="/kabinet/menyu/taom" className={cn(redButton, "sticky bottom-[96px] z-20 mt-[14px] h-[52px] w-full text-[18px] md:hidden")}><Plus className="size-[22px]" /> Yangi taom qo&apos;shish</Link>
     </Page>
   );
 }
@@ -413,7 +411,7 @@ function DishForm({ existing }: { existing?: Product }) {
   };
   return (
     <Page>
-      <BackHead href="/kabinet/menyu" title={existing ? "Taomni tahrirlash" : "Yangi taom qo'shish"} sub="Menyuga taom qo'shing va mijozlaringizga taqdim eting." />
+      <BackHead href="/kabinet/menyu" title={existing ? "Taomni tahrirlash" : "Yangi taom qo'shish"} />
       <Stepper steps={["Asosiy ma'lumotlar", "Narx va qo'shimchalar", "Sotuv sozlamalari"]} at={step} go={setStep} />
       <div className="mt-5 grid items-start gap-4 max-md:mt-[12px] max-md:gap-[10px] lg:grid-cols-2 min-[87.5rem]:grid-cols-[1.4fr_1fr_1fr]">
         <div className={cn("min-w-0 space-y-4 max-md:flex max-md:flex-col max-md:gap-[10px] max-md:space-y-0", only(0))}>

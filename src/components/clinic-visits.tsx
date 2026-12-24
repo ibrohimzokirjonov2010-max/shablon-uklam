@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BarChart3, CalendarCheck, CalendarDays, CalendarPlus, Check, CheckCircle2, ChevronLeft, ChevronRight, CircleCheck, CircleX, Clock, Coffee, Coins, FileText, Filter, Hourglass, MoreHorizontal, Pencil, Phone, Stethoscope, Trash2, User, X } from "lucide-react";
-import { Avatar, Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Pill, SampleOffer, Stat, Tabs, Tooth, dangerBtn, doctorName, input, mainBtn, softBtn, useClinicData, useOpenVisit, type ClinicData, type Glyph, type VisitStart, useMoney } from "./clinic-kit";
+import { AddBtn, Avatar, Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Pill, SampleOffer, Stat, Tabs, Tooth, dangerBtn, doctorName, input, mainBtn, softBtn, useClinicData, useOpenVisit, type ClinicData, type Glyph, type VisitStart, useMoney } from "./clinic-kit";
 import { TeethChart, TeethLegend } from "./clinic-teeth";
 import { useApp } from "@/lib/data/store";
 import { bookingOf } from "@/lib/booking";
@@ -282,6 +282,7 @@ export function ClinicVisits() {
   const data = useClinicData();
   const params = useSearchParams();
   const router = useRouter();
+  const openVisit = useOpenVisit();
   const [iso, setIso] = useState(params.get("kun") || data.today);
   const [view, setView] = useState<View>("kun");
   const [tab, setTab] = useState<ListTab>(params.get("tab") === "yangi" ? "yangi" : "hammasi");
@@ -308,9 +309,11 @@ export function ClinicVisits() {
   const tabs: [ListTab, string][] = [["hammasi", `${today ? "Bugungi" : "Shu kun"} (${live.length})`], ["kutilmoqda", `Kutilmoqda (${waiting.length})`], ["keldi", `Bajarildi (${done.length})`], ["bekor", `Bekor qilingan (${cancelled.length})`], ...(fresh.length ? [["yangi", `Yangi (${fresh.length})`] as [ListTab, string]] : [])];
   return (
     <>
-      <PageHead icon={CalendarCheck} title="Uchrashuvlar" sub="Qabul jadvali va uchrashuvlar boshqaruvi">
-        {!today ? <button type="button" onClick={() => setIso(data.today)} className={cn(softBtn, "h-[42px] px-4 text-[14.5px]")}><CalendarDays className="size-[18px]" /> Bugunga qaytish</button> : null}
+      <PageHead icon={CalendarCheck} title="Uchrashuvlar">
+        {!today ? <button type="button" onClick={() => setIso(data.today)} className={cn(softBtn, "h-[42px] px-4 text-[14.5px]")}><CalendarDays className="size-[18px]" /> Bugun</button> : null}
+        <AddBtn label="Yangi uchrashuv" short="Uchrashuv" className="md:hidden" onClick={() => openVisit({ date: iso < data.today ? data.today : iso })} />
       </PageHead>
+      {fresh.length && tab !== "yangi" ? <button type="button" data-fresh onClick={() => { setTab("yangi"); setFilters(true); }} className="mt-[14px] flex w-full items-center gap-3 rounded-[14px] border border-[#bfd6ff] bg-[#eaf2ff] px-4 py-3 text-left text-[15.5px] hover:bg-[#dfebff]"><CalendarCheck className="size-[22px] shrink-0 text-[#0060FF]" /><span className="flex-1"><b className="font-semibold">Saytdan {fresh.length} ta yangi yozilish keldi.</b> Ko&apos;rib, tasdiqlang.</span><span className="font-semibold text-[#0050e6]">Ko&apos;rish</span></button> : null}
       <PhoneSearch />
       {!data.visits.length && !data.sample ? <SampleOffer text="Hali uchrashuv yo'q. Saytdan yozilganlar va siz kiritganlar shu yerda chiqadi. Panel to'lganda qanday ko'rinishini namuna bilan ko'ring." /> : null}
       <div className="mt-[16px] grid grid-cols-2 gap-[12px] md:grid-cols-3 xl:grid-cols-5">

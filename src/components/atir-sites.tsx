@@ -3,12 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BarChart3, Check, CreditCard, ExternalLink, Gem, Gift, LayoutGrid, Link2, List, MoreHorizontal, Pencil, Plus, Search, Truck } from "lucide-react";
+import { BarChart3, CreditCard, ExternalLink, Gem, Gift, LayoutGrid, Link2, List, MoreHorizontal, Pencil, Plus, Search, Truck } from "lucide-react";
 import { sitePreviews, templates } from "@/lib/data/seed";
 import { useApp } from "@/lib/data/store";
 import { addressOf } from "@/lib/own";
 import { cn } from "@/lib/cn";
-import { Card, Chips, lilacBtn, mainBtn, PageHead, PerfumeIcon, PhoneTop, softBtn, somText, stickyPhone, useGo } from "./atir-kit";
+import { AddBtn, Card, Chips, lilacBtn, mainBtn, PageHead, PerfumeIcon, PhoneTop, softBtn, somText, stickyPhone, useGo } from "./atir-kit";
 import { ShoppingCart, Users, Globe, Package } from "lucide-react";
 import type { SiteStatus } from "@/lib/data/types";
 
@@ -36,18 +36,9 @@ export function AtirSites() {
   if (opened) return <SitePage id={opened.id} preview={preview(opened.id, opened.template)} open={go} />;
   return (
     <div className="space-y-[20px] max-md:space-y-[14px]">
-      <PageHead icon={PlusBottle} title="Saytlarim" sub="Atir do'konlaringiz uchun yaratilgan saytlar. Ularni boshqaring, tahrirlang va rivojlantiring." me={false}>
-        <Link href="/boshlash" className={cn(mainBtn, "order-last h-[56px] px-[30px] text-[19px] max-md:hidden")}><Plus className="size-[22px]" /> Yangi sayt</Link>
+      <PageHead icon={PlusBottle} title="Saytlarim" me={false}>
+        <AddBtn href="/boshlash" label="Yangi sayt" short="Sayt" />
       </PageHead>
-      <section className="relative flex min-h-[212px] overflow-hidden rounded-[22px] bg-[linear-gradient(100deg,#2a0d34,#3c1346_45%,#5a1d5f)] text-white shadow-[0_14px_34px_rgba(60,15,80,.22)] max-md:min-h-[190px] max-md:flex-col">
-        <div className="relative z-10 px-[60px] py-[24px] max-md:px-[20px] max-md:py-[18px]">
-          <h2 className="max-w-[430px] text-[33px] font-semibold leading-[1.25] tracking-[-0.03em] max-md:text-[23px]">Atir do&apos;koni uchun <span className="underline decoration-white/40 decoration-1 underline-offset-[10px]">professional sayt yarating</span></h2>
-          <ul className="mt-[18px] grid grid-cols-[auto_auto] gap-x-[44px] gap-y-[12px] text-[17px] max-md:gap-x-[16px] max-md:text-[14px]">
-            {["Hazir shablonlar", "Onlayn buyurtma", "Mahsulot katalogi", "To'lov qabul qilish"].map((text) => <li key={text} className="flex items-center gap-[12px]"><Check className="size-[21px] text-[#f2c14e]" strokeWidth={2.2} />{text}</li>)}
-          </ul>
-        </div>
-        <img src="/design/atir/banner-saytlar.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[52%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_30%)] max-md:w-[46%] max-md:opacity-60" />
-      </section>
       <div className="flex flex-wrap items-center gap-[12px]">
         <Chips label="Saytlar holati" value={tab} set={setTab} className="mr-auto max-md:w-full" items={[["all", `Barchasi (${sites.length})`, LayoutGrid], ["published", `Faol (${count("published")})`, <span key="d" className="size-[10px] rounded-full bg-[#22b14c]" />], ["paused", `Nofaol (${count("paused")})`, <span key="p" className="size-[10px] rounded-full bg-[#a29bb0]" />], ["draft", `Qoralama (${count("draft")})`, Pencil]]} />
         <label className="relative flex h-[50px] w-[390px] items-center max-md:h-[46px] max-md:flex-1"><Search className="pointer-events-none absolute left-[16px] size-[21px]" /><input type="search" aria-label="Sayt nomini qidirish" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Sayt nomini qidirish..." className="h-full w-full rounded-[13px] border border-[#ebe2f3] bg-white pl-[48px] pr-3 text-[16px] outline-none placeholder:text-[#6f6880] focus:border-[#8a3db0]" /></label>
@@ -98,11 +89,10 @@ export function AtirSites() {
       {!rows.length && query ? <p className="text-center text-[16px] text-[#5f5870]">&quot;{query}&quot; bo&apos;yicha sayt topilmadi.</p> : null}
       <Card className="flex flex-wrap items-center gap-x-[22px] gap-y-[12px] bg-[linear-gradient(90deg,#fbf6fe,#fff)] px-[26px] py-[18px] max-md:px-[16px]">
         <div className="flex items-center gap-[16px] pr-[22px] md:border-r md:border-[#eee5f5]"><Gem className="size-[44px] text-[#8a3db0]" strokeWidth={1.4} /><b className="text-[21px] font-bold leading-[1.2] tracking-[-0.03em]">Atir do&apos;koni uchun<br />maxsus imkoniyatlar</b></div>
-        {([[PerfumeIcon, "Atirlar katalogi", "", "/kabinet/mahsulotlar"], [CreditCard, "Onlayn to'lov", "(Click, Payme, Uzum)", "/kabinet/sozlamalar"], [Gift, "Aksiyalar va", "chegirmalar", "/kabinet/aksiyalar"], [Truck, "Yetkazib berish", "narxi va hududlari", "/kabinet/sozlamalar?bolim=yetkazish"]] as const).map(([Icon, one, two, href], index) => (
+        {([[PerfumeIcon, "Atirlar katalogi", "", "/kabinet/mahsulotlar"], [CreditCard, "To'lov usullari", "(naqd, karta, Click)", "/kabinet/sozlamalar"], [Gift, "Aksiyalar va", "chegirmalar", "/kabinet/aksiyalar"], [Truck, "Yetkazib berish", "narxi va hududlari", "/kabinet/sozlamalar?bolim=yetkazish"]] as const).map(([Icon, one, two, href], index) => (
           <Link key={one} href={href} className={cn("flex flex-1 items-center gap-[12px] text-[16px] leading-[1.3] hover:text-[#6b2190] max-md:min-w-[45%]", index < 3 && "md:border-r md:border-[#eee5f5] md:pr-[18px]")}><Icon className="size-[32px] shrink-0 text-[#7a2a9b]" strokeWidth={1.5} /><span>{one}{two ? <><br /><span className="text-[#4f4860]">{two}</span></> : null}</span></Link>
         ))}
       </Card>
-      <Link href="/boshlash" aria-label="Yangi sayt" className="fixed bottom-[96px] right-[18px] z-30 grid size-[62px] place-items-center rounded-full bg-[linear-gradient(135deg,#8a3db0,#561874)] text-white shadow-[0_12px_26px_rgba(92,26,123,.4)] md:hidden"><Plus className="size-[30px]" /></Link>
     </div>
   );
 }

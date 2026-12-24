@@ -79,7 +79,7 @@ export function FoodOrders() {
 
   return (
     <Page>
-      <FoodHead icon={ShoppingBag} title="Buyurtmalar" sub="Barcha buyurtmalarni boshqaring, holatini yangilang va yetkazib berishni kuzating." brief="Barcha buyurtmalarni boshqaring, holatini yangilang." />
+      <FoodHead icon={ShoppingBag} title="Buyurtmalar" />
 
       <div className="mt-[14px] grid grid-cols-2 gap-[10px] md:gap-[14px] xl:flex">
         <Tile className="xl:min-w-[247px]" icon={ShoppingCart} label="Bugungi buyurtmalar" value={`${ofDay(today).length} ta`} more={<Change now={ofDay(today).length} before={ofDay(yesterday).length} />} />

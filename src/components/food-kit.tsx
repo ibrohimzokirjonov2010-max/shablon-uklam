@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, ChevronDown, CloudUpload, Globe, type LucideIcon } from "lucide-react";
+import { Plus, ArrowLeft, ChevronDown, CloudUpload, Globe, type LucideIcon } from "lucide-react";
 import { BellLink, SiteChip, Tile, useAccent, type Tone } from "./food-admin";
 import { useApp } from "@/lib/data/store";
 import { changedStore } from "@/lib/device";
@@ -24,12 +24,19 @@ export function Page({ children, red }: { children: React.ReactNode; /** Red ico
   return <div className="p-4 max-md:px-[14px] max-md:pb-[18px] max-md:pt-[8px] md:px-[16px] md:py-[11px]" style={{ ["--food" as string]: accent, ...(red ? { ["--mark" as string]: "#f2170b" } : null) }}>{children}</div>;
 }
 
+/** The page's "add" button: small, beside the title on a phone and a computer. */
+export function AddBtn({ href, onClick, label, short }: { href?: string; onClick?: () => void; label: string; /** One word for a phone. */ short: string }) {
+  const look = cn(redButton, "h-[48px] shrink-0 gap-2 whitespace-nowrap px-5 text-[16px] font-medium max-md:h-[44px] max-md:gap-1.5 max-md:px-[14px] max-md:text-[16px]");
+  const inner = <><Plus className="size-5" /><span className="max-md:hidden">{label}</span><span className="md:hidden">{short}</span></>;
+  return href ? <Link href={href} aria-label={label} data-add className={look}>{inner}</Link> : <button type="button" aria-label={label} data-add onClick={onClick} className={look}>{inner}</button>;
+}
+
 /** Head of an "add" screen: the way back, title, bell and the business. */
-export function BackHead({ href, title, sub }: { href: string; title: string; sub: string }) {
+export function BackHead({ href, title }: { href: string; title: string }) {
   return (
-    <header className="flex items-center gap-4 max-md:items-start max-md:gap-[10px]">
+    <header className="flex items-center gap-4 max-md:gap-[6px]">
       <Link href={href} aria-label="Orqaga" className="grid size-[46px] shrink-0 place-items-center rounded-full bg-white shadow-sm max-md:size-[42px] max-md:bg-transparent max-md:shadow-none"><ArrowLeft className="size-6 text-ink" /></Link>
-      <div className="mr-auto min-w-0 flex-1"><h1 className="text-[31px] font-bold leading-[1.2] tracking-[-0.035em] text-ink max-md:text-[29px]">{title}</h1><p className="text-[16.5px] text-muted max-md:leading-[1.25]">{sub}</p></div>
+      <div className="mr-auto min-w-0 flex-1"><h1 className="text-[31px] font-bold leading-[1.2] tracking-[-0.035em] text-ink max-md:text-[24px]">{title}</h1></div>
       <span className="contents max-md:hidden"><BellLink /><SiteChip /></span>
     </header>
   );

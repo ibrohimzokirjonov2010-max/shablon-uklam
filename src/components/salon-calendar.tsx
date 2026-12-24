@@ -60,7 +60,7 @@ export function SalonCalendar() {
 
   return (
     <>
-      <Head icon={CalendarDays} title="Kalendar" sub="Ustalar bandligi, yozilishlar va mijozlar tashrifini boshqaring." action={<span className="md:hidden"><AddButton label="Yangi yozilish" onClick={() => setOpen({ date: date < today ? today : date, master: who })} /></span>}>
+      <Head icon={CalendarDays} title="Kalendar" action={<span className="md:hidden"><AddButton label="Yangi yozilish" onClick={() => setOpen({ date: date < today ? today : date, master: who })} /></span>}>
         <div role="group" aria-label="Ko'rinish" className="flex h-[46px] overflow-hidden rounded-[12px] border border-[#f3e2f1] bg-white max-md:hidden md:mr-[150px]">{VIEWS.map((one) => <button key={one} type="button" aria-pressed={view === one} onClick={() => setView(one)} className={cn("min-w-[78px] px-4 text-[15.5px] font-medium", view === one ? "rounded-[11px] bg-[linear-gradient(90deg,#b03a9d,#8c1478)] text-white" : "text-ink hover:bg-[#fdf3fc]")}>{one}</button>)}</div>
         <button type="button" data-new onClick={() => setOpen({ date: date < today ? today : date, master: who })} className={cn(mainButton, "h-[48px] px-[30px] text-[16px] max-md:hidden")}><Plus className="size-[21px]" /> Yangi yozilish</button>
       </Head>
@@ -249,7 +249,7 @@ export function SalonVisits() {
   const save = () => downloadTable(`yozilishlar-${today}.csv`, [["Sana", "Vaqt", "Mijoz", "Telefon", "Xizmat", "Usta", "Narx", "Holat", "Manba", "Izoh"], ...rows.map((visit) => [visit.date, visit.time, visit.name, visit.phone, nameOf(visit), masters.find((one) => one.id === visit.master)?.name ?? "", visit.price, visit.fresh ? "yangi" : visit.state, visit.source, visit.note])]);
   return (
     <>
-      <Head icon={CalendarCheck} title="Yozilishlar" sub="Saytdan va telefondan kelgan barcha yozilishlar." action={<AddButton label="Yangi yozilish" onClick={() => setOpen("new")} />}><Owner /></Head>
+      <Head icon={CalendarCheck} title="Yozilishlar" action={<AddButton label="Yangi yozilish" onClick={() => setOpen("new")} />}><Owner /></Head>
       {!visits.length && !sample ? <Offer /> : null}
       <div className="side-scroll mt-[14px] flex gap-[12px] overflow-x-auto">{TABS.map(([key, label]) => <button key={key} type="button" data-tab={label} aria-pressed={tab === key} onClick={() => { setTab(key); setPage(1); }} className={cn("h-[44px] shrink-0 rounded-[12px] px-[20px] text-[15.5px] font-medium", tab === key ? "bg-[linear-gradient(90deg,#8c1478,#c83ab2)] text-white" : "border border-[#f3e2f1] bg-white text-ink")}>{label} ({of(key).length})</button>)}</div>
       <div className="mt-[14px] flex flex-wrap gap-[12px]">

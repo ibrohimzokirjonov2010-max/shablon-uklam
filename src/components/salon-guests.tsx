@@ -98,7 +98,7 @@ export function SalonGuests() {
     <>
       <div className={cn("grid items-start gap-[16px]", open ? "xl:grid-cols-[minmax(0,1fr)_420px]" : "grid-cols-1")}>
         <div className="@container min-w-0">
-          <Head icon={Users} title="Mijozlar (CRM)" sub="Saloningiz mijozlar bazasi va ularning yozilish tarixi." action={<AddButton label="Yangi mijoz" onClick={() => setForm(NEW)} />} />
+          <Head icon={Users} title="Mijozlar (CRM)" action={<AddButton label="Yangi mijoz" onClick={() => setForm(NEW)} />} />
           {!rows.length && !sample ? <Offer /> : null}
           <div className="mt-[20px] grid grid-cols-2 gap-[14px] max-md:gap-[10px] md:grid-cols-4 md:@max-[880px]:grid-cols-2 [&_.size-\[60px\]]:size-[46px] [&_section]:gap-[10px]">
             <Stat icon={Users} label="Jami mijozlar" value={rows.length} more={<Change now={rows.length} before={before} title="30 kun oldingiga nisbatan" />} />
