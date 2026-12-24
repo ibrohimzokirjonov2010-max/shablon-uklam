@@ -14,7 +14,7 @@ import { cn } from "@/lib/cn";
 type Ways = { sms: boolean; google: string; me: { email: string; name: string } | null; app: boolean };
 type Bad = { at: "name" | "phone" | "code" | "all"; text: string } | null;
 
-/** Signing up and signing in: one order of things on both, Google first. `google` is the site's public client id. */
+/** Signing up and signing in: the phone number first, Google under it. `google` is the site's public client id. */
 export function Auth({ register, google: id }: { register: boolean; google: string }) {
   const { auth, patchAuth, own, sites, activeSiteId, restoreSites, account, patchAccount, toast } = useApp();
   const [name, setName] = useState(account.name === SAMPLE_OWNER ? "" : account.name ?? "");
@@ -109,19 +109,8 @@ export function Auth({ register, google: id }: { register: boolean; google: stri
         </div>
       ) : (
         <>
-          {google ? (
-            <div className="mt-6">
-              {ways?.app ? <OpenOutside /> : (
-                <button type="button" data-google disabled={busy !== ""} onClick={() => { setBusy("google"); goToGoogle(google, register); }} className={cn(secondBtn, "h-[54px] w-full text-[17px]")}>
-                  {busy === "google" ? <Spin /> : <GoogleMark />}{busy === "google" ? "Google ochilmoqda" : "Google bilan davom etish"}
-                </button>
-              )}
-              {ways?.app ? null : <p className="mt-2.5 text-[15px] leading-snug" style={{ color: W.muted }}>Panelingiz istalgan qurilmada ochiladi.</p>}
-            </div>
-          ) : null}
-          {google && (phoneForm || here) ? <div className="my-5 flex items-center gap-4 text-[15px]" style={{ color: W.muted }}><span className="h-px flex-1 bg-[#E2D9F2]" />yoki<span className="h-px flex-1 bg-[#E2D9F2]" /></div> : null}
           {phoneForm ? (
-            <form ref={form} className={cn("space-y-4", !google && "mt-6")} noValidate onSubmit={(event) => { event.preventDefault(); submit(); }}>
+            <form ref={form} className={"mt-6 space-y-4"} noValidate onSubmit={(event) => { event.preventDefault(); submit(); }}>
               {register ? (
                 <label className="block">
                   <span className="mb-1.5 block text-[15.5px] font-semibold">Ismingiz</span>
@@ -149,8 +138,20 @@ export function Auth({ register, google: id }: { register: boolean; google: stri
               {!sms ? <p className="text-[15px] leading-snug" style={{ color: W.muted }}>Raqam bilan panel faqat shu brauzerda ochiladi.</p> : null}
             </form>
           ) : here ? (
-            <button type="button" onClick={() => goOn(0)} className={cn(secondBtn, "h-[54px] w-full px-4 text-[17px]", !google && "mt-6")}><Store className="size-[22px] shrink-0" /><span className="truncate">{here} panelini ochish</span></button>
-          ) : (
+            <button type="button" onClick={() => goOn(0)} className={cn(secondBtn, "h-[54px] w-full mt-6 px-4 text-[17px]")}><Store className="size-[22px] shrink-0" /><span className="truncate">{here} panelini ochish</span></button>
+          ) : null}
+          {google && (phoneForm || here) ? <div className="my-5 flex items-center gap-4 text-[15px]" style={{ color: W.muted }}><span className="h-px flex-1 bg-[#E2D9F2]" />yoki<span className="h-px flex-1 bg-[#E2D9F2]" /></div> : null}
+          {google ? (
+            <div className={phoneForm || here ? "" : "mt-6"}>
+              {ways?.app ? <OpenOutside /> : (
+                <button type="button" data-google disabled={busy !== ""} onClick={() => { setBusy("google"); goToGoogle(google, register); }} className={cn(secondBtn, "h-[54px] w-full text-[17px]")}>
+                  {busy === "google" ? <Spin /> : <GoogleMark />}{busy === "google" ? "Google ochilmoqda" : "Google bilan davom etish"}
+                </button>
+              )}
+              {ways?.app ? null : <p className="mt-2.5 text-[15px] leading-snug" style={{ color: W.muted }}>Panelingiz istalgan qurilmada ochiladi.</p>}
+            </div>
+          ) : null}
+          {phoneForm || here ? null : (
             <details className="group mt-6 rounded-[14px] border-[1.5px] border-[#E2D9F2]" open={!google || undefined}>
               <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-4 text-[16px] font-semibold [&::-webkit-details-marker]:hidden">Telefon raqam bilan ochganmisiz?<ChevronDown className="size-5 shrink-0 transition group-open:rotate-180" /></summary>
               <p className="px-4 pb-4 text-[15.5px] leading-relaxed" style={{ color: W.muted }}>Panelingiz ochiq turgan qurilmada Sozlamalar bo&apos;limini, keyin Hisobimni oching. U yerdagi kodni shu telefon bilan skanerlang.</p>
