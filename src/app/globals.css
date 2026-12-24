@@ -479,3 +479,7 @@ select {
 /* Narxlar yonidagi kassa cheki: pastki cheti yirtilgan qog'ozdek. */
 .lp-shadow { filter: drop-shadow(0 14px 26px rgb(60 20 150 / 0.16)); }
 .lp-receipt { -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 20px 51% repeat-x, linear-gradient(#000 0 0) top / 100% calc(49.5%) no-repeat; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 20px 51% repeat-x, linear-gradient(#000 0 0) top / 100% calc(49.5%) no-repeat; }
+/* Sayt internetga chiqqanda bir marta yog'adigan qog'ozchalar. */
+.ss-paper { position: absolute; top: -24px; width: 10px; height: 16px; border-radius: 2px; opacity: 0; animation: ss-paper 2.4s cubic-bezier(0.25, 0.5, 0.6, 1) forwards; }
+@keyframes ss-paper { 0% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sway), 105vh) rotate(var(--turn)); } }
+@media (prefers-reduced-motion: reduce) { .ss-paper { display: none; } }

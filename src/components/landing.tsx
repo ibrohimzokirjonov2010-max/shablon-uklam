@@ -124,7 +124,7 @@ export function Landing() {
     if (typed) {
       const old = wizardNow();
       const same = old.niche === niche && !old.created;
-      patchWizard({ ...(same ? {} : { ...BLANK, plan: plan ?? old.plan }), niche, name: typed, concept });
+      patchWizard({ ...(same ? {} : { ...BLANK, plan: plan ?? old.plan }), niche, name: typed, concept, answers: { ...(same ? old.answers : {}), dizayn: concept } });
     }
     const list = screensOf(niche);
     router.push(!own ? "/kirish" : typed ? `/boshlash?savol=${list[list.indexOf("nom") + 1]}` : "/boshlash");

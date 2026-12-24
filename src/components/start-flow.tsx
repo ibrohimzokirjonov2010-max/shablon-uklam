@@ -29,6 +29,9 @@ const STEP: Record<Screen, number> = { yonalish: 1, nom: 2, tur: 2, kimga: 2, ol
 const STEP_NAME = ["Yo'nalish", "Biznesingiz", "Logo va sahifalar", "Dizayn", "Mahsulotlar", "Tekshirish"];
 export const screensOf = (niche: WizNiche | null): Screen[] => ["yonalish", "nom", ...nicheScreens(niche), "narx", "logo", "tarmoq", "dizayn", "mahsulot", "tekshirish"];
 
+/** The price range only picks the first design; whoever chose one on the front page is not asked. */
+const screensFor = (wiz: Wiz) => screensOf(wiz.niche).filter((one) => one !== "narx" || !wiz.answers.dizayn);
+
 const RANGE = [["hamyonbop", "Hamyonbop", "Arzon va ommabop"], ["orta", "O'rta", "Sifat va narx muvozanati"], ["premium", "Premium", "Qimmatbaho, tanlangan"]] as const;
 /** Which designs come first for the owner's price range. */
 const FIRST: Record<string, string[]> = { premium: ["c3", "c6", "c1"], orta: ["c1", "c6", "c2"], hamyonbop: ["c5", "c4", "c2"] };
@@ -69,7 +72,7 @@ export function StartFlow() {
   const [error, setError] = useState("");
   const [beat, setBeat] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
-  const screens = screensOf(wiz.niche);
+  const screens = screensFor(wiz);
   const step = STEP[at];
   const inStep = screens.filter((one) => STEP[one] === step);
   const info = nicheOf(wiz.niche);
@@ -95,7 +98,7 @@ export function StartFlow() {
     const sync = () => {
       const want = read();
       const now = wizardNow();
-      const ok = want && screensOf(now.niche).includes(want) && (want === "yonalish" || (now.niche && (want === "nom" || now.name.trim())));
+      const ok = want && screensFor(now).includes(want) && (want === "yonalish" || (now.niche && (want === "nom" || now.name.trim())));
       show(ok ? want : "yonalish", "back");
     };
     const timer = window.setTimeout(() => { if (read()) sync(); }, 0);
@@ -109,7 +112,7 @@ export function StartFlow() {
     save?.();
     setPicked(mark);
     setBeat((old) => old + 1);
-    const list = screensOf(wizardNow().niche);
+    const list = screensFor(wizardNow());
     const next = list[list.indexOf(at) + 1];
     const calm = quick();
     window.setTimeout(() => {
@@ -310,6 +313,13 @@ export function StartFlow() {
             {error ? <p role="alert" className="mb-4 rounded-[13px] bg-[#FDECEE] px-4 py-3 text-[16px] font-semibold text-[#A01525]">{error}</p> : null}
             <div className="sf-body">{body[at]()}</div>
           </div>
+          {/* On a phone the site stays in sight between questions, so every answer is seen to change something. */}
+          {preview && at !== "yonalish" && at !== "dizayn" && at !== "mahsulot" ? (
+            <div aria-hidden className="mt-9 lg:hidden">
+              <p className="mb-3 text-center text-[15px] font-semibold" style={{ color: W.muted }}>Saytingiz hozir shunday</p>
+              <div key={beat} className={cn("mx-auto w-[248px] overflow-hidden rounded-[32px] border-[7px] border-[#1E1B2E] bg-white shadow-[0_22px_50px_rgba(60,25,140,.2)]", beat > 0 && "sf-beat")}><MiniSite site={preview} width={390} height={380} /></div>
+            </div>
+          ) : null}
         </main>
         <aside aria-hidden className="sticky top-8 hidden lg:block">
           <div className="mb-3 flex justify-end gap-2">

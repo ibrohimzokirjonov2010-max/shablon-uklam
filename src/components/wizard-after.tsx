@@ -98,7 +98,7 @@ export function SiteReady() {
   if (!ready) return <Waiting />;
   const address = addressOf(app.slug);
   return (
-    <AfterShell title="Tayyor sayt" back="/boshlash/yaratish" progress={100}>
+    <AfterShell title="Tayyor sayt" back="/boshlash?savol=tekshirish" progress={100}>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <section className="order-2 rounded-[26px] border bg-white p-3 shadow-[0_14px_40px_rgba(70,30,150,.07)] sm:p-4 lg:order-1" style={{ borderColor: W.line }}>
           <div className="mb-3 flex items-center gap-3 rounded-[16px] bg-[#F3EEFB] px-3 py-2">
@@ -110,13 +110,15 @@ export function SiteReady() {
           <Frame slug={app.slug} mode={mode} stamp={0} />
         </section>
         <aside className="order-1 rounded-[26px] border bg-white p-5 text-center shadow-[0_14px_40px_rgba(70,30,150,.06)] sm:p-7 lg:order-2" style={{ borderColor: W.line }}>
-          <span className="mx-auto grid size-[86px] place-items-center rounded-full bg-[#16A34A] text-white shadow-[0_10px_26px_rgba(22,163,74,.3)]"><Check className="size-12" strokeWidth={3} /></span>
-          <h1 className="mt-4 text-[34px] font-black tracking-[-0.05em]">Saytingiz tayyor!</h1>
-          <p className="mt-2 text-[17px] font-semibold leading-snug" style={{ color: W.muted }}>{wiz.name} uchun sayt va admin panel yaratildi. Endi uni sinab ko&apos;ring, tahrirlang va internetga chiqaring.</p>
+          <span className="mx-auto hidden size-[86px] place-items-center rounded-full bg-[#16A34A] text-white lg:grid shadow-[0_10px_26px_rgba(22,163,74,.3)]"><Check className="size-12" strokeWidth={3} /></span>
+          <h1 className="text-[34px] font-black lg:mt-4 tracking-[-0.05em]">Saytingiz tayyor!</h1>
+          <p className="mt-2 text-[17px] font-semibold leading-snug" style={{ color: W.muted }}>{wiz.name} sayti tayyor. Endi mijoz bo&apos;lib sinab ko&apos;rasiz, keyin internetga chiqarasiz.</p>
+          <div className="max-lg:hidden">
           <div className="my-5 h-px bg-[#EEE6FA]" />
           <div className="mb-2 flex items-center gap-2 text-left text-[16px] font-extrabold"><Globe className="size-5" style={{ color: W.muted }} />Sizning manzilingiz</div>
           <CopyBox text={address} />
-          <p className="mt-2 text-left text-[13px] font-semibold" style={{ color: W.muted }}>Hozir qoralama: nashr qilinguncha sayt faqat sizga ko&apos;rinadi.</p>
+          <p className="mt-2 text-left text-[13px] font-semibold" style={{ color: W.muted }}>Internetga chiqarmaguningizcha sayt faqat sizga ko&apos;rinadi.</p>
+          </div>
           <div className="mt-5 space-y-3">
             <button type="button" onClick={() => router.push("/boshlash/sinov")} className={cn(mainBtn, "h-[60px] w-full text-[19px]")}><ClipboardList className="size-6" /> {trial.title} <ArrowRight className="size-5" /></button>
             <button type="button" onClick={() => router.push("/boshlash/ai-editor")} className={cn(softBtn, "h-[58px] w-full text-[19px]")}><Pencil className="size-5" /> AI bilan tahrirlash</button>
@@ -446,6 +448,12 @@ export function Plans() {
 
 /* ------------------------------------------------------------ Nashr */
 
+const PAPERS = ["#FFC93C", "#8A3BF2", "#FFFFFF", "#FF7A59", "#6FE09A"];
+/** Falls once, after the owner presses the button. */
+function Confetti() {
+  return <span aria-hidden className="pointer-events-none fixed inset-0 z-50 overflow-hidden">{Array.from({ length: 44 }, (_, index) => <i key={index} className="ss-paper" style={{ left: `${(index * 37) % 100}%`, background: PAPERS[index % PAPERS.length], animationDelay: `${(index % 11) * 70}ms`, "--sway": `${((index * 53) % 160) - 80}px`, "--turn": `${360 + ((index * 97) % 540)}deg` } as React.CSSProperties} />)}</span>;
+}
+
 export function Publish() {
   const words = useWords();
   const { wiz, app, ready } = useMade();
@@ -453,7 +461,7 @@ export function Publish() {
   const [typed, setValue] = useState<string | null>(null);
   const [remote, setRemote] = useState<{ slug: string; state: "free" | "taken" | "off" } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [at, setAt] = useState("");
+  const [party, setParty] = useState(false);
   const value = typed ?? app.slug;
   const slug = value.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/^-+/, "").slice(0, 40);
   const own = app.online && slug === app.slug;
@@ -474,50 +482,55 @@ export function Publish() {
     setBusy(false);
     if (result.state === "band") { setRemote({ slug, state: "taken" }); app.toast("error", "Bu manzil band, boshqasini yozing"); return; }
     if (result.state === "big") { app.toast("error", "Rasmlar juda katta: bir nechtasini kichraytiring"); return; }
-    if (!("token" in result)) { app.toast("error", "Nashr qilinmadi. Internetni tekshirib qayta bosing"); return; }
+    if (!("token" in result)) { app.toast("error", "Chiqarilmadi. Internetni tekshirib qayta bosing"); return; }
     app.publish(slug, { online: result.state === "online", token: result.token });
     patchWizard({ created: wiz.created ? { ...wiz.created, slug } : wiz.created });
-    setAt(new Date().toLocaleString("uz-UZ", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }));
-    app.toast("success", result.state === "online" ? "Sayt internetga chiqdi" : "Saqlandi, lekin baza ulanmagan");
+    if (result.state !== "online") app.toast("success", "Saqlandi, lekin baza ulanmagan");
+    setParty(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
   const address = addressOf(slug || app.slug);
   return (
-    <AfterShell title="Saytni nashr qilish" back="/boshlash/tarif" progress={done ? 100 : 92}>
+    <AfterShell title="Internetga chiqarish" back="/boshlash/tarif" progress={done ? 100 : 92}>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <section className="rounded-[26px] border bg-white p-4 sm:p-6" style={{ borderColor: W.line }}>
-          <div className="mb-4 flex items-center gap-4"><span className="grid size-[64px] shrink-0 place-items-center rounded-[18px] bg-[#F0E6FF]" style={{ color: W.primary }}><Rocket className="size-8" /></span><div><h1 className="text-[26px] font-black leading-tight tracking-[-0.045em] sm:text-[32px]">Saytingizni internetga nashr qiling</h1><p className="text-[16px] font-semibold" style={{ color: W.muted }}>Saytni ommaga oching va havolani mijozlaringiz bilan ulashing.</p></div></div>
+        <section className={cn("rounded-[26px] border bg-white p-4 sm:p-6", done && "order-last lg:order-none")} style={{ borderColor: W.line }}>
+          <div className="mb-4 flex items-center gap-4"><span className="grid size-[64px] shrink-0 place-items-center rounded-[18px] bg-[#F0E6FF]" style={{ color: W.primary }}><Rocket className="size-8" /></span><div><h1 className="text-[26px] font-black leading-tight tracking-[-0.045em] sm:text-[32px]">{done ? "Manzil va qayta chiqarish" : "Saytingizni internetga chiqaring"}</h1><p className="text-[16px] font-semibold" style={{ color: W.muted }}>{done ? "O'zgartirish kiritsangiz, shu yerdan yangilaysiz." : "Bitta tugma: shundan keyin havolani mijozlarga yuborasiz."}</p></div></div>
           <div className="mb-2 text-[18px] font-extrabold">Sayt manzilini tanlang</div>
           <div className="flex flex-wrap items-stretch gap-2">
             <div className="flex min-w-0 flex-1 overflow-hidden rounded-[14px] border-2" style={{ borderColor: state === "taken" || state === "short" ? "#E5484D" : "#E4D8F8" }}>
               <span className="flex items-center bg-[#F4EFFC] px-3 text-[14px] font-bold max-sm:hidden" style={{ color: W.muted }}>{addressOf("")}</span>
               <input value={value} onChange={(event) => setValue(event.target.value)} aria-label="Sayt manzili" className="min-w-0 flex-1 px-3 py-3 text-[19px] font-extrabold outline-none" />
             </div>
-            <span className={cn("inline-flex items-center gap-2 rounded-[14px] px-4 text-[16px] font-extrabold", state === "free" ? "bg-[#E6F7EC] text-[#15803D]" : state === "checking" || state === "idle" ? "bg-[#F3EEFB] text-[#8A84AD]" : state === "off" ? "bg-[#FFF5DE] text-[#A86400]" : "bg-[#FFEDEC] text-[#C2412D]")}>{state === "checking" ? <LoaderCircle className="size-5 ss-spin" /> : state === "free" ? <Check className="size-5" strokeWidth={3} /> : null}{{ idle: "...", checking: "Tekshirilmoqda", free: "Mavjud", taken: "Band", short: "Juda qisqa", off: "Tekshirib bo'lmadi" }[state]}</span>
+            <span className={cn("inline-flex items-center gap-2 rounded-[14px] px-4 text-[16px] font-extrabold", state === "free" ? "bg-[#E6F7EC] text-[#15803D]" : state === "checking" || state === "idle" ? "bg-[#F3EEFB] text-[#8A84AD]" : state === "off" ? "bg-[#FFF5DE] text-[#A86400]" : "bg-[#FFEDEC] text-[#C2412D]")}>{state === "checking" ? <LoaderCircle className="size-5 ss-spin" /> : state === "free" ? <Check className="size-5" strokeWidth={3} /> : null}{{ idle: "...", checking: "Tekshirilmoqda", free: own ? "Sizniki" : "Bo'sh", taken: "Band", short: "Juda qisqa", off: "Tekshirib bo'lmadi" }[state]}</span>
           </div>
-          <p className="mt-2 text-[14px] font-semibold" style={{ color: state === "taken" || state === "short" ? "#C2412D" : W.muted }}>{state === "taken" ? "Bu nom band. Quyidagidan birini bosing yoki boshqasini yozing." : state === "short" ? "Kamida 3 ta harf yoki raqam." : state === "off" ? "Baza ulanmagan: sayt faqat shu brauzerda saqlanadi." : "Faqat lotin harflari, raqam va chiziqcha. Saytingiz HTTPS bilan ochiladi."}</p>
+          <p className="mt-2 text-[14px] font-semibold" style={{ color: state === "taken" || state === "short" ? "#C2412D" : W.muted }}>{state === "taken" ? "Bu nom band. Quyidagidan birini bosing yoki boshqasini yozing." : state === "short" ? "Kamida 3 ta harf yoki raqam." : state === "off" ? "Baza ulanmagan: sayt faqat shu brauzerda saqlanadi." : own ? "Bu manzil sizniki. O'zgartirsangiz, eski havola ishlamay qolishi mumkin." : "Shu nom bo'sh. Faqat lotin harflari, raqam va chiziqcha."}</p>
           {state === "taken" ? <div className="mt-2 flex flex-wrap gap-2">{["uz", "shop", "2"].map((tail) => { const next = `${slug.slice(0, 34).replace(/-+$/, "")}-${tail}`; return <button key={tail} type="button" onClick={() => setValue(next)} className="h-[44px] rounded-[12px] bg-[#F0E6FF] px-4 text-[16px] font-extrabold" style={{ color: W.deep }}>{next}</button>; })}</div> : null}
-          <button type="button" disabled={busy || !(state === "free" || state === "off")} onClick={publish} className={cn(mainBtn, "mt-4 h-[60px] w-full text-[20px]")}>{busy ? <LoaderCircle className="size-6 ss-spin" /> : <Rocket className="size-6" />} {done ? "Qayta nashr qilish" : "Nashr qilish"} <ArrowRight className="size-5" /></button>
-          <div className="mt-5 rounded-[18px] bg-[#F7F2FF] p-4">
-            <div className="mb-2 text-[17px] font-extrabold">Nashrdan oldingi tekshiruv</div>
+          <button type="button" disabled={busy || !(state === "free" || state === "off")} onClick={publish} className={cn(mainBtn, "mt-4 h-[60px] w-full text-[20px]")}>{busy ? <LoaderCircle className="size-6 ss-spin" /> : <Rocket className="size-6" />} {done ? "Qayta chiqarish" : "Internetga chiqarish"} <ArrowRight className="size-5" /></button>
+          <details open={checks.some((check) => !check.ok) || undefined} className="mt-5 rounded-[18px] bg-[#F7F2FF] p-4">
+            <summary className="flex cursor-pointer list-none items-center gap-2.5 text-[17px] font-extrabold [&::-webkit-details-marker]:hidden"><span className={cn("grid size-6 place-items-center rounded-full text-white", checks.every((check) => check.ok) ? "bg-[#16A34A]" : "bg-[#E8A317]")}>{checks.every((check) => check.ok) ? <Check className="size-4" strokeWidth={3} /> : "!"}</span>{checks.every((check) => check.ok) ? "Tekshirdik, hammasi joyida" : "Shularni ko'rib chiqing"}<ChevronDown className="ml-auto size-5" /></summary>
+            <div className="mt-3">
             {checks.map((check) => <div key={check.label} className="flex items-start gap-2 py-0.5 text-[14.5px] font-bold"><span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-white", check.ok ? "bg-[#16A34A]" : "bg-[#E8A317]")}>{check.ok ? <Check className="size-3.5" strokeWidth={3} /> : "!"}</span>{check.label}</div>)}
-          </div>
+            </div>
+          </details>
           <p className="mt-3 text-[13.5px] font-semibold" style={{ color: W.muted }}>O&apos;z domeningizni (masalan, pablito.uz) &quot;Tayyor&quot; turida ulab beramiz. saytstudio.uz kabi qisqa manzillar platforma domeni ulangach beriladi.</p>
         </section>
-        <section className="space-y-4">
-          <div className="overflow-hidden rounded-[22px] border bg-white" style={{ borderColor: W.line }}><BrowserBar address={address} /><MiniSite site={{ sections: app.sections, style: app.style, products: app.products }} height={300} /></div>
+        <section className="flex flex-col gap-4">
+          <div className="order-2 overflow-hidden rounded-[22px] border bg-white" style={{ borderColor: W.line }}><BrowserBar address={address} /><MiniSite site={{ sections: app.sections, style: app.style, products: app.products }} height={300} /></div>
           {done ? (
-            <div className="rounded-[22px] border border-[#BFE8CC] bg-[#EFFAF3] p-5">
-              <div className="flex items-center gap-3"><span className="grid size-[54px] place-items-center rounded-[15px] bg-[#16A34A] text-white"><Check className="size-8" strokeWidth={3} /></span><div><div className="text-[22px] font-black tracking-[-0.04em]">{app.online ? "Saytingiz nashr qilindi!" : "Saqlandi"}</div><div className="text-[15px] font-semibold" style={{ color: "#4A6B55" }}>{app.online ? "Saytingiz endi internetda va har kim kira oladi." : "Baza ulanmagani uchun sayt faqat shu brauzerda ochiladi."}</div></div></div>
-              <div className="mt-4 flex gap-2"><div className="min-w-0 flex-1"><CopyBox text={address} /></div><a href={`/s/${slug}`} target="_blank" rel="noreferrer" aria-label="Saytni ochish" className={cn(softBtn, "size-[60px]")}><ExternalLink className="size-6" /></a></div>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-[16px] bg-white p-3"><div className="text-[14px] font-bold" style={{ color: W.muted }}>Sayt holati</div><span className="mt-1 inline-block rounded-full bg-[#16A34A] px-3 py-0.5 text-[14px] font-bold text-white">{app.online ? "Faol" : "Lokal"}</span></div>
-                <div className="rounded-[16px] bg-white p-3"><div className="text-[14px] font-bold" style={{ color: W.muted }}>Nashr qilingan</div><div className="text-[16px] font-extrabold">{at || "Bugun"}</div></div>
+            <div className="relative order-1 rounded-[26px] bg-[#0F6B35] p-5 text-white sm:p-7">
+              {party && app.online ? <Confetti /> : null}
+              <h2 className="text-balance text-[32px] font-black leading-[1.05] tracking-[-0.05em] sm:text-[42px]">{app.online ? `${wiz.name} endi internetda!` : "Saqlandi"}</h2>
+              <p className="mt-2 text-[17.5px] font-semibold leading-snug text-white/90">{app.online ? `Havolani mijozlaringizga yuboring. ${words.list} panelingizga tushadi.` : "Baza ulanmagani uchun sayt faqat shu brauzerda ochiladi."}</p>
+              <div className="mt-5"><CopyBox text={address} /></div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {app.online ? <a href={`https://t.me/share/url?url=${encodeURIComponent(`https://${address}`)}&text=${encodeURIComponent(`${wiz.name} sayti ochildi`)}`} target="_blank" rel="noreferrer" className="flex min-h-[56px] items-center justify-center gap-2.5 rounded-[16px] bg-[#FFC93C] px-5 text-[18px] font-extrabold text-[#18123F]"><SendHorizontal className="size-5" /> Telegramda ulashish</a> : null}
+                <a href={`/s/${slug}`} target="_blank" rel="noreferrer" className="flex min-h-[56px] items-center justify-center gap-2.5 rounded-[16px] bg-white px-5 text-[18px] font-extrabold text-[#0F4F25]"><ExternalLink className="size-5" /> Saytni ochish</a>
               </div>
-              <div className="mt-4 rounded-[16px] bg-white p-4">
-                <div className="mb-1.5 text-[16px] font-extrabold">Nashr paytida nimalar sozlandi?</div>
-                {["Sayt ommaga ochildi", "HTTPS (xavfsiz ulanish) yoqilgan", "Mobil versiya tayyor", `${words.list} panelingizga tushadi`].map((line) => <div key={line} className="flex items-center gap-2 py-0.5 text-[15px] font-bold"><Check className="size-4 text-[#16A34A]" strokeWidth={3} />{line}</div>)}
-              </div>
-              <button type="button" onClick={() => router.push("/panel")} className={cn(mainBtn, "mt-4 h-[56px] w-full text-[18px]")}>Shaxsiy panelga o&apos;tish <ArrowRight className="size-5" /></button>
+              <h3 className="mt-7 text-[20px] font-extrabold tracking-[-0.03em]">Birinchi mijoz uchun uchta ish</h3>
+              <ol className="mt-2 text-[17px] font-semibold leading-snug">
+                {["Havolani Instagram profilingizga qo'ying", "Uni Telegramdagi doimiy mijozlaringizga yuboring", "Qolgan mahsulot, xizmat va rasmlarni paneldan qo'shing"].map((line, index) => <li key={line} className="flex gap-3 border-b border-white/25 py-3 last:border-0"><b className="tabular-nums text-[#FFC93C]">{index + 1}</b>{line}</li>)}
+              </ol>
+              <button type="button" onClick={() => router.push("/kabinet")} className="mt-3 flex min-h-[56px] w-full items-center justify-center gap-2 rounded-[16px] border-2 border-white/60 px-5 text-[18px] font-extrabold hover:bg-white/10">Boshqaruv panelini ochish</button>
             </div>
           ) : null}
         </section>

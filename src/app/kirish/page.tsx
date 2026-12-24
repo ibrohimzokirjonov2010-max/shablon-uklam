@@ -6,7 +6,7 @@ import { ArrowRight, BarChart3, Check, Layers, ShieldCheck, Zap } from "lucide-r
 import { Brand, W, mainBtn } from "@/components/wizard-ui";
 import { cleanPhone, groupPhone, typePhone } from "@/lib/phone";
 import { screensOf } from "@/components/start-flow";
-import { wizardNow } from "@/lib/wizard";
+import { useWizard, wizardNow } from "@/lib/wizard";
 import { cn } from "@/lib/cn";
 import { useApp, type ServerSite } from "@/lib/data/store";
 import { SAMPLE_OWNER } from "@/lib/data/seed";
@@ -29,6 +29,7 @@ export default function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState(0);
   const register = auth.mode === "register";
+  const typed = useWizard().name.trim();
 
   useEffect(() => {
     fetch("/api/kirish").then((response) => (response.ok ? response.json() : null)).then((answer) => setSms(Boolean(answer?.sms))).catch(() => undefined);
@@ -88,11 +89,11 @@ export default function AuthPage() {
 
   const input = "h-[56px] w-full rounded-[14px] border-2 bg-white px-4 text-[18px] font-semibold outline-none focus:border-[#A66BF7]";
   return (
-    <div className="grid min-h-screen lg:grid-cols-[1fr_1fr]" style={{ background: W.page, color: W.ink }}>
+    <div className="grid min-h-screen grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" style={{ background: W.page, color: W.ink }}>
       <div className="flex flex-col justify-center px-5 py-8 sm:px-[72px]">
         <div className="mb-10"><Brand /></div>
         <h1 className="text-[38px] font-black leading-tight tracking-[-0.05em] sm:text-[46px]">{register ? "Ro'yxatdan o'tish" : "Kirish"}</h1>
-        <p className="mt-2 max-w-[420px] text-[18px] font-semibold leading-snug" style={{ color: W.muted }}>{register ? "Hisob oching: keyingi qadamda biznesingiz uchun sayt va admin panel yaratamiz." : "Telefon raqamingiz bilan kiring: saytlaringiz shu raqamga bog'langan."}</p>
+        <p className="mt-2 max-w-[420px] text-[18px] font-semibold leading-snug" style={{ color: W.muted }}>{register ? typed ? `"${typed}" sayti shu raqamga saqlanadi. Keyin bir necha savol, sayt tayyor.` : "Saytingiz shu raqamga saqlanadi. Keyin bir necha savol, sayt tayyor." : "Telefon raqamingiz bilan kiring: saytlaringiz shu raqamga bog'langan."}</p>
         <form className="mt-8 max-w-[460px] space-y-4" onSubmit={(event) => { event.preventDefault(); submit(); }}>
           {register ? (
             <label className="block">
