@@ -195,7 +195,7 @@ export function FoodMoney() {
         ) : null}
         {tab === "Kassa" ? tillCard(true) : null}
       </div>
-      <p className="mt-2 text-[13px] text-muted">Tushum saytdan kelgan buyurtmalardan olinadi. Xarajat va qoldiqlar shu brauzerda saqlanadi.</p>
+      <p className="mt-2 text-[13px] text-muted">Tushum saytdan kelgan buyurtmalardan olinadi. Xarajat va qoldiqlarni o&apos;zingiz yozasiz.</p>
       {parts ? (
         <div className="fixed inset-0 z-[60] overflow-y-auto bg-black/45 p-3 max-md:bg-[linear-gradient(#2a0b10_0_40px,#f7f6fc_40px)] max-md:p-0 max-md:pt-[10px]" onClick={(event) => { if (event.target === event.currentTarget) setParts(false); }}>
           <section data-cost-parts className="mx-auto max-w-[560px] space-y-[12px] rounded-[20px] bg-[#f7f6fc] p-[16px] max-md:min-h-[calc(100dvh/var(--base-ui)-10px)] max-md:rounded-b-none max-md:rounded-t-[24px]">

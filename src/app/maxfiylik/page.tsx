@@ -12,10 +12,15 @@ const PARTS: [string, string[]][] = [
   ]],
   ["Sayt ochganingizda", [
     "Siz kiritgan narsalarni saqlaymiz: ism, telefon, biznes nomi, manzil, mahsulotlar, narxlar va rasmlar. Internetga chiqargan saytingizdagi ma'lumotni hamma ko'radi.",
-    "Chiqarilmagan sayt va panel sozlamalari o'z brauzeringizda turadi.",
+    "Hali chiqarilmagan saytingiz ham yo'qolib qolmasligi uchun saqlanadi. Uni hech kimga ko'rsatmaymiz.",
+    "Muhim amallar tarixini yozib boramiz: ro'yxatdan o'tish, sayt yaratish, mahsulot, narx va buyurtma holatini o'zgartirish. Bu xatoni topish va sizga yordam berish uchun kerak. Uni Sayt Studio jamoasi ko'radi.",
   ]],
   ["Mijoz buyurtma berganda", [
     "Mijozning ismi, telefoni, manzili, izohi va buyurtmasini saqlaymiz. Uni do'kon egasi ko'radi, chunki buyurtmani u bajaradi. Texnik yordam uchun Sayt Studio jamoasi ham ko'rishi mumkin.",
+  ]],
+  ["Panelda yozgan daftarlaringiz", [
+    "Mijozlar daftari, moliya, xodimlar, salon va klinika yozuvlari serverda saqlanadi, shunda ular hamma qurilmangizda ochiladi. Klinika yozuvlarida bemorning davolanishi haqida ma'lumot bo'lishi mumkin.",
+    "Bu daftarlarning ichi Sayt Studio admin panelida ko'rinmaydi. Mijoz va bemorlaringizdan ma'lumot yozish uchun ruxsat olish sizning zimmangizda.",
   ]],
   ["Yordamga yozganingizda", [
     "Ismingiz, telefoningiz va xabaringizni javob berish uchun saqlaymiz.",

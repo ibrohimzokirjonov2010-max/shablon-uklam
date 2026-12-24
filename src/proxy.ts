@@ -16,9 +16,9 @@ export function proxy(request: NextRequest) {
       /* buzilgan sarlavha */
     }
   }
-  return new NextResponse("Bu sahifa faqat Sayt Studio jamoasi uchun.", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Sayt Studio admin", charset="UTF-8"', "Content-Type": "text/plain; charset=utf-8" },
+  return new NextResponse(password ? "Bu sahifa faqat Sayt Studio jamoasi uchun." : "Admin paroli hali qo'yilmagan. Vercel: Settings, Environment Variables, ADMIN_PASSWORD. Keyin qayta deploy qiling.", {
+    status: password ? 401 : 503,
+    headers: { ...(password ? { "WWW-Authenticate": 'Basic realm="Sayt Studio admin", charset="UTF-8"' } : {}), "Content-Type": "text/plain; charset=utf-8" },
   });
 }
 

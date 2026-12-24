@@ -257,10 +257,10 @@ export function FoodSettings() {
         ) : null}
         {tab === "Akkaunt" ? (
           <Card className={cn("space-y-3.5 min-[93.75rem]:col-span-10", ph("akk"))}>
-            <Title icon={UserRound} text="Akkaunt" sub="Faqat sizga ko'rinadi, saytda chiqmaydi" />
+            <Title icon={UserRound} text="Akkaunt" sub="Saytda chiqmaydi" />
             <Field label="Ismingiz"><input name="egasi" maxLength={80} value={me.name} onChange={(event) => { setMe({ ...me, name: event.target.value }); setDirty(true); }} className={cn(box, "h-[46px]")} /></Field>
             <Field label="Telefon raqamingiz"><input name="egasi-telefon" {...phoneField(me.phone, (phone) => { setMe((old) => ({ ...old, phone })); setDirty(true); })} className={cn(box, "h-[46px]")} /></Field>
-            <p className="text-[14px] leading-relaxed text-muted">Login va parol hali yo&apos;q: sayt shu brauzerda saqlanadi. Brauzer ma&apos;lumotlarini tozalasangiz, tahrirlash huquqi yo&apos;qoladi.</p>
+            <p className="text-[14px] leading-relaxed text-muted">Boshqa qurilmada ham ochish uchun shu yerda ham, u yerda ham bitta Google hisobi bilan kiring. Shunda brauzer tozalansa ham panelingiz qaytadi.</p>
           </Card>
         ) : null}
       </div>

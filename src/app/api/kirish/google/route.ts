@@ -33,7 +33,9 @@ export async function POST(request: Request) {
       }
       list.push({ slug: site.slug, name: site.name, data: site.data, token });
     }
-    return Response.json({ ok: true, name: user.name, email: user.email, sites: list }, { headers: { "Set-Cookie": sessionCookie(`g:${user.sub}`), "Cache-Control": "no-store" } });
+    // Hali internetga chiqarilmagan sayt ham hisob bilan birga keladi.
+    const [kept] = list.length ? [] : await db<{ draft: unknown }>(`ss_people?google_sub=eq.${user.sub}&draft=not.is.null&order=last_seen.desc&limit=1&select=draft`).catch(() => []);
+    return Response.json({ ok: true, name: user.name, email: user.email, sites: list, draft: kept?.draft ?? null }, { headers: { "Set-Cookie": sessionCookie(`g:${user.sub}`), "Cache-Control": "no-store" } });
   } catch (error) {
     return dbFail(error);
   }

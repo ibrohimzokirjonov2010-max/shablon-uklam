@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { BarChart3, Boxes, ChevronDown, CircleHelp, Home, Layers, Settings, ShoppingCart, Users } from "lucide-react";
 import { Logo } from "./logo";
 import { cn } from "@/lib/cn";
+import { NotesSync } from "./notes-sync";
 import { OrderSync } from "@/lib/online";
 import { useWords } from "@/lib/own";
 import { useApp } from "@/lib/data/store";
@@ -58,11 +59,11 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   const clinic = useClinic();
   const atir = useAtir();
   const shop = useShopPanel();
-  if (atir) return <><OrderSync /><OwnerSync /><AtirShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></AtirShell></>;
-  if (food) return <><OrderSync /><OwnerSync /><FoodShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></FoodShell></>;
-  if (clinic) return <><OrderSync /><OwnerSync /><ClinicShell foot={<ChangedBar />} form={(start, close) => <VisitForm start={start} close={close} />}><InCabinet value={true}>{children}</InCabinet></ClinicShell></>;
-  if (salon) return <><OrderSync /><OwnerSync /><SalonShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></SalonShell></>;
-  if (shop) return <><OrderSync /><OwnerSync /><ShopShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></ShopShell></>;
+  if (atir) return <><OrderSync /><OwnerSync /><NotesSync /><AtirShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></AtirShell></>;
+  if (food) return <><OrderSync /><OwnerSync /><NotesSync /><FoodShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></FoodShell></>;
+  if (clinic) return <><OrderSync /><OwnerSync /><NotesSync /><ClinicShell foot={<ChangedBar />} form={(start, close) => <VisitForm start={start} close={close} />}><InCabinet value={true}>{children}</InCabinet></ClinicShell></>;
+  if (salon) return <><OrderSync /><OwnerSync /><NotesSync /><SalonShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></SalonShell></>;
+  if (shop) return <><OrderSync /><OwnerSync /><NotesSync /><ShopShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></ShopShell></>;
   return (
     <div className="flex min-h-screen max-md:flex-col">
       <aside className={cn("cabinet-side sticky top-0 z-20 flex shrink-0 border-line bg-white/90 max-md:items-center max-md:gap-2 max-md:overflow-x-auto max-md:border-b max-md:px-3 max-md:py-2 md:h-[calc(100vh/var(--base-ui))] md:w-[240px] md:flex-col md:border-r md:px-3 md:pb-4 md:pt-[22px]")}>
@@ -99,7 +100,7 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
           <ChevronDown className="size-4 text-ink" />
         </Link>
       </aside>
-      <OrderSync /><OwnerSync />
+      <OrderSync /><OwnerSync /><NotesSync />
       <div className={"min-w-0 flex-1"}><InCabinet value={true}>{own || pathname === "/kabinet" || pathname === "/kabinet/yordam" ? children : <NoSite />}</InCabinet>{own ? <ChangedBar /> : null}</div>
     </div>
   );
