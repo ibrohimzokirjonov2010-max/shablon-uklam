@@ -22,6 +22,10 @@ const PARTS: [string, string[]][] = [
     "Mijozlar daftari, moliya, xodimlar, salon va klinika yozuvlari serverda saqlanadi, shunda ular hamma qurilmangizda ochiladi. Klinika yozuvlarida bemorning davolanishi haqida ma'lumot bo'lishi mumkin.",
     "Bu daftarlarning ichi Sayt Studio admin panelida ko'rinmaydi. Mijoz va bemorlaringizdan ma'lumot yozish uchun ruxsat olish sizning zimmangizda.",
   ]],
+  ["Tarif uchun to'laganingizda", [
+    "To'lov turi, summasi, vaqti va qaysi saytga tegishli ekanini saqlaymiz. Kartangiz raqamini so'ramaymiz va ko'rmaymiz: pulni o'z bank ilovangizdan o'tkazasiz.",
+    "Pul tushganini HamyonAPI xizmati aniqlaydi. Unga faqat to'lov raqami va summasi yuboriladi, ismingiz va telefoningiz yuborilmaydi.",
+  ]],
   ["Yordamga yozganingizda", [
     "Ismingiz, telefoningiz va xabaringizni javob berish uchun saqlaymiz.",
   ]],
@@ -42,7 +46,7 @@ export default function PrivacyPage() {
     <MarketingShell>
       <article className="mx-auto w-full max-w-[760px] px-5 py-12 text-[#18123F] sm:py-20">
         <h1 className="text-[38px] font-black leading-[1.08] tracking-[-0.045em] sm:text-[54px]">Maxfiylik siyosati</h1>
-        <p className="mt-4 text-[18px] font-medium leading-relaxed text-[#5F5890]">Sayt Studio qaysi ma&apos;lumotni oladi va u bilan nima qiladi. Yangilangan sana: 2026-yil 24-dekabr.</p>
+        <p className="mt-4 text-[18px] font-medium leading-relaxed text-[#5F5890]">Sayt Studio qaysi ma&apos;lumotni oladi va u bilan nima qiladi. Yangilangan sana: 2026-yil 25-dekabr.</p>
         {PARTS.map(([title, lines]) => (
           <section key={title} className="mt-10">
             <h2 className="text-[24px] font-extrabold tracking-[-0.03em]">{title}</h2>
