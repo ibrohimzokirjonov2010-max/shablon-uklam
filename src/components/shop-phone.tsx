@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BarChart3, Boxes, Camera, ChevronDown, ChevronRight, CircleHelp, Ellipsis, ExternalLink, Home, Layers, MapPin, Phone, Plus, Search, Settings, ShoppingCart, Trash2, Users, X, type LucideIcon } from "lucide-react";
 import { useMenu } from "./food-kit";
+import { GlassTabs } from "./glass-tabs";
 import { cn } from "@/lib/cn";
 import { useApp } from "@/lib/data/store";
 import type { Order, OrderStatus, Product } from "@/lib/data/types";
@@ -20,10 +21,10 @@ import { PAY } from "@/lib/checkout";
  * its next step on one wide button.
  */
 
-const card = "rounded-[18px] border border-[#e1e9f7] bg-white shadow-[0_3px_14px_rgba(30,70,160,.06)]";
-const blue = "inline-flex items-center justify-center gap-2 rounded-[14px] bg-primary font-semibold text-white disabled:opacity-50";
-const soft = "inline-flex items-center justify-center gap-2 rounded-[14px] border border-[#d3def2] bg-white font-semibold text-ink";
-const box = "w-full rounded-[13px] border border-[#cfdaee] bg-white px-4 text-[16px] text-ink outline-none focus:border-primary";
+const card = "rounded-[26px] bg-white shadow-[inset_0_0_0_0.5px_rgba(20,35,80,.09),0_4px_18px_rgba(30,70,160,.06)]";
+const blue = "gl-press inline-flex items-center justify-center gap-2 rounded-full bg-primary shadow-[inset_0_1px_0.5px_rgba(255,255,255,.5),inset_0_-1px_0.5px_rgba(255,255,255,.18),0_6px_16px_rgba(10,80,230,.24)] font-semibold text-white disabled:opacity-50";
+const soft = "gl-press inline-flex items-center justify-center gap-2 rounded-full border border-[#dbe4f4] bg-white font-semibold text-ink";
+const box = "w-full rounded-[16px] border border-[#cfdaee] bg-white px-4 text-[16px] text-ink outline-none focus:border-primary";
 const TONE: Record<OrderStatus, string> = { yangi: "bg-[#dfeaff] text-[#0a3fd0]", jarayonda: "bg-[#fff0d6] text-[#8a4b00]", tayyor: "bg-[#eee6ff] text-[#5b21b6]", yolda: "bg-[#e3f3ff] text-[#075985]", yakunlangan: "bg-[#def8e7] text-[#0a6b32]", bekor: "bg-[#ffe7e9] text-[#b3142a]" };
 
 const day = (iso?: string) => (iso ? new Date(iso).toDateString() : "");
@@ -44,14 +45,14 @@ function Empty({ text }: { text: string }) {
   return <p className={cn(card, "px-6 py-12 text-center text-[16px] leading-relaxed text-body")}>{text}</p>;
 }
 function Find({ value, set, hint }: { value: string; set: (value: string) => void; hint: string }) {
-  return <label className="relative mb-3 block"><Search className="pointer-events-none absolute left-4 top-[14px] size-5 text-body" /><input type="search" aria-label={hint} placeholder={hint} value={value} onChange={(event) => set(event.target.value)} className={cn(box, "h-12 pl-12")} /></label>;
+  return <label className="relative mb-3 block"><Search className="pointer-events-none absolute left-4 top-[14px] size-5 text-body" /><input type="search" aria-label={hint} placeholder={hint} value={value} onChange={(event) => set(event.target.value)} className={cn(box, "h-12 !rounded-full pl-12")} /></label>;
 }
 /** A panel that rises from the bottom of the screen. */
 function Sheet({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   return (
-    <div className="fixed inset-0 z-[60] flex items-end bg-[#0b1634]/45" onClick={close}>
-      <section role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => { if (event.key === "Escape") close(); }} className="max-h-[92dvh] w-full overflow-y-auto rounded-t-[24px] bg-white px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-3">
-        <div className="sticky top-0 z-10 -mx-4 mb-2 flex items-center justify-between bg-white px-4 py-1"><h2 className="text-[21px] font-bold text-ink">{title}</h2><button type="button" autoFocus aria-label="Yopish" onClick={close} className="grid size-11 place-items-center rounded-full bg-[#f0f4fc]"><X className="size-5" /></button></div>
+    <div className="gl-dim fixed inset-0 z-[60] flex items-end bg-[#0b1634]/35 px-2 pb-2" onClick={close}>
+      <section role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => { if (event.key === "Escape") close(); }} className="gl-sheet max-h-[92dvh] w-full overflow-y-auto rounded-[34px] bg-white px-5 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3 shadow-[0_20px_60px_rgba(10,25,70,.3)]">
+        <div className="sticky top-0 z-10 -mx-5 mb-2 flex items-center justify-between bg-white px-5 py-1"><h2 className="text-[21px] font-bold text-ink">{title}</h2><button type="button" autoFocus aria-label="Yopish" onClick={close} className="grid size-11 place-items-center rounded-full bg-[#f0f4fc]"><X className="size-5" /></button></div>
         {children}
       </section>
     </div>
@@ -64,10 +65,10 @@ export function PhoneBar() {
   const { slug, sites, activeSiteId, online } = useApp();
   const name = sites.find((site) => site.id === activeSiteId)?.name ?? "Sayt Studio";
   return (
-    <header className="sticky top-0 z-30 flex h-[60px] items-center gap-3 border-b border-[#e1e9f7] bg-white px-4 md:hidden">
-      <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-primary text-[18px] font-bold text-white">{name.slice(0, 1).toUpperCase()}</span>
+    <header className="glass sticky top-2 z-30 mx-3 mt-2 flex h-[58px] shrink-0 items-center gap-3 rounded-full pl-2 pr-2 md:hidden">
+      <span className="grid size-[42px] shrink-0 place-items-center rounded-full bg-primary shadow-[inset_0_1px_0.5px_rgba(255,255,255,.55)] text-[18px] font-bold text-white">{name.slice(0, 1).toUpperCase()}</span>
       <b className="min-w-0 flex-1 truncate text-[19px] tracking-[-0.02em] text-ink">{name}</b>
-      {online ? <a href={`/s/${slug}`} target="_blank" rel="noopener" className="inline-flex h-11 items-center gap-1.5 rounded-[12px] px-2 text-[15.5px] font-semibold text-primary">Saytim<ExternalLink className="size-[18px]" /></a> : null}
+      {online ? <a href={`/s/${slug}`} target="_blank" rel="noopener" className="gl-press inline-flex h-[42px] items-center gap-1.5 rounded-full bg-primary/10 px-4 text-[15.5px] font-semibold text-primary">Saytim<ExternalLink className="size-[18px]" /></a> : null}
     </header>
   );
 }
@@ -81,18 +82,9 @@ export function PhoneTabs() {
   const tabs: [string, string, LucideIcon, number][] = [["/kabinet", "Bosh sahifa", Home, 0], ["/kabinet/buyurtmalar", words.list, ShoppingCart, fresh], ["/kabinet/mahsulotlar", words.goods, Boxes, 0], ["/kabinet/mijozlar", words.people, Users, 0]];
   const rest: [string, string, LucideIcon][] = [["/kabinet/analitika", "Statistika", BarChart3], ["/kabinet/tarif", "Tarif", Layers], ["/kabinet/sozlamalar", "Hisobim", Settings], ["/kabinet/yordam", "Yordam", CircleHelp]];
   const is = (href: string) => (href === "/kabinet" ? path === href : path.startsWith(href));
-  const tab = "relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-[14px] text-[12px] font-semibold tracking-[-0.03em]";
   return (
     <>
-      <nav aria-label="Asosiy bo'limlar" className="shop-tabs fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 gap-0.5 border-t border-[#e1e9f7] bg-white px-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 md:hidden">
-        {tabs.map(([href, label, Icon, count]) => (
-          <Link key={href} href={href} aria-current={is(href) ? "page" : undefined} className={cn(tab, is(href) ? "bg-[#e6efff] text-[#0a3fd0]" : "text-[#41506f]")}>
-            <Icon className="size-6" strokeWidth={1.9} /><span className="max-w-full truncate">{label}</span>
-            {count ? <span className="absolute left-[calc(50%+5px)] top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#d6112b] px-1 text-[12.5px] font-bold text-white">{count}</span> : null}
-          </Link>
-        ))}
-        <button type="button" aria-expanded={more} onClick={() => setMore(true)} className={cn(tab, rest.some(([href]) => is(href)) ? "bg-[#e6efff] text-[#0a3fd0]" : "text-[#41506f]")}><Ellipsis className="size-6" />Yana</button>
-      </nav>
+      <GlassTabs className="shop-tabs" tone="#0a3fd0" tabs={tabs.map(([href, label, icon, count]) => ({ href, label, icon, count, on: is(href) }))} more={{ label: "Yana", icon: Ellipsis, on: rest.some(([href]) => is(href)), open: more, click: () => setMore(true) }} />
       {more ? (
         <Sheet title="Yana" close={() => setMore(false)}>
           {rest.map(([href, label, Icon]) => <Link key={href} href={href} onClick={() => setMore(false)} className="flex min-h-[58px] items-center gap-4 border-b border-[#e8eef9] text-[18px] font-semibold text-ink last:border-0"><Icon className="size-6 text-primary" strokeWidth={1.8} /><span className="flex-1">{label}</span><ChevronRight className="size-5 text-body" /></Link>)}

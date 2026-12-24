@@ -9,6 +9,7 @@ import { useApp } from "@/lib/data/store";
 import { money } from "@/lib/format";
 import { useSite } from "@/lib/own";
 import { useShopId } from "@/lib/sample-mode";
+import { GlassTabs } from "./glass-tabs";
 import { cn } from "@/lib/cn";
 import { BLANK, clinicOf, clinicStore, setClinicSample, stateOf, type ClinicSettings, type PatientNote, type Task } from "@/lib/clinic";
 import { useClients, useSalonData, type Visit } from "@/lib/salon";
@@ -375,19 +376,7 @@ export function ClinicShell({ children, foot, form }: { children: React.ReactNod
           <main className="min-w-0 flex-1 px-[22px] pb-[28px] pt-[18px] max-md:px-[14px] max-md:pb-[100px] max-md:pt-[14px]">{children}</main>
           {foot}
         </div>
-        <nav aria-label="Asosiy bo'limlar" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-[#edf0f6] bg-white px-[4px] pb-[calc(8px+env(safe-area-inset-bottom))] pt-[8px] shadow-[0_-4px_20px_rgba(20,40,90,.08)] md:hidden">
-          {MENU.slice(0, 4).map((item) => {
-            const Icon = item.phone ?? item.icon;
-            const on = at(item);
-            return (
-              <Link key={item.href} href={item.href} aria-current={on ? "page" : undefined} className={cn("relative flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-[4px] text-[12px] font-medium", on ? "text-[#0060FF]" : "text-[#2c3350]")}>
-                <Icon className="size-[25px]" strokeWidth={on ? 2.2 : 1.8} />{item.label}
-                {item.href === "/kabinet/kalendar" && fresh ? <span className="absolute right-[calc(50%-22px)] top-[2px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ef233c] px-1 text-[11px] font-semibold text-white">{fresh}</span> : null}
-              </Link>
-            );
-          })}
-          <button type="button" onClick={() => setMore(true)} aria-expanded={more} className={cn("flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-[4px] text-[12px] font-medium", moreOn ? "text-[#0060FF]" : "text-[#2c3350]")}><MoreHorizontal className="size-[25px]" strokeWidth={moreOn ? 2.2 : 1.8} />Yana</button>
-        </nav>
+        <GlassTabs tone="#0050dc" mark="#d6112b" tabs={MENU.slice(0, 4).map((item) => ({ href: item.href, label: item.label, icon: item.phone ?? item.icon, on: at(item), count: item.href === "/kabinet/kalendar" ? fresh : 0 }))} more={{ label: "Yana", icon: MoreHorizontal, on: moreOn, open: more, click: () => setMore(true) }} />
         {more ? <MoreSheet close={() => setMore(false)} /> : null}
       </div>
       {start ? form(start, () => setStart(null)) : null}
