@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   const phone = cleanPhone(body?.phone);
   const wanted = Array.isArray(body?.items) ? (body.items as ({ id?: unknown; qty?: unknown; portion?: unknown; extras?: unknown } | null)[]).slice(0, 48) : [];
   if (!goodSlug(slug) || !customer || !phone || (!wanted.length && body?.call !== true)) return fail("input", 400);
-  if (tooMany(request, "buyurtma", 20)) return fail("limit", 429);
+  if (tooMany(request, "buyurtma", 60)) return fail("limit", 429);
   try {
     const [site] = await db<Site>(`ss_sites?slug=eq.${slug}&published=is.true&select=id,data`);
     if (!site) return fail("none", 404);

@@ -28,11 +28,11 @@ const STRIPS = /^(ElektronikaMaishiy|choynakquloqchin|YugurishKundalik|KlassikSp
 /** A single line with one of these goes, together with the little box it stands in. */
 const LINES = new RegExp([
   "razliv", "har bir atirdan", "kafolat", "gravyura", "bepul", "ertaga (yetkaz|qabul)", "bo'ylab", "Tez yetkaz", "almashtir", "Kiyib ko'rib", "cheklangan", "\\bdrop", "asl nusxa", "^original$", "legit", "sertifikat", "chegirma", "aksiya", "punkt", "obuna", "birinchi bo'lib biling",
-  "Click|Payme", "steril", "diler$", "Rasmiy yetkazib", "trade-in", "pre-owned", "^o'z servis", "litsenziya", "implantga", "malakali", "sug'urta", "tomografiya", "WhatsApp", "TikTok", "^\\(0\\)$", "Hozir ochiq", "Smash burger bar", "· 42 razmer", "Mening razmerim", "▾$", "›$", "Telegram botda", "^Kirish$", "Navbat", "Bitta odamga", "Hid (testi|tanlash)", "Testni boshlash", "Kayfiyat tanlash", "Sovg'a qutisi", "Qaysi biri", "Atelyega", "Primerkaga", "O'lchamni? topish", "Moslikni", "Butikda", "Kombo", "Juftimni", "Tanlab berish", "^(Runner Pro|RETRO 90|COURT HIGH|LIMITED|Klassik Avtomat 40|SKELET AVTOMAT)$", "^(choynak|quloqchin|ryukzak|chiroq)$", "Og'riqsiz gel", "O'yin burchagi", "Ota-ona yonida", "Yozma reja", "Rasmiy chek", "Joyni band qilish", "Showroom", "Tug'ilgan kun", "Oldingi drop", "to'liq menyu$", "Sovg'a (tanlash|topish)$", "Razmer(ni|ingizni) (topish|tanlang)", "Eslatma", "Do'konga yozilish", "alohida olgandan", "5 ml", "^Sinov to'plami", "O'lcham(ni)? topish", "^Maktab formasi", "^Lookbook$", "Sovg'a ro'yxati", "qadog'i", "SpO₂", "EKG", "Milkshake", "^har (davolash|to'lov|bir bemor)", "^yozma smeta", "^klinika ichida$", "quvvat bir", "sog'liq o'lchovlari", "^Manikyur · Qosh", "shifokorlar qo'lida", "Telegram navbat", "Obuna", "^Qayta qo'ng'iroq so'rash —",
+  "Click|Payme", "steril", "diler$", "Rasmiy yetkazib", "trade-in", "pre-owned", "^o'z servis", "litsenziya", "implantga", "malakali", "sug'urta", "tomografiya", "WhatsApp", "TikTok", "^\\(0\\)$", "Hozir ochiq", "Smash burger bar", "· 42 razmer", "Mening razmerim", "▾$", "›$", "Telegram botda", "^Kirish$", "Navbat", "Bitta odamga", "Hid (testi|tanlash)", "Testni boshlash", "Kayfiyat tanlash", "Sovg'a qutisi", "Qaysi biri", "Atelyega", "Primerkaga", "O'lchamni? topish", "Moslikni", "Butikda", "Kombo", "Juftimni", "Tanlab berish", "^(Runner Pro|RETRO 90|COURT HIGH|LIMITED|Klassik Avtomat 40|SKELET AVTOMAT)$", "^(choynak|quloqchin|ryukzak|chiroq)$", "Og'riqsiz gel", "O'yin burchagi", "Ota-ona yonida", "Yozma reja", "Rasmiy chek", "Joyni band qilish", "Showroom", "Tug'ilgan kun", "^Xona bo'yicha$", "^Yig'ish$", "^(Quvnoq|Romantik|Jasur|Sokin)$", "^(Bolaga|O'smirga|Onaga|Otaga)$", "Oldingi drop", "to'liq menyu$", "Sovg'a (tanlash|topish)$", "Razmer(ni|ingizni) (topish|tanlang)", "Eslatma", "Do'konga yozilish", "alohida olgandan", "5 ml", "^Sinov to'plami", "O'lcham(ni)? topish", "^Maktab formasi", "^Lookbook$", "Sovg'a ro'yxati", "qadog'i", "SpO₂", "EKG", "Milkshake", "^har (davolash|to'lov|bir bemor)", "^yozma smeta", "^klinika ichida$", "quvvat bir", "sog'liq o'lchovlari", "^Manikyur · Qosh", "shifokorlar qo'lida", "Telegram navbat", "Obuna", "^Qayta qo'ng'iroq so'rash —",
 ].join("|"), "i");
 
 /** Menu and footer links that lead to pages the site does not have. */
-const NAV = /^(brendlar|razliv|gravyura|butik|chegirma|aksiyalar|kayfiyat|mini atirlar|sovg'a qutisi|sovg'a topish|sovg'a|sinov to'plami|flash sale|tayyor ro'yxatlar|obuna|punktlar|showroom|lookbook|primerka|meros|kapsula|kolleksiyalar|o'lchamlar|kalendar|drop|kamyob|sotish|legit check|razmer|tanlash|trade-in|servis|pre-owned|cheklangan seriya|yig'ish|kafolat( va servis)?|kafolat shartlari|gps-soat|sovg'a sertifikati|a'zolik|\d* ?ustalar|\d* ?ishlar|ranglar|shifokorlar|natijalar|savollar|fikrlar|bolalar klubi|filiallar|manzillar|kombo|kun taklifi|qaytarish|yetkazish va to'lov|sotuvchi bo'lish|barcha xizmatlar|batafsil →|xaridorlarga|bemorlarga|do'kon haqida|biz haqimizda|razmer (jadvali|almashtirish)|o'lcham (jadvali|almashtirish)|parvarish|kiyib ko'rib to'lash|yangi kelgan)$/i;
+const NAV = /^(brendlar|razliv|gravyura|butik|chegirma|aksiyalar|kayfiyat|mini atirlar|sovg'a qutisi|sovg'a topish|sovg'a|sinov to'plami|flash sale|tayyor ro'yxatlar|obuna|punktlar|showroom|lookbook|primerka|meros|kapsula|kolleksiyalar|o'lchamlar|kalendar|drop|kamyob|sotish|legit check|razmer|tanlash|trade-in|servis|pre-owned|cheklangan seriya|yig'ish|kafolat( va servis)?|kafolat shartlari|gps-soat|sovg'a sertifikati|a'zolik|\d* ?ustalar|\d* ?ishlar|ranglar|shifokorlar|natijalar|savollar|fikrlar|bolalar klubi|filiallar|manzillar|kombo|kun taklifi|qaytarish|yetkazish va to'lov|sotuvchi bo'lish|barcha xizmatlar|batafsil →|xaridorlarga|bemorlarga|do'kon haqida|klinika|biz haqimizda|razmer (jadvali|almashtirish)|o'lcham (jadvali|almashtirish)|parvarish|kiyib ko'rib to'lash|yangi kelgan)$/i;
 
 /** Headlines that promise something, said plainly. */
 const PLAIN: [RegExp, string][] = [
@@ -67,6 +67,7 @@ const PLAIN: [RegExp, string][] = [
   [/^3-QADAM · VAQT/i, "2-QADAM · VAQT"],
   [/^Ustangizni tanlang, vaqtni|^Ustani tanlang, vaqtni/i, "Xizmatni tanlang, vaqtni bir bosishda band qiling"],
   [/^“Quvnoq” uchun$/i, "Atirlar"],
+  [/^Bugun qanday kayfiyatdasiz/i, "Bugun qanday hid tanlaymiz?"],
   [/^Keyingisi: shifokor/i, "Yozilish"],
   [/^1\/3 · XIZMATNI/i, "XIZMATNI TANLANG"],
   [/^Savat(cha)?\s*[·(]\s*\d+\)?$/i, "Savatcha"],
@@ -78,6 +79,7 @@ const CARDS = /^(Qanday kayfiyatni yoqtirasiz|Qaysi kayfiyat sizga|Buyurtmani jo
 /** Labels of sample goods under drawn pictures: the picture stays, the label goes. */
 const LABELS = /^(0\d (Amber|Atirgul|Bergamot|Kedr|Vanil)|(Charm|Neylon|Milan|Kauchuk), .+|Oq|Qora|Kulrang|Bej|Moviy|Yashil|Bordo|Sut rang|3[5-9]|4[0-6])$/;
 
+const hasAct = (el: Element) => Boolean(el.querySelector("a,button,input,svg")) || /^(HEADER|SECTION)$/.test(el.tagName);
 const DAYS = ["Yak", "Dush", "Sesh", "Chor", "Pay", "Juma", "Shan"];
 
 const words = (el: Element) => (el.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -134,14 +136,30 @@ export function honest(root: Element, texts: Record<string, string>, drop: (el: 
   root.querySelectorAll("*").forEach((el) => { if (!el.children.length && !el.closest(`svg,option,${goods},[data-cats],[data-f]`) && !own(el) && LABELS.test(words(el))) el.remove(); });
   // the sign-up for news goes nowhere
   root.querySelectorAll("footer input").forEach((input) => input.remove());
+  // the site has one language, no wish list and no visitor accounts: their buttons would do nothing
+  root.querySelectorAll("*").forEach((el) => {
+    if (!el.isConnected || !/^UZ ?[/·]? ?RU$/.test(words(el)) || el.querySelector("[data-f]")) return;
+    let box = el;
+    while (box.parentElement && box.parentElement !== root && words(box.parentElement) === words(box) && !hasAct(box.parentElement)) box = box.parentElement;
+    box.remove();
+  });
+  root.querySelectorAll("[data-r='fav'],[aria-label^='Sevimli'],[aria-label='Kabinet']").forEach((el) => el.remove());
   // drawn days become the real next days
   const days = Array.from(root.querySelectorAll("*")).filter((el) => el.children.length === 2 && /^(Bugun|Dush|Sesh|Chor|Pay|Juma|Shan?|Yak) ?\d{1,2}$/.test(words(el)));
   days.forEach((el, index) => {
     const day = new Date();
     day.setDate(day.getDate() + index);
-    el.children[0].textContent = index ? DAYS[day.getDay()] : "Bugun";
+    const label = index ? DAYS[day.getDay()] : "Bugun";
+    const written = Array.from(el.childNodes).find((node) => node.nodeType === 3 && (node.textContent ?? "").trim());
+    if (written) written.textContent = label;
+    else el.children[0].textContent = label;
     el.children[1].textContent = String(day.getDate());
   });
+
+  // a drawn basket already full of goods; the real one opens by itself
+  root.querySelectorAll("aside").forEach((aside) => { const inside = aside.querySelectorAll("[data-list]").length + (aside.matches("[data-list]") ? 1 : 0); if (inside && root.querySelectorAll("[data-list]").length > inside) aside.remove(); });
+  // "Ayollar | Erkaklar | Bolalar" switch of the sample salon
+  root.querySelectorAll("header button, header span, header div > a").forEach((el) => { if (el.isConnected && !el.closest("nav") && !el.children.length && /^(Ayollar|Erkaklar|Bolalar)$/.test(words(el))) drop(el); });
 
   // Headlines and labels
   root.querySelectorAll("h1,h2,h3,h4,p,span,b,strong,div,a,button").forEach((el) => {

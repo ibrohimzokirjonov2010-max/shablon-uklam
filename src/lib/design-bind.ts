@@ -15,7 +15,7 @@ type Site = { sections: Section[]; style: SiteStyle; products: Product[] };
 export type Facts = {
   name: string; logo: string; phone: string; tel: string; address: string; hours: string;
   telegram: string; instagram: string; title: string; text: string; image: string; about: string; button: string;
-  products: Product[]; service: boolean; delivery: boolean;
+  products: Product[]; service: boolean; delivery: boolean; pickup: boolean;
 };
 
 const handle = (value: string) => value.trim().replace(/^https?:\/\/(www\.)?(t\.me|telegram\.me|instagram\.com)\//i, "").replace(/^@/, "").replace(/\/.*$/, "");
@@ -51,6 +51,7 @@ export function factsOf(site: Site): Facts {
     products,
     service,
     delivery: JSON.stringify(of("features")?.data ?? "").includes("truck"),
+    pickup: Boolean(site.style.checkout?.pickup),
   };
 }
 
@@ -168,7 +169,7 @@ const LINKS: [RegExp, string][] = [
   [/\+998|qo'ng'iroq|call-markaz|telefon/i, "tel"],
   [/savat/i, "cart"],
   [/kabinet|sevimli|profil|qidir/i, "none"],
-  [/aloqa|manzil|xarita|filial|yo'l|qanday borish/i, "contact"],
+  [/^do'kon$|^ish vaqti$|aloqa|manzil|xarita|filial|yo'l|qanday borish/i, "contact"],
 ];
 
 /** Many drawings have no place for the address or the phone; the owner's contacts then get a plain block of their own. */
@@ -264,6 +265,41 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
   root.querySelectorAll("[data-about]").forEach((el) => {
     if (facts.about) el.textContent = facts.about;
     else drop(el);
+  });
+
+  // "Yetkazib berish | Olib ketish" at the top says only what the owner does
+  root.querySelectorAll("[data-t]").forEach((el) => {
+    const text = (el.textContent ?? "").trim();
+    if (el.closest("section,footer,[data-contact]")) return;
+    if ((text === "Yetkazib berish" && !facts.delivery) || (text === "Olib ketish" && !facts.pickup)) el.remove();
+  });
+
+  // Search boxes look through the goods
+  root.querySelectorAll("input").forEach((input) => {
+    if (input.closest("footer") || input.type === "tel" || input.type === "email") return;
+    if (input.type === "search" || /yoki|nima kerak|quloqchin|lavash/i.test(input.placeholder)) {
+      input.setAttribute("data-search", "");
+      input.setAttribute("placeholder", facts.service ? "Xizmatni qidirish" : "Qidirish");
+      if (!input.getAttribute("aria-label")) input.setAttribute("aria-label", "Qidirish");
+    }
+  });
+  root.querySelectorAll("a[aria-label='Qidirish']").forEach((el) => { if (!el.querySelector("svg")) el.remove(); });
+
+  // "Bugun | Ertaga", "Men uchun | Bolam uchun": a tap chooses one, the choice goes with the request
+  const CHOICE = /^(Bugun|Ertaga|Shanba|Yakshanba|Men( uchun)?|Bolam( uchun)?|(Butun )?[Oo]ila)$|^(Bugun|Dush|Sesh|Chor|Pay|Juma|Shan|Yak) ?\d{1,2}$/;
+  root.querySelectorAll<HTMLElement>("button, span[data-t]").forEach((el) => {
+    if (el.closest("button") !== (el.tagName === "BUTTON" ? el : null) || !CHOICE.test((el.textContent ?? "").replace(/\s+/g, " ").trim())) return;
+    const row = el.parentElement!;
+    const mates = Array.from(row.children).filter((one) => CHOICE.test((one.textContent ?? "").replace(/\s+/g, " ").trim()));
+    if (mates.length < 2) return;
+    // the drawn choice is the one that looks different from the rest
+    const looks = mates.map((one) => (one as HTMLElement).style.background || (one as HTMLElement).style.backgroundColor);
+    const on = Math.max(0, looks.findIndex((look) => looks.filter((other) => other === look).length === 1));
+    row.setAttribute("data-s-on", mates[on].getAttribute("style") ?? "");
+    row.setAttribute("data-s-off", mates[on ? 0 : 1].getAttribute("style") ?? "");
+    el.setAttribute("data-a", "pick");
+    if (mates[on] === el) el.setAttribute("data-on", "1");
+    if (el.tagName !== "BUTTON") { el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); }
   });
 
   // Goods and services. Lists drawn side by side in one block share the goods (by category when there are
@@ -420,6 +456,35 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     });
   }
 
+  // Links with the sample shop's departments outside the menu: at the foot, at the side, "Ayollar uchun" tiles
+  const SAMPLE = /^(ayollar|erkaklar|bolalar|uniseks|sovg'alar|sovg'a to'plamlari|elektronika|uy uchun|maishiy texnika|oshxona|yotoqxona|dekor|hammom|smart soatlar|aqlli|sport|mexanik|aksessuar(lar)?|yangi|yangi kelganlar|burgerlar|lavash va donar|hot-dog|garnir|ichimliklar|desertlar|kundalik|yugurish)$/i;
+  const names = categories.length >= 2 ? categories : [];
+  const columns = new Map<Element, Element[]>();
+  root.querySelectorAll("footer a, nav a").forEach((link) => {
+    const text = (link.textContent ?? "").trim();
+    if (link.querySelector("svg,img,[data-f]") || (!SAMPLE.test(text) && !names.includes(text))) return;
+    columns.set(link.parentElement!, [...(columns.get(link.parentElement!) ?? []), link]);
+  });
+  columns.forEach((links) => links.forEach((link, index) => {
+    if (index >= names.length) { drop(link); return; }
+    const text = Array.from(link.childNodes).find((node) => node.nodeType === 3 && (node.textContent ?? "").trim());
+    if (text) text.textContent = names[index];
+    link.setAttribute("data-a", "dept");
+    link.setAttribute("data-cat", names[index]);
+  }));
+  // "Kimga tanlaymiz?": a tile stays when the owner has that department
+  const WHO: [RegExp, RegExp][] = [[/^Ayollar uchun/, /ayol/i], [/^Erkaklar uchun/, /erkak/i], [/^Uniseks/, /uniseks/i], [/^Sovg'a to'plamlari/, /sovg/i]];
+  root.querySelectorAll("section a").forEach((tile) => {
+    const text = (tile.textContent ?? "").replace(/\s+/g, " ").trim();
+    const who = /Ko'rish →$/.test(text) ? WHO.find(([test]) => test.test(text)) : undefined;
+    if (!who) return;
+    const cat = names.find((name) => who[1].test(name));
+    const block = tile.closest("section");
+    if (cat) { tile.setAttribute("data-a", "dept"); tile.setAttribute("data-cat", cat); }
+    else tile.remove();
+    if (block && !Array.from(block.querySelectorAll("a")).some((one) => /Ko'rish →\s*$/.test(one.textContent ?? ""))) block.remove();
+  });
+
   // Photo slots left in the page get the owner's pictures, or the hero picture.
   const pool = [...facts.products.map((product) => product.image).filter(Boolean), facts.image].filter(Boolean);
   let next = 0;
@@ -435,6 +500,10 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     else el.childNodes.forEach((node) => { if (node.nodeType === 3 && /^\s*\+? ?Savatga\s*$/.test(node.textContent ?? "")) node.textContent = "Yozilish"; });
   });
   contactBlock(root, facts);
+
+  root.querySelectorAll<HTMLElement>("header button, header a").forEach((el) => {
+    if (el.getAttribute("aria-label") === "Menyu" || (el.tagName === "BUTTON" && /^(Menyu|=|≡|☰)$/.test((el.textContent ?? "").trim()))) { el.setAttribute("data-a", "menu"); el.setAttribute("aria-label", "Menyu"); }
+  });
 
   // Links and buttons
   root.querySelectorAll<HTMLElement>("a, button").forEach((el) => {
