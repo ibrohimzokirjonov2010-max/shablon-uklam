@@ -1,9 +1,9 @@
-import { sealToken, sessionPhone } from "@/lib/session";
+import { ownerOf, sealToken, type Owned } from "@/lib/session";
 import { db, DbError, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrigin, tooMany } from "@/lib/db";
 
 /** Publishes a site and gives it to visitors. The owner is whoever holds the secret token made at the first publish. */
 
-type Row = { id: string; slug: string; name: string; edit_hash: string; owner_phone: string | null; data: unknown; updated_at: string };
+type Row = Owned & { id: string; slug: string; name: string; edit_hash: string; data: unknown; updated_at: string };
 const NICHES = new Set(["kiyim", "atir", "kafe", "klinika", "salon", "boshqa"]);
 type Body = { slug?: unknown; oldSlug?: unknown; token?: unknown; name?: unknown; seen?: unknown; data?: { sections?: unknown; style?: unknown; products?: unknown; promos?: unknown; niche?: unknown; template?: unknown } };
 const LIMIT = 4_000_000;
@@ -41,27 +41,29 @@ export async function POST(request: Request) {
   if (tooMany(request, "sayt", 60)) return fail("limit", 429);
 
   const edit_hash = hashOf(token);
-  // Kirgan egasi: sayt uning telefon raqamiga bog'lanadi, boshqa qurilmada ham ochiladi.
-  const phone = sessionPhone(request);
+  // Kirgan egasi: sayt uning raqami yoki Google hisobiga bog'lanadi, boshqa qurilmada ham ochiladi.
+  const owner = ownerOf(request);
   const niche = typeof data.niche === "string" && NICHES.has(data.niche) ? data.niche : undefined;
   const template = typeof data.template === "string" ? data.template.slice(0, 80) : undefined;
   const row = {
     slug, name, published: true, updated_at: new Date().toISOString(),
     data: { sections: data.sections, style: data.style, products: data.products, promos: Array.isArray(data.promos) ? data.promos.slice(0, 200) : [], niche, template },
-    ...(phone ? { owner_phone: phone, edit_token_enc: sealToken(token) } : {}),
+    ...(owner.phone ? { owner_phone: owner.phone } : {}),
+    ...(owner.google ? { owner_google: owner.google } : {}),
+    ...(owner.any ? { edit_token_enc: sealToken(token) } : {}),
   };
   try {
     const old = goodSlug(body?.oldSlug) && body.oldSlug !== slug ? body.oldSlug : null;
-    const found = await db<Row>(`ss_sites?slug=in.(${[slug, old].filter(Boolean).join(",")})&select=id,slug,edit_hash,owner_phone,updated_at`);
+    const found = await db<Row>(`ss_sites?slug=in.(${[slug, old].filter(Boolean).join(",")})&select=id,slug,edit_hash,owner_phone,owner_google,updated_at`);
     // Saytni tokeni bor brauzer yoki saytga bog'langan egasi o'zgartira oladi; boshqa egasining saytiga yozib bo'lmaydi.
-    const allowed = (item: Row) => sameHash(item.edit_hash, edit_hash) || Boolean(phone && item.owner_phone === phone);
+    const allowed = (item: Row) => sameHash(item.edit_hash, edit_hash) || owner.owns(item);
     const taken = found.find((item) => item.slug === slug);
-    if (taken && (!allowed(taken) || (taken.owner_phone && phone && taken.owner_phone !== phone))) return fail("band", 409);
+    if (taken && (!allowed(taken) || owner.foreign(taken))) return fail("band", 409);
     const mine = taken ?? found.find(allowed);
     if (mine) {
       // Boshqa qurilmadan yangiroq nusxa chiqarilgan bo'lsa, u indamay o'chib ketmaydi.
       if (typeof body?.seen === "number" && Date.parse(mine.updated_at) !== body.seen) return fail("newer", 412);
-      // Telefon orqali kirgan, lekin eski tokeni yo'q qurilma: eski token o'z kuchida qoladi.
+      // Hisobi orqali kirgan, lekin eski tokeni yo'q qurilma: eski token o'z kuchida qoladi.
       const sameToken = sameHash(mine.edit_hash, edit_hash);
       const { edit_token_enc, ...rest } = row as typeof row & { edit_token_enc?: string };
       await db(`ss_sites?id=eq.${mine.id}&select=id`, { method: "PATCH", body: sameToken ? { ...rest, ...(edit_token_enc ? { edit_token_enc } : {}) } : rest });

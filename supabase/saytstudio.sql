@@ -87,3 +87,18 @@ create index if not exists ss_tickets_time on public.ss_tickets (created_at desc
 alter table public.ss_tickets enable row level security;
 revoke all on public.ss_tickets from anon, authenticated;
 grant select, insert, update on public.ss_tickets to service_role;
+
+-- Google bilan kirish: sayt egasining Google hisobiga bog'lanadi, istalgan qurilmada ochiladi.
+create table if not exists public.ss_accounts (
+  sub text primary key check (sub ~ '^[0-9]{5,40}$'),
+  email text not null check (length(email) between 3 and 320),
+  name text not null default '' check (length(name) <= 120),
+  created_at timestamptz not null default now(),
+  last_login timestamptz not null default now()
+);
+alter table public.ss_sites add column if not exists owner_google text references public.ss_accounts (sub) on delete set null;
+create index if not exists ss_sites_google on public.ss_sites (owner_google, updated_at desc) where owner_google is not null;
+create index if not exists ss_sites_edit on public.ss_sites (edit_hash);
+alter table public.ss_accounts enable row level security;
+revoke all on public.ss_accounts from anon, authenticated;
+grant select, insert, update on public.ss_accounts to service_role;

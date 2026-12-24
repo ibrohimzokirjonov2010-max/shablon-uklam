@@ -6,7 +6,7 @@ import { withDeals } from "@/lib/deals";
 import { priceOf } from "@/lib/goods";
 import { checkPromo } from "@/lib/promo-db";
 import { cleanPhone } from "@/lib/phone";
-import { sessionPhone } from "@/lib/session";
+import { ownerOf, type Owned } from "@/lib/session";
 import type { PaymentMethod, Product, Promo, SiteStyle } from "@/lib/data/types";
 
 /** Orders: a visitor sends one, the owner reads them and changes the status with the site's secret token. */
@@ -77,19 +77,19 @@ export async function POST(request: Request) {
   }
 }
 
-/** The site's token proves the owner; so does a login with the phone the site is tied to. */
-async function ownSite(slug: unknown, token: unknown, phone: string | null) {
-  if (!goodSlug(slug) || (!goodToken(token) && !phone)) return null;
-  const [site] = await db<Site & { owner_phone: string | null }>(`ss_sites?slug=eq.${slug}&select=id,edit_hash,owner_phone`);
+/** The site's token proves the owner; so does a login with the phone or the Google account the site is tied to. */
+async function ownSite(slug: unknown, token: unknown, owner: ReturnType<typeof ownerOf>) {
+  if (!goodSlug(slug) || (!goodToken(token) && !owner.any)) return null;
+  const [site] = await db<Site & Owned>(`ss_sites?slug=eq.${slug}&select=id,edit_hash,owner_phone,owner_google`);
   if (!site) return null;
   if (goodToken(token) && sameHash(site.edit_hash, hashOf(token))) return site;
-  return phone && site.owner_phone === phone ? site : null;
+  return owner.owns(site) ? site : null;
 }
 
 export async function GET(request: Request) {
   if (!dbOn) return fail("off", 503);
   try {
-    const site = await ownSite(new URL(request.url).searchParams.get("slug"), request.headers.get("x-sayt-token"), sessionPhone(request));
+    const site = await ownSite(new URL(request.url).searchParams.get("slug"), request.headers.get("x-sayt-token"), ownerOf(request));
     if (!site) return fail("owner", 403);
     const orders = await db(`ss_orders?site_id=eq.${site.id}&order=created_at.desc&limit=500&select=id,number,customer,phone,address,note,items,total,payment,status,created_at`);
     return Response.json({ orders });
@@ -104,7 +104,7 @@ export async function PATCH(request: Request) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (typeof body?.id !== "string" || !/^[0-9a-f-]{36}$/.test(body.id) || !STATUSES.has(String(body.status))) return fail("input", 400);
   try {
-    const site = await ownSite(body.slug, request.headers.get("x-sayt-token"), sessionPhone(request));
+    const site = await ownSite(body.slug, request.headers.get("x-sayt-token"), ownerOf(request));
     if (!site) return fail("owner", 403);
     const done = await db(`ss_orders?id=eq.${body.id}&site_id=eq.${site.id}&select=id`, { method: "PATCH", body: { status: body.status } });
     return done.length ? Response.json({ ok: true }) : fail("none", 404);

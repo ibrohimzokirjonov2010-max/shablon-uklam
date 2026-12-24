@@ -66,7 +66,7 @@ export function Stat({ icon: Icon, tone = "violet", label, value, children, onCl
 export const Stats = ({ children, five }: { children: ReactNode; five?: boolean }) => <div className={cn("mb-4 grid grid-cols-2 gap-2.5 md:gap-4", five ? "lg:grid-cols-5" : "lg:grid-cols-4")}>{children}</div>;
 
 export function Photo({ src, size = 52, className }: { src?: string; size?: number; className?: string }) {
-  return src ? <img src={src} alt="" loading="lazy" className={cn("shrink-0 rounded-[11px] bg-[#F1EEF8] object-cover", className)} style={{ width: size, height: size }} /> : <span className={cn("grid shrink-0 place-items-center rounded-[11px] bg-[#F1EEF8] text-[#8A83A8]", className)} style={{ width: size, height: size }}><ImageIcon className="size-[42%]" strokeWidth={1.7} /></span>;
+  return src ? <img src={src} alt="" loading="lazy" className={cn("shrink-0 rounded-[11px] bg-[#F1EEF8] object-contain", className)} style={{ width: size, height: size }} /> : <span className={cn("grid shrink-0 place-items-center rounded-[11px] bg-[#F1EEF8] text-[#8A83A8]", className)} style={{ width: size, height: size }}><ImageIcon className="size-[42%]" strokeWidth={1.7} /></span>;
 }
 export function Face({ name, size = 44 }: { name: string; size?: number }) {
   return <span aria-hidden className="grid shrink-0 place-items-center rounded-full bg-[#E3D2FF] font-extrabold text-[#4A08A8]" style={{ width: size, height: size, fontSize: size * 0.42 }}>{name.trim().slice(0, 1).toUpperCase() || "?"}</span>;

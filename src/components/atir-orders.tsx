@@ -7,6 +7,7 @@ import {
   ArrowLeft, Box, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Copy, Eye, FileText, MapPin, MoreHorizontal, Package, Pencil, Phone, Printer, RefreshCw, Search, Send, ShoppingBag, ShoppingCart, SlidersHorizontal, Truck, User, UserRound, Users, X, Zap, CircleCheck, Clock, Download,
 } from "lucide-react";
 import { downloadTable } from "@/lib/device";
+import { FirstTwo } from "./first-two";
 import { useSite } from "@/lib/own";
 import { cn } from "@/lib/cn";
 import { goodsOf, numberOf, PAY_NAME, payState, STATUS, STEPS, type OrderCard } from "@/lib/atir";
@@ -130,7 +131,7 @@ function OrderList({ app }: { app: AtirApp }) {
         <Card className="relative flex min-h-[90px] items-center gap-[14px] overflow-hidden px-[16px] max-md:min-h-[74px] max-md:px-[11px]">
           <IconTile icon={Coins} size={52} className="max-md:!size-[40px]" />
           <div className="relative z-10 min-w-0"><div className="text-[14.5px] font-medium max-md:text-[13px]">{period === "oy" ? "Oylik tushum" : "Tushum"}</div><div className="flex flex-wrap items-center gap-x-[12px]"><b className="whitespace-nowrap text-[27px] md:max-lg:text-[20px] font-bold tracking-[-0.03em] max-md:text-[14px] max-md:tracking-[-0.04em]">{somText(money(now))}</b><Growth value={growth(money(now), money(before))} /></div></div>
-          <img src="/design/atir/banner-buyurtma.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[44%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_45%)] max-xl:hidden" />
+          <img src="/design/atir/banner-buyurtma.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[44%] max-[1799px]:w-[27%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_45%)] max-xl:hidden" />
         </Card>
       </div>
       <div className={cn("grid items-start gap-[18px]", current ? "grid-cols-[minmax(0,1fr)_380px] max-xl:grid-cols-1" : "grid-cols-1")}>
@@ -170,7 +171,7 @@ function OrderList({ app }: { app: AtirApp }) {
                   <input type="checkbox" aria-label={`${numberOf(order, site.initials)} ni tanlash`} checked={marked.includes(order.id)} onClick={(event) => event.stopPropagation()} onChange={(event) => setMarked(event.target.checked ? [...marked, order.id] : marked.filter((id) => id !== order.id))} className="size-[20px] accent-[#6b2190] max-md:col-start-1 max-md:row-start-1" />
                   <div className="max-md:col-span-2 max-md:col-start-2 max-md:row-start-1 max-md:flex max-md:min-w-0 max-md:items-baseline max-md:gap-x-[8px]"><b className="block text-[15.5px] font-semibold max-md:shrink-0 max-md:text-[15px]">{numberOf(order, site.initials)}</b><span className="text-[14px] text-[#4f4860] max-md:truncate max-md:text-[13px]">{whenText(order.at) || order.time}</span></div>
                   <div className="min-w-0 max-md:col-span-2 max-md:col-start-3 max-md:row-start-2 max-md:self-end"><b className="block truncate text-[15.5px] font-semibold">{order.customer}</b><span className="flex items-center gap-[6px] truncate text-[14px] text-[#4f4860] max-md:overflow-visible max-md:whitespace-nowrap"><Phone className="size-[14px] shrink-0" />{order.phone}</span></div>
-                  <div className="flex min-w-0 items-center gap-[10px] max-md:col-span-2 max-md:col-start-1 max-md:row-span-2 max-md:row-start-2 max-md:self-center max-md:justify-self-center"><Bottle src={goods[0]?.image} size={44} className="max-md:!size-[54px] max-md:!rounded-[12px]" /><span className="min-w-0 flex-1 text-[14.5px] leading-[1.3] max-md:hidden @max-[1000px]:hidden"><span className="block truncate">{goods[0]?.name.replace(/ (EDP|EDT|Parfum|EDC).*$/, "") ?? "—"}</span><span className="block truncate text-[#4f4860]">{goods[0]?.meta.replace(" • ", " ")}</span></span>{goods.length > 1 ? <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-[#f4ecfb] text-[13px] font-semibold max-md:hidden @max-[1000px]:hidden">+{goods.length - 1}</span> : null}</div>
+                  <div className="flex min-w-0 items-center gap-[10px] max-md:col-span-2 max-md:col-start-1 max-md:row-span-2 max-md:row-start-2 max-md:self-center max-md:justify-self-center"><span className="relative shrink-0"><Bottle src={goods[0]?.image} size={50} className="max-md:!size-[54px] max-md:!rounded-[12px]" />{goods.length > 1 ? <span className="absolute -bottom-[4px] -right-[6px] hidden h-[21px] min-w-[24px] place-items-center rounded-full bg-[#6b2190] px-[5px] text-[12px] font-semibold text-white ring-2 ring-white max-md:grid @max-[1000px]:grid">+{goods.length - 1}</span> : null}</span><span className="min-w-0 flex-1 text-[14.5px] leading-[1.3] max-md:hidden @max-[1000px]:hidden"><span className="block truncate">{goods[0]?.name.replace(/ (EDP|EDT|Parfum|EDC).*$/, "") ?? "—"}</span><span className="block truncate text-[#4f4860]">{goods[0]?.meta.replace(" • ", " ")}</span></span>{goods.length > 1 ? <span className="grid size-[30px] shrink-0 place-items-center rounded-full bg-[#f4ecfb] text-[13px] font-semibold max-md:hidden @max-[1000px]:hidden">+{goods.length - 1}</span> : null}</div>
                   <b className="text-[15.5px] font-semibold leading-[1.3] max-md:col-start-4 max-md:row-start-1 max-md:justify-self-end max-md:whitespace-nowrap max-md:text-right max-md:text-[15px] max-md:text-[#6b2190]">{spaced(order.total)}<br className="max-md:hidden" /><span className="md:hidden"> </span>so&apos;m</b>
                   <div className="max-md:hidden"><PayCell order={order} card={app.data.orders[order.id]} /></div>
                   <div className="max-md:col-start-3 max-md:row-start-3 max-md:self-center"><StatusPill status={order.status} className="max-md:h-[28px] max-md:px-[9px] max-md:text-[12.5px]" /></div>
@@ -262,7 +263,7 @@ function Panel({ app, order, close, back, open }: { app: AtirApp; order: Order; 
       </div>
       <div className="max-md:rounded-[18px] max-md:bg-white max-md:p-[14px] max-md:shadow-[0_4px_16px_rgba(90,40,130,.06)]">
         <button type="button" onClick={() => setList(!list)} className="flex w-full items-center gap-[10px] text-[16.5px] font-semibold"><Package className="size-[20px] text-[#7a2a9b]" /><span className="flex-1 text-left">Buyurtma tarkibi ({goods.length} ta)</span><ChevronDown className={cn("size-5 md:hidden", list && "rotate-180")} /></button>
-        {list ? <div className="mt-[8px] space-y-[8px]">{goods.map((item, index) => <div key={index} className="flex items-center gap-[12px] text-[15px]"><Bottle src={item.image} size={50} /><span className="min-w-0 flex-1 leading-[1.3]"><span className="block truncate">{item.name.replace(/ (EDP|EDT|Parfum|EDC).*$/, "")}</span><span className="text-[#4f4860]">{item.meta.replace(" • ", " ")}</span></span><span className="text-[#4f4860]">{item.qty} ×</span><b className="w-[110px] text-right font-semibold">{somText(item.price * item.qty)}</b></div>)}</div> : null}
+        {list ? <div className="mt-[10px]"><FirstTwo word="atir" className="space-y-[8px]" button="bg-[#f4ecfb] text-[#6b2190] hover:bg-[#ebdcf7]">{goods.map((item, index) => <div key={index} className="flex items-center gap-[12px] text-[15px]"><Bottle src={item.image} size={60} /><span className="min-w-0 flex-1 leading-[1.3]"><span className="line-clamp-2">{item.name.replace(/ (EDP|EDT|Parfum|EDC).*$/, "")}</span><span className="text-[#4f4860]">{item.meta.replace(" • ", " ")}</span></span><span className="text-[#4f4860]">{item.qty} ×</span><b className="w-[110px] text-right font-semibold">{somText(item.price * item.qty)}</b></div>)}</FirstTwo></div> : null}
         <div className="mt-[12px] flex h-[48px] items-center rounded-[12px] bg-[#f4ecfb] px-[14px] text-[17px]"><span className="flex-1 font-medium">Jami summa:</span><b className="text-[19px] font-bold">{somText(order.total)}</b></div>
       </div>
       <div><b className="mb-[8px] block text-[16.5px] font-semibold">Buyurtma holatini o&apos;zgartirish</b><StatusSelect app={app} order={order} /></div>
@@ -311,7 +312,7 @@ function OrderPage({ app, id }: { app: AtirApp; id: string }) {
         <div className="max-md:min-w-0 max-md:flex-1"><h1 className="whitespace-nowrap text-[40px] font-bold tracking-[-0.04em] max-md:text-[19px]">Buyurtma #{order.number}</h1><div className="flex items-center gap-[10px] whitespace-nowrap text-[17px] text-[#3d3650] max-md:gap-[5px] max-md:text-[13px]"><CalendarDays className="size-[19px] max-md:size-[15px]" />{order.at ? `${dateText(order.at)}  •  ${clock(order.at)}` : order.time}</div></div>
         <span className={cn("inline-flex h-[46px] items-center gap-[10px] rounded-[14px] px-[20px] text-[18px] font-medium max-md:h-[34px] max-md:rounded-full max-md:px-[12px] max-md:text-[14px]", order.status === "yolda" ? "bg-[linear-gradient(90deg,#8a3db0,#6b2190)] text-white" : LOOK[order.status][0])}>{(() => { const Icon = LOOK[order.status][2]; return <Icon className="size-[22px]" />; })()}{LOOK[order.status][1]}</span>
         <div className="ml-auto flex gap-[12px] max-xl:flex-wrap max-md:ml-0 max-md:w-full">
-          <StatusSelect app={app} order={order} className="w-[226px] max-md:h-[46px] max-md:min-w-0 max-md:flex-1" />
+          <StatusSelect app={app} order={order} className="w-[226px] max-md:h-[46px] max-md:min-w-0 max-md:flex-[1.15] max-md:[&_select]:!pl-[38px] max-md:[&_select]:!pr-[26px] max-md:[&_select]:!text-[14.5px]" />
           <button type="button" onClick={() => printOrder(order, number, site.name)} className={cn(softBtn, "h-[50px] px-[20px] text-[16.5px] font-medium max-md:h-[46px] max-md:flex-1 max-md:px-[10px] max-md:text-[15px]")}><Printer className="size-[21px]" />Chek chop etish</button>
           <button type="button" onClick={() => telegramTo(app, order, number, site.name)} className={cn(mainBtn, "h-[50px] px-[22px] text-[16.5px]", stickyPhone, "max-md:h-[54px] max-md:text-[18px]")}><Send className="size-[20px]" />Telegramga yuborish</button>
         </div>
@@ -321,7 +322,7 @@ function OrderPage({ app, id }: { app: AtirApp; id: string }) {
           <Card className="p-[20px] max-md:p-[14px]">
             <Title icon={Box} title="Buyurtma tarkibi" />
             <div className="mt-[14px] grid grid-cols-[minmax(0,1.8fr)_90px_1fr_86px_1fr] items-center gap-x-[12px] rounded-[10px] bg-[#f8f3fc] px-[14px] py-[10px] text-[15px] font-semibold max-md:hidden"><span className="pl-[100px]">Mahsulot</span><span className="text-center">Miqdor</span><span className="text-center">Narx</span><span className="text-center">Chegirma</span><span className="text-right">Jami summa</span></div>
-            {goods.map((item, index) => {
+            <FirstTwo word="atir" button="bg-[#f4ecfb] text-[#6b2190] hover:bg-[#ebdcf7]">{goods.map((item, index) => {
               const full = product(item.name)?.price ?? item.price;
               const off = full > item.price ? Math.round((1 - item.price / full) * 100) : 0;
               return (
@@ -333,7 +334,7 @@ function OrderPage({ app, id }: { app: AtirApp; id: string }) {
                   <b className="text-right font-semibold max-md:col-span-2">{somText(item.price * item.qty)}</b>
                 </div>
               );
-            })}
+            })}</FirstTwo>
             {promo.map((item, index) => <div key={index} className="flex justify-between border-b border-[#f3edf8] px-[14px] py-[10px] text-[16px] text-[#d3205e]"><span>{item.name}</span><b>{somText(item.price)}</b></div>)}
             {ride ? <div className="mt-[12px] flex h-[52px] items-center gap-[14px] rounded-[12px] border border-[#f0e8f6] px-[18px] text-[17px]"><Truck className="size-[23px]" /><span className="font-medium">Yetkazib berish</span><span className="flex-1 text-[#4f4860] max-md:hidden">{ride.meta || "Toshkent shahri ichida"}</span><b className="ml-auto font-medium">{somText(ride.price)}</b></div> : null}
             <div className="mt-[12px] flex h-[60px] items-center gap-[16px] rounded-[12px] bg-[#f4ecfb] px-[18px]"><Coins className="size-[28px] text-[#7a2a9b]" /><span className="flex-1 whitespace-nowrap text-[21px] font-semibold max-md:text-[17px]">Jami summa</span><b className="text-[28px] font-bold text-[#6b2190] max-md:text-[21px]">{somText(order.total)}</b></div>

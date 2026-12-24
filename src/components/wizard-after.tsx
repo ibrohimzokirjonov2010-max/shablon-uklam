@@ -248,10 +248,10 @@ export function AiEditor() {
 
 /** A clinic's patient books a visit, a shop's customer orders: the trial says and does what the owner's own site will. */
 const TRIAL = {
-  buyurtma: { title: "Buyurtmani sinab ko'ring", sub: "Mijoz bo'lib buyurtma bering, keyin uni qabul qiling", first: "1. Buyurtma bering", pick: "Mahsulot tanlang", send: "Buyurtma berish", second: "2. Panelda qabul qiling", empty: "Yuqorida mahsulot tanlab, buyurtma bering. U shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, mijozlar buyurtmasi ham shu yerga tushadi.", done: "Buyurtma saytdan panelga yetib keldi va siz uni qabul qildingiz.", who: "Sinov mijozi", drop: "Sinov buyurtmasini o'chirish", dropped: "Sinov buyurtmasi o'chirildi" },
-  qabul: { title: "Qabulni sinab ko'ring", sub: "Bemor bo'lib yoziling, keyin qabulni tasdiqlang", first: "1. Qabulga yoziling", pick: "Xizmat tanlang", send: "Qabulga yozilish", second: "2. Qabulni tasdiqlang", empty: "Yuqorida xizmat, kun va vaqtni tanlab yoziling. Qabul shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, qabulga yozilgan bemorlar ham shu yerga tushadi.", done: "Bemor saytdan yozildi va siz qabulni tasdiqladingiz.", who: "Sinov bemori", drop: "Sinov qabulini o'chirish", dropped: "Sinov qabuli o'chirildi" },
-  yozilish: { title: "Yozilishni sinab ko'ring", sub: "Mijoz bo'lib yoziling, keyin uni tasdiqlang", first: "1. Saytdan yoziling", pick: "Xizmat tanlang", send: "Yozilish", second: "2. Yozilishni tasdiqlang", empty: "Yuqorida xizmat, kun va vaqtni tanlab yoziling. Yozilish shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, yozilgan mijozlar ham shu yerga tushadi.", done: "Mijoz saytdan yozildi va siz uni tasdiqladingiz.", who: "Sinov mijozi", drop: "Sinov yozilishini o'chirish", dropped: "Sinov yozilishi o'chirildi" },
-  ariza: { title: "Arizani sinab ko'ring", sub: "Mijoz bo'lib ariza qoldiring, keyin uni ishga oling", first: "1. Ariza qoldiring", pick: "Xizmat tanlang", send: "Ariza qoldirish", second: "2. Arizani ishga oling", empty: "Yuqorida xizmat tanlab, ariza qoldiring. U shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, mijozlar arizasi ham shu yerga tushadi.", done: "Ariza saytdan panelga yetib keldi va siz uni ishga oldingiz.", who: "Sinov mijozi", drop: "Sinov arizasini o'chirish", dropped: "Sinov arizasi o'chirildi" },
+  buyurtma: { title: "Buyurtmani sinab ko'ring", sub: "Mijoz bo'lib buyurtma bering, keyin uni qabul qiling", first: "1. Buyurtma bering", pick: "Mahsulot tanlang", send: "Buyurtma berish", second: "2. Panelda qabul qiling", empty: "Mahsulot tanlab, buyurtma bering. U shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, mijozlar buyurtmasi ham shu yerga tushadi.", done: "Buyurtma saytdan panelga yetib keldi va siz uni qabul qildingiz.", who: "Sinov mijozi", drop: "Sinov buyurtmasini o'chirish", dropped: "Sinov buyurtmasi o'chirildi" },
+  qabul: { title: "Qabulni sinab ko'ring", sub: "Bemor bo'lib yoziling, keyin qabulni tasdiqlang", first: "1. Qabulga yoziling", pick: "Xizmat tanlang", send: "Qabulga yozilish", second: "2. Qabulni tasdiqlang", empty: "Xizmat, kun va vaqtni tanlab yoziling. Qabul shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, qabulga yozilgan bemorlar ham shu yerga tushadi.", done: "Bemor saytdan yozildi va siz qabulni tasdiqladingiz.", who: "Sinov bemori", drop: "Sinov qabulini o'chirish", dropped: "Sinov qabuli o'chirildi" },
+  yozilish: { title: "Yozilishni sinab ko'ring", sub: "Mijoz bo'lib yoziling, keyin uni tasdiqlang", first: "1. Saytdan yoziling", pick: "Xizmat tanlang", send: "Yozilish", second: "2. Yozilishni tasdiqlang", empty: "Xizmat, kun va vaqtni tanlab yoziling. Yozilish shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, yozilgan mijozlar ham shu yerga tushadi.", done: "Mijoz saytdan yozildi va siz uni tasdiqladingiz.", who: "Sinov mijozi", drop: "Sinov yozilishini o'chirish", dropped: "Sinov yozilishi o'chirildi" },
+  ariza: { title: "Arizani sinab ko'ring", sub: "Mijoz bo'lib ariza qoldiring, keyin uni ishga oling", first: "1. Ariza qoldiring", pick: "Xizmat tanlang", send: "Ariza qoldirish", second: "2. Arizani ishga oling", empty: "Xizmat tanlab, ariza qoldiring. U shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, mijozlar arizasi ham shu yerga tushadi.", done: "Ariza saytdan panelga yetib keldi va siz uni ishga oldingiz.", who: "Sinov mijozi", drop: "Sinov arizasini o'chirish", dropped: "Sinov arizasi o'chirildi" },
 };
 function useTrial() {
   const words = useWords();
@@ -299,20 +299,23 @@ export function AdminTest() {
   const hero = app.style.heroColor && app.style.heroColor !== "#FAFAF7" ? app.style.heroColor : "";
   const light = words.service ? !hero || isLight(hero) : isLight(hero);
   const count = (id: string, by: number) => setCounts((old) => ({ ...old, [id]: Math.max(0, (old[id] ?? 0) + by) }));
-  const tile = (picked: boolean) => ({ className: cn("rounded-[16px] border p-2.5 text-center", light ? "border-[#18123F]/10 bg-white" : "border-white/10 bg-white/8"), style: picked ? { borderColor: "#8A33F6", boxShadow: "0 0 0 2px #8A33F6" } : undefined });
+  // Bottles, watches and shoes are shown whole on a light plate, with room around the ones cut out of their background; food, clothes and services fill it.
+  const whole = ["atir", "soat", "krossovka", "boshqa"].includes(wiz.niche ?? "");
+  const photo = (src: string, small = false) => <img src={src} alt="" loading="lazy" className={cn("size-full", whole ? cn("object-contain", /^(\/aziz\/|data:image\/png)/.test(src) && (small ? "p-1" : "p-4")) : cn("object-cover", wiz.niche === "kiyim" && "object-top"))} />;
+  const tile = (picked: boolean) => ({ className: cn("relative flex flex-col overflow-hidden rounded-[16px] text-left transition", light ? "bg-white shadow-[0_1px_0_rgba(24,18,63,.08),0_6px_18px_rgba(24,18,63,.06)]" : "bg-white/10"), style: picked ? { boxShadow: "0 0 0 3px #9A4DFF" } : undefined });
   const face = (product: (typeof goods)[number]) => (
     <>
-      {product.image ? <img src={product.image} alt="" className="mx-auto h-[70px] w-full rounded-[10px] object-cover" /> : <span className={cn("mx-auto grid h-[70px] w-full place-items-center rounded-[10px] text-[26px] font-black", light ? "bg-[#18123F]/6" : "bg-white/10")}>{product.name[0]}</span>}
-      <span className="mt-1.5 line-clamp-2 text-[15px] font-extrabold leading-[1.2]">{product.name}</span>
-      <span className={cn("block text-[13px] font-semibold", light ? "text-[#4E4682]" : "text-white/80")}>{product.hidePrice || !product.price ? "Narxini so'rang" : som(product.price)}</span>
+      <span className={cn("block w-full shrink-0 overflow-hidden bg-[#F4F2F7]", words.service ? "aspect-[4/3]" : wiz.niche === "kiyim" ? "aspect-[4/5]" : "aspect-square")}>{product.image ? photo(product.image) : <span className="grid size-full place-items-center text-[34px] font-black text-[#8A84AD]">{product.name[0]}</span>}</span>
+      <span className="line-clamp-2 min-h-[2.4em] px-3 pt-2.5 text-[15.5px] font-extrabold leading-[1.2] [overflow-wrap:anywhere]">{product.name}</span>
+      <span className={cn("block px-3 pt-1 text-[15px] font-bold tabular-nums", words.service && "pb-3", light ? "text-[#4E4682]" : "text-white/85")}>{product.hidePrice || !product.price ? "Narxini so'rang" : som(product.price)}</span>
     </>
   );
+  const sum = lines.reduce((all, product) => all + (product.hidePrice ? 0 : product.price) * counts[product.id], 0);
   const order = () => {
     const id = app.newId("o");
-    const total = lines.reduce((sum, product) => sum + (product.hidePrice ? 0 : product.price) * counts[product.id], 0);
     app.addOrder({
       id, number: `TB-${String(app.orders.length + 1).padStart(4, "0")}`, customer: t.who, phone: cleanPhone(app.account.phone) ? app.account.phone : "Sinov", address: "", note: book ? `${whenLine(when.date, when.time)} Sinov` : "Sinov",
-      payment: "naqd", status: "yangi", time: "", at: new Date().toISOString(), total,
+      payment: "naqd", status: "yangi", time: "", at: new Date().toISOString(), total: sum,
       items: lines.map((product) => ({ name: product.name, qty: counts[product.id], price: product.hidePrice ? 0 : product.price, image: product.image, meta: "" })),
     });
     patchWizard({ testOrder: id });
@@ -340,7 +343,7 @@ export function AdminTest() {
           <button type="button" onClick={() => { app.removeOrder(test.id); patchWizard({ testOrder: null }); app.toast("info", t.dropped); }} className="mt-3 min-h-11 text-[14.5px] font-bold underline" style={{ color: W.muted }}>{t.drop}</button>
         </div>
       ) : null}
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <section className="rounded-[26px] border bg-white p-4 sm:p-5" style={{ borderColor: W.line }}>
           <h2 className="mb-3 flex w-fit items-center gap-2.5 rounded-[14px] bg-[#F1E8FF] px-4 py-2.5 text-[18px] font-extrabold leading-tight">{words.service ? <CalendarDays className="size-5 shrink-0" style={{ color: W.primary }} /> : <ShoppingBag className="size-5 shrink-0" style={{ color: W.primary }} />}{t.first}</h2>
           <div className={cn("overflow-hidden rounded-[20px] p-4", light ? "text-[#18123F]" : "text-white")} style={{ background: light ? `linear-gradient(160deg, ${hero || "#EAF3FB"}, #F6F8FC)` : `linear-gradient(160deg, ${hero || "#3A0B0B"}, #160606)` }}>
@@ -349,17 +352,21 @@ export function AdminTest() {
             {goods.length ? (
               <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {goods.map((product) => words.service ? (
-                  <button key={product.id} type="button" data-trial aria-pressed={Boolean(counts[product.id])} onClick={() => { setCounts((old) => ({ ...old, [product.id]: old[product.id] ? 0 : 1 })); setWhen((old) => ({ ...old, time: "" })); }} className={cn("relative flex flex-col items-center [&>span]:max-w-full", tile(false).className)} style={tile(Boolean(counts[product.id])).style}>
+                  <button key={product.id} type="button" data-trial aria-pressed={Boolean(counts[product.id])} onClick={() => { setCounts((old) => ({ ...old, [product.id]: old[product.id] ? 0 : 1 })); setWhen((old) => ({ ...old, time: "" })); }} className={tile(false).className} style={tile(Boolean(counts[product.id])).style}>
                     {face(product)}
                     {counts[product.id] ? <span className="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-[#7A25EE] text-white"><Check className="size-4" strokeWidth={3.5} /></span> : null}
                   </button>
                 ) : (
                   <div key={product.id} {...tile(Boolean(counts[product.id]))}>
                     {face(product)}
-                    <div className="mt-1.5 flex items-center justify-center gap-1.5">
-                      <button type="button" aria-label={`${product.name}: kamaytirish`} onClick={() => count(product.id, -1)} className={cn("grid size-10 place-items-center rounded-[11px]", light ? "bg-[#18123F]/7" : "bg-white/12")}><Minus className="size-4" /></button>
-                      <span className="w-6 text-[16px] font-extrabold">{counts[product.id] ?? 0}</span>
-                      <button type="button" aria-label={`${product.name}: ko'paytirish`} onClick={() => count(product.id, 1)} className={cn("grid size-10 place-items-center rounded-[11px]", light ? "bg-[#18123F]/7" : "bg-white/12")}><Plus className="size-4" /></button>
+                    <div className="mt-auto p-3">
+                      {counts[product.id] ? (
+                        <div className={cn("flex h-11 items-center justify-between rounded-[12px]", light ? "bg-[#F1E8FF]" : "bg-white/14")}>
+                          <button type="button" aria-label={`${product.name}: kamaytirish`} onClick={() => count(product.id, -1)} className="grid size-11 place-items-center rounded-[12px]"><Minus className="size-5" /></button>
+                          <span aria-live="polite" className="text-[17px] font-extrabold tabular-nums">{counts[product.id]}</span>
+                          <button type="button" aria-label={`${product.name}: ko'paytirish`} onClick={() => count(product.id, 1)} className="grid size-11 place-items-center rounded-[12px]"><Plus className="size-5" /></button>
+                        </div>
+                      ) : <button type="button" aria-label={`${product.name}: ko'paytirish`} onClick={() => count(product.id, 1)} className={cn("flex h-11 w-full items-center justify-center gap-1.5 rounded-[12px] text-[15.5px] font-bold transition", light ? "bg-[#F1E8FF] text-[#5B16D6] hover:bg-[#E6D7FF]" : "bg-white text-[#18123F] hover:bg-[#EFE4FF]")}><Plus className="size-5" />Qo&apos;shish</button>}
                     </div>
                   </div>
                 ))}
@@ -368,13 +375,13 @@ export function AdminTest() {
             <div className="mt-4 rounded-[16px] bg-white p-3.5 text-[#18123F] shadow-[0_2px_12px_rgba(24,18,63,.06)]">
               {book && lines.length ? <div className="mb-3 border-b border-[#EEE6FA] pb-4"><BookingTimes book={book} minutes={minutesIn(lines.map((product) => product.name))} value={when} set={setWhen} main={{ background: W.primary, borderColor: W.primary, color: "#fff" }} again={sent} /></div> : null}
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0"><div className="text-[15.5px] font-extrabold">{chosen}</div>{book ? <div className="text-[14.5px] font-semibold" style={{ color: W.muted }}>{when.time ? whenWords(when) : lines.length ? "Kun va vaqtni tanlang" : "So'ng kun va vaqt chiqadi"}</div> : null}</div>
+                <div className="min-w-0 flex-1"><div className="line-clamp-2 text-[15.5px] font-extrabold">{chosen}</div>{!book && sum ? <div className="text-[19px] font-black tabular-nums tracking-[-0.02em]">{som(sum)}</div> : null}{book ? <div className="text-[14.5px] font-semibold" style={{ color: W.muted }}>{when.time ? whenWords(when) : lines.length ? "Kun va vaqtni tanlang" : "So'ng kun va vaqt chiqadi"}</div> : null}</div>
                 <button type="button" data-trial-send disabled={!full} onClick={order} className={cn(mainBtn, "h-[52px] px-6 text-[16.5px] max-sm:w-full")}>{words.service ? <CalendarDays className="size-5" /> : <SendHorizontal className="size-5" />} {t.send}</button>
               </div>
             </div>
           </div>
         </section>
-        <section ref={panel} className="scroll-mt-4 rounded-[26px] border bg-white p-4 sm:p-5" style={{ borderColor: W.line }}>
+        <section ref={panel} className="scroll-mt-4 rounded-[26px] lg:sticky lg:top-5 border bg-white p-4 sm:p-5" style={{ borderColor: W.line }}>
           <h2 className="mb-3 flex w-fit items-center gap-2.5 rounded-[14px] bg-[#F1E8FF] px-4 py-2.5 text-[18px] font-extrabold leading-tight"><Monitor className="size-5 shrink-0" style={{ color: W.primary }} />{t.second}</h2>
           <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">{([["all", "Barchasi", app.orders.length], ["new", "Yangi", app.orders.filter((one) => one.status === "yangi").length], ["done", words.status.jarayonda, app.orders.filter((one) => one.status !== "yangi").length]] as const).map(([key, label, count]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className={cn("inline-flex h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[15px] font-bold", filter === key ? "text-white" : "bg-[#F3EEFB]")} style={filter === key ? { background: W.primary } : { color: W.ink }}>{label}{count ? <span className={cn("grid min-w-6 place-items-center rounded-full px-1.5 text-[12.5px]", filter === key ? "bg-white/25" : "bg-white")}>{count}</span> : null}</button>)}</div>
           {list.length ? list.slice(0, 5).map((one) => {
@@ -383,14 +390,14 @@ export function AdminTest() {
               <div key={one.id} data-trial-card className="mb-3 rounded-[18px] border-2 p-4" style={{ borderColor: one.id === wiz.testOrder ? "#B983FF" : "#EFE7FB" }}>
                 <div className="flex items-start justify-between gap-3"><div><div className="text-[19px] font-extrabold">{one.customer}</div><div className="text-[14.5px] font-bold" style={{ color: W.muted }}>№{one.number}</div></div>{at ? null : <div className="text-[14px] font-bold" style={{ color: W.muted }}>{one.at ? `Bugun, ${new Date(one.at).toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit", hour12: false })}` : one.time}</div>}</div>
                 {at ? <div className="mt-2 flex items-center gap-2.5 rounded-[12px] bg-[#F1E8FF] px-3 py-2.5 text-[16px] font-extrabold"><CalendarDays className="size-5 shrink-0" style={{ color: W.primary }} />{whenWords(at)}</div> : null}
-                <div className="mt-2 space-y-1">{one.items.map((item) => <div key={item.name} className="flex items-center gap-3 rounded-[12px] bg-[#F8F5FE] p-2 text-[16px] font-extrabold">{item.image ? <img src={item.image} alt="" className="size-10 rounded-[8px] object-cover" /> : null}{item.name}{words.service ? "" : ` × ${item.qty}`}</div>)}</div>
+                <div className="mt-2 space-y-1">{one.items.map((item) => <div key={item.name} className="flex items-center gap-3 rounded-[12px] bg-[#F8F5FE] p-2 text-[16px] font-extrabold">{item.image ? <span className="size-14 shrink-0 overflow-hidden rounded-[10px] bg-white">{photo(item.image, true)}</span> : null}{item.name}{words.service ? "" : ` × ${item.qty}`}</div>)}</div>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <span className="rounded-full bg-[#EFE4FF] px-4 py-2 text-[15px] font-bold text-[#6A22E0]">{words.status[one.status]}</span>
                   {one.status === "yangi" && next ? <button type="button" data-trial-next onClick={() => void setStatus(one.id, next[0])} className="inline-flex h-[48px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#15803D] px-5 text-[16px] font-extrabold text-white hover:bg-[#126B33]"><Check className="size-5" strokeWidth={3} />{next[1]}</button> : null}
                 </div>
               </div>
             );
-          }) : <div className="rounded-[18px] border-2 border-dashed p-6 text-center text-[16px] font-semibold" style={{ borderColor: W.line, color: W.muted }}>{t.empty}</div>}
+          }) : <div className="flex flex-col items-center justify-center rounded-[18px] bg-[#F8F5FE] px-6 py-10 text-center text-[16.5px] font-semibold lg:min-h-[320px]" style={{ color: W.muted }}><span className="mb-4 grid size-[68px] place-items-center rounded-[20px] bg-white" style={{ color: W.primary }}><ClipboardList className="size-8" /></span><span className="max-w-[340px] leading-snug">{t.empty}</span></div>}
           <p className="mt-2 text-[14px] font-semibold" style={{ color: W.muted }}>{t.note}</p>
         </section>
       </div>

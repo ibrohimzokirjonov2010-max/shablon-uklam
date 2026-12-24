@@ -1,29 +1,53 @@
-import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
-/** The owner's login: a signed cookie that holds the verified phone number. Server only. */
-const SECRET = process.env.SESSION_SECRET ?? "";
+/** The owner's login: a signed cookie that holds the verified phone number or Google account. Server only. */
+// Without a secret of its own it is made from the database key, which never leaves the server either.
+const SECRET = process.env.SESSION_SECRET || (process.env.SUPABASE_SECRET_KEY ? createHash("sha256").update(`ss-session:${process.env.SUPABASE_SECRET_KEY}`).digest("hex") : "");
 export const sessionOn = SECRET.length >= 32;
 export const COOKIE = "ss_owner";
 const DAYS = 30;
 
 const sign = (text: string) => createHmac("sha256", SECRET).update(text).digest("base64url");
 
-export function sessionCookie(phone: string) {
+/** `who` is "+998901234567" or "g:<Google account number>". */
+export function sessionCookie(who: string) {
   const until = Date.now() + DAYS * 86_400_000;
-  const body = `${phone}.${until}`;
+  const body = `${who}.${until}`;
   return `${COOKIE}=${body}.${sign(body)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${DAYS * 86_400}`;
 }
 export const endCookie = () => `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
 
-/** "+998901234567" when the request carries a valid login, otherwise null. */
-export function sessionPhone(request: Request): string | null {
+function sessionWho(request: Request): string | null {
   if (!sessionOn) return null;
   const raw = request.headers.get("cookie")?.split(/;\s*/).find((part) => part.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
-  const [phone, until, mac] = raw?.split(".") ?? [];
-  if (!phone || !until || !mac || !/^\+998\d{9}$/.test(phone) || Number(until) < Date.now()) return null;
-  const want = Buffer.from(sign(`${phone}.${until}`));
+  const [who, until, mac] = raw?.split(".") ?? [];
+  if (!who || !until || !mac || Number(until) < Date.now()) return null;
+  const want = Buffer.from(sign(`${who}.${until}`));
   const got = Buffer.from(mac);
-  return want.length === got.length && timingSafeEqual(want, got) ? phone : null;
+  return want.length === got.length && timingSafeEqual(want, got) ? who : null;
+}
+/** The verified phone of the login, or null. */
+export function sessionPhone(request: Request): string | null {
+  const who = sessionWho(request);
+  return who && /^\+998\d{9}$/.test(who) ? who : null;
+}
+/** The Google account number of the login, or null. */
+export function sessionGoogle(request: Request): string | null {
+  const who = sessionWho(request);
+  return who && /^g:\d{5,40}$/.test(who) ? who.slice(2) : null;
+}
+
+export type Owned = { owner_phone: string | null; owner_google: string | null };
+/** Who is logged in, and whether a site is tied to them. */
+export function ownerOf(request: Request) {
+  const phone = sessionPhone(request);
+  const google = sessionGoogle(request);
+  return {
+    phone, google, any: Boolean(phone || google),
+    owns: (site: Owned) => Boolean((phone && site.owner_phone === phone) || (google && site.owner_google === google)),
+    /** Tied to somebody else of the same kind of login. */
+    foreign: (site: Owned) => Boolean((phone && site.owner_phone && site.owner_phone !== phone) || (google && site.owner_google && site.owner_google !== google)),
+  };
 }
 
 /** A keyed hash for login codes, so a leaked table gives no codes. */

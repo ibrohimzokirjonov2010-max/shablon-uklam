@@ -1,4 +1,4 @@
-import { sealToken, sessionPhone } from "@/lib/session";
+import { ownerOf, sealToken } from "@/lib/session";
 import { db, dbFail, dbOn, fail, goodToken, hashOf, sameOrigin, tooMany } from "@/lib/db";
 
 /**
@@ -32,7 +32,7 @@ export async function PATCH(request: Request) {
   try {
     const [row] = await byToken(token, "id");
     if (!row) return fail("owner", 403);
-    await db(`ss_sites?id=eq.${row.id}&select=id`, { method: "PATCH", body: { edit_hash: hashOf(next), ...(sessionPhone(request) ? { edit_token_enc: sealToken(next) } : {}) } });
+    await db(`ss_sites?id=eq.${row.id}&select=id`, { method: "PATCH", body: { edit_hash: hashOf(next), ...(ownerOf(request).any ? { edit_token_enc: sealToken(next) } : {}) } });
     return Response.json({ ok: true });
   } catch (error) {
     return dbFail(error);

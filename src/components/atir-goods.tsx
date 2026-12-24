@@ -43,7 +43,7 @@ function Goods({ app }: { app: AtirApp }) {
   const count = (one: State) => goods.filter((product) => stateOf(product) === one).length;
   const low = goods.filter((product) => !product.draft && product.stock > 0 && product.stock <= (product.minStock ?? 3)).length;
   const rows = useMemo(() => goods.filter((product) => (!category || product.category === category) && (!state || (state === "kam" ? !product.draft && product.stock > 0 && product.stock <= (product.minStock ?? 3) : stateOf(product) === state)) && `${product.name} ${product.brand ?? ""} ${product.sku}`.toLowerCase().includes(query.trim().toLowerCase())), [goods, category, state, query]);
-  const size = grid ? 12 : 6;
+  const size = grid ? 12 : 8;
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const shown = rows.slice((Math.min(page, pages) - 1) * size, Math.min(page, pages) * size);
   const remove = (product: Product) => { if (!window.confirm(`"${product.name}" o'chirilsinmi? Uni qaytarib bo'lmaydi.`)) return; app.removeProduct(product.id); touch(); app.toast("success", "Mahsulot o'chirildi"); };
@@ -52,13 +52,6 @@ function Goods({ app }: { app: AtirApp }) {
   return (
     <div className="space-y-[16px] max-md:space-y-[12px] max-md:pb-[64px]">
       <PageHead icon={BoxBottle} title="Mahsulotlar" sub="Atir do'koningiz mahsulotlarini boshqaring. Yangi atirlar qo'shing, narx va omborni nazorat qiling." />
-      <section className="relative flex min-h-[170px] items-center overflow-hidden rounded-[22px] bg-[linear-gradient(100deg,#2a0d34,#3c1346_45%,#5a1d5f)] text-white shadow-[0_14px_34px_rgba(60,15,80,.2)] max-md:min-h-[130px]">
-        <div className="relative z-10 px-[30px] max-md:px-[18px]">
-          <h2 className="text-[36px] font-semibold tracking-[-0.03em] max-md:text-[22px]">Premium atirlar katalogi</h2>
-          <ul className="mt-[10px] flex flex-wrap gap-x-[26px] gap-y-[6px] text-[17px] max-md:text-[13.5px]">{["Brend atirlar", "Turli hajmlar (50ml / 100ml)", "Chegirmalar va aksiyalar"].map((text) => <li key={text} className="flex items-center gap-[8px]"><Check className="size-[19px]" />{text}</li>)}</ul>
-        </div>
-        <img src="/design/atir/banner-katalog.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[58%] object-cover object-right [mask-image:linear-gradient(to_right,transparent,#000_14%)] max-md:w-[50%] max-md:opacity-40" />
-      </section>
       {!goods.length ? <SampleOffer text="Hali atir qo'shilmagan. Birinchi atiringizni qo'shing yoki panelni namunada ko'ring." /> : null}
       <div className="grid grid-cols-[1.33fr_1.2fr_0.84fr_0.77fr_0.88fr] items-center gap-[14px] max-xl:grid-cols-3 max-md:grid-cols-2 max-md:gap-[10px]">
         <Stat icon={Box} label="Jami mahsulotlar" value={`${goods.length} ta`} />
@@ -229,8 +222,8 @@ function GoodForm({ app, id }: { app: AtirApp; id: string }) {
           <section className={box}>
             <Title icon={ImagePlus} title="Mahsulot rasmlari" className="[&_h2]:text-[19px] [&>span]:!size-[36px] [&>span]:!bg-transparent" />
             <div className="mt-[12px] grid grid-cols-[1.4fr_0.6fr_0.6fr] grid-rows-2 gap-[10px]">
-              <div className="relative row-span-2 overflow-hidden rounded-[14px] bg-[#f6f1fa]">{form.images[0] ? <img src={form.images[0]} alt="Asosiy rasm" className="aspect-[0.86] size-full object-cover" /> : <span className="grid aspect-[0.86] place-items-center text-[#9b7bb3]"><Perfume className="size-[70px]" strokeWidth={1.1} /></span>}<span className="absolute right-[8px] top-[8px] rounded-full bg-[#f4e6fd] px-[10px] py-[3px] text-[13px] font-medium text-[#6b2190]">Asosiy rasm</span></div>
-              {form.images.slice(1, 4).map((src, index) => <div key={index} className="group relative overflow-hidden rounded-[12px] bg-[#f6f1fa]"><img src={src} alt="" className="aspect-square size-full object-cover" /><span className="absolute inset-0 hidden items-center justify-center gap-1 bg-black/40 group-hover:flex"><button type="button" onClick={() => change({ images: [src, ...form.images.filter((one) => one !== src)] })} className="rounded-full bg-white px-2 py-1 text-[12px] font-semibold">Asosiy</button><button type="button" aria-label="O'chirish" onClick={() => change({ images: form.images.filter((one) => one !== src) })} className="grid size-[26px] place-items-center rounded-full bg-white text-[#d3203f]"><X className="size-4" /></button></span></div>)}
+              <div className="relative row-span-2 overflow-hidden rounded-[14px] bg-[#f6f1fa]">{form.images[0] ? <img src={form.images[0]} alt="Asosiy rasm" className="aspect-[0.86] size-full object-contain p-[4%]" /> : <span className="grid aspect-[0.86] place-items-center text-[#9b7bb3]"><Perfume className="size-[70px]" strokeWidth={1.1} /></span>}<span className="absolute right-[8px] top-[8px] rounded-full bg-[#f4e6fd] px-[10px] py-[3px] text-[13px] font-medium text-[#6b2190]">Asosiy rasm</span></div>
+              {form.images.slice(1, 4).map((src, index) => <div key={index} className="group relative overflow-hidden rounded-[12px] bg-[#f6f1fa]"><img src={src} alt="" className="aspect-square size-full object-contain p-[4%]" /><span className="absolute inset-0 hidden items-center justify-center gap-1 bg-black/40 group-hover:flex"><button type="button" onClick={() => change({ images: [src, ...form.images.filter((one) => one !== src)] })} className="rounded-full bg-white px-2 py-1 text-[12px] font-semibold">Asosiy</button><button type="button" aria-label="O'chirish" onClick={() => change({ images: form.images.filter((one) => one !== src) })} className="grid size-[26px] place-items-center rounded-full bg-white text-[#d3203f]"><X className="size-4" /></button></span></div>)}
               {form.images.length < 6 ? <label className="grid cursor-pointer place-items-center rounded-[12px] border-2 border-dashed border-[#d9c2ec] p-1 text-center hover:bg-[#faf4fe]"><span><ImagePlus className="mx-auto size-[30px] text-[#7a2a9b]" strokeWidth={1.5} /><b className="mt-1 block text-[14px] font-semibold">Rasm yuklash</b><span className="text-[11.5px] text-[#5f5870]">JPG, PNG (maks. 5 MB)</span></span><input type="file" accept="image/*" multiple className="sr-only" onChange={(event) => { void upload(event.target.files); event.target.value = ""; }} /></label> : null}
             </div>
             {form.images[0] ? <button type="button" onClick={() => change({ images: form.images.slice(1) })} className="mt-[8px] text-[13.5px] text-[#d3203f]">Asosiy rasmni o&apos;chirish</button> : null}
