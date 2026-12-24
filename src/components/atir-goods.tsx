@@ -13,7 +13,7 @@ import { BADGES, BRANDS, CATEGORIES, CONCENTRATIONS, offOf, short, VOLUMES } fro
 import type { Product } from "@/lib/data/types";
 import { useTouch } from "./food-kit";
 import {
-  Bottle, Card, field, IconTile, Label, mainBtn, PageHead, Pager, Perfume, PhoneTop, Pill, SampleOffer, softBtn, somText, spaced, Stat, stickyPhone, Switch, Title, TopRight, useAtirData, digits, type AtirApp, type Glyph,
+  Bottle, Card, field, IconTile, Label, mainBtn, PageHead, Pager, Perfume, PerfumeIcon, PhoneTop, Pill, SampleOffer, softBtn, somText, spaced, Stat, stickyPhone, Switch, Title, TopRight, useAtirData, digits, type AtirApp, type Glyph,
 } from "./atir-kit";
 
 type State = "" | "faol" | "nofaol" | "qoralama" | "tugagan" | "kam";
@@ -144,8 +144,10 @@ function BoxBottle({ className, strokeWidth = 1.6 }: { className?: string; strok
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden><rect x="4" y="7" width="16" height="14" rx="2" /><path d="M10 3h4v4h-4zM9 12h6M12 10v5" /></svg>;
 }
 
-type Form = { name: string; category: string; brand: string; volume: string; concentration: string; price: string; off: number; stock: number; minStock: string; autoOut: boolean; description: string; active: boolean; featured: boolean; badge: string; tags: string[]; images: string[] };
-const blank: Form = { name: "", category: "Erkak atirlari", brand: "Dior", volume: "100 ml", concentration: CONCENTRATIONS[0], price: "", off: 0, stock: 1, minStock: "3", autoOut: true, description: "", active: true, featured: false, badge: "", tags: [], images: [] };
+type Form = { name: string; category: string; brand: string; volume: string; concentration: string; price: string; off: number; stock: number; minStock: string; autoOut: boolean; description: string; active: boolean; featured: boolean; badge: string; tags: string[]; images: string[]; razliv: string[] };
+const blank: Form = { name: "", category: "Erkak atirlari", brand: "Dior", volume: "100 ml", concentration: CONCENTRATIONS[0], price: "", off: 0, stock: 1, minStock: "3", autoOut: true, description: "", active: true, featured: false, badge: "", tags: [], images: [], razliv: ["", "", ""] };
+/** Volumes poured from a bottle; the whole bottle joins them as "100 ml flakon" when it has a price too. */
+const RAZLIV = ["10 ml", "20 ml", "30 ml"];
 
 /** Adds a perfume or changes one, with a live card on the right as the site will show it. */
 function GoodForm({ app, id }: { app: AtirApp; id: string }) {
@@ -153,7 +155,7 @@ function GoodForm({ app, id }: { app: AtirApp; id: string }) {
   const touch = useTouch();
   const old = app.products.find((product) => product.id === id);
   const [form, setForm] = useState<Form>(() => old ? {
-    name: old.name, category: old.category || CATEGORIES[0], brand: old.brand || "", volume: old.volume || old.sizes[0] || "100 ml", concentration: old.concentration || CONCENTRATIONS[0], price: spaced(old.price), off: offOf(old), stock: old.stock, minStock: String(old.minStock ?? 3), autoOut: old.autoOut ?? true,
+    name: old.name, category: old.category || CATEGORIES[0], brand: old.brand || "", volume: old.volume || old.sizes[0] || "100 ml", concentration: old.concentration || CONCENTRATIONS[0], price: old.portions?.length && !old.portions.some((one) => one.name === `${old.volume} flakon`) ? "" : spaced(old.price), razliv: RAZLIV.map((name) => { const found = old.portions?.find((one) => one.name === name); return found ? spaced(found.price) : ""; }), off: offOf(old), stock: old.stock, minStock: String(old.minStock ?? 3), autoOut: old.autoOut ?? true,
     description: old.description, active: old.active, featured: Boolean(old.featured), badge: old.badge ?? "", tags: old.tags ?? [], images: [old.image, ...(old.images ?? [])].filter(Boolean),
   } : blank);
   const [tag, setTag] = useState<string | null>(null);
@@ -163,7 +165,9 @@ function GoodForm({ app, id }: { app: AtirApp; id: string }) {
   const on = (part: number) => (step === part ? "" : "max-md:hidden");
   const text = useRef<HTMLTextAreaElement>(null);
   const change = (patch: Partial<Form>) => { setForm((now) => ({ ...now, ...patch })); setError(""); };
-  const price = digits(form.price);
+  const bottle = digits(form.price);
+  const poured = RAZLIV.map((name, index) => ({ name, price: digits(form.razliv[index]) })).filter((one) => one.price > 0);
+  const price = bottle || (poured.length ? Math.min(...poured.map((one) => one.price)) : 0);
   const sale = form.off ? Math.round((price * (100 - form.off)) / 100 / 1000) * 1000 : 0;
   const upload = async (files: FileList | null) => {
     const list = [...(files ?? [])].slice(0, 6 - form.images.length);
@@ -180,7 +184,7 @@ function GoodForm({ app, id }: { app: AtirApp; id: string }) {
   };
   const save = (draft: boolean) => {
     if (!form.name.trim()) return setError("Mahsulot nomini yozing");
-    if (!draft && !price) return setError("Asosiy narxni yozing");
+    if (!draft && !price) return setError("Flakon yoki razliv narxini yozing");
     const out = form.autoOut && form.stock <= 0;
     const month = new Date(); month.setDate(month.getDate() + 30);
     const product: Product = {
@@ -188,6 +192,7 @@ function GoodForm({ app, id }: { app: AtirApp; id: string }) {
       name: form.name.trim(), category: form.category, brand: form.brand.trim(), volume: form.volume, concentration: form.concentration, sizes: [form.volume], price, salePrice: sale || undefined,
       stock: form.stock, minStock: Number(form.minStock) || 0, autoOut: form.autoOut, description: form.description.trim(), image: form.images[0] ?? "", images: form.images.slice(1),
       active: !draft && form.active && !out, draft, featured: form.featured, badge: form.badge, promo: form.badge === "Chegirma" || Boolean(sale), newTill: form.badge === "Yangi" ? month.toISOString().slice(0, 10) : old?.newTill, tags: form.tags,
+      portions: poured.length ? [...poured, ...(bottle ? [{ name: `${form.volume} flakon`, price: bottle }] : [])] : undefined,
       sku: old?.sku || `${form.brand.slice(0, 3).toUpperCase()}-${form.volume.replace(/\D/g, "")}`,
       colors: old?.colors ?? [],
     };
@@ -232,7 +237,7 @@ function GoodForm({ app, id }: { app: AtirApp; id: string }) {
           <section className={box}>
             <Title icon={Tag} title="Narx va chegirma" className="[&_h2]:text-[19px] [&>span]:!size-[36px] [&>span]:!bg-transparent" />
             <div className="mt-[12px] grid grid-cols-[1.15fr_0.8fr_1.15fr] gap-[10px] max-md:grid-cols-2">
-              <Label text="Asosiy narx" must><span className="relative flex items-center"><input className={cn(field, "pr-[46px]")} inputMode="numeric" value={form.price} onChange={(event) => change({ price: spaced(digits(event.target.value)) === "0" ? "" : spaced(digits(event.target.value)) })} placeholder="1 890 000" /><span className="absolute right-[12px] text-[14px] text-[#5f5870]">so&apos;m</span></span></Label>
+              <Label text="Flakon narxi" must={!poured.length}><span className="relative flex items-center"><input className={cn(field, "pr-[46px]")} inputMode="numeric" value={form.price} onChange={(event) => change({ price: spaced(digits(event.target.value)) === "0" ? "" : spaced(digits(event.target.value)) })} placeholder="1 890 000" /><span className="absolute right-[12px] text-[14px] text-[#5f5870]">so&apos;m</span></span></Label>
               <Label text="Chegirma"><span className="flex h-[44px] items-center rounded-[11px] border border-[#e6ddef]"><button type="button" aria-label="Kamaytirish" onClick={() => change({ off: Math.max(0, form.off - 5) })} className="grid h-full w-[34px] place-items-center"><Minus className="size-4" /></button><input aria-label="Chegirma foizi" inputMode="numeric" value={form.off} onChange={(event) => change({ off: Math.min(90, Number(event.target.value.replace(/\D/g, "")) || 0) })} className="w-0 flex-1 text-center text-[15px] outline-none" /><span className="pr-[10px] text-[14px]">%</span></span></Label>
               <Label text="Chegirmali narx" hint="(avto)" className="[&>span:first-child]:whitespace-nowrap"><span className="flex h-[44px] items-center justify-center whitespace-nowrap rounded-[11px] bg-[#f4ecfb] text-[16px] font-bold text-[#6b2190]">{sale ? somText(sale) : "—"}</span></Label>
             </div>
@@ -246,6 +251,13 @@ function GoodForm({ app, id }: { app: AtirApp; id: string }) {
             <div className="mt-[12px] flex items-center gap-3 text-[15px]"><span className="flex-1">Ombor tugaganda avtomatik &quot;Tugagan&quot; qilish</span><Switch purple on={form.autoOut} set={(autoOut) => change({ autoOut })} name="Avtomatik tugagan" /></div>
           </section>
          </div>
+          <section className={cn(box, on(2))}>
+            <Title icon={PerfumeIcon} title="Razliv narxlari (ixtiyoriy)" className="[&_h2]:text-[19px] [&>span]:!size-[36px] [&>span]:!bg-transparent" />
+            <p className="mt-[6px] text-[14.5px] text-[#5f5870]">Atirni quyib sotsangiz, hajmlar narxini yozing. 1 ml narxi va foyda foizi saytda o&apos;zi hisoblanadi.</p>
+            <div className="mt-[12px] grid grid-cols-3 gap-[10px]">
+              {RAZLIV.map((name, index) => <Label key={name} text={name}><input className={field} aria-label={`Razliv ${name} narxi, so'm`} inputMode="numeric" value={form.razliv[index]} onChange={(event) => { const next = digits(event.target.value); change({ razliv: form.razliv.map((one, at) => (at === index ? (next ? spaced(next) : "") : one)) }); }} placeholder={["200 000", "335 000", "455 000"][index]} /></Label>)}
+            </div>
+          </section>
           <section className={cn(box, on(1))}>
             <Title icon={FileText} title="Tavsif" className="[&_h2]:text-[19px] [&>span]:!size-[36px] [&>span]:!bg-transparent" />
             <div className="mt-[10px] rounded-[12px] border border-[#e6ddef] focus-within:border-[#8a3db0]">

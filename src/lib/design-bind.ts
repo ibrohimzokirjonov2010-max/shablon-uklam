@@ -1,5 +1,6 @@
 import type { Product, Section, SiteStyle } from "@/lib/data/types";
 import { som } from "@/lib/format";
+import { portionPrice, unitPrices } from "@/lib/goods";
 import { cleanPhone, showPhone } from "@/lib/phone";
 import { readJson } from "@/lib/section-presets";
 
@@ -84,10 +85,18 @@ function tidy(box: Element) {
   });
 }
 
-const priceText = (product: Product) => (product.hidePrice || !product.price ? "Narxini so'rang" : som(product.salePrice && product.salePrice < product.price ? product.salePrice : product.price));
+const priceText = (product: Product) => {
+  if (product.hidePrice) return "Narxini so'rang";
+  // several sizes: the smallest price, "200 000 so'mdan"
+  if (product.portions?.length) return `${som(Math.min(...product.portions.map((one) => portionPrice(product, one))))}dan`;
+  return product.price ? som(product.salePrice && product.salePrice < product.price ? product.salePrice : product.price) : "Narxini so'rang";
+};
+/** What the search box of a design looks through. */
+const findText = (product: Product) => [product.name, product.brand, product.category, product.volume, ...(product.tags ?? [])].filter(Boolean).join(" ").toLowerCase().replace(/['‘’ʻʼ`]/g, "");
 
 function fillItem(item: Element, product: Product) {
   item.setAttribute("data-pid", product.id);
+  item.setAttribute("data-q", findText(product));
   if (item.hasAttribute("data-act-item")) item.setAttribute("data-a", "add");
   item.querySelectorAll("[data-r]").forEach((el) => {
     const role = el.getAttribute("data-r");
@@ -97,7 +106,7 @@ function fillItem(item: Element, product: Product) {
       if (!product.hidePrice && product.salePrice && product.salePrice < product.price) el.textContent = som(product.price);
       else el.remove();
     } else if (role === "desc") {
-      const text = product.description?.trim() || [product.brand, product.volume].filter(Boolean).join(" · ");
+      const text = product.description?.trim() || [product.brand, product.portions?.length ? product.portions.map((one) => one.name).join(", ") : product.volume].filter(Boolean).join(" · ");
       if (text) el.textContent = text;
       else el.remove();
     } else if (role === "dur") {
@@ -262,7 +271,7 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     if (!facts.products.length) { group.forEach((list) => drop(list.closest("section") ?? list)); return; }
     if (group.length === 1) {
       const list = group[0];
-      fill(list, [], list === biggest || list.querySelector(":scope > [data-head]") ? 24 : Math.max(Number(list.getAttribute("data-list")) || 4, Math.min(facts.products.length, 8)));
+      fill(list, [], list.hasAttribute("data-list-all") ? 300 : list === biggest || list.querySelector(":scope > [data-head]") ? 24 : Math.max(Number(list.getAttribute("data-list")) || 4, Math.min(facts.products.length, 8)));
       return;
     }
     // Lists side by side share the goods: categories are dealt out among them, nothing is shown twice.
@@ -280,6 +289,49 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
       if (label && cats.length === 1 && !list.querySelector(":scope > h2, :scope > h3, :scope > h4, :scope > h5")) label.textContent = cats[0];
       fill(list, cats, 24);
     });
+  });
+
+  // Tiles of the owner's categories, each with a photo of its first product; a tap opens that category.
+  root.querySelectorAll("[data-tiles]").forEach((box) => {
+    const tile = box.querySelector("[data-tile]");
+    if (categories.length < 2 || !tile) { box.closest("section")?.remove(); return; }
+    box.innerHTML = "";
+    categories.slice(0, 4).forEach((name) => {
+      const one = tile.cloneNode(true) as Element;
+      one.setAttribute("data-a", "tile");
+      one.setAttribute("data-cat", name);
+      const label = one.querySelector("[data-tile-name]");
+      if (label) label.textContent = name;
+      const photo = facts.products.find((product) => product.category === name && product.image)?.image;
+      const frame = one.querySelector<HTMLElement>("[data-tile-img]");
+      if (frame && photo) picture(frame, photo, name);
+      else frame?.remove();
+      box.appendChild(one);
+    });
+  });
+
+  // A product sold by volume, with the price of 1 ml; without one the block is left out.
+  root.querySelectorAll("[data-portions]").forEach((box) => {
+    const product = facts.products.find((one) => !one.hidePrice && unitPrices(one).length >= 2);
+    if (!product) { box.remove(); return; }
+    const units = unitPrices(product);
+    const top = Math.max(...units.map((one) => one.unit));
+    const label = box.querySelector("[data-por='name']");
+    if (label) label.textContent = product.name;
+    const row = box.querySelector("[data-por-row]");
+    units.forEach((one) => {
+      const line = row?.cloneNode(true) as Element | undefined;
+      if (!line) return;
+      line.querySelector("[data-por='size']")!.textContent = one.name;
+      line.querySelector("[data-por='unit']")!.textContent = `1 ml: ${som(one.unit)}`;
+      line.querySelector<HTMLElement>("[data-por='bar']")!.style.width = `${Math.round((one.unit / top) * 100)}%`;
+      row!.parentElement!.insertBefore(line, row);
+    });
+    row?.remove();
+    const frame = box.querySelector<HTMLElement>("[data-por='img']");
+    if (frame && product.image) picture(frame, product.image, product.name);
+    else frame?.remove();
+    box.querySelector("[data-a='add']")?.setAttribute("data-pid", product.id);
   });
 
   // Category chips drawn over a list: the owner's categories, a tap shows only that category.

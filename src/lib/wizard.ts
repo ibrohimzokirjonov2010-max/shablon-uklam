@@ -353,13 +353,15 @@ export type Concept = {
 type Look = [primary: string, heroColor: string, page: string, font: SiteStyle["font"], radius: number, button: SiteStyle["buttonStyle"]];
 type Plan = { hero: string; look: Look; cards?: Concept["cards"]; columns?: number; own?: boolean; header?: Concept["header"] };
 
-/** The five design kinds every direction has; each direction fills them with its own colours and photos. */
+/** The design kinds: every direction has the first five; each direction fills them with its own colours and photos. */
 const KINDS = [
   { id: "c1", name: "Klassik", header: "light" as const, style: { heroLayout: "art", heroBg: "color", heroHeight: "mid", heroAlign: "left", heroOverlay: 40 } as Partial<SiteStyle> },
   { id: "c2", name: "Zamonaviy", header: "light" as const, style: { heroLayout: "right", heroBg: "color", heroHeight: "mid", heroAlign: "left", heroOverlay: 30 } as Partial<SiteStyle>, order: ["header", "hero", "products", "categories", "features"] as Section["type"][] },
   { id: "c3", name: "Premium", header: "dark" as const, style: { heroLayout: "full", heroBg: "gradient", heroHeight: "screen", heroAlign: "left", heroOverlay: 70 } as Partial<SiteStyle>, order: ["header", "hero", "about", "products", "categories"] as Section["type"][] },
   { id: "c4", name: "Minimal", header: "light" as const, style: { heroLayout: "left", heroBg: "color", heroHeight: "small", heroAlign: "left", heroOverlay: 20 } as Partial<SiteStyle>, order: ["header", "hero", "products", "contact"] as Section["type"][] },
   { id: "c5", name: "Yorqin", header: "dark" as const, style: { heroLayout: "art", heroBg: "color", heroHeight: "screen", heroAlign: "left", heroOverlay: 40 } as Partial<SiteStyle>, order: ["header", "hero", "categories", "products", "features"] as Section["type"][] },
+  // Only directions with a sixth plan have this one.
+  { id: "c6", name: "Zumrad", header: "dark" as const, style: { heroLayout: "right", heroBg: "gradient", heroHeight: "screen", heroAlign: "left", heroOverlay: 40 } as Partial<SiteStyle>, order: ["header", "hero", "categories", "products", "about"] as Section["type"][] },
 ];
 
 const ART = (name: string) => `/design/art/${name}`;
@@ -397,13 +399,14 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   atir: {
-    texts: ["Yashil va oltin: atir oilalari, asl nusxa va razliv.", "Toza va zamonaviy: hid testi va filtrli katalog.", "Qora va oltin: nota piramidasi va kolleksiyalar, butik uslubi.", "Oq fon, qatorlar: sinov to'plami va oddiy katalog.", "Quvnoq ranglar: kayfiyat bo'yicha tanlash va sovg'a qutisi."],
+    texts: ["Yashil va oltin: atir oilalari, asl nusxa va razliv.", "Toza va zamonaviy: hid testi va filtrli katalog.", "Qora va oltin: nota piramidasi va kolleksiyalar, butik uslubi.", "Oq fon, qatorlar: sinov to'plami va oddiy katalog.", "Quvnoq ranglar: kayfiyat bo'yicha tanlash va sovg'a qutisi.", "To'q yashil butik: qidiruv, bo'limlar va razliv hajmlari."],
     plans: [
       { hero: ART("hero-eliteparfum.jpg"), look: ["#9C6B2F", "#231913", "#FBF7F1", "Montserrat", 4, "solid"], cards: "rich", columns: 4 },
       { hero: "/design/atir.jpg", look: ["#DB2777", "#FFF1F5", "#FFFFFF", "Manrope", 18, "pill"], cards: "shadow", columns: 4 },
       { hero: ART("hero-aromalux.jpg"), look: ["#D4AF37", "#0E0E10", "#F8F6F1", "Playfair", 2, "solid"], cards: "rich", columns: 3 },
       { hero: "/design/p/perfume.jpg", look: ["#3F3F46", "#F6F4F1", "#FFFFFF", "Inter", 8, "outline"], cards: "border", columns: 4 },
       { hero: ART("hero-eliteparfum.jpg"), look: ["#A855F7", "#1E0B33", "#FBF7FF", "Montserrat", 20, "pill"], cards: "shadow", columns: 4 },
+      { hero: ART("atir-ambar.svg"), look: ["#0B382D", "#06251E", "#FFFFFF", "Playfair", 12, "pill"], cards: "rich", columns: 4, own: true },
     ],
   },
   soat: {
@@ -454,6 +457,7 @@ const POINTS: Record<string, string[]> = {
   c3: ["To'q fon va oltin rang", "Nafis shrift", "Premium mijozlar uchun"],
   c4: ["Oq va sodda fon", "Ortiqcha bezak yo'q", "Tez yuklanadi"],
   c5: ["Yorqin ranglar", "Katta, ekranni to'ldiradigan bosh qism", "Ijtimoiy tarmoqlar uchun mos"],
+  c6: ["Qidiruv birinchi ekranda", "Razliv hajmlari va 1 ml narxi", "Telefonda qulay"],
 };
 
 /** How many ready designs each direction has. */
@@ -461,7 +465,7 @@ export const designCount = (niche: WizNiche | null) => DESIGNS[niche ?? "boshqa"
 
 export function conceptsFor(niche: WizNiche | null): Concept[] {
   const set = DESIGNS[niche ?? "boshqa"];
-  return KINDS.map((kind, index) => {
+  return KINDS.slice(0, set.plans.length).map((kind, index) => {
     const plan = set.plans[index];
     const [primary, heroColor, page, font, radius, buttonStyle] = plan.look;
     return {

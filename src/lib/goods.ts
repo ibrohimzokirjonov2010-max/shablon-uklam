@@ -12,6 +12,15 @@ export function portionPrice(product: Product, portion: Extra) {
   return Math.round((portion.price * product.salePrice) / product.price / 100) * 100;
 }
 
+/** Sizes in ml with the price of 1 ml and what a bigger size saves against the smallest one, in whole percent. */
+export function unitPrices(product: Product) {
+  const list = (product.portions ?? []).flatMap((portion) => {
+    const ml = Number(/^(\d+(?:[.,]\d+)?)\s*ml(?: flakon)?$/i.exec(portion.name.trim())?.[1].replace(",", "."));
+    return ml > 0 && portion.price > 0 ? [{ name: portion.name, ml, unit: portionPrice(product, portion) / ml }] : [];
+  }).sort((a, b) => a.ml - b.ml);
+  return list.map((one) => ({ ...one, unit: Math.round(one.unit), save: Math.max(0, Math.round((1 - one.unit / list[0].unit) * 100)) }));
+}
+
 /** Price of one piece with its portion and extras; null when the dish has no such choice. Used by the site and by the server. */
 export function priceOf(product: Product, choice: Choice = {}): { price: number; meta: string } | null {
   const portions = product.portions ?? [];

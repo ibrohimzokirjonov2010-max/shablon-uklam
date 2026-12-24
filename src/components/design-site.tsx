@@ -6,7 +6,7 @@ import type { Product, Section, SiteStyle } from "@/lib/data/types";
 import { bindDesign, factsOf } from "@/lib/design-bind";
 
 /**
- * The 40 ready designs (8 directions x 5): each is a drawn page for a computer and one for a phone,
+ * The ready designs (8 directions x 5, perfume has a sixth): each is a drawn page for a computer and one for a phone,
  * kept in /public/designs/<id>.json. The owner's facts are put into the marked places; everything
  * the sample business made up (names, prices, ratings, reviews) was taken out when the files were made.
  */
@@ -114,6 +114,14 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
       });
       return;
     }
+    if (act === "tile") {
+      const cat = target.getAttribute("data-cat");
+      const chip = Array.from(page?.querySelectorAll<HTMLElement>("[data-a='cat']") ?? []).find((one) => one.getAttribute("data-cat") === cat);
+      chip?.click();
+      (chip ?? page?.querySelector("[data-list-ready]"))?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (act === "find") { page?.querySelector("[data-list-ready]")?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (act === "contact") { page?.querySelector("footer")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (act === "add") {
       if (!shop) return;
@@ -142,10 +150,30 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
     }
   };
 
+  /** The search box of a design: goods whose name, brand, category or tag has the typed words stay. */
+  const search = (input: HTMLInputElement, go: boolean) => {
+    const page = input.closest(".dz-d, .dz-m");
+    const list = page?.querySelector<HTMLElement>("[data-list-ready][data-list-all]");
+    if (!live || !page || !list) return;
+    // a chosen category would hide matches, so typing goes back to all goods
+    page.querySelector<HTMLElement>("[data-a='cat'][data-cat='']")?.click();
+    const words = input.value.toLowerCase().replace(/['‘’ʻʼ`]/g, "").split(/\s+/).filter(Boolean);
+    let left = 0;
+    list.querySelectorAll<HTMLElement>("[data-q]").forEach((item) => {
+      const hit = words.every((word) => item.getAttribute("data-q")!.includes(word));
+      item.style.display = hit ? "" : "none";
+      if (hit) left += 1;
+    });
+    const none = page.querySelector<HTMLElement>("[data-none]");
+    if (none) none.hidden = left > 0;
+    if (go) list.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const inputOf = (event: React.SyntheticEvent) => (event.target as Element).closest<HTMLInputElement>("input[data-search]");
+
   if (failed) return null;
   if (!data || !html) return <div className="grid min-h-[60vh] place-items-center text-[15px] text-body">Sayt ochilmoqda...</div>;
   return (
-    <div ref={box} className={`dz-root dz-${data.id}${editing ? " dz-edit" : ""}`} style={{ background: data.bg }} onClick={onClick} onSubmit={(event) => event.preventDefault()}>
+    <div ref={box} className={`dz-root dz-${data.id}${editing ? " dz-edit" : ""}`} style={{ background: data.bg }} onClick={onClick} onInput={(event) => { const input = inputOf(event); if (input) search(input, false); }} onKeyDown={(event) => { const input = event.key === "Enter" ? inputOf(event) : null; if (input) { search(input, true); input.blur(); } }} onSubmit={(event) => event.preventDefault()}>
       <style>{RESET + data.css}</style>
       <div className={`dz-d dz-${data.id}-d`} dangerouslySetInnerHTML={{ __html: html.d }} />
       <div className={`dz-m dz-${data.id}-m`} dangerouslySetInnerHTML={{ __html: html.m }} />
