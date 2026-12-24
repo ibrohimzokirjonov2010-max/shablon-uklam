@@ -140,7 +140,7 @@ export function FoodStats() {
 
   return (
     <Page red>
-      <FoodHead icon={BarChart3} title="Analitika" sub="Biznesingiz ko'rsatkichlari, sotuvlar, buyurtmalar va mijozlar tahlili." brief="Sotuvlar, buyurtma va mijozlar tahlili"><span className="md:hidden">{period}</span></FoodHead>
+      <FoodHead icon={BarChart3} title="Analitika"><span className="md:hidden">{period}</span></FoodHead>
       <div className="side-scroll mt-[12px] flex flex-wrap items-center gap-1 max-md:-mx-[14px] max-md:flex-nowrap max-md:gap-[8px] max-md:overflow-x-auto max-md:px-[14px] max-md:pb-[4px]">
         {TABS.map(([item, Icon]) => <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)} className={cn("flex h-[45px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[13px] px-[15px] text-[16px] font-medium max-md:px-[14px]", tab === item ? "bg-[linear-gradient(90deg,#c40909,#5c0202)] text-white" : "text-ink hover:bg-white max-md:bg-white max-md:shadow-[0_2px_10px_rgba(70,40,90,.06)]")}><Icon className="size-[21px]" strokeWidth={1.8} />{item === "Umumiy tahlil" ? <>Umumiy<span className="max-md:hidden">tahlil</span></> : item}</button>)}
         <span className="flex-1 max-md:hidden" />
@@ -148,7 +148,7 @@ export function FoodStats() {
         <button type="button" onClick={save} className={cn(plainButton, "ml-2 h-[48px] px-4 text-[16px] font-medium max-md:hidden")}><Download className="size-5" /> Eksport (Excel)</button>
       </div>
       <div className="mt-[16px] grid grid-cols-2 gap-[10px] max-md:mt-[12px] md:gap-[14px] xl:grid-cols-4">
-        {tiles.map(([label, value, current, past, icon, tone]) => <Tile key={label} phone="under" icon={icon} tone={tone} label={label} value={value} more={<Change now={current} before={past} title="Oldingi shuncha kunga nisbatan" />} />)}
+        {tiles.map(([label, value, current, past, icon, tone]) => <Tile key={label} icon={icon} tone={tone} label={label} value={value} more={<Change now={current} before={past} title="Oldingi shuncha kunga nisbatan" />} />)}
       </div>
 
       <div className="mt-[16px] grid items-stretch gap-[14px] max-md:mt-[10px] max-md:grid-cols-2 max-md:gap-[10px] lg:grid-cols-2 xl:grid-cols-[repeat(24,minmax(0,1fr))]">

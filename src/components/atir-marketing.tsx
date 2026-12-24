@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { goodsOf, priceOf, type Deal } from "@/lib/atir";
 import type { Product, Promo } from "@/lib/data/types";
 import { useTouch } from "./food-kit";
-import { Bottle, Card, Chips, dateText, digits, field, growth, Label, mainBtn, Modal, monthStart, PageHead, Pill, softBtn, somText, spaced, Stat, Switch, Title, useAtirData, type AtirApp } from "./atir-kit";
+import { AddBtn, Bottle, Card, Chips, dateText, digits, field, growth, Label, mainBtn, Modal, monthStart, PageHead, Pill, softBtn, somText, spaced, Stat, Switch, Title, useAtirData, type AtirApp } from "./atir-kit";
 
 type Tab = "aksiya" | "promo" | "banner" | "telegram";
 const toIso = (text: string) => { const [day, month, year] = text.split("."); return year ? `${year}-${month}-${day}` : ""; };
@@ -24,7 +24,6 @@ function Instagram({ className }: { className?: string }) {
 /** Deals that really change prices on the site, promo codes the checkout accepts, banners and ready posts. */
 export function AtirMarketing() {
   const app = useAtirData();
-  const site = useSite();
   const touch = useTouch();
   const [tab, setTab] = useState<Tab>("aksiya");
   const [deal, setDeal] = useState<Partial<Deal> | null>(null);
@@ -113,19 +112,11 @@ export function AtirMarketing() {
   );
   return (
     <div className="space-y-[16px] max-md:space-y-[12px]">
-      <PageHead icon={Megaphone} title="Marketing" sub={`${site.name} uchun aksiyalar, promokodlar va marketing kampaniyalarini boshqaring.`} />
-      <section className="relative flex min-h-[156px] items-center overflow-hidden rounded-[22px] bg-[linear-gradient(100deg,#2a0d34,#3c1346_45%,#6a2378)] text-white shadow-[0_14px_34px_rgba(60,15,80,.2)] max-md:min-h-[130px]">
-        <div className="relative z-10 px-[40px] max-md:px-[18px]">
-          <h2 className="text-[32px] font-semibold tracking-[-0.03em] max-md:text-[21px]">Sotuvlarni marketing bilan oshiring</h2>
-          <ul className="mt-[10px] grid grid-cols-[auto_auto] gap-x-[46px] gap-y-[8px] text-[18px] max-md:grid-cols-1 max-md:gap-y-[3px] max-md:text-[13.5px]">{["Aksiyalar va chegirmalar", "Telegram xabarnomalar", "Promokodlar", "Bannerlar va reklama"].map((text) => <li key={text} className="flex items-center gap-[10px]"><Check className="size-[21px]" />{text}</li>)}</ul>
-        </div>
-        <img src="/design/atir/banner-marketing.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[46%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_12%)] max-md:w-[34%] max-md:object-[62%_50%]" />
-      </section>
-      <div className="grid grid-cols-[1fr_1.05fr_1.2fr_0.68fr] items-center gap-[14px] max-xl:grid-cols-2 max-md:gap-[10px]">
+      <PageHead icon={Megaphone} title="Marketing"><AddBtn label="Yangi aksiya" short="Aksiya" onClick={() => setDeal({ percent: 10 })} /></PageHead>
+      <div className="grid grid-cols-3 gap-[14px] max-md:grid-cols-2 max-md:gap-[10px] max-md:[&>*:last-child]:col-span-2">
         <Stat icon={Gift} label="Faol aksiyalar" value={`${active} ta`} grow={app.sample ? 50 : 0} />
         <Stat icon={Tag} label="Promokod orqali buyurtmalar" value={`${promoNow} ta`} grow={growth(promoNow, promoBefore)} />
         <Stat icon={Coins} label="Marketingdan tushum" value={somText(dealMoney(month))} grow={growth(dealMoney(month), dealMoney(lastMonth, month))} />
-        <button type="button" onClick={() => setDeal({ percent: 10 })} className={cn(mainBtn, "h-[58px] text-[20px] max-md:h-[50px] max-md:text-[17px]")}><Plus className="size-[24px]" />Yangi aksiya</button>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_456px] items-start gap-[18px] max-xl:grid-cols-1">
         <div className="min-w-0 space-y-[14px]">
@@ -134,13 +125,13 @@ export function AtirMarketing() {
         </div>
         <div className="space-y-[14px]">
           <Card className="p-[16px]">
-            <div className="flex items-start gap-[12px]"><Instagram className="size-[46px] shrink-0" /><div className="min-w-0 flex-1"><h3 className="text-[20px] font-bold">Instagram kampaniyasi</h3><p className="text-[15px] text-[#4f4860]">Yangi koleksiya – {deals.find((one) => one.active)?.percent ?? 20}% chegirma</p></div><Pill tone="green" className="text-[13px]"><Check className="size-[14px]" />Tavsiya etiladi</Pill></div>
-            <div className="mt-[12px] flex gap-[16px]"><img src="/design/atir/sauvage-hero.jpg" alt="" className="h-[124px] w-[190px] shrink-0 rounded-[12px] object-cover" /><ul className="space-y-[6px] text-[15.5px]">{["Reels va postlar", "Maqsadli auditoriya", "Saytga yo'naltirish"].map((text) => <li key={text} className="flex items-center gap-[10px]"><Check className="size-[18px] text-[#7a2a9b]" strokeWidth={2.4} />{text}</li>)}<li className="flex items-center gap-[10px]"><Check className="size-[18px] text-[#7a2a9b]" strokeWidth={2.4} />Promokod: <Pill className="h-[26px] font-bold">{app.promos.find((one) => one.active)?.code ?? "ATIR20"}</Pill></li></ul></div>
+            <div className="flex items-start gap-[12px]"><Instagram className="size-[46px] shrink-0" /><div className="min-w-0 flex-1"><h3 className="text-[20px] font-bold">Instagram kampaniyasi</h3><p className="text-[15px] text-[#4f4860]">{deals.find((one) => one.active) ? `${deals.find((one) => one.active)!.percent}% chegirma haqida post` : "Tayyor post matni"}</p></div><Pill tone="green" className="text-[13px]"><Check className="size-[14px]" />Tavsiya etiladi</Pill></div>
+            <div className="mt-[12px] flex gap-[16px]"><img src="/design/atir/sauvage-hero.jpg" alt="" className="h-[124px] w-[190px] shrink-0 max-md:h-[104px] max-md:w-[118px] rounded-[12px] object-cover" /><ul className="space-y-[6px] text-[15.5px]">{["Reels va postlar", "Maqsadli auditoriya", "Saytga yo'naltirish"].map((text) => <li key={text} className="flex items-center gap-[10px]"><Check className="size-[18px] text-[#7a2a9b]" strokeWidth={2.4} />{text}</li>)}{app.promos.some((one) => one.active) ? <li className="flex items-center gap-[10px]"><Check className="size-[18px] text-[#7a2a9b]" strokeWidth={2.4} />Promokod: <Pill className="h-[26px] font-bold">{app.promos.find((one) => one.active)?.code}</Pill></li> : null}</ul></div>
             <button type="button" onClick={() => setPost("instagram")} className={cn(mainBtn, "mt-[14px] h-[48px] w-full text-[16.5px]")}><Instagram className="size-[21px] rounded-[6px] bg-white p-[1px]" />Instagram kampaniyasini boshlash</button>
           </Card>
           <Card className="p-[16px]">
             <div className="flex items-start gap-[12px]"><span className="grid size-[46px] shrink-0 place-items-center rounded-full bg-[#2aa3e8] text-white"><Send className="size-[23px]" /></span><div className="min-w-0 flex-1"><h3 className="text-[20px] font-bold">Telegram xabarnoma</h3><p className="text-[15px] text-[#4f4860]">Obunachilarga maxsus taklif</p></div><Pill tone="green" className="text-[13px]"><Check className="size-[14px]" />Tayyor</Pill></div>
-            <div className="mt-[12px] flex gap-[16px]"><img src="/design/atir/b-baccarat.jpg" alt="" className="h-[124px] w-[190px] shrink-0 rounded-[12px] bg-[#f6e9f2] object-contain" /><ul className="space-y-[6px] text-[15.5px]">{["Aksiya haqida xabar", "Promokod yuborish", "Yangi mahsulotlar", "To'g'ridan-to'g'ri havola"].map((text) => <li key={text} className="flex items-center gap-[10px]"><Check className="size-[18px] text-[#7a2a9b]" strokeWidth={2.4} />{text}</li>)}</ul></div>
+            <div className="mt-[12px] flex gap-[16px]"><img src="/design/atir/b-baccarat.jpg" alt="" className="h-[124px] w-[190px] shrink-0 max-md:h-[104px] max-md:w-[118px] rounded-[12px] bg-[#f6e9f2] object-contain" /><ul className="space-y-[6px] text-[15.5px]">{["Aksiya haqida xabar", "Promokod yuborish", "Yangi mahsulotlar", "To'g'ridan-to'g'ri havola"].map((text) => <li key={text} className="flex items-center gap-[10px]"><Check className="size-[18px] text-[#7a2a9b]" strokeWidth={2.4} />{text}</li>)}</ul></div>
             <button type="button" onClick={() => setPost("telegram")} className={cn(mainBtn, "mt-[14px] h-[48px] w-full text-[16.5px]")}><Send className="size-[20px]" />Telegram xabarnoma yuborish</button>
           </Card>
         </div>

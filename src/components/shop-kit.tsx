@@ -29,12 +29,12 @@ export function Card({ children, className, ...rest }: React.HTMLAttributes<HTML
 }
 export function Head({ title, sub, children, back }: { title: string; sub?: string; children?: ReactNode; back?: string }) {
   return (
-    <header className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3 md:mb-5">
+    <header className="mb-4 flex min-h-[44px] items-center gap-x-5 gap-y-3 max-md:gap-x-3 md:mb-5 md:flex-wrap">
       <div className="mr-auto flex min-w-0 items-center gap-3">
         {back ? <Link href={back} aria-label="Orqaga" className="-ml-2 grid size-11 shrink-0 place-items-center rounded-[12px] hover:bg-[#EDE2FF]"><ChevronLeft className="size-7" /></Link> : null}
-        <div className="min-w-0"><h1 className="text-[28px] font-black leading-[1.1] tracking-[-0.04em] md:text-[32px]">{title}</h1>{sub ? <p className={cn("mt-1 text-[15.5px] leading-snug md:text-[16px]", muted)}>{sub}</p> : null}</div>
+        <div className="min-w-0"><h1 className="text-[26px] font-black leading-[1.1] tracking-[-0.04em] md:text-[32px]">{title}</h1>{sub ? <p className={cn("mt-1 text-[15.5px] leading-snug md:text-[16px]", muted)}>{sub}</p> : null}</div>
       </div>
-      {children ? <div className="flex flex-wrap gap-2.5 max-md:w-full max-md:[&>*]:flex-1">{children}</div> : null}
+      {children ? <div className="flex gap-2.5 max-md:shrink-0 max-md:gap-2 max-md:[&>button]:!h-11 max-md:[&>button]:!gap-1.5 max-md:[&>button]:!px-3 max-md:[&>button]:!text-[15px] md:flex-wrap">{children}</div> : null}
     </header>
   );
 }
@@ -65,8 +65,10 @@ export function Stat({ icon: Icon, tone = "violet", label, value, children, onCl
 }
 export const Stats = ({ children, five }: { children: ReactNode; five?: boolean }) => <div className={cn("mb-4 grid grid-cols-2 gap-2.5 md:gap-4", five ? "lg:grid-cols-5" : "lg:grid-cols-4")}>{children}</div>;
 
+/** A tall or square picture is shown whole; a wide one fills the square, so it does not turn into a strip. */
 export function Photo({ src, size = 52, className }: { src?: string; size?: number; className?: string }) {
-  return src ? <img src={src} alt="" loading="lazy" className={cn("shrink-0 rounded-[11px] bg-[#F1EEF8] object-contain", className)} style={{ width: size, height: size }} /> : <span className={cn("grid shrink-0 place-items-center rounded-[11px] bg-[#F1EEF8] text-[#8A83A8]", className)} style={{ width: size, height: size }}><ImageIcon className="size-[42%]" strokeWidth={1.7} /></span>;
+  const [wide, setWide] = useState(false);
+  return src ? <img src={src} alt="" loading="lazy" onLoad={(event) => setWide(event.currentTarget.naturalWidth > event.currentTarget.naturalHeight * 1.2)} className={cn("shrink-0 rounded-[11px] bg-[#F1EEF8]", wide ? "object-cover" : "object-contain", className)} style={{ width: size, height: size }} /> : <span className={cn("grid shrink-0 place-items-center rounded-[11px] bg-[#F1EEF8] text-[#8A83A8]", className)} style={{ width: size, height: size }}><ImageIcon className="size-[42%]" strokeWidth={1.7} /></span>;
 }
 export function Face({ name, size = 44 }: { name: string; size?: number }) {
   return <span aria-hidden className="grid shrink-0 place-items-center rounded-full bg-[#E3D2FF] font-extrabold text-[#4A08A8]" style={{ width: size, height: size, fontSize: size * 0.42 }}>{name.trim().slice(0, 1).toUpperCase() || "?"}</span>;

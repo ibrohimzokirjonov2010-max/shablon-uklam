@@ -9,7 +9,7 @@ import { useApp } from "@/lib/data/store";
 import { deviceStore } from "@/lib/device";
 import { useSite, useWords } from "@/lib/own";
 import { cleanPhone, phoneField } from "@/lib/phone";
-import { whenText } from "@/lib/shop-panel";
+import { useShopPanel, whenText } from "@/lib/shop-panel";
 import { readTickets, sendTicket, type TicketState } from "@/lib/support";
 
 const sent = deviceStore<Record<string, { id: string; number: number; text: string; at: string }[]>>("saytstudio-savollar-v1", {});
@@ -19,6 +19,7 @@ export function ShopHelp() {
   const { account, activeSiteId, slug, toast } = useApp();
   const site = useSite();
   const words = useWords();
+  const shop = useShopPanel();
   const list = sent.use()[activeSiteId] ?? [];
   const ids = list.map((one) => one.id).join(",");
   const [news, setNews] = useState<TicketState[]>([]);
@@ -31,8 +32,8 @@ export function ShopHelp() {
     [`Yangi ${words.one.toLowerCase()} kelsa, nima qilaman?`, `Uni ochib, mijozga qo'ng'iroq qiling, keyin "${words.next.yangi?.[1]}" tugmasini bosing. ${words.stock ? "Mahsulot ombordan o'zi ayriladi, bekor qilsangiz, qaytadi." : ""}`],
     ["O'zgartirdim, lekin saytda ko'rinmayapti", "Pastda chiqadigan \"Saytga chiqarish\" tugmasini bosing. Shundan keyin mijozlar yangisini ko'radi."],
     ...(words.stock ? [["O'lcham va ranglarni qanday kiritaman?", "Mahsulotni oching, \"Variantlar\" qismida o'lcham va rang qo'shing, har biriga sonini yozing."] as [string, string], ["Bozordan yangi tovar keldi", "\"Ombor\"ga kiring, mahsulot yonidagi \"Kirim\"ni bosing va sonini yozing."] as [string, string]] : []),
-    ["Chegirma qanday qilaman?", "\"Aksiyalar\"da bo'lim va foizni tanlang. Belgilangan kunda narxlar saytda o'zi tushadi va o'zi qaytadi."],
-    ["Boshqa telefondan kirsam bo'ladimi?", "Ha. \"Sozlamalar\", keyin \"Hisobim\"ni oching va u yerdagi kodni telefoningiz kamerasi bilan skanerlang. Do'kon o'sha telefonda ham ochiladi."],
+    ...(shop && !words.service ? [["Chegirma qanday qilaman?", "\"Aksiyalar\"da bo'lim va foizni tanlang. Belgilangan kunda narxlar saytda o'zi tushadi va o'zi qaytadi."] as [string, string]] : []),
+    ["Boshqa telefondan kirsam bo'ladimi?", `Ha. Sayt internetga chiqqan bo'lsa, shu yerda ham, o'sha telefonda ham bitta Google hisobi bilan kiring.${shop ? " Yoki \"Sozlamalar\", keyin \"Hisobim\"ni oching va u yerdagi kodni telefoningiz bilan skanerlang." : ""}`],
   ];
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -49,7 +50,7 @@ export function ShopHelp() {
   };
   return (
     <>
-      <Head title="Yordam" sub="Savolingiz bo'lsa, jamoamiz javob beradi" />
+      <Head title="Yordam" />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Card className="p-4 md:p-6">
           <Title>Ko&apos;p so&apos;raladi</Title>

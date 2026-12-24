@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowLeft, Armchair, Bike, CalendarDays, Check, ChefHat, ChevronRight, Home, Navigation, Package, Settings, User, CircleCheck, Clock, Coins, Headset, LayoutGrid, MapPin, MessageSquareText, Minus, Motorbike, Pencil, Phone, Plus, Search, ShieldCheck, Trash2, UserRoundCog, Users, Wallet, X, type LucideIcon } from "lucide-react";
 import { Card, FoodHead, StatusChip, Tile, Title, ToneIcon, dayKey, type Tone } from "./food-admin";
-import { Choice, Face, Field, Page, Tabs, Tiles, Toggle, box, plainButton, redButton } from "./food-kit";
+import { AddBtn, Choice, Face, Field, Page, Tabs, Tiles, Toggle, box, plainButton, redButton } from "./food-kit";
 import { delivery, useImageOf } from "./food-orders";
 import { dishesOf, isDish, rulesOf } from "@/lib/checkout";
 import { EMPTY, readKitchen, subscribe } from "@/lib/kitchen";
@@ -142,7 +142,7 @@ export function FoodDelivery() {
 
   return (
     <Page red>
-      <FoodHead icon={Motorbike} title="Yetkazib berish" sub="Kuryerlar, yetkazib berish buyurtmalari va hududlarni boshqaring." brief="Kuryerlar va yetkazib berishni boshqaring." />
+      <FoodHead icon={Motorbike} title="Yetkazib berish" />
       <Tiles items={[["Yetkazish buyurtmalari", `${ofToday.length} ta`, Package], ["Yo'lda (aktiv)", `${road.length} ta`, Motorbike, undefined, "orange"], ["Yetkazilgan (bugun)", `${done.length} ta`, CircleCheck, undefined, "green"], ["Yetkazish puli (bugun)", som(fee), Coins]]} />
       <div className="side-scroll mt-[14px] flex items-center gap-2 overflow-x-auto max-md:-mx-[14px] max-md:px-[14px]">
         {RIDE_TABS.map(([key, label]) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => { setTab(key); setPick(""); }} className={cn("flex h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[13px] px-[16px] text-[16px] font-medium max-md:h-[40px] max-md:text-[14.5px]", tab === key ? "bg-[linear-gradient(90deg,#d60b0b,#8d0303)] text-white" : "text-ink hover:bg-white max-md:bg-white")}>{key === "faol" ? <><span className="max-md:hidden">{label}</span><span className="md:hidden">Aktiv</span></> : label}<span className={cn("rounded-full px-2 text-[14px]", tab === key ? "bg-white/20" : "bg-[#f1eff8]")}>{count(key)}</span></button>)}
@@ -223,13 +223,12 @@ export function FoodTables() {
   };
   return (
     <Page>
-      <FoodHead icon={CalendarDays} title="Stol band qilish" sub="Qo'ng'iroq yoki xabar orqali kelgan bandlovlarni yozib boring." />
+      <FoodHead icon={CalendarDays} title="Stol band qilish"><AddBtn label="Stol band qilish" short="Band" onClick={() => { if (!hall.tables) { toast("error", "Avval stollar sonini yozing"); return; } setForm(fresh()); }} /></FoodHead>
       <Tiles items={[["Stollar", `${hall.tables} ta`, Armchair], ["Shu kuni band", `${new Set(live.map((one) => one.table)).size} ta`, CalendarDays, undefined, "orange"], ["Mehmonlar", `${live.reduce((sum, one) => sum + one.people, 0)} kishi`, Users, undefined, "violet"], ["Keldi", `${live.filter((one) => one.state === "keldi").length} ta`, CircleCheck, undefined, "green"]]} />
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <label className={cn(box, "flex h-[44px] !w-auto items-center gap-2.5")}><CalendarDays className="size-[18px] text-[#8c0f0f]" /><input type="date" aria-label="Kun" value={day} onChange={(event) => { if (event.target.value) setDay(event.target.value); }} className="bg-transparent outline-none" /></label>
         {day !== today ? <button type="button" onClick={() => setDay(today)} className={cn(plainButton, "h-[44px] px-4 text-[15px]")}>Bugun</button> : null}
         <span className="flex h-[44px] items-center gap-2 rounded-[12px] bg-white px-3 text-[15px] shadow-sm">Stollar soni<button type="button" aria-label="Stolni kamaytirish" disabled={!hall.tables} onClick={() => write({ tables: hall.tables - 1 })} className="grid size-[30px] place-items-center rounded-[9px] bg-[#f3f1fa] disabled:opacity-40"><Minus className="size-4" /></button><b data-tables className="min-w-[22px] text-center">{hall.tables}</b><button type="button" aria-label="Stol qo'shish" disabled={hall.tables >= 80} onClick={() => write({ tables: hall.tables + 1 })} className="grid size-[30px] place-items-center rounded-[9px] bg-[#f3f1fa] disabled:opacity-40"><Plus className="size-4" /></button></span>
-        <button type="button" data-book onClick={() => { if (!hall.tables) { toast("error", "Avval stollar sonini yozing"); return; } setForm(fresh()); }} className={cn(redButton, "ml-auto h-[44px] px-6 text-[16px]")}><Plus className="size-5" /> Stol band qilish</button>
       </div>
       <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_520px]">
         <Card>
@@ -433,7 +432,7 @@ export function FoodStaff() {
 
   return (
     <Page red>
-      <FoodHead icon={Users} title="Xodimlar" sub="Jamoangizni boshqaring, rollar, grafik va ish haqini nazorat qiling." brief="Jamoangizni boshqaring va ish vaqtini kuzating." />
+      <FoodHead icon={Users} title="Xodimlar" />
       <div className="max-md:hidden"><Tabs items={STAFF_TABS} value={tab} set={setTab} /></div>
       <div className="mt-[14px] grid grid-cols-2 gap-[10px] md:gap-[14px] xl:grid-cols-5">
         <Tile icon={Users} label="Jami xodimlar" value={`${list.length} nafar`} />

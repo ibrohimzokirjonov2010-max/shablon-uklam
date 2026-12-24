@@ -211,7 +211,7 @@ export function FoodMarketing() {
 
   return (
     <Page red>
-      <FoodHead icon={Megaphone} title="Marketing" sub="Reklama, aksiyalar, kontent va mijozlar jalb qilishni bir joyda boshqaring." brief="Reklama, aksiyalar va mijozlar jalb qilish." />
+      <FoodHead icon={Megaphone} title="Marketing" />
       <Tabs items={TABS} brief={["Umumiy", "Aksiyalar", "Kontent", "Tarmoqlar", "Aloqa"]} value={tab} set={setTab} />
       {tab === "Umumiy ko'rinish" ? (
         <>
@@ -249,7 +249,7 @@ export function FoodMarketing() {
                 <span className="shrink-0 max-md:[zoom:.85]"><Donut size={146} thickness={25} slices={people ? crowd : [{ label: "Bo'sh", value: 1, color: "#f1e7e2" }]}><span><b className="block text-[23px] font-bold leading-none text-ink">{people}</b><span className="text-[15px] text-ink">mijoz</span></span></Donut></span>
                 <ul className="min-w-0 flex-1 space-y-3.5 text-[14px]">{crowd.map((item) => <li key={item.label} className="flex items-center gap-2 whitespace-nowrap"><span className="size-3 shrink-0 rounded-full" style={{ background: item.color }} /><span className="flex-1 tracking-[-0.02em]">{item.label}</span><b className="font-semibold">{people ? Math.round((item.value / people) * 100) : 0}%</b></li>)}</ul>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-3">{([["Erkaklar", men, "text-[#1f78f2]"], ["Ayollar", men === null ? null : 100 - men, "text-[#f2170b]"]] as const).map(([name, value, tone]) => <div key={name} title="Mijoz kartasida jinsi yozilganlar orasida" className="flex items-center gap-3 rounded-[13px] border border-line/70 px-3.5 py-2 max-md:gap-[7px] max-md:px-[8px]"><CircleUser className={cn("size-[28px]", tone)} /><span className="leading-[1.25]"><span className="block text-[15px] text-ink">{name}</span><b className="text-[21px] font-bold text-ink">{value === null ? "—" : `${value}%`}</b></span></div>)}</div>
+              {men === null ? null : <div className="mt-3 grid grid-cols-2 gap-3">{([["Erkaklar", men, "text-[#1f78f2]"], ["Ayollar", men === null ? null : 100 - men, "text-[#f2170b]"]] as const).map(([name, value, tone]) => <div key={name} title="Mijoz kartasida jinsi yozilganlar orasida" className="flex items-center gap-3 rounded-[13px] border border-line/70 px-3.5 py-2 max-md:gap-[7px] max-md:px-[8px]"><CircleUser className={cn("size-[28px]", tone)} /><span className="leading-[1.25]"><span className="block text-[15px] text-ink">{name}</span><b className="text-[21px] font-bold text-ink">{value === null ? "—" : `${value}%`}</b></span></div>)}</div>}
             </Card>
             <Card className="min-w-0 max-md:order-4 max-md:col-span-2 max-md:p-[13px] max-md:[&_h2]:text-[17px] xl:col-span-5">
               <Title icon={ShoppingCart} text="Buyurtma voronkasi" />

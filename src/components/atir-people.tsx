@@ -12,7 +12,7 @@ import { useSite } from "@/lib/own";
 import { cn } from "@/lib/cn";
 import { goodsOf, type PersonCard } from "@/lib/atir";
 import {
-  Bottle, Card, Chips, dateText, Face, field, growth, Label, mainBtn, Modal, monthStart, PageHead, Pager, Pill, SampleOffer, softBtn, somText, Stat, PhoneTop, stickyPhone, Title, TopRight, useAtirData, useGo, useNow, type AtirApp, type Person,
+  AddBtn, Bottle, Card, Chips, dateText, Face, field, growth, Label, mainBtn, Modal, monthStart, PageHead, Pager, Pill, SampleOffer, softBtn, somText, Stat, PhoneTop, Title, TopRight, useAtirData, useGo, useNow, type AtirApp, type Person,
 } from "./atir-kit";
 import { StatusPill } from "./atir-orders";
 
@@ -34,7 +34,6 @@ export function AtirPeople() {
 
 type Tab = "all" | "Doimiy" | "Yangi" | "VIP";
 function People({ app }: { app: AtirApp }) {
-  const site = useSite();
   const go = useGo();
   const [tab, setTab] = useState<Tab>("all");
   const [query, setQuery] = useState("");
@@ -66,8 +65,8 @@ function People({ app }: { app: AtirApp }) {
   const current = closed ? undefined : all.find((one) => one.phone === pick) ?? shown[0];
   const excel = () => downloadTable("mijozlar.csv", [["Ism", "Telefon", "Buyurtmalar", "Jami xarajat", "Oxirgi xarid", "Teglar", "Telegram"], ...rows.filter((one) => !marked.length || marked.includes(one.phone)).map((one) => [one.name, one.phone, one.orders, one.spent, dateText(one.lastAt), one.tags.join(", "), one.card.tg ? `@${one.card.tg}` : ""])]);
   return (
-    <div className="space-y-[16px] max-md:space-y-[12px] max-md:pb-[64px]">
-      <PageHead icon={Users} title="Mijozlar" sub={`${site.name} mijozlar bazasi. Mijozlar bilan aloqani saqlang va ularning sodiqligini oshiring.`} />
+    <div className="space-y-[16px] max-md:space-y-[12px]">
+      <PageHead icon={Users} title="Mijozlar"><AddBtn label="Yangi mijoz" short="Mijoz" onClick={() => setAdding(true)} /></PageHead>
       {!all.length ? <SampleOffer text="Hali mijoz yo'q. Saytdan birinchi buyurtma kelgach, mijoz shu yerda o'zi paydo bo'ladi. Panelni namunada ko'ring." /> : null}
       <div className={cn("grid items-start gap-[18px]", current ? "grid-cols-[minmax(0,1fr)_400px] max-xl:grid-cols-1" : "grid-cols-1")}>
         <div className="@container min-w-0 space-y-[14px]">
@@ -79,7 +78,6 @@ function People({ app }: { app: AtirApp }) {
           </div>
           <div className="flex flex-wrap items-center gap-[10px]">
             <Chips label="Mijozlar guruhi" value={tab} set={reset(setTab)} className="mr-auto max-md:w-full" items={[["all", `Hammasi (${all.length})`], ["Doimiy", `Doimiy (${all.filter((one) => has(one, "Doimiy")).length})`, Star], ["Yangi", `Yangi (${all.filter((one) => has(one, "Yangi")).length})`, UserPlus], ["VIP", `VIP (${all.filter((one) => has(one, "VIP")).length})`, Crown]]} />
-            <button type="button" onClick={() => setAdding(true)} className={cn(mainBtn, "h-[48px] px-[24px] text-[17px] max-md:hidden")}><Plus className="size-[21px]" />Yangi mijoz</button>
           </div>
           <div className="flex gap-[10px]">
             <label className="relative flex h-[48px] min-w-0 flex-1 items-center"><Search className="pointer-events-none absolute left-[16px] size-[21px]" /><input type="search" aria-label="Qidirish" value={query} onChange={(event) => reset(setQuery)(event.target.value)} placeholder="Mijoz ismi yoki telefon raqamini qidirish..." className="h-full w-full rounded-[13px] border border-[#ebe2f3] bg-white pl-[48px] pr-3 text-[15.5px] outline-none placeholder:text-[#6f6880] focus:border-[#8a3db0]" /></label>
@@ -122,7 +120,6 @@ function People({ app }: { app: AtirApp }) {
           </div>
         ) : null}
       </div>
-      <button type="button" onClick={() => setAdding(true)} className={cn(mainBtn, stickyPhone, "h-[54px] text-[18px] md:hidden")}><Plus className="size-[22px]" />Yangi mijoz qo&apos;shish</button>
       {adding ? <PersonForm app={app} close={() => setAdding(false)} /> : null}
     </div>
   );
@@ -298,7 +295,7 @@ function Profile({ app, person }: { app: AtirApp; person: Person }) {
                     <span className="text-[14.5px] leading-[1.3] max-md:text-right">{dateText(order.at ?? "")}<br />{order.at ? new Date(order.at).toTimeString().slice(0, 5) : ""}</span>
                     <div className="flex min-w-0 items-center gap-[10px]"><div className="flex shrink-0 -space-x-[10px]">{goodsOf(order).slice(0, 2).map((item, index) => <Bottle key={index} src={item.image} size={44} className="ring-2 ring-white" />)}</div><span className="min-w-0 text-[14.5px] leading-[1.3]">{goodsOf(order).map((item) => <span key={item.name} className="block truncate">{item.name}</span>)}</span></div>
                     <b className="whitespace-nowrap text-[16px] font-semibold">{somText(order.total)}</b>
-                    <StatusPill status={order.status} className="h-[30px] px-[10px] text-[13.5px]" />
+                    <StatusPill status={order.status} className="h-[30px] w-fit px-[10px] text-[13.5px]" />
                     <Link href={`/kabinet/buyurtmalar?raqam=${order.id}`} aria-label={`#${order.number} ni ochish`} className={cn(softBtn, "size-[42px] px-0 max-md:hidden")}><Eye className="size-[20px]" /></Link>
                   </div>
                 ))}
@@ -333,7 +330,7 @@ function Profile({ app, person }: { app: AtirApp; person: Person }) {
               <div className="flex min-w-0 flex-1 items-center gap-[14px] rounded-[14px] bg-[#f6eefc] px-[14px] py-[10px]"><Percent className="size-[30px] text-[#7a2a9b]" /><span className="flex-1"><b className="block text-[18px] font-semibold">Doimiy chegirma</b><span className="text-[14px] text-[#4f4860]">Barcha mahsulotlarga tadbiq etiladi.</span></span><b className="text-[34px] font-bold text-[#6b2190]">{person.card.discount ?? 0}%</b></div>
               {off === null ? <button type="button" onClick={() => setOff(String(person.card.discount ?? 10))} className={cn(softBtn, "h-[46px] px-[14px] text-[15.5px] font-medium")}><Pencil className="size-[18px]" />O&apos;zgartirish</button> : <form onSubmit={(event) => { event.preventDefault(); app.notePerson(person.phone, { discount: Math.min(50, Number(off) || 0) }); setOff(null); app.toast("success", "Chegirma saqlandi"); }} className="flex gap-2"><input autoFocus aria-label="Chegirma foizi" inputMode="numeric" value={off} onChange={(event) => setOff(event.target.value.replace(/\D/g, "").slice(0, 2))} className={cn(field, "w-[80px]")} /><button type="submit" className={cn(mainBtn, "h-[44px] px-[14px]")}>Saqlash</button></form>}
             </div>
-            <p className="mt-[8px] text-[13px] text-[#7d7590]">Buyurtmani qabul qilganda shu chegirmani hisobga oling. Sodiqlik dasturi Pro tarifiga kiradi.</p>
+            <p className="mt-[8px] text-[13px] text-[#7d7590]">Buyurtmani qabul qilganda shu chegirmani hisobga oling.</p>
           </Card>
           <Card className="p-[16px]">
             <Title icon={FileText} title="Menejer eslatmalari" sub="Mijoz bo'yicha ichki izohlar (faqat jamoa uchun)." />

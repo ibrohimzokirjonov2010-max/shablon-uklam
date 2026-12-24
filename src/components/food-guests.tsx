@@ -6,7 +6,7 @@ import {
   MoreHorizontal, Check, ChevronLeft, ChevronRight, CircleDollarSign, Crown, Gift, LayoutGrid, ListOrdered, MapPin, Pencil, Phone, Plus, RefreshCw, Search, ShoppingBasket, ShoppingCart, Star, Tag, Trash2, Upload, UserPlus, Users, X, CalendarDays, ArrowLeft, Send, User,
 } from "lucide-react";
 import { Change, StatusChip, Tile, Card, FoodHead, Title } from "./food-admin";
-import { Choice, Face, Field, Page, Toggle, box, digits, plainButton, redButton } from "./food-kit";
+import { AddBtn, Choice, Face, Field, Page, Toggle, box, digits, plainButton, redButton } from "./food-kit";
 import { useImageOf } from "./food-orders";
 import { useApp } from "@/lib/data/store";
 import { useShopId } from "@/lib/sample-mode";
@@ -108,7 +108,7 @@ export function FoodGuests() {
   const show = (phone: string) => { setPick(phone); setSheet(true); setClosed(false); };
   return (
     <Page>
-      <FoodHead icon={Users} title="Mijozlar" sub="Mijozlar bazasini boshqaring, ularning xaridlari va sodiqlik darajasini kuzating." brief="Mijozlar bazasini boshqaring va sodiqlikni oshiring." />
+      <FoodHead icon={Users} title="Mijozlar"><AddBtn label="Mijoz qo'shish" short="Mijoz" onClick={() => setForm({ guest: NEW })} /></FoodHead>
       <div className="mt-[14px] grid grid-cols-2 gap-[10px] md:gap-[18px] xl:grid-cols-4">
         {tiles.map(([label, value, icon, tone, current, before]) => <Tile key={label} className="min-w-0" icon={icon} tone={tone} label={label} value={value} more={<Change now={current} before={before} title="Bir hafta oldingiga nisbatan" />} />)}
       </div>
@@ -118,7 +118,6 @@ export function FoodGuests() {
             {([["all", "Barcha mijozlar", LayoutGrid], ["vip", "VIP mijozlar", Star], ["active", "Faol mijozlar", ShoppingBasket], ["fresh", "Yangi mijozlar", Users]] as const).map(([key, label, Icon]) => <button key={key} type="button" data-tab={key} aria-pressed={tab === key} onClick={() => { setTab(key); setPage(1); }} className={cn("flex h-[42px] items-center gap-[7px] whitespace-nowrap rounded-[12px] px-[11px] text-[15.5px] font-medium max-md:h-[40px] max-md:shrink-0 max-md:px-[13px]", key === "fresh" && "max-md:hidden", tab === key ? "bg-[linear-gradient(90deg,#c40909,#5c0202)] text-white" : "text-ink hover:bg-[#fff3ee] max-md:bg-white max-md:shadow-[0_2px_10px_rgba(70,40,90,.06)]")}><Icon className="size-[18px]" /><span className="max-md:hidden">{label}</span><span className="md:hidden">{label.replace(" mijozlar", "").replace("Barcha", "Barchasi")} ({rows.filter(key === "all" ? () => true : test[key]).length})</span></button>)}
             <span className="flex-1 max-md:hidden" />
             <button type="button" onClick={exportRows} className={cn(plainButton, "max-md:hidden h-[42px] gap-2 whitespace-nowrap px-[13px] text-[14.5px]")}><Upload className="size-[18px]" /> <span className="@max-[820px]:hidden">Eksport (Excel)</span></button>
-            <button type="button" data-add onClick={() => setForm({ guest: NEW })} className={cn(redButton, "max-md:hidden ml-1 h-[42px] gap-2 whitespace-nowrap px-[13px] text-[14.5px]")}><Plus className="size-[18px]" /> Mijoz qo&apos;shish</button>
           </div>
           <div className="mt-3 flex flex-wrap gap-2.5">
             <label className={cn(box, "flex h-[44px] min-w-[210px] flex-1 items-center gap-2.5 max-md:h-[46px] max-md:basis-[calc(100%-58px)]")}><Search className="size-[18px] shrink-0 text-muted" /><input aria-label="Mijozni qidirish" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Mijozni qidirish (ism, telefon)..." className="w-full min-w-0 flex-1 bg-transparent outline-none" /></label>
@@ -143,7 +142,6 @@ export function FoodGuests() {
           </div>
           {!visible.length ? <div className="grid place-items-center gap-2 py-14 text-center"><Users className="size-10 text-[color:var(--food)]" strokeWidth={1.5} /><b className="text-[17px] text-ink">{rows.length ? "Bunday mijoz topilmadi" : "Hali mijoz yo'q"}</b><p className="max-w-[380px] text-[14.5px] text-muted">{rows.length ? "Boshqa ism yoki bo'limni tanlang." : "Saytdan buyurtma bergan mijozlar o'zi chiqadi. Doimiy mijozlarni qo'lda ham qo'shsangiz bo'ladi."}</p></div> : null}
           {rows.length ? <div className="mt-3 flex items-center gap-1 border-t border-line/60 pt-4 text-[14.5px]"><span className="mr-auto">Jami: <b>{shown.length} ta mijoz</b></span>{pages > 1 ? <><button type="button" aria-label="Oldingi" disabled={at === 1} onClick={() => setPage(at - 1)} className="grid size-9 place-items-center rounded-[10px] border border-line disabled:opacity-40"><ChevronLeft className="size-4" /></button>{numbers(at, pages).map((one, index) => (one ? <button key={index} type="button" aria-current={one === at ? "page" : undefined} onClick={() => setPage(one)} className={cn("grid size-9 place-items-center rounded-[10px] font-medium", one === at && "bg-[linear-gradient(180deg,#d20c0c,#8d0303)] text-white")}>{one}</button> : <span key={index} className="px-1">...</span>))}<button type="button" aria-label="Keyingi" disabled={at === pages} onClick={() => setPage(at + 1)} className="grid size-9 place-items-center rounded-[10px] border border-line disabled:opacity-40"><ChevronRight className="size-4" /></button></> : null}</div> : null}
-          <button type="button" data-add-phone onClick={() => setForm({ guest: NEW })} className={cn(redButton, "sticky bottom-[100px] z-20 mt-[18px] h-[54px] w-full !rounded-[16px] text-[20px] md:hidden")}><Plus className="size-[24px]" /> Mijoz qo&apos;shish</button>
         </Card>
         {current && (!closed || sheet) ? <div className={cn("max-xl:fixed max-xl:inset-0 max-xl:z-40 max-xl:overflow-y-auto max-xl:bg-black/45 max-xl:p-3 max-md:!p-0 max-md:bg-[#f7f6fc]", !sheet && "max-xl:hidden")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}><Profile key={current.phone} now={now} row={current} save={save} onEdit={() => setForm({ guest: plain(current), old: current.phone })} onClose={() => { setSheet(false); setClosed(true); }} onRemove={() => { remove(current.phone); setPick(""); setSheet(false); toast("success", "Mijoz o'chirildi"); }} /></div> : null}
       </div>

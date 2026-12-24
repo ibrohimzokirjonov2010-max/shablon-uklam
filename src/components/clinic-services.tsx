@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Check, ChevronRight, Clock, Copy, Crown, Drill, Ellipsis, Info, Layers, LayoutGrid, MessageSquareMore, Microscope, MoreHorizontal, Pencil, PencilLine, Plus, ShieldPlus, Stethoscope, Syringe, Trash2, X } from "lucide-react";
-import { Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Stat, Tabs, Toggle, Tooth, dangerBtn, input, mainBtn, softBtn, wide, useMoney } from "./clinic-kit";
+import { AddBtn, Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Stat, Tabs, Toggle, Tooth, dangerBtn, input, mainBtn, softBtn, wide, useMoney } from "./clinic-kit";
 import { useMenu } from "./food-kit";
 import { useApp } from "@/lib/data/store";
 import { cn } from "@/lib/cn";
@@ -332,8 +332,8 @@ export function ClinicServices() {
   const toggle = (product: Product, active: boolean) => menu.save({ ...product, active });
   return (
     <>
-      <PageHead icon={Layers} title="Xizmatlar" sub="Klinikadagi xizmatlar va ularning narxlari">
-        <button type="button" onClick={add} className={cn(mainBtn, "h-[52px] px-[24px] text-[16.5px] max-md:hidden")}><Plus className="size-[22px]" /> Yangi xizmat qo&apos;shish</button>
+      <PageHead icon={Layers} title="Xizmatlar">
+        <AddBtn label="Yangi xizmat" short="Xizmat" onClick={add} />
       </PageHead>
       <PhoneSearch />
       <div className="mt-[16px] grid grid-cols-2 gap-[12px] xl:max-w-[1120px] xl:grid-cols-4">
@@ -392,7 +392,6 @@ export function ClinicServices() {
           </>
         ) : null}
       </div>
-      <button type="button" aria-label="Yangi xizmat qo'shish" onClick={add} className="fixed bottom-[calc(92px+env(safe-area-inset-bottom))] right-[18px] z-30 grid size-[60px] place-items-center rounded-full bg-[#0060FF] text-white shadow-[0_10px_24px_rgba(0,96,255,.4)] md:hidden"><Plus className="size-[30px]" /></button>
       {phone ? <ServiceWizard key={phone} product={phone === "new" ? undefined : services.find((one) => one.id === phone)} categories={categories} start={tab === "hammasi" ? categories[0]?.name ?? "" : tab} close={() => setPhone(null)} /> : null}
       {adding ? <NewService categories={categories} start={tab === "hammasi" ? categories[0]?.name ?? "" : tab} close={() => { setAdding(false); if (params.get("yangi")) router.replace(path, { scroll: false }); }} /> : null}
     </>

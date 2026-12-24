@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 import { goodsOf, numberOf, PAY_NAME, payState, STATUS, STEPS, type OrderCard } from "@/lib/atir";
 import type { Order, OrderStatus, Product } from "@/lib/data/types";
 import {
-  Bottle, Card, Chips, clock, dateText, Face, growth, Growth, IconTile, mainBtn, PageHead, Pager, PayLogo, PhoneTop, Pill, SampleOffer, softBtn, somText, spaced, Stat, stickyPhone, Title, TopRight, useAtirData, useGo, whenText, type AtirApp,
+  Bottle, Card, Chips, clock, dateText, Face, growth, Growth, IconTile, mainBtn, PageHead, Pager, PayLogo, PhoneTop, Pill, SampleOffer, softBtn, somText, spaced, Stat, Title, TopRight, useAtirData, useGo, whenText, type AtirApp,
 } from "./atir-kit";
 
 type Tab = "all" | "yangi" | "jarayonda" | "yolda" | "yakunlangan" | "bekor";
@@ -115,7 +115,7 @@ function OrderList({ app }: { app: AtirApp }) {
   const excel = () => downloadTable("buyurtmalar.csv", [["Raqam", "Sana", "Mijoz", "Telefon", "Mahsulotlar", "Summa", "To'lov", "Holat", "Manzil"], ...rows.filter((order) => !marked.length || marked.includes(order.id)).map((order) => [numberOf(order, site.initials), whenText(order.at) || order.time, order.customer, order.phone, goodsOf(order).map((item) => `${item.name} ×${item.qty}`).join(", "), order.total, PAY_NAME[order.payment], STATUS[order.status], order.address])]);
   return (
     <div className="space-y-[16px] max-md:space-y-[12px]">
-      <PageHead icon={ShoppingCart} title="Buyurtmalar" sub={`${site.name} do'koniga kelgan barcha buyurtmalarni boshqaring.`}>
+      <PageHead icon={ShoppingCart} title="Buyurtmalar">
         <label className="relative flex h-[50px] items-center max-md:hidden">
           <CalendarDays className="pointer-events-none absolute left-[16px] size-[21px]" strokeWidth={1.7} />
           <select aria-label="Davr" value={period} onChange={(event) => setPeriod(event.target.value as Period)} className="h-full appearance-none rounded-[13px] border border-[#ebe2f3] bg-white pl-[48px] pr-[44px] text-[16px] font-medium outline-none">{PERIODS.map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select>
@@ -311,13 +311,13 @@ function OrderPage({ app, id }: { app: AtirApp; id: string }) {
         <span className="grid size-[76px] shrink-0 place-items-center rounded-[18px] bg-[linear-gradient(135deg,#f7effd,#efe2fa)] text-[#7a2a9b] max-md:size-[52px]"><ShoppingBag className="size-[42px] max-md:size-[28px]" strokeWidth={1.4} /></span>
         <div className="max-md:min-w-0 max-md:flex-1"><h1 className="whitespace-nowrap text-[40px] font-bold tracking-[-0.04em] max-md:text-[19px]">Buyurtma #{order.number}</h1><div className="flex items-center gap-[10px] whitespace-nowrap text-[17px] text-[#3d3650] max-md:gap-[5px] max-md:text-[13px]"><CalendarDays className="size-[19px] max-md:size-[15px]" />{order.at ? `${dateText(order.at)}  •  ${clock(order.at)}` : order.time}</div></div>
         <span className={cn("inline-flex h-[46px] items-center gap-[10px] rounded-[14px] px-[20px] text-[18px] font-medium max-md:h-[34px] max-md:rounded-full max-md:px-[12px] max-md:text-[14px]", order.status === "yolda" ? "bg-[linear-gradient(90deg,#8a3db0,#6b2190)] text-white" : LOOK[order.status][0])}>{(() => { const Icon = LOOK[order.status][2]; return <Icon className="size-[22px]" />; })()}{LOOK[order.status][1]}</span>
-        <div className="ml-auto flex gap-[12px] max-xl:flex-wrap max-md:ml-0 max-md:w-full">
+        <div className="ml-auto flex gap-[12px] max-xl:flex-wrap max-md:ml-0 max-md:gap-[10px] max-md:w-full">
           <StatusSelect app={app} order={order} className="w-[226px] max-md:h-[46px] max-md:min-w-0 max-md:flex-[1.15] max-md:[&_select]:!pl-[38px] max-md:[&_select]:!pr-[26px] max-md:[&_select]:!text-[14.5px]" />
           <button type="button" onClick={() => printOrder(order, number, site.name)} className={cn(softBtn, "h-[50px] px-[20px] text-[16.5px] font-medium max-md:h-[46px] max-md:flex-1 max-md:px-[10px] max-md:text-[15px]")}><Printer className="size-[21px]" />Chek chop etish</button>
-          <button type="button" onClick={() => telegramTo(app, order, number, site.name)} className={cn(mainBtn, "h-[50px] px-[22px] text-[16.5px]", stickyPhone, "max-md:h-[54px] max-md:text-[18px]")}><Send className="size-[20px]" />Telegramga yuborish</button>
+          <button type="button" onClick={() => telegramTo(app, order, number, site.name)} className={cn(mainBtn, "h-[50px] px-[22px] text-[16.5px] max-md:h-[46px] max-md:w-full max-md:text-[16px]")}><Send className="size-[20px]" />Telegramga yuborish</button>
         </div>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_500px] items-start gap-[22px] min-[1280px]:max-[1600px]:grid-cols-[minmax(0,1fr)_410px] max-xl:grid-cols-1 max-md:gap-[12px] max-md:pb-[70px]">
+      <div className="grid grid-cols-[minmax(0,1fr)_500px] items-start gap-[22px] min-[1280px]:max-[1600px]:grid-cols-[minmax(0,1fr)_410px] max-xl:grid-cols-1 max-md:gap-[12px]">
         <div className="space-y-[18px] max-md:space-y-[12px]">
           <Card className="p-[20px] max-md:p-[14px]">
             <Title icon={Box} title="Buyurtma tarkibi" />

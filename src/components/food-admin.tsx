@@ -283,14 +283,13 @@ export function BellLink({ dark }: { dark?: boolean }) {
   return <Link href="/kabinet/buyurtmalar" aria-label="Yangi buyurtmalar" className={cn("relative grid size-[46px] shrink-0 place-items-center rounded-full", dark ? "bg-white/10 text-white" : "bg-[#f4f2fa] text-ink")}><Bell className="size-[25px]" strokeWidth={1.8} />{fresh ? <span className="absolute -top-[1px] right-[5px] size-[11px] rounded-full bg-[#fb1f1f]" /> : null}</Link>;
 }
 
-/** The page head of every restaurant screen: icon, title, line under it, then the bell and the business. */
-export function FoodHead({ icon: Icon, title, sub, brief, children }: { icon: LucideIcon; title: string; sub: string; /** The line under the title on a phone. */ brief?: string; children?: React.ReactNode }) {
+/** The page head of every restaurant screen: icon, title, its button, then the bell and the business. */
+export function FoodHead({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children?: React.ReactNode }) {
   return (
-    <header className="flex flex-wrap items-center gap-4 max-md:flex-nowrap max-md:gap-[14px]">
-      <Icon className="size-[48px] shrink-0 text-[color:var(--mark,#ff6a0a)]" strokeWidth={1.7} fill="currentColor" fillOpacity={0.12} />
+    <header className="flex flex-wrap items-center gap-4 max-md:min-h-[46px] max-md:flex-nowrap max-md:gap-[10px]">
+      <Icon className="size-[48px] max-md:size-[36px] shrink-0 text-[color:var(--mark,#ff6a0a)]" strokeWidth={1.7} fill="currentColor" fillOpacity={0.12} />
       <div className="mr-auto min-w-0 flex-1">
-        <h1 className="text-[33px] font-bold leading-[1.15] tracking-[-0.035em] text-ink">{title}</h1>
-        <p className="text-[16.5px] text-[#4a4f73] max-md:text-[16px] max-md:leading-[1.3] max-md:tracking-[-0.02em]">{brief ? <><span className="max-md:hidden">{sub}</span><span className="md:hidden">{brief}</span></> : sub}</p>
+        <h1 className="text-[33px] font-bold leading-[1.15] tracking-[-0.035em] text-ink max-md:text-[27px]">{title}</h1>
       </div>
       {children}
       <span className="contents max-md:hidden"><BellLink /><SiteChip /></span>
@@ -312,7 +311,7 @@ const SPANS = [7, 14, 30] as const;
 
 /** Home of the restaurant cabinet. Every number comes from the orders of this site. */
 export function FoodHome() {
-  const { orders, products, slug, published, activeSiteId, sections, sites } = useApp();
+  const { orders, products, slug, published, activeSiteId } = useApp();
   const site = useSite();
   const words = useWords();
   const shop = useShopId();
@@ -359,7 +358,6 @@ export function FoodHome() {
       <header className="flex flex-wrap items-center gap-4 max-md:px-[4px] md:pl-[13px]">
         <div className="mr-auto min-w-0">
           <h1 className="text-[30px] font-bold leading-[1.2] tracking-[-0.035em] text-ink max-md:text-[24px]">👋 Xush kelibsiz, {site.name}!</h1>
-          <p className="text-[18px] leading-[1.35] text-muted max-md:text-[15px] max-md:pl-[36px]">{kindOf(sections, sites.find((one) => one.id === activeSiteId)?.template)} biznesingizni bitta joydan boshqaring.</p>
         </div>
         <span className="contents max-md:hidden"><BellLink /><SiteChip /></span>
       </header>
@@ -410,10 +408,9 @@ export function FoodHome() {
             {orders.slice(0, 4).map((order) => (
               <Link key={order.id} href="/kabinet/buyurtmalar" className="flex h-[52px] items-center gap-3 text-[15.5px]">
                 <b className="w-[56px] shrink-0 truncate font-semibold">#{order.number}</b>
-                <span className="w-[42px] shrink-0 truncate text-muted">{timeOf(order).replace(/^.*, /, "")}</span>
-                <b className="flex-1 truncate font-semibold">{som(order.total)}</b>
-                <span className="flex justify-center md:w-[148px] max-md:w-[148px]"><StatusChip status={order.status} /></span>
-                <ArrowRight className="size-[17px] shrink-0 text-ink" />
+                <span className="w-[42px] shrink-0 truncate text-muted xl:max-2xl:hidden">{timeOf(order).replace(/^.*, /, "")}</span>
+                <b className="flex-1 whitespace-nowrap font-semibold">{som(order.total)}</b>
+                <span className="shrink-0"><StatusChip status={order.status} /></span>
               </Link>
             ))}
             {!orders.length ? <p className="py-10 text-center text-[15px] text-muted">{words.empty}</p> : null}

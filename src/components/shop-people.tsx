@@ -48,9 +48,9 @@ export function ShopPeople() {
   const save = () => downloadTable("mijozlar.csv", [["Ism", "Telefon", words.list, "Jami xarid", "Oxirgi xarid", "VIP", "Manzil", "Eslatma"], ...shown.map((one) => [one.name, one.phone, one.count, one.sum, whenText(one.last), one.vip ? "Ha" : "", one.address, one.note])]);
   return (
     <>
-      <Head title={words.people} sub={words.crm.about}>
-        <button type="button" disabled={!shown.length} onClick={save} className={cn(lineBtn, "h-[48px] px-5 text-[15.5px]")}><Download className="size-5" />Excel</button>
-        <button type="button" onClick={() => setEdit("yangi")} className={cn(mainBtn, "h-[48px] px-5 text-[15.5px]")}><UserPlus className="size-5" />{words.person} qo&apos;shish</button>
+      <Head title={words.people}>
+        <button type="button" disabled={!shown.length} onClick={save} className={cn(lineBtn, "h-[48px] px-5 text-[15.5px]")}><Download className="size-5" /><span className="max-md:sr-only">Excel</span></button>
+        <button type="button" onClick={() => setEdit("yangi")} className={cn(mainBtn, "h-[48px] px-5 text-[15.5px]")}><UserPlus className="size-5" /><span>{words.person}<span className="max-md:hidden"> qo&apos;shish</span></span></button>
       </Head>
       <Stats>
         <Stat icon={Users} label={`Jami ${words.people.toLowerCase()}`} value={clients.length} on={!kind} onClick={() => reset(setKind)("")} />

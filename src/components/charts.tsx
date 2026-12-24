@@ -119,7 +119,7 @@ export function AreaChart({
       ))}
       {data.map((point, index) =>
         index % labelEvery === 0 ? (
-          <text key={index} className="axis" x={x(index)} y={height - 6} fontSize={font} textAnchor="middle" fill="#3f4363">{point.label}</text>
+          <text key={index} className={`axis${data.length / labelEvery > 6 && (index / labelEvery) % 2 ? " max-md:hidden" : ""}`} x={x(index)} y={height - 6} fontSize={font} textAnchor="middle" fill="#3f4363">{point.label}</text>
         ) : null,
       )}
       <path d={`${path} L${x(data.length - 1)},${low < 0 ? y(0) : bottom} L${x(0)},${low < 0 ? y(0) : bottom} Z`} fill={`url(#${id})`} />

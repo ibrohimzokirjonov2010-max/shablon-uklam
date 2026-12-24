@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowUp, Bell, Check, ChevronDown, CircleHelp, Home, LayoutGrid, Megaphone, Settings, ShoppingCart, Sparkles, Users, X, BarChart3, Layers, type LucideIcon,
+  Plus,
 } from "lucide-react";
 import { AppLayer, useApp, type Store } from "@/lib/data/store";
 import { useOrderStatus } from "@/lib/online";
@@ -268,12 +269,18 @@ export function TopRight({ me = true }: { me?: boolean }) {
     </div>
   );
 }
+/** The page's "add" button: small, beside the title on a phone and a computer. */
+export function AddBtn({ href, onClick, label, short }: { href?: string; onClick?: () => void; label: string; /** One word for a phone. */ short: string }) {
+  const look = cn(mainBtn, "h-[50px] shrink-0 gap-[8px] px-[20px] text-[16.5px] max-md:h-[44px] max-md:gap-[5px] max-md:rounded-[13px] max-md:px-[14px] max-md:text-[15.5px]");
+  const inner = <><Plus className="size-[21px] max-md:size-[19px]" strokeWidth={2.2} /><span className="max-md:hidden">{label}</span><span className="md:hidden">{short}</span></>;
+  return href ? <Link href={href} aria-label={label} data-add className={look}>{inner}</Link> : <button type="button" aria-label={label} data-add onClick={onClick} className={look}>{inner}</button>;
+}
 /** The page title with its lilac icon on the left. */
-export function PageHead({ icon: Icon, title, sub, children, me = true, top = true }: { icon: Glyph; title: string; sub: string; children?: React.ReactNode; me?: boolean; /** Bell and name on the right. */ top?: boolean }) {
+export function PageHead({ icon: Icon, title, children, me = true, top = true }: { icon: Glyph; title: string; children?: React.ReactNode; me?: boolean; /** Bell and name on the right. */ top?: boolean }) {
   return (
-    <header className="flex items-center gap-[18px] md:max-lg:flex-wrap max-md:flex-wrap max-md:items-start max-md:gap-[12px]">
-      <span className="grid size-[64px] shrink-0 place-items-center rounded-[16px] bg-[linear-gradient(135deg,#f7effd,#efe2fa)] text-[#7a2a9b] max-md:size-auto max-md:bg-none max-md:pt-[4px]"><Icon className="size-[36px] max-md:size-[30px]" strokeWidth={1.5} /></span>
-      <div className="min-w-0 flex-1 md:max-lg:mr-auto md:max-lg:flex-none max-md:basis-[calc(100%-60px)]"><h1 className="text-[36px] font-bold leading-[1.1] tracking-[-0.04em] text-ink max-md:text-[25px]">{title}</h1><p className="mt-[2px] text-[16.5px] text-[#4f4860] md:max-lg:hidden max-md:text-[14.5px]">{sub}</p></div>
+    <header className="flex items-center gap-[18px] md:max-lg:flex-wrap max-md:min-h-[44px] max-md:flex-wrap max-md:gap-x-[10px] max-md:gap-y-[12px]">
+      <span className="grid size-[64px] shrink-0 place-items-center rounded-[16px] bg-[linear-gradient(135deg,#f7effd,#efe2fa)] text-[#7a2a9b] max-md:size-auto max-md:bg-none"><Icon className="size-[36px] max-md:size-[30px]" strokeWidth={1.5} /></span>
+      <div className="min-w-0 flex-1 md:max-lg:mr-auto md:max-lg:flex-none max-md:basis-[130px]"><h1 className="text-[36px] font-bold leading-[1.1] tracking-[-0.04em] text-ink max-md:text-[26px]">{title}</h1></div>
       {children}
       {top ? <TopRight me={me} /> : null}
     </header>

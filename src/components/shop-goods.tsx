@@ -65,10 +65,10 @@ function List({ app }: { app: ShopData }) {
   const kinds = (product: Product) => [product.sizes.join(", "), product.colors.length ? `${product.colors.length} rang` : ""].filter(Boolean).join(", ") || product.sku;
   return (
     <>
-      <Head title={words.goods} sub={`Do'koningizdagi barcha ${words.goods.toLowerCase()}`}>
-        <button type="button" onClick={() => file.current?.click()} className={cn(lineBtn, "h-[48px] px-5 text-[15.5px]")}><Upload className="size-5" /><span>Excel<span className="max-md:hidden">dan yuklash</span></span></button>
+      <Head title={words.goods}>
+        <button type="button" onClick={() => file.current?.click()} className={cn(lineBtn, "h-[48px] px-5 text-[15.5px]")}><Upload className="size-5" /><span className="max-md:sr-only">Exceldan yuklash</span></button>
         <input ref={file} type="file" accept=".xlsx,.xls,.csv,.txt" className="sr-only" tabIndex={-1} aria-label="Excel fayl" onChange={(event) => { void load(event.target.files?.[0]); event.target.value = ""; }} />
-        <button type="button" onClick={() => router.push("/kabinet/mahsulotlar?yangi=1")} className={cn(mainBtn, "h-[48px] px-5 text-[15.5px]")}><Plus className="size-5" />{words.item} qo&apos;shish</button>
+        <button type="button" onClick={() => router.push("/kabinet/mahsulotlar?yangi=1")} className={cn(mainBtn, "h-[48px] px-5 text-[15.5px]")}><Plus className="size-5" /><span>{words.item}<span className="max-md:hidden"> qo&apos;shish</span></span></button>
       </Head>
       <Stats>
         <Stat icon={Boxes} label={`Jami ${words.goods.toLowerCase()}`} value={`${products.length} ta`} on={!state} onClick={() => reset(setState)("")} />

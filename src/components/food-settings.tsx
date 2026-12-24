@@ -133,7 +133,7 @@ export function FoodSettings() {
 
   return (
     <Page red>
-      <div className={cn(open && "max-md:hidden")}><FoodHead icon={Settings} title="Sozlamalar" sub="Tizim, biznes ma'lumotlari, to'lov, yetkazib berish va boshqa asosiy sozlamalar." brief="Tizim, biznes va saytga oid asosiy sozlamalar.">
+      <div className={cn(open && "max-md:hidden")}><FoodHead icon={Settings} title="Sozlamalar">
         <button type="button" data-save onClick={save} disabled={!dirty} className={cn(redButton, "h-[48px] px-6 text-[15.5px] max-md:hidden")}><Save className="size-5" /> {dirty ? "Saqlash" : "Saqlangan"}</button>
       </FoodHead></div>
       {open ? <header className="flex items-center gap-2 md:hidden"><button type="button" aria-label="Orqaga" onClick={() => { setOpen(""); setTab("Umumiy sozlamalar"); }} className="-ml-1 grid size-[40px] place-items-center"><ArrowLeft className="size-[26px] text-ink" /></button><span className="min-w-0"><h1 className="truncate text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-ink">{SECTIONS.find(([key]) => key === open)?.[1]}</h1><p className="truncate text-[14.5px] text-body">{form.name} uchun sozlama</p></span></header> : (

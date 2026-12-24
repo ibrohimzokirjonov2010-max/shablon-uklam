@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowDownUp, ArrowRight, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, ClipboardList, Clock, FileText, Filter, MoreHorizontal, Paperclip, Pencil, Phone, Plus, RefreshCw, Trash2, User, UserPlus, Users, X } from "lucide-react";
-import { Avatar, Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Pill, SampleOffer, Stat, Tabs, Tooth, dangerBtn, input, mainBtn, softBtn, useClinicData, useOpenVisit, type ClinicData, type Patient, useMoney } from "./clinic-kit";
+import { ArrowDownUp, ArrowRight, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, ClipboardList, Clock, FileText, Filter, MoreHorizontal, Paperclip, Pencil, Phone, RefreshCw, Trash2, User, UserPlus, Users, X } from "lucide-react";
+import { AddBtn, Avatar, Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Pill, SampleOffer, Stat, Tabs, Tooth, dangerBtn, input, mainBtn, softBtn, useClinicData, useOpenVisit, type ClinicData, type Patient, useMoney } from "./clinic-kit";
 import { TeethChart, TeethLegend } from "./clinic-teeth";
 import { VisitPill } from "./clinic-visits";
 import { useApp } from "@/lib/data/store";
@@ -258,8 +258,8 @@ export function ClinicPatients() {
   const tabs: [Tab, string][] = [["hammasi", `Barchasi (${found.length})`], ...PATIENT_STATES.map(([key, text]): [Tab, string] => [key, `${text} (${count(key)})`])];
   return (
     <>
-      <PageHead icon={Users} title="Bemorlar" sub="Bemorlar bazasi, tashriflar va davolash rejasi">
-        <button type="button" onClick={() => setForm("new")} className={cn(mainBtn, "h-[46px] px-[18px] text-[15px] max-md:hidden")}><UserPlus className="size-[20px]" /> Yangi bemor</button>
+      <PageHead icon={Users} title="Bemorlar">
+        <AddBtn label="Yangi bemor" short="Bemor" onClick={() => setForm("new")} />
       </PageHead>
       <PhoneSearch placeholder="Bemor nomi yoki telefon bo'yicha qidirish..." />
       {!patients.length && !data.sample ? <SampleOffer text="Hali bemor yo'q. Saytdan qabulga yozilganlar shu yerga o'zi tushadi, yangi bemorni qo'lda ham kiritasiz." /> : null}
@@ -323,7 +323,6 @@ export function ClinicPatients() {
           </>
         ) : null}
       </div>
-      <button type="button" aria-label="Yangi bemor" onClick={() => setForm("new")} className="fixed bottom-[calc(92px+env(safe-area-inset-bottom))] right-[18px] z-30 grid size-[60px] place-items-center rounded-full bg-[#0060FF] text-white shadow-[0_10px_24px_rgba(0,96,255,.4)] md:hidden"><Plus className="size-[30px]" /></button>
       {form ? <PatientForm patient={form === "new" ? undefined : form} data={data} close={() => { setForm(null); if (params.get("yangi")) router.replace(path, { scroll: false }); }} /> : null}
     </>
   );

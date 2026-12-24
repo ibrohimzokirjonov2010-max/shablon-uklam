@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  ArrowRight, Check, ChevronDown, ChevronUp, CircleCheck, Clock, Crown, ExternalLink, FileText, Globe, Headphones, HelpCircle, Info, Layers, Link2, MapPin, Package, Paperclip, Phone, Play, Plus, Search, Send, Settings, ShoppingCart, Smile, Truck, Upload, Zap, CreditCard, 
+  ArrowRight, Check, ChevronDown, ChevronUp, CircleCheck, Clock, Crown, ExternalLink, FileText, Globe, Headphones, HelpCircle, Info, Layers, Link2, MapPin, Package, Phone, Plus, Search, Send, Settings, ShoppingCart, Truck, Upload, Zap, CreditCard, 
 } from "lucide-react";
+import { TEAM } from "@/lib/contact";
 import { rulesOf } from "@/lib/checkout";
 import { useApp } from "@/lib/data/store";
 import { shrinkImage } from "@/lib/image";
@@ -62,7 +63,7 @@ export function AtirSettings() {
   return (
     <div className="space-y-[16px] max-md:space-y-[12px] max-md:pb-[70px]">
       {part ? <PhoneTop title={titles[part] ?? "Sozlamalar"} back="/kabinet/sozlamalar" /> : null}
-      <div className={cn(part && "max-md:hidden")}><PageHead icon={Settings} title="Sozlamalar" sub={`${site.name} do'koni ma'lumotlari, domen va integratsiyalar.`} /></div>
+      <div className={cn(part && "max-md:hidden")}><PageHead icon={Settings} title="Sozlamalar" /></div>
       <div className={cn("space-y-[10px] md:hidden", part && "hidden")}>
         {([["asosiy", Info, "Asosiy ma'lumotlar", "Do'kon nomi, logo, aloqa va manzil."], ["domen", Globe, "Domen holati", "Sizning saytingiz manzili."], ["integratsiya", Layers, "Integratsiyalar", "To'lov, buyurtma va aloqa xizmatlari."], ["yetkazish", Truck, "Yetkazib berish", "Narx, hudud va olib ketish."]] as const).map(([key, Icon, name, text], index) => (
           <button key={key} type="button" onClick={() => { if (key === "yetkazish" || key === "asosiy") setTab(key); go({ bolim: key }); }} className={cn("flex w-full items-center gap-[14px] rounded-[18px] border bg-white px-[14px] py-[14px] text-left shadow-[0_4px_16px_rgba(90,40,130,.06)]", index === 0 ? "border-[#e6d6f2] bg-[#f8f0fd]" : "border-[#f0e8f6]")}><Icon className="size-[30px] shrink-0 text-[#7a2a9b]" strokeWidth={1.6} /><span className="min-w-0 flex-1"><b className="block text-[18px] font-bold">{name}</b><span className="text-[14px] text-[#4f4860]">{text}</span></span>{key === "domen" && store.online ? <Pill tone="green" className="h-[26px] text-[13px]"><Check className="size-[14px]" />Ulangan</Pill> : null}<ChevronDown className="size-[20px] -rotate-90" /></button>
@@ -167,7 +168,7 @@ export function AtirHelp() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(0);
   const [all, setAll] = useState(false);
-  const [chat, setChat] = useState<Line[]>(() => [{ me: false, text: "Assalomu alaykum! 👋\nSaytStudio bo'yicha savollaringiz bo'lsa, marhamat, yozing. Sizga yordam beraman.", at: new Date().toISOString() }]);
+  const [chat, setChat] = useState<Line[]>(() => [{ me: false, text: "Assalomu alaykum! 👋\nSaytStudio bo'yicha savollaringiz bo'lsa, yozing. Tayyor javobi bo'lsa, shu zahoti chiqaman.", at: new Date().toISOString() }]);
   const [say, setSay] = useState("");
   const [ticket, setTicket] = useState<{ subject: string; text: string; phone: string } | null>(null);
   const params = useSearchParams();
@@ -212,20 +213,19 @@ export function AtirHelp() {
           <PhoneTop title="Savol va javob (FAQ)" back="/kabinet/yordam" />
           <section className="relative flex items-center gap-[14px] overflow-hidden rounded-[20px] bg-[linear-gradient(100deg,#3c1346,#6a2378)] p-[16px] text-white"><span className="grid size-[52px] shrink-0 place-items-center rounded-[14px] bg-white/15"><Icon className="size-[28px]" /></span><b className="text-[22px] font-bold leading-[1.2]">{question}</b><Globe className="ml-auto size-[56px] shrink-0 text-white/40" strokeWidth={1.2} /></section>
           <Card className="p-[16px]"><p className="text-[16px]">Quyidagi qadamlarni bajaring:</p><ol className="mt-[12px] space-y-[14px]">{STEPS_OF[Number(asked)].map(([title, text], index) => <li key={title} className="flex gap-[14px]"><span className={cn("grid size-[38px] shrink-0 place-items-center rounded-full border-2 text-[16px] font-semibold", index === 0 ? "border-[#7a2a9b] bg-[#7a2a9b] text-white" : "border-[#d9cde3]")}>{index + 1}</span><span><b className="block text-[17px] font-semibold">{title}</b><span className="text-[14.5px] text-[#4f4860]">{text}</span></span></li>)}</ol><p className="mt-[14px] flex gap-[10px] rounded-[12px] bg-[#f6eefc] p-[12px] text-[14.5px]"><Info className="size-[20px] shrink-0 text-[#7a2a9b]" /><span><b>Eslatma:</b> savol qolsa, yordam chatiga yozing.</span></p></Card>
-          <button type="button" onClick={() => app.toast("info", "Video qo'llanmalar tez orada qo'shiladi")} className={cn(mainBtn, stickyPhone, "h-[54px] text-[18px]")}><Play className="size-[20px]" />Video qo&apos;llanmani ko&apos;rish</button>
         </div>
       ); })() : null}
       <div className={cn("space-y-[16px] max-md:space-y-[12px]", asked !== null && "max-md:hidden")}>
-      <PageHead icon={HelpCircle} title="Yordam" sub="SaytStudio bilan ishlash bo'yicha yordam, qo'llanmalar va qo'llab-quvvatlash." />
+      <PageHead icon={HelpCircle} title="Yordam" />
       <section className="relative flex min-h-[146px] items-center gap-[40px] overflow-hidden rounded-[22px] bg-[linear-gradient(100deg,#2a0d34,#3c1346_50%,#6a2378)] px-[40px] py-[20px] text-white max-md:flex-col max-md:items-start max-md:gap-[12px] max-md:px-[18px]">
         <h2 className="text-[36px] font-semibold leading-[1.15] tracking-[-0.03em] max-md:text-[24px]">Qanday yordam<br className="max-md:hidden" /> bera olamiz?</h2>
         <div className="relative z-10 w-full max-w-[740px]"><label className="relative flex h-[60px] items-center"><Search className="pointer-events-none absolute left-[22px] size-[25px] text-[#6b2190]" /><input type="search" aria-label="Savolni qidirish" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Savolingizni yozing..." className="h-full w-full rounded-[13px] bg-white pl-[64px] pr-4 text-[19px] text-ink outline-none" /></label><p className="mt-[10px] text-[16px] text-white/85">Masalan: {["domen ulash", "Click sozlash", "mahsulot qo'shish"].map((one, index) => <button key={one} type="button" onClick={() => setQuery(one.split(" ")[0])} className="hover:underline">{index ? ", " : ""}&ldquo;{one}&rdquo;</button>)}</p></div>
         <img src="/design/atir/banner-yordam.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[280px] object-cover [mask-image:linear-gradient(to_right,transparent,#000_40%)] max-xl:hidden" />
       </section>
-      <div className="grid grid-cols-3 gap-[18px] max-md:gap-[8px]">
-        {([[Play, "Video qo'llanmalar", "Platformadan foydalanish bo'yicha bosqichma-bosqich videolar.", () => app.toast("info", "Video qo'llanmalar tez orada qo'shiladi")], [Send, "Telegram qo'llab-quvvatlash", "Tezkor javob olish uchun yordam chatiga yozing.", () => document.getElementById("atir-chat")?.focus()], [Headphones, "Murojaat yuborish", "Muammo yoki taklifingizni rasmiy ravishda yuboring.", () => setTicket({ subject: "", text: "", phone: account.phone })]] as const).map(([Icon, title, text, go], index) => (
+      <div className="grid grid-cols-2 gap-[18px] max-md:gap-[10px]">
+        {([[Send, "Telegram qo'llab-quvvatlash", "Jamoamizga Telegramda yozing, odam javob beradi.", () => window.open(TEAM.telegramUrl, "_blank", "noopener")], [Headphones, "Murojaat yuborish", "Muammo yoki taklifingizni rasmiy ravishda yuboring.", () => setTicket({ subject: "", text: "", phone: account.phone })]] as const).map(([Icon, title, text, go], index) => (
           <button key={title} type="button" onClick={go} className="flex items-center gap-[16px] rounded-[18px] border border-[#f0e8f6] bg-white p-[16px] text-left shadow-[0_6px_24px_rgba(90,40,130,.06)] hover:bg-[#fdfaff] max-md:flex-col max-md:gap-[6px] max-md:p-[10px] max-md:text-center">
-            {index === 1 ? <span className="grid size-[70px] shrink-0 place-items-center rounded-full bg-[#2aa3e8] text-white max-md:size-[52px]"><Send className="size-[32px]" /></span> : <IconTile icon={Icon} size={70} className="max-md:!size-[52px]" />}
+            {index === 0 ? <span className="grid size-[70px] shrink-0 place-items-center rounded-full bg-[#2aa3e8] text-white max-md:size-[52px]"><Send className="size-[32px]" /></span> : <IconTile icon={Icon} size={70} className="max-md:!size-[52px]" />}
             <span className="min-w-0 flex-1"><b className="block text-[21px] font-bold tracking-[-0.02em] max-md:text-[14px] max-md:leading-[1.2]">{title}</b><span className="text-[15.5px] leading-[1.4] text-[#4f4860] max-md:hidden">{text}</span></span>
             <span className="grid size-[46px] shrink-0 place-items-center rounded-[12px] bg-[#f4ecfb] text-[#6b2190] max-md:size-auto max-md:bg-transparent"><ArrowRight className="size-[22px]" /></span>
           </button>
@@ -246,15 +246,15 @@ export function AtirHelp() {
         </Card>
         <div className="space-y-[18px]">
           <Card className="p-[16px]">
-            <Title icon={Headphones} title="Jonli yordam"><Pill tone="green"><span className="size-[9px] rounded-full bg-[#22b14c]" />Onlayn</Pill></Title>
+            <Title icon={Headphones} title="Tezkor javoblar"><Pill tone="purple">Avtomatik</Pill></Title>
             <div className="mt-[12px] max-h-[300px] space-y-[10px] overflow-y-auto pr-1">
               {chat.map((line, index) => line.me ? (
                 <div key={index} className="ml-auto flex w-fit max-w-[85%] items-end gap-[10px] rounded-[12px] bg-[linear-gradient(90deg,#8a3db0,#6b2190)] px-[16px] py-[10px] text-[16px] text-white"><span className="whitespace-pre-line">{line.text}</span><span className="shrink-0 text-[13px] text-white/80">{clock(line.at)} ✓✓</span></div>
               ) : (
-                <div key={index} className="flex items-start gap-[12px]"><img src="/design/atir/face-operator.jpg" alt="" className="size-[50px] shrink-0 rounded-full object-cover" /><div className="max-w-[85%] rounded-[14px] bg-[#f6f1fa] px-[16px] py-[10px] text-[15.5px] leading-[1.45]"><span className="whitespace-pre-line">{line.text}</span><span className="mt-1 block text-right text-[13px] text-[#5f5870]">{clock(line.at)}</span></div></div>
+                <div key={index} className="flex items-start gap-[12px]"><span aria-hidden className="grid size-[44px] shrink-0 place-items-center rounded-full bg-[#efe3fa] text-[18px] font-bold text-[#6b2190]">S</span><div className="max-w-[85%] rounded-[14px] bg-[#f6f1fa] px-[16px] py-[10px] text-[15.5px] leading-[1.45]"><span className="whitespace-pre-line">{line.text}</span><span className="mt-1 block text-right text-[13px] text-[#5f5870]">{clock(line.at)}</span></div></div>
               ))}
             </div>
-            <form onSubmit={(event) => { event.preventDefault(); send(); }} className="mt-[12px] flex gap-[10px]"><label className="flex h-[50px] min-w-0 flex-1 items-center gap-[10px] rounded-[13px] border border-[#ebe2f3] px-[14px] focus-within:border-[#8a3db0]"><Paperclip className="size-[20px] text-[#5f5870]" /><input id="atir-chat" aria-label="Xabar" value={say} onChange={(event) => setSay(event.target.value)} placeholder="Xabar yozing..." className="min-w-0 flex-1 text-[16px] outline-none" /><Smile className="size-[22px] text-[#5f5870]" /></label><button type="submit" aria-label="Yuborish" className={cn(mainBtn, "size-[50px] px-0")}><Send className="size-[22px]" /></button></form>
+            <form onSubmit={(event) => { event.preventDefault(); send(); }} className="mt-[12px] flex gap-[10px]"><label className="flex h-[50px] min-w-0 flex-1 items-center gap-[10px] rounded-[13px] border border-[#ebe2f3] px-[14px] focus-within:border-[#8a3db0]"><input id="atir-chat" aria-label="Xabar" value={say} onChange={(event) => setSay(event.target.value)} placeholder="Xabar yozing..." className="min-w-0 flex-1 text-[16px] outline-none" /></label><button type="submit" aria-label="Yuborish" className={cn(mainBtn, "size-[50px] px-0")}><Send className="size-[22px]" /></button></form>
             <p className="mt-[8px] text-[13px] text-[#7d7590]">Tayyor javoblar avtomatik beriladi. Murakkab savol bo&apos;lsa, murojaat yuboring.</p>
           </Card>
           <Card className="p-[16px]">

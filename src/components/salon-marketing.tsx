@@ -92,7 +92,7 @@ export function SalonMarketing() {
 
   return (
     <>
-      <Head icon={Send} title="Marketing" sub="Mijozlarni jalb qiling, sodiqligini oshiring va salon daromadini ko'paytiring."><Choice label="Davr" icon={CalendarDays} value={span} set={setSpan} options={[["7", "So'nggi 7 kun"], ["30", "So'nggi 30 kun"], ["60", "So'nggi 60 kun"]]} className="h-[44px] w-[218px]" /><Owner /></Head>
+      <Head icon={Send} title="Marketing"><Choice label="Davr" icon={CalendarDays} value={span} set={setSpan} options={[["7", "So'nggi 7 kun"], ["30", "So'nggi 30 kun"], ["60", "So'nggi 60 kun"]]} className="h-[44px] w-[218px]" /><Owner /></Head>
       {!visits.length && !sample ? <Offer /> : null}
       <div className="mt-[14px] grid grid-cols-2 gap-[14px] max-md:gap-[10px] xl:grid-cols-4">
         <Stat icon={Tag} label="Faol aksiyalar" value={`${offers.length} ta`} />

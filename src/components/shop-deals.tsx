@@ -35,9 +35,9 @@ export function ShopDeals() {
   const withCode = real.filter(codeOf);
   return (
     <>
-      <Head title="Aksiyalar va promokodlar" sub="Chegirma bering, mijozlar qaytib kelsin">
-        <button type="button" onClick={() => setPromo(newPromo())} className={cn(lineBtn, "h-[48px] px-4 text-[15.5px]")}><Ticket className="size-5" />Promokod</button>
-        <button type="button" onClick={() => setDeal(newDeal())} className={cn(mainBtn, "h-[48px] px-5 text-[15.5px]")}><Plus className="size-5" />Yangi aksiya</button>
+      <Head title="Aksiyalar">
+        <button type="button" onClick={() => setPromo(newPromo())} className={cn(lineBtn, "h-[48px] px-4 text-[15.5px]")}><Ticket className="size-5" /><span className="max-md:sr-only">Promokod</span></button>
+        <button type="button" onClick={() => setDeal(newDeal())} className={cn(mainBtn, "h-[48px] px-5 text-[15.5px]")}><Plus className="size-5" /><span><span className="max-md:hidden">Yangi aksiya</span><span className="md:hidden">Aksiya</span></span></button>
       </Head>
       <Stats>
         <Stat icon={Tag} label="Faol aksiyalar" value={`${deals.filter((one) => dealState(one) === "faol").length} ta`} />

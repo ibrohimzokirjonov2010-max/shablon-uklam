@@ -4,13 +4,12 @@ import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpDown, Box as BoxIcon, CalendarDays, Check, Clock, Copy, Eye, EyeOff, FlaskConical, Heart, ImagePlus, Info, Lightbulb, MapPin, Pencil, Percent, Plus, Scissors, Search, Settings, Star, Tag, Trash2, X, Funnel, Sparkles, type LucideIcon } from "lucide-react";
 import { Choice, Toggle, digits, spaced, useMenu } from "./food-kit";
-import { Box, Head, field, mainButton, softButton } from "./salon-admin";
+import { AddButton, Box, Head, field, mainButton, softButton } from "./salon-admin";
 import { Pages } from "./salon-calendar";
 import { Sheet, SheetHead } from "./salon-visit";
 import { useApp } from "@/lib/data/store";
 import { readCategories } from "@/lib/goods";
 import { shrinkImage } from "@/lib/image";
-import { useSite } from "@/lib/own";
 import { som } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { isoOf, longTime, minutesOf, priceNow, shift, useSalonData } from "@/lib/salon";
@@ -125,7 +124,6 @@ export function SalonServices() {
   const { toast, sections } = useApp();
   const menu = useMenu();
   const { services, goods, products } = useSalonData();
-  const site = useSite();
   const path = usePathname();
   const router = useRouter();
   const asked = useSearchParams().get("yangi") === "1";
@@ -171,9 +169,7 @@ export function SalonServices() {
   const choose = (next: "xizmat" | "mahsulot") => { setSide(next); setTab(""); setPage(1); setMarks([]); };
   return (
     <>
-      <Head icon={Scissors} title="Xizmatlar va mahsulotlar" sub={`${site.name} saytidagi xizmatlar, narxlar va parvarish mahsulotlari.`}>
-        <button type="button" data-new onClick={() => setForm({ product: blank(), fresh: true })} className={cn(mainButton, "h-[48px] px-[26px] text-[16px] max-md:h-[44px] max-md:text-[15.5px]")}><Plus className="size-[21px]" /> {side === "xizmat" ? "Xizmat qo'shish" : "Mahsulot qo'shish"}</button>
-      </Head>
+      <Head icon={Scissors} title="Xizmatlar" action={<AddButton label={side === "xizmat" ? "Xizmat qo'shish" : "Mahsulot qo'shish"} onClick={() => setForm({ product: blank(), fresh: true })} />} />
       <div className="mt-[16px] grid grid-cols-2 gap-[18px] max-md:gap-[10px]">{([["xizmat", `Xizmatlar (${services.length})`, "Soch, yuz, tirnoq va boshqa xizmatlar", Scissors], ["mahsulot", `Mahsulotlar (${goods.length})`, "Parvarish va go'zallik mahsulotlari", FlaskConical]] as const).map(([key, title, sub, Icon]) => <button key={key} type="button" data-side={key} aria-pressed={side === key} onClick={() => choose(key)} className={cn("flex min-h-[74px] items-center gap-[24px] rounded-[14px] border px-[34px] text-left max-md:gap-[12px] max-md:px-[14px]", side === key ? "border-[#d676c6] bg-[linear-gradient(90deg,#fbe1f6,#fdeefb)]" : "border-[#f7eaf6] bg-white")}><Icon className={cn("size-[35px] shrink-0 max-md:size-[27px]", side === key ? "text-[#9c1c86]" : "text-[#4a4f73]")} strokeWidth={1.7} /><span className="leading-[1.4]"><b className={cn("block text-[19px] font-bold tracking-[-0.03em] max-md:text-[16.5px]", side === key ? "text-[#9c1c86]" : "text-ink")}>{title}</b><span className="text-[15px] text-[#4a4f73] max-md:hidden">{sub}</span></span></button>)}</div>
       <div className="mt-[18px] flex flex-wrap items-center gap-[14px] max-md:gap-[10px]">
         <div className="side-scroll flex min-w-0 flex-1 gap-[14px] overflow-x-auto max-md:w-full max-md:flex-none">{["", ...categories].map((one) => <button key={one} type="button" data-tab={one || "Barchasi"} aria-pressed={tab === one} onClick={() => { setTab(one); setPage(1); }} className={cn("flex h-[42px] shrink-0 items-center gap-[10px] rounded-[12px] px-[19px] text-[15.5px] font-medium tracking-[-0.02em]", tab === one ? "bg-[linear-gradient(90deg,#b03a9d,#8c1478)] text-white" : "border border-[#f3e2f1] bg-white text-ink")}>{one ? <BoxIcon className="size-[17px]" strokeWidth={1.8} /> : null}{one || "Barchasi"} ({one ? all.filter((item) => (item.category.trim() || "Boshqa") === one).length : all.length})</button>)}</div>
@@ -198,11 +194,13 @@ export function SalonServices() {
         </table></div>
         {!shown.length ? <p className="py-16 text-center text-[16px] text-muted">{all.length ? "Mos kelmadi. Filtrni o'zgartiring." : side === "xizmat" ? "Hali xizmat yo'q. Birinchisini qo'shing." : "Hali mahsulot yo'q. Niqob, krem yoki shampun sotsangiz, shu yerga qo'shing."}</p> : null}
         <div className="flex flex-wrap items-center gap-[16px] border-t border-[#f9eff8] px-[18px] py-[18px] text-[14.5px] max-md:gap-[9px] max-md:px-[12px]">
+          {picked.length ? <>
           <span className="mr-2 whitespace-nowrap font-medium text-ink" role="status">{picked.length} ta tanlandi</span>
           <button type="button" disabled={!picked.length} onClick={() => setBulk(bulk === "narx" ? null : "narx")} className={cn(softButton, "h-[45px] px-[18px] !font-medium disabled:opacity-50")}><Tag className="size-[18px]" /> Narxni o&apos;zgartirish</button>
           <button type="button" disabled={!picked.length} onClick={() => setBulk(bulk === "chegirma" ? null : "chegirma")} className={cn(softButton, "h-[45px] px-[18px] !font-medium disabled:opacity-50")}><Percent className="size-[18px]" /> Chegirma qo&apos;llash</button>
           <button type="button" disabled={!picked.length} onClick={() => { const on = picked.some((one) => !one.active); for (const one of picked) menu.save({ ...one, active: on }); toast("success", on ? "Saytda ko'rinadi" : "Yashirildi"); }} className={cn(softButton, "h-[45px] px-[18px] !font-medium disabled:opacity-50")}><Eye className="size-[18px]" /> Holatni o&apos;zgartirish</button>
           <button type="button" disabled={!picked.length} onClick={() => drop(picked)} className="flex h-[45px] items-center gap-2.5 rounded-[11px] border border-[#fbcdda] bg-[#ffeaf1] px-[18px] font-semibold text-[#c4124a] disabled:opacity-50"><Trash2 className="size-[18px]" /> O&apos;chirish</button>
+          </> : <span className="text-muted">Jami: <b className="text-ink">{all.length} ta</b></span>}
           {bulk && picked.length ? <form onSubmit={(event) => { event.preventDefault(); apply(); }} className="flex items-center gap-2"><input autoFocus aria-label={bulk === "narx" ? "Narx o'zgarishi, foiz" : "Chegirma, foiz"} placeholder={bulk === "narx" ? "+10 yoki -5" : "15 (0: olib tashlash)"} value={amount} onChange={(event) => setAmount(event.target.value)} className={cn(field, "h-[45px] w-[170px]")} /><span>%</span><button type="submit" disabled={!amount.trim()} className={cn(mainButton, "h-[45px] px-4")}><Check className="size-5" /> Qo&apos;llash</button></form> : null}
           {pages > 1 ? <span className="ml-auto [&>div]:mt-0"><Pages at={at} pages={pages} set={setPage} total="" /></span> : null}
         </div>

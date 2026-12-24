@@ -3,7 +3,7 @@
 import { createContext, isValidElement, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Bell, CalendarDays, ChevronDown, ChevronRight, Globe, House, Layers, MoreHorizontal, Plus, Search, Settings, Sparkles, Stethoscope, User, UserPlus, Users, X, type LucideIcon } from "lucide-react";
+import { CircleHelp, ArrowLeft, Bell, CalendarDays, ChevronDown, ChevronRight, Globe, House, Layers, MoreHorizontal, Plus, Search, Settings, Sparkles, Stethoscope, User, UserPlus, Users, X, type LucideIcon } from "lucide-react";
 import { Logo } from "./logo";
 import { useApp } from "@/lib/data/store";
 import { money } from "@/lib/format";
@@ -83,14 +83,18 @@ export const input = "h-[46px] w-full rounded-[11px] border border-[#e1e6f0] bg-
 export function Card({ children, className }: { children: React.ReactNode; className?: string }) {
   return <section className={cn("rounded-[16px] border border-[#eef1f7] bg-white shadow-[0_4px_20px_rgba(20,40,90,.05)]", !/(^|\s)p-/.test(className ?? "") && "p-[18px]", className)}>{children}</section>;
 }
-export function PageHead({ icon: Icon, title, sub, children }: { icon: Glyph; title: string; sub: string; children?: React.ReactNode }) {
+export function PageHead({ icon: Icon, title, children }: { icon: Glyph; title: string; children?: React.ReactNode }) {
   return (
-    <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
-      <Icon className="size-[46px] shrink-0 text-[#0060FF] max-md:size-[36px]" strokeWidth={1.6} />
-      <div className="mr-auto min-w-0"><h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.035em] text-ink max-md:text-[23px]">{title}</h1><p className="text-[15.5px] text-[#4a5272] max-md:text-[14px]">{sub}</p></div>
+    <header className="flex min-h-[46px] flex-wrap items-center gap-x-4 gap-y-3 max-md:gap-x-[10px]">
+      <Icon className="size-[42px] shrink-0 text-[#0060FF] max-md:size-[32px]" strokeWidth={1.6} />
+      <div className="mr-auto min-w-0"><h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.035em] text-ink max-md:text-[25px]">{title}</h1></div>
       {children}
     </header>
   );
+}
+/** The page's "add" button: small, beside the title on a phone and a computer. */
+export function AddBtn({ onClick, label, short, className }: { onClick: () => void; label: string; /** One word for a phone. */ short: string; className?: string }) {
+  return <button type="button" aria-label={label} data-add onClick={onClick} className={cn(mainBtn, "h-[46px] shrink-0 px-[18px] text-[15.5px] max-md:h-[42px] max-md:gap-[5px] max-md:px-[13px] max-md:text-[15px]", className)}><Plus className="size-[20px]" strokeWidth={2.2} /><span className="max-md:hidden">{label}</span><span className="md:hidden">{short}</span></button>;
 }
 const TONES: Record<string, string> = { blue: "bg-[#e8f1ff] text-[#0060FF]", green: "bg-[#e4f7e8] text-[#16a34a]", red: "bg-[#ffe9ec] text-[#e11d48]", violet: "bg-[#f1ebff] text-[#7c3aed]", amber: "bg-[#fff1df] text-[#ea7a0c]" };
 export function Stat({ icon: Icon, label, value, tone = "blue", hint }: { icon: Glyph; label: string; value: React.ReactNode; tone?: keyof typeof TONES | string; hint?: string }) {
@@ -187,6 +191,7 @@ const MENU: { href: string; label: string; icon: Glyph; phone?: Glyph; also?: st
   { href: "/kabinet/menyu", label: "Xizmatlar", icon: Layers, phone: Tooth },
   { href: "/kabinet/sayt", label: "Saytdagi bo'limlar", icon: Globe },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
+  { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];
 const SEARCH: [string, string][] = [["/kabinet/menyu", "Xizmat nomi bo'yicha qidirish..."], ["/kabinet/kalendar", "Bemor nomi yoki telefon raqamini qidirish..."], ["/kabinet/sozlamalar", "Bemor, xizmat yoki sozlama bo'yicha qidirish..."], ["/kabinet/mijozlar", "Bemor nomi yoki telefon raqamini qidirish..."], ["", "Bemor, telefon yoki karta raqamini qidirish..."]];
 
@@ -295,7 +300,7 @@ function DoctorBadge({ data }: { data: ClinicData }) {
 
 /** The fifth tab on a phone: the rest of the panel. */
 function MoreSheet({ close }: { close: () => void }) {
-  const items: [string, string, Glyph][] = [["/kabinet/sayt", "Saytdagi bo'limlar", Globe], ["/kabinet/sozlamalar", "Sozlamalar", Settings], ["/kabinet/sozlamalar?bolim=shifokor", "Shifokor profili", User], ["/kabinet/mijozlar?yangi=1", "Yangi bemor qo'shish", UserPlus], ["/kabinet/saytlar", "Saytlarim", Globe]];
+  const items: [string, string, Glyph][] = [["/kabinet/sayt", "Saytdagi bo'limlar", Globe], ["/kabinet/sozlamalar", "Sozlamalar", Settings], ["/kabinet/sozlamalar?bolim=shifokor", "Shifokor profili", User], ["/kabinet/mijozlar?yangi=1", "Yangi bemor qo'shish", UserPlus], ["/kabinet/saytlar", "Saytlarim", Globe], ["/kabinet/yordam", "Yordam", CircleHelp]];
   return (
     <div className="fixed inset-0 z-[56] flex items-end bg-[#0f1a33]/40 md:hidden" onClick={close}>
       <nav aria-label="Yana" onClick={(event) => event.stopPropagation()} className="w-full rounded-t-[22px] bg-white px-[14px] pb-[calc(18px+env(safe-area-inset-bottom))] pt-[10px]">

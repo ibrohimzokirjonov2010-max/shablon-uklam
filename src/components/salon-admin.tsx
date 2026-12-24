@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
+import { CircleHelp,
   ArrowRight, BarChart3, Bell, Cake, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronDown, ChevronRight, CircleCheck, Clock, Coins, Crown, Flower2, Home, Hourglass, LayoutGrid, Menu, MoreHorizontal, Pencil, Phone, Plus, Scissors, Send, Settings, Sparkles, Tag, Trash2, Users, X, Zap, type LucideIcon,
 } from "lucide-react";
 import { Donut } from "./charts";
@@ -35,10 +35,11 @@ const menu: { href: string; label: string; icon: LucideIcon; badge?: boolean }[]
   { href: "/kabinet/kalendar", label: "Kalendar", icon: CalendarDays },
   { href: "/kabinet/buyurtmalar", label: "Yozilishlar", icon: CalendarCheck, badge: true },
   { href: "/kabinet/mijozlar", label: "Mijozlar (CRM)", icon: Users },
-  { href: "/kabinet/menyu", label: "Xizmatlar va mahsulotlar", icon: LayoutGrid },
+  { href: "/kabinet/menyu", label: "Xizmatlar", icon: LayoutGrid },
   { href: "/kabinet/analitika", label: "Analitika", icon: BarChart3 },
   { href: "/kabinet/aksiyalar", label: "Marketing", icon: Send },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
+  { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];
 
 function Hexagon() {
@@ -135,11 +136,11 @@ export function Owner() {
 
 /** Page title. On a phone the line under it is dropped, the main action stays beside the title
  *  and the other controls share one even row under it. */
-export function Head({ icon: Icon, title, sub, action, children }: { icon?: LucideIcon; title: string; sub: string; action?: React.ReactNode; children?: React.ReactNode }) {
+export function Head({ icon: Icon, title, action, children }: { icon?: LucideIcon; title: string; action?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-3 max-md:gap-x-[12px] max-md:gap-y-[12px]">
       {Icon ? <span className="grid size-[52px] shrink-0 place-items-center rounded-[14px] bg-[#fce7f8] text-[#9c1c86] max-md:size-[44px] max-md:rounded-[12px]"><Icon className="size-[31px] max-md:size-[25px]" strokeWidth={1.8} /></span> : null}
-      <div className="mr-auto min-w-0 max-md:flex-1"><h1 className="text-[27px] font-bold leading-[1.2] tracking-[-0.035em] text-ink max-md:truncate max-md:text-[24px]">{title}</h1><p className="text-[15.5px] leading-[1.35] tracking-[-0.01em] text-[#4a4f73] max-md:hidden">{sub}</p></div>
+      <div className="mr-auto min-w-0 max-md:flex-1"><h1 className="text-[27px] font-bold leading-[1.2] tracking-[-0.035em] text-ink max-md:truncate max-md:text-[24px]">{title}</h1></div>
       {action}
       {children ? <div className="flex flex-wrap items-center gap-x-4 gap-y-3 max-md:w-full max-md:flex-nowrap max-md:gap-[10px] max-md:*:min-w-0 max-md:*:flex-1">{children}</div> : null}
     </header>
@@ -212,7 +213,7 @@ export function VisitMenu({ visit, data, edit }: { visit: Visit; data: ReturnTyp
 
 /** Offers the made-up month while the salon is still empty. */
 export function Offer() {
-  const { account, activeSiteId, products } = useApp();
+  const { activeSiteId, products } = useApp();
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-[#f3dcef] bg-[#fdeefb] px-4 py-2.5 text-[15px] text-ink">
       <Sparkles className="size-5 text-[#a3208d]" /><span className="mr-auto max-md:min-w-[70%] max-md:flex-1">Hali yozilish yo&apos;q, shuning uchun raqamlar bo&apos;sh. Panel to&apos;lganda qanday bo&apos;lishini namuna bilan ko&apos;rib chiqing.</span>
@@ -297,7 +298,7 @@ export function SalonHome() {
   const tile = "flex h-[104px] flex-col items-center justify-center gap-[12px] rounded-[14px] text-center text-[15.5px] font-medium leading-[1.2] tracking-[-0.02em]";
   return (
     <>
-      <Head title={`Xush kelibsiz, ${account.name.trim().split(/\s+/)[0] || site.name}! 👋`} sub={`${site.name} salonining bugungi holati va asosiy ko'rsatkichlari.`}>
+      <Head title={`Xush kelibsiz, ${account.name.trim().split(/\s+/)[0] || site.name}! 👋`}>
         <Link href="/kabinet/kalendar" className="flex h-[44px] items-center gap-[13px] rounded-[12px] border border-[#f3e2f1] bg-white px-[24px] text-[15px] font-medium text-ink max-md:hidden"><CalendarDays className="size-[20px]" /> Bugun, {shortDate(today)}, {today.slice(0, 4)} <ChevronDown className="size-4" /></Link><Owner />
       </Head>
       {!visits.length && !sample ? <Offer /> : null}

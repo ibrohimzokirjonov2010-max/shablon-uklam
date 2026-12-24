@@ -318,6 +318,13 @@ select {
 
 /* The restaurant cabinet is drawn 1:1 with its 1672 px designs, so it takes back the page zoom and grows only on big screens. */
 .food-ui { --base-ui: 1; font-family: var(--font-roboto), var(--font-sans), sans-serif; zoom: calc(var(--base-ui) / var(--ui)); }
+/* Umumiy sahifalar (Saytlarim, Yordam, Tarif) har panelning o'z rangida. */
+.food-ui { --color-primary: #c8110d; --main: linear-gradient(90deg, #d60b0b, #a30707); }
+.salon-ui { --color-primary: #9c1c86; --main: linear-gradient(90deg, #a3208d, #861073); }
+.clinic-ui { --main: #0060ff; }
+.food-ui a.bg-primary, .food-ui button.bg-primary { background-image: var(--main); box-shadow: 0 4px 12px rgb(60 0 30 / .2); }
+.help-own button[type="submit"] { background: var(--main); }
+.help-own summary svg, .help-own a svg { color: var(--color-primary); }
 .salon-ui { font-family: var(--font-sans), sans-serif; }
 .salon-ui [data-publish] { background: linear-gradient(90deg, #a3208d, #861073); }
 /* Noutbuklarda (1280-1600 px) dizayn proporsional kichrayadi, kartalar va jadvallar kesilmaydi. */

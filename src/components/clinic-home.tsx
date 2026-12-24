@@ -305,10 +305,10 @@ export function ClinicHome() {
   const cash = useMoney();
   const data = useClinicData();
   const { account } = useApp();
-  const site = useSite();
   const [iso, setIso] = useState(data.today);
   const { visits, patients, today } = data;
   const day = useMemo(() => visits.filter((visit) => visit.date === iso && visit.time).sort((a, b) => a.time.localeCompare(b.time)), [visits, iso]);
+  const fresh = visits.filter((visit) => visit.fresh).length;
   const weekAgo = shift(iso, -7);
   const count = (date: string) => visits.filter((visit) => visit.date === date && live(visit)).length;
   const income = (date: string) => visits.filter((visit) => visit.date === date && visit.state === "keldi").reduce((sum, visit) => sum + visit.price, 0);
@@ -324,7 +324,6 @@ export function ClinicHome() {
       <header className="flex flex-wrap items-end gap-x-4 gap-y-3">
         <div className="mr-auto min-w-0">
           <h1 className="text-[29px] font-bold leading-[1.15] tracking-[-0.035em] max-md:text-[25px]">Xush kelibsiz{name ? `, ${name}` : ""}! <span aria-hidden>👋</span></h1>
-          <p className="mt-[3px] text-[16px] text-[#4a5272] max-md:text-[14.5px]">{site.name} — {iso === today ? "bugungi" : dayText(iso).split(",")[0]} umumiy holat</p>
         </div>
         <label className="relative flex h-[48px] items-center gap-[10px] rounded-[12px] border border-[#e3e8f2] bg-white pl-[14px] pr-[38px] text-[15.5px] font-medium max-md:hidden">
           <CalendarDays className="size-[21px]" strokeWidth={1.8} />{iso === today ? "Bugun, " : ""}{dayText(iso)}
@@ -333,12 +332,13 @@ export function ClinicHome() {
         </label>
       </header>
       {!visits.length && !data.sample ? <SampleOffer text="Hali qabul yo'q. Saytdan yozilganlar va siz kiritganlar shu yerda yig'iladi. Panel to'lganda qanday ko'rinishini namuna bilan ko'ring." /> : null}
+      {fresh ? <Link href="/kabinet/kalendar?tab=yangi" data-fresh className="mt-[14px] flex items-center gap-3 rounded-[14px] border border-[#bfd6ff] bg-[#eaf2ff] px-4 py-3 text-[15.5px] hover:bg-[#dfebff]"><CalendarCheck className="size-[22px] shrink-0 text-[#0060FF]" /><span className="flex-1"><b className="font-semibold">Saytdan {fresh} ta yangi yozilish keldi.</b> Ko&apos;rib, tasdiqlang.</span><ArrowRight className="size-[19px] shrink-0 text-[#0050e6]" /></Link> : null}
       <div className="mt-[16px] grid grid-cols-2 gap-[12px] lg:grid-cols-3 xl:grid-cols-[1fr_1fr_1.32fr_1fr_1fr]">
         <Big icon={Users} tone="bg-[#e8f1ff] text-[#0060FF]" label={iso === today ? "Bugungi qabullar" : "Qabullar"} value={String(count(iso))} trend={<Trend now={count(iso)} before={count(weekAgo)} />} href={`/kabinet/kalendar?kun=${iso}`} />
         <Big icon={CalendarCheck} tone="bg-[#e8f1ff] text-[#0060FF]" label="Jami bemorlar" value={spaced(patients.length)} trend={<Trend now={patients.length} before={before} />} href="/kabinet/mijozlar" />
         <Big icon={Coins} tone="bg-[#fff3dc] text-[#f0a400]" label={iso === today ? "Bugungi tushum" : "Tushum"} value={cash(income(iso))} trend={<Trend now={income(iso)} before={income(weekAgo)} />} href={`/kabinet/kalendar?kun=${iso}`} />
         <Big icon={Tooth} tone="bg-[#e8f1ff] text-[#0060FF]" label="Davolashlar (aktiv)" value={spaced(treating)} href="/kabinet/mijozlar" />
-        <span className="max-lg:hidden [&>a]:h-full"><Big icon={CalendarDays} tone="bg-[#ffe9ec] text-[#e11d48]" label="Recall (eslatma)" value={spaced(recall)} href="/kabinet/mijozlar" /></span>
+        <span className="max-lg:hidden [&>a]:h-full"><Big icon={CalendarDays} tone="bg-[#ffe9ec] text-[#e11d48]" label="Qayta chaqirish" value={spaced(recall)} href="/kabinet/mijozlar" /></span>
       </div>
       <div className="mt-[16px] grid gap-[16px] md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-[1.12fr_1fr_1.1fr_0.92fr]">
         <Schedule data={data} iso={iso} list={day} />

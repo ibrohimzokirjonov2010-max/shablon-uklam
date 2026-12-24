@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3, CalendarDays, Coins, Download, Eye, LineChart, Link2, Percent, ShoppingCart, Target, TrendingUp, Trophy, Send } from "lucide-react";
 import { downloadTable } from "@/lib/device";
-import { useSite } from "@/lib/own";
 import { cn } from "@/lib/cn";
 import { goodsOf } from "@/lib/atir";
 import type { Order } from "@/lib/data/types";
@@ -16,7 +15,6 @@ const DAY = 86_400_000;
 /** Numbers of the shop for the chosen days, against the days before them. */
 export function AtirStats() {
   const app = useAtirData();
-  const site = useSite();
   const [days, setDays] = useState<number>(30);
   const [bars, setBars] = useState(true);
   const [hover, setHover] = useState<number | null>(null);
@@ -65,7 +63,7 @@ export function AtirStats() {
   const traffic = [["Instagram", 42.3, "#c13fb8"], ["Telegram", 28.7, "#2f86f6"], ["Google (qidiruv)", 18.5, "#2fbf5b"], ["To'g'ridan-to'g'ri", 10.5, "#f6b73c"]] as const;
   return (
     <div className="space-y-[16px] max-md:space-y-[12px]">
-      <PageHead icon={BarChart3} title="Analitika" sub={`${site.name} do'konining natijalari va o'sish dinamikasi.`} top={false}>
+      <PageHead icon={BarChart3} title="Analitika" top={false}>
         <div className="flex flex-wrap items-center gap-[12px] max-md:order-last max-md:w-full">
           <div role="tablist" aria-label="Davr" className="flex rounded-[13px] border border-[#ebe2f3] bg-white p-[3px]">{SPANS.map(([value, text]) => <button key={value} type="button" role="tab" aria-selected={days === value} onClick={() => setDays(value)} className={cn("h-[42px] rounded-[10px] px-[18px] text-[16px] font-medium max-md:px-[12px] max-md:text-[14px]", days === value ? "bg-[linear-gradient(90deg,#7a2a9b,#561874)] text-white" : "hover:bg-[#f8f2fc]")}>{text}</button>)}</div>
           <span className="flex h-[50px] items-center gap-[10px] rounded-[13px] border border-[#ebe2f3] bg-white px-[16px] text-[16px] max-md:hidden"><CalendarDays className="size-[21px]" strokeWidth={1.7} />{range}</span>

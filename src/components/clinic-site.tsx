@@ -39,11 +39,12 @@ function Block({ icon: Icon, title, text, count, children, add, addText }: { ico
         <span className="grid size-[44px] shrink-0 place-items-center rounded-[12px] bg-[#e8f1ff] text-[#0060FF]"><Icon className="size-[23px]" strokeWidth={1.8} /></span>
         <div className="min-w-0 flex-1">
           <h2 className="text-[19px] font-bold tracking-[-0.02em]">{title}</h2>
-          <p className="text-[14.5px] text-[#4a5272]">{text}</p>
+          <p className="text-[14.5px] text-[#4a5272] max-md:hidden">{text}</p>
         </div>
         <span className={cn("shrink-0 rounded-full px-[10px] py-[3px] text-[13px] font-medium", count ? "bg-[#e3f7ea] text-[#0c7a34]" : "bg-[#f1f3f7] text-[#4a5272]")}>{count ? "Saytda ko'rinadi" : "Saytda yashirin"}</span>
       </div>
-      <div className="mt-[14px] space-y-[12px]">{children}</div>
+      <p className="mt-[10px] text-[14.5px] leading-[1.45] text-[#4a5272] md:hidden">{text}</p>
+      <div className={cn("space-y-[12px]", count > 0 && "mt-[14px]")}>{children}</div>
       <button type="button" onClick={add} className={cn(softBtn, "mt-[12px] h-[44px] px-[18px] text-[15px]")}><Plus className="size-[18px]" />{addText}</button>
     </Card>
   );
@@ -79,8 +80,8 @@ export function ClinicSitePeople() {
 
   return (
     <div className="mx-auto max-w-[920px] space-y-[16px] pb-[90px]">
-      <PageHead icon={Globe} title="Saytdagi bo'limlar" sub="Shifokorlar, oldin va keyin rasmlari, bemorlar fikri. Faqat siz yozganlar saytga chiqadi.">
-        {published && slug ? <Link href={`/s/${slug}`} target="_blank" className={cn(softBtn, "h-[44px] px-[18px] text-[15px]")}><Globe className="size-[18px]" />Saytni ochish</Link> : null}
+      <PageHead icon={Globe} title="Saytdagi bo'limlar">
+        {published && slug ? <Link href={`/s/${slug}`} target="_blank" className={cn(softBtn, "h-[44px] px-[18px] text-[15px] max-md:px-[13px]")} aria-label="Saytni ochish"><Globe className="size-[18px]" /><span className="max-md:hidden">Saytni ochish</span><span className="md:hidden">Sayt</span></Link> : null}
       </PageHead>
 
       <Block icon={UserRound} title="Shifokorlar" text="Klinikangiz shifokorlari: ism, mutaxassislik, tajriba va surat." count={people.doctors.length} add={() => change({ ...people, doctors: [...people.doctors, { id: id(), name: "", job: "", years: "", photo: "" }] })} addText="Shifokor qo'shish">
@@ -123,9 +124,9 @@ export function ClinicSitePeople() {
       </Block>
 
       {error ? <p role="alert" className="text-[14.5px] font-medium text-[#d61f3a]">{error}</p> : null}
-      <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] flex justify-end gap-[12px] md:bottom-4">
+      {dirty ? <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] flex justify-end gap-[12px] md:bottom-4">
         <button type="button" disabled={!dirty} onClick={save} className={cn(mainBtn, "h-[50px] px-[28px] text-[16px] disabled:opacity-50 max-md:flex-1")}><Check className="size-[20px]" />Saqlash</button>
-      </div>
+      </div> : null}
     </div>
   );
 }
