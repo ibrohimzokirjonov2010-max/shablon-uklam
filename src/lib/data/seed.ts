@@ -1,5 +1,8 @@
 import type { AdminClient, AppState, Customer, Order, Product, Promo, Section, Ticket } from "./types";
 
+/** The made-up owner of the sample shop; a real visitor is never greeted with this name. */
+export const SAMPLE_OWNER = "Ibrohim Hasanov";
+
 export const photos = {
   rack: "/design/p/rack.jpg",
   perfume: "/design/p/perfume.jpg",
@@ -372,7 +375,7 @@ export function createSeed(): AppState {
     token: "",
     saved: {},
     account: {
-      name: "Ibrohim Hasanov",
+      name: SAMPLE_OWNER,
       phone: "+998 90 123 45 67",
       email: "ibrohim@modauz.uz",
       plan: "biznes",

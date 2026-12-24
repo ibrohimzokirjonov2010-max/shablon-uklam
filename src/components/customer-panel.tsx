@@ -104,7 +104,7 @@ export function CustomerPanel() {
             ) : (
               <div className="rounded-[22px] border-2 border-dashed bg-white/60 p-8 text-center" style={{ borderColor: W.line }}>
                 <div className="text-[20px] font-extrabold">{sites.length ? "Bunday nomli sayt yo'q" : "Hali saytingiz yo'q"}</div>
-                <p className="mt-1 text-[15.5px] font-semibold" style={{ color: W.muted }}>8 ta oddiy qadam: yo&apos;nalish, ma&apos;lumot, dizayn va sayt tayyor.</p>
+                <p className="mt-1 text-[15.5px] font-semibold" style={{ color: W.muted }}>6 ta oddiy qadam: yo&apos;nalish, ma&apos;lumot, dizayn va sayt tayyor.</p>
                 <button type="button" onClick={start} className={cn(mainBtn, "mt-4 h-[52px] px-6 text-[17px]")}><Plus className="size-5" />Saytimni yaratish</button>
               </div>
             )}

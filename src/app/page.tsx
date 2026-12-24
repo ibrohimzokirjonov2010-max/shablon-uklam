@@ -91,7 +91,7 @@ export default function HomePage() {
             Dasturchisiz. Shablonni tanlang, ma&apos;lumotlarni kiriting, chop eting.
           </p>
           <div className="mt-5 flex flex-wrap gap-4">
-            <Link href="/boshlash" className="inline-flex h-[44px] items-center gap-2.5 rounded-[11px] bg-primary px-7 text-[15px] font-semibold text-white">
+            <Link href="/kirish" className="inline-flex h-[44px] items-center gap-2.5 rounded-[11px] bg-primary px-7 text-[15px] font-semibold text-white">
               <CirclePlus className="size-5" /> Bepul boshlash <ArrowRight className="size-4" />
             </Link>
             <Link href="/shablonlar" className="inline-flex h-[44px] items-center gap-2.5 rounded-[11px] border border-[#cfd9ea] bg-white px-6 text-[15px] font-semibold text-ink hover:bg-slate-50">

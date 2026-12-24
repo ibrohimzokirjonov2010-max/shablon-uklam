@@ -10,7 +10,7 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import { createSeed } from "./seed";
+import { createSeed, SAMPLE_OWNER } from "./seed";
 import { buildTemplate, type TemplateInfo } from "@/lib/templates";
 import type { AppState, NicheId, Order, OrderStatus, PlanId, Product, Promo, Section, SiteContent, SiteStyle } from "./types";
 
@@ -303,7 +303,7 @@ function reducer(state: AppState, action: Action): AppState {
         own: true, online: false, token: "",
         saved: mine.some((site) => site.id === state.activeSiteId) ? { ...kept, [state.activeSiteId]: contentOf(state) } : kept,
         orders: [], customers: [], promos: [], domain: "", domainStatus: "idle",
-        account: { ...state.account, name: pack.owner || state.account.name || pack.name, phone: pack.phone || state.account.phone, email: state.own ? state.account.email : "" },
+        account: { ...state.account, name: pack.owner || (state.account.name !== SAMPLE_OWNER && state.account.name) || pack.name, phone: pack.phone || state.account.phone, email: state.own ? state.account.email : "" },
         sections: pack.sections, style: pack.style, products: pack.products, selectedSectionId: "hero",
         sites: [{ id: pack.id, name: pack.name, slug, status: "draft", niche: pack.niche, template: pack.template }, ...mine],
         activeSiteId: pack.id, slug, published: false,

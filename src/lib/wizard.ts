@@ -45,6 +45,10 @@ export type Wiz = {
   summary: { text: string; ai: boolean } | null;
   goals: string[];
   features: string[];
+  /** "ayol" | "erkak" | "hamma": who the shop sells to. */
+  audience: string;
+  /** "hamyonbop" | "orta" | "premium": decides which designs come first. */
+  segment: string;
   logo?: string;
   items: Item[];
   menuFile?: { name: string; size: number };
@@ -58,7 +62,7 @@ export type Wiz = {
 
 const BLANK: Wiz = {
   v: 1, niche: null, name: "", about: "", products: [], instagram: "", telegram: "", phone: "", address: "", hours: "",
-  answers: {}, questions: null, summary: null, goals: [], features: [], items: [], concept: "c1", copy: null, created: null, testOrder: null, plan: null,
+  answers: {}, questions: null, summary: null, goals: [], features: [], audience: "", segment: "", items: [], concept: "c1", copy: null, created: null, testOrder: null, plan: null,
 };
 
 const KEY = "saytstudio-wizard-v1";

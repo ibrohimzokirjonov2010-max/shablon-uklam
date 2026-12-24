@@ -9,6 +9,7 @@ import {
 import { AsideRow, AsideTitle, BizCard, BrowserBar, ICONS, MiniSite, NavButtons, OptionRow, Split, StepHead, W, WizShell, mainBtn } from "./wizard-ui";
 import { ProductTiles } from "./wizard-steps";
 import { useApp } from "@/lib/data/store";
+import { SAMPLE_OWNER } from "@/lib/data/seed";
 import { addressOf } from "@/lib/own";
 import { shrinkImage } from "@/lib/image";
 import { readMenuFile } from "@/lib/sheet";
@@ -23,7 +24,7 @@ function useGuard(wiz: Wiz, need: "name" | "goals") {
   const router = useRouter();
   useEffect(() => {
     if (!wiz.niche || !wiz.name.trim()) router.replace("/boshlash");
-    else if (need === "goals" && !wiz.goals.length) router.replace("/boshlash/maqsad");
+    else if (need === "goals" && !wiz.goals.length) router.replace("/boshlash?savol=tekshirish");
   }, [wiz.niche, wiz.name, wiz.goals.length, need, router]);
 }
 
@@ -100,7 +101,7 @@ export function StepContent() {
   const wiz = useWizard();
   const router = useRouter();
   const { toast } = useApp();
-  useGuard(wiz, "goals");
+  useGuard(wiz, "name");
   const [reading, setReading] = useState("");
   const info = nicheOf(wiz.niche);
   const items = catalogOf(wiz);
@@ -169,7 +170,7 @@ export function StepContent() {
   const photos = items.filter((item) => item.imageFrom === "client").length;
   const priced = items.filter((item) => item.price).length;
   return (
-    <WizShell step={6}>
+    <WizShell step={5}>
       <Split aside={(
         <>
           <BizCard wiz={wiz} />
@@ -234,7 +235,7 @@ export function StepContent() {
             {items.some((item) => item.imageFrom !== "client") ? <p className="mt-2 text-[13.5px] font-semibold" style={{ color: W.muted }}>Rasmi yuklanmagan {info.word}ga namuna rasm qo&apos;yildi. O&apos;z rasmingizni yuklasangiz, almashtiriladi.</p> : null}
           </Card>
         </div>
-        <NavButtons back="/boshlash/funksiyalar" disabled={items.some((item) => !item.name.trim())} note={items.some((item) => !item.name.trim()) ? "Bo'sh qatorga nom yozing yoki o'chiring" : undefined} onNext={() => { patchWizard({ items: items.filter((item) => item.name.trim()) }); router.push("/boshlash/dizayn"); }} />
+        <NavButtons back="/boshlash?savol=mahsulot" disabled={items.some((item) => !item.name.trim())} note={items.some((item) => !item.name.trim()) ? "Bo'sh qatorga nom yozing yoki o'chiring" : undefined} onNext={() => { patchWizard({ items: items.filter((item) => item.name.trim()) }); router.push("/boshlash?savol=mahsulot"); }} />
       </Split>
     </WizShell>
   );
@@ -252,7 +253,7 @@ export function StepDesign() {
   const packs = useMemo(() => Object.fromEntries(concepts.map((concept) => [concept.id, buildPack({ ...wiz, concept: concept.id })])), [concepts, wiz]);
   const chosen = concepts.find((concept) => concept.id === wiz.concept) ?? concepts[0];
   return (
-    <WizShell step={7}>
+    <WizShell step={4}>
       <Split wide aside={(
         <>
           <BizCard wiz={wiz} />
@@ -350,7 +351,7 @@ export function StepBuild() {
       const final = buildPack(now);
       const app = live.current;
       const old = now.created?.siteId && app.sites.some((site) => site.id === now.created?.siteId && site.status === "draft") ? now.created.siteId : app.newId("site");
-      app.createSite({ id: old, name: final.name, slug: final.slug, niche: final.niche, template: final.template, sections: final.sections, style: final.style, products: final.products, owner: app.account.name || "", phone: final.phone });
+      app.createSite({ id: old, name: final.name, slug: final.slug, niche: final.niche, template: final.template, sections: final.sections, style: final.style, products: final.products, owner: app.account.name === SAMPLE_OWNER ? "" : app.account.name || "", phone: final.phone });
       patchWizard({ created: { siteId: old, slug: final.slug, at: new Date().toISOString() }, testOrder: null });
       await pause(600);
       setChecks(qaOf(final, now));
@@ -361,7 +362,7 @@ export function StepBuild() {
   const percent = Math.round((Math.min(done, tasks.length) / tasks.length) * 100);
   const ready = done >= tasks.length && checks.length > 0;
   return (
-    <WizShell step={8}>
+    <WizShell step={6}>
       <Split wide aside={(
         <>
           <BizCard wiz={wiz} />
@@ -377,7 +378,7 @@ export function StepBuild() {
       )}>
         <StepHead icon={Rocket} title={ready ? "Saytingiz tayyor!" : "Saytingiz yaratilmoqda"} text={ready ? `${wiz.name} uchun sayt va admin panel tayyorlandi.` : `${wiz.name} uchun zamonaviy sayt tayyorlanmoqda. Iltimos, biroz kuting...`} />
         <div className="mb-5 flex items-center gap-5">
-          <span className="w-[120px] text-[54px] font-black tracking-[-0.05em] sm:text-[64px]" style={{ color: W.primary }}>{percent}%</span>
+          <span className="min-w-[132px] shrink-0 text-[54px] font-black tracking-[-0.05em] sm:min-w-[164px] sm:text-[64px]" style={{ color: W.primary }}>{percent}%</span>
           <div className="flex-1"><div className="h-[18px] overflow-hidden rounded-full bg-[#ECE3FB]"><div className="h-full rounded-full bg-[linear-gradient(90deg,#8A33F6,#6519E4)] transition-[width] duration-700" style={{ width: `${percent}%` }} /></div></div>
         </div>
         <div className="overflow-hidden rounded-[20px] border" style={{ borderColor: "#EFE7FB" }}>

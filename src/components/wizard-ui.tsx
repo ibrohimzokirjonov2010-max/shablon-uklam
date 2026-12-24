@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Storefront } from "./storefront";
 import { useApp } from "@/lib/data/store";
+import { SAMPLE_OWNER } from "@/lib/data/seed";
 import { addressOf } from "@/lib/own";
 import { cn } from "@/lib/cn";
 import { nicheOf, slugOf, type Wiz } from "@/lib/wizard";
@@ -21,12 +22,10 @@ export const softBtn = "inline-flex items-center justify-center gap-3 rounded-[1
 
 export const STEPS = [
   { label: "Yo'nalish", href: "/boshlash" },
-  { label: "Ma'lumotlar", href: "/boshlash/malumot" },
-  { label: "AI savollari", href: "/boshlash/savollar" },
-  { label: "Maqsad", href: "/boshlash/maqsad" },
-  { label: "Funksiyalar", href: "/boshlash/funksiyalar" },
-  { label: "Kontent", href: "/boshlash/kontent" },
-  { label: "Dizayn", href: "/boshlash/dizayn" },
+  { label: "Biznesingiz", href: "/boshlash?savol=nom" },
+  { label: "Logo", href: "/boshlash?savol=logo" },
+  { label: "Dizayn", href: "/boshlash?savol=dizayn" },
+  { label: "Mahsulotlar", href: "/boshlash?savol=mahsulot" },
   { label: "Yaratish", href: "/boshlash/yaratish" },
 ];
 
@@ -46,7 +45,7 @@ export function Brand({ small }: { small?: boolean }) {
 export function UserChip() {
   const { account, own } = useApp();
   const [open, setOpen] = useState(false);
-  const name = account.name && own ? account.name.split(" ")[0] : account.name || "Mehmon";
+  const name = account.name && own ? account.name.split(" ")[0] : (account.name !== SAMPLE_OWNER && account.name) || "Mehmon";
   return (
     <div className="relative">
       <button type="button" onClick={() => setOpen(!open)} className="flex items-center gap-2.5">
@@ -80,7 +79,7 @@ function TopBar() {
 
 function Stepper({ step }: { step: number }) {
   return (
-    <ol className="mx-auto mt-5 hidden max-w-[1440px] grid-cols-8 px-10 lg:grid">
+    <ol className="mx-auto mt-5 hidden max-w-[1440px] grid-cols-6 px-10 lg:grid">
       {STEPS.map((item, index) => {
         const n = index + 1;
         const done = n < step;
@@ -110,15 +109,15 @@ export function PhoneStep({ step, label, back, sub }: { step?: number; label: st
     <div className="mt-4 flex items-start gap-4 px-5 sm:px-8 lg:hidden">
       <button type="button" aria-label="Orqaga" onClick={() => (back ? router.push(back) : router.back())} className="grid size-[52px] shrink-0 place-items-center rounded-[14px] border bg-white shadow-sm" style={{ borderColor: W.line, color: W.primary }}><ArrowLeft className="size-6" /></button>
       <div className="min-w-0 flex-1 pt-1">
-        <div className="text-[21px] font-extrabold tracking-[-0.03em]" style={{ color: W.ink }}>{step ? `Qadam ${step}/8 · ${label}` : label}</div>
+        <div className="text-[21px] font-extrabold tracking-[-0.03em]" style={{ color: W.ink }}>{step ? `Qadam ${step}/${STEPS.length} · ${label}` : label}</div>
         {sub ? <div className="text-[15px] font-semibold" style={{ color: W.muted }}>{sub}</div> : null}
-        {step ? <div className="mt-2 h-[9px] overflow-hidden rounded-full bg-[#E7DDF8]"><div className="h-full rounded-full bg-[linear-gradient(90deg,#8A33F6,#6519E4)]" style={{ width: `${(step / 8) * 100}%` }} /></div> : null}
+        {step ? <div className="mt-2 h-[9px] overflow-hidden rounded-full bg-[#E7DDF8]"><div className="h-full rounded-full bg-[linear-gradient(90deg,#8A33F6,#6519E4)]" style={{ width: `${(step / STEPS.length) * 100}%` }} /></div> : null}
       </div>
     </div>
   );
 }
 
-/** The frame of steps 1–8: logo, the 8-step line (computer) or "Qadam n/8" (phone), the page. */
+/** The frame of the steps: logo, the step line (computer) or "Qadam n/6" (phone), the page. */
 export function WizShell({ step, children }: { step: number; children: React.ReactNode }) {
   const pathname = usePathname();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
