@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, LoaderCircle, Package, ShoppingBag, Truck } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { Brand, W } from "./wizard-ui";
 import { screensOf } from "./start-flow";
 import { useApp } from "@/lib/data/store";
@@ -24,8 +25,8 @@ export function useGoOn() {
   };
 }
 
-export const field = "h-[54px] w-full rounded-[12px] border-[1.5px] bg-white px-4 text-[17px] font-medium outline-none transition placeholder:text-[#7F789F] focus:border-[#7B2CF0] focus:shadow-[0_0_0_4px_#EFE4FF]";
-export const secondBtn = "inline-flex items-center justify-center gap-3 rounded-[12px] border-[1.5px] border-[#CFC6E3] bg-white font-bold text-[#18123F] transition hover:border-[#A99BC9] hover:bg-[#FAF8FE] disabled:cursor-not-allowed disabled:opacity-60";
+export const field = "h-[54px] w-full rounded-[14px] border-[1.5px] bg-white px-4 text-[17px] font-medium outline-none transition placeholder:text-[#7F789F] focus:border-[#7B2CF0] focus:shadow-[0_0_0_4px_#EFE4FF]";
+export const secondBtn = "inline-flex items-center justify-center gap-3 rounded-[14px] border-[1.5px] border-[#CFC6E3] bg-white font-bold text-[#18123F] transition hover:border-[#A99BC9] hover:bg-[#FAF8FE] disabled:cursor-not-allowed disabled:opacity-60";
 
 export function GoogleMark({ size = 22 }: { size?: number }) {
   return (
@@ -39,66 +40,51 @@ export function GoogleMark({ size = 22 }: { size?: number }) {
 }
 export const Spin = () => <LoaderCircle className="size-5 ss-spin motion-reduce:animate-none" aria-hidden />;
 
+/** One card on a computer: the wall of sites on the left, the form on the right. On a phone the wall is on top and the form rises over it as a sheet. */
 export function AuthFrame({ side, children }: { side: "site" | "panel"; children: React.ReactNode }) {
   return (
-    <div className="grid min-h-[calc(100dvh/var(--ui))] grid-cols-[minmax(0,1fr)] bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]" style={{ color: W.ink }}>
-      <div className="flex flex-col px-5 py-5 sm:px-10 sm:py-8">
-        <Brand />
-        <main className="mx-auto w-full max-w-[400px] py-9 sm:my-auto">{children}</main>
-        <nav aria-label="Pastki" className="mt-auto flex gap-6 text-[15px] font-medium" style={{ color: W.muted }}>
-          <Link href="/maxfiylik" className="inline-flex min-h-11 items-center hover:underline">Maxfiylik siyosati</Link>
-          <Link href="/yordam" className="inline-flex min-h-11 items-center hover:underline">Yordam</Link>
-        </nav>
+    <div className="flex min-h-[calc(100dvh/var(--ui))] flex-col bg-[#3B0DA6] lg:items-center lg:justify-center lg:bg-[#E9E1F8] lg:p-6" style={{ color: W.ink }}>
+      <div className="flex w-full flex-1 flex-col lg:grid lg:min-h-[min(760px,calc(100dvh/var(--ui)-48px))] lg:max-w-[1200px] lg:flex-none lg:grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)] lg:rounded-[32px] lg:bg-white lg:p-3.5 lg:shadow-[0_40px_90px_rgba(59,13,166,.18)]">
+        <Wall side={side} />
+        <div className="relative -mt-7 flex flex-1 flex-col rounded-t-[28px] bg-white px-5 pb-3 pt-6 sm:pt-9 lg:mt-0 lg:rounded-none lg:px-8 lg:pb-3 lg:pt-6 xl:px-12">
+          <main className="mx-auto w-full max-w-[400px] lg:my-auto">{children}</main>
+          <nav aria-label="Pastki" className="mx-auto mt-auto flex w-full max-w-[400px] gap-6 pt-5 text-[15px] font-medium" style={{ color: W.muted }}>
+            <Link href="/maxfiylik" className="inline-flex min-h-11 items-center hover:underline">Maxfiylik siyosati</Link>
+            <Link href="/yordam" className="inline-flex min-h-11 items-center hover:underline">Yordam</Link>
+          </nav>
+        </div>
       </div>
-      <aside className="relative hidden overflow-hidden bg-[#4A12C4] lg:block" aria-hidden>
-        <div className="absolute inset-0 bg-[radial-gradient(90%_70%_at_80%_12%,#8A3BF6_0%,transparent_62%)]" />
-        <div className="relative mx-auto flex h-full max-w-[760px] flex-col justify-center px-10 py-12 text-white xl:px-14">{side === "site" ? <SiteSide /> : <PanelSide />}</div>
-      </aside>
     </div>
   );
 }
 
-const head = "max-w-[600px] text-[36px] font-extrabold leading-[1.12] tracking-[-0.035em] xl:text-[44px]";
-/** Registering: the site they are about to get. */
-function SiteSide() {
+const COLUMNS = [["burgerhouse", "modawear", "coffeetime", "eliteparfum"], ["azizparfums", "medcare", "gentleman", "beautylab"], ["beautylab", "aromalux", "nafis", "burgerhouse"]];
+/** Sites made here, of every trade, as one slanted wall. */
+function Wall({ side }: { side: "site" | "panel" }) {
   return (
-    <>
-      <h2 className={head}>Bugun ochasiz, bugun buyurtma olasiz</h2>
-      <div className="relative mt-10 pb-14 pr-8">
-        <div className="overflow-hidden rounded-[16px] bg-white shadow-[0_40px_90px_rgba(18,4,60,.45)]">
-          <div className="flex h-9 items-center gap-2 bg-[#EFEAF9] px-4">{["#FF6159", "#FFBD2E", "#28C840"].map((color) => <i key={color} className="size-2.5 rounded-full" style={{ background: color }} />)}</div>
-          <img src="/design/tpl/azizparfums.jpg" alt="" className="block w-full" />
-        </div>
-        <div className="absolute bottom-0 right-0 w-[380px] rounded-[16px] bg-white p-4 text-[#18123F] shadow-[0_24px_60px_rgba(18,4,60,.4)]">
-          <div className="flex items-center gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-[#EDE2FF] text-[#5B16D6]"><ShoppingBag className="size-6" /></span><span className="flex-1 leading-tight"><b className="block whitespace-nowrap text-[16.5px] font-bold">Yangi buyurtma</b><span className="whitespace-nowrap text-[14.5px] text-[#5F5890]">Arabians, 20 ml, 2 dona</span></span><b className="whitespace-nowrap text-[16.5px] font-bold tabular-nums">670 000 so&apos;m</b></div>
-        </div>
+    <aside className="relative h-[236px] shrink-0 overflow-hidden bg-[#3B0DA6] max-[374px]:h-[196px] sm:h-[320px] lg:h-auto lg:rounded-[22px]">
+      <div aria-hidden className="absolute left-1/2 top-1/2 grid w-[660px] -translate-x-1/2 -translate-y-[58%] -rotate-[9deg] grid-cols-3 gap-3 sm:w-[960px] lg:w-[1060px] lg:-translate-y-[64%] lg:gap-4">
+        {COLUMNS.map((column, at) => (
+          <div key={at} className={cn("grid content-start gap-3 lg:gap-4", at === 1 && "-mt-[52px] lg:-mt-[96px]")}>
+            {column.map((name, row) => <span key={row} className="relative block aspect-[1.7] overflow-hidden rounded-[10px] bg-[#5A23D6] lg:rounded-[14px]"><Image src={`/design/tpl/${name}.jpg`} alt="" fill sizes="(min-width: 1024px) 345px, 220px" loading="eager" className="object-cover object-top" /></span>)}
+          </div>
+        ))}
       </div>
-    </>
+      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(43,8,125,.1)_0%,rgba(43,8,125,.16)_24%,rgba(43,8,125,.95)_60%,#2B087D_100%)] lg:bg-[linear-gradient(to_bottom,rgba(43,8,125,.06)_0%,rgba(43,8,125,.08)_44%,rgba(43,8,125,.95)_68%,#2B087D_100%)]" />
+      <div className="absolute left-4 top-4 rounded-[16px] bg-white py-[7px] pl-[7px] pr-4 shadow-[0_8px_24px_rgba(20,4,60,.28)] sm:left-7 sm:top-6 lg:left-6 lg:top-6"><Brand small /></div>
+      <div className="absolute inset-x-5 bottom-[42px] text-white sm:inset-x-8 sm:bottom-[56px] lg:inset-x-9 lg:bottom-9">
+        <p className="max-w-[460px] text-balance text-[23px] font-extrabold leading-[1.14] tracking-[-0.03em] max-[374px]:text-[20px] sm:text-[34px] lg:text-[36px] xl:text-[42px]">{side === "site" ? "Biznesingizga mos sayt, bugunoq tayyor" : "Saytingiz va buyurtmalar bitta joyda"}</p>
+        <p className="mt-3 hidden max-w-[440px] text-balance text-[17px] leading-snug text-white/85 lg:block">{side === "site" ? "Fast-food, klinika, kiyim, atir, soat, salon va krossovka uchun tayyor dizaynlar." : "Buyurtmani ko'ring, narxni o'zgartiring, mijozga javob bering."}</p>
+      </div>
+    </aside>
   );
 }
-const ROWS = [
-  { who: "Dilnoza", what: "Bright Crystal, 1 dona", sum: "690 000", state: "Yangi", icon: ShoppingBag, tone: "bg-[#EDE2FF] text-[#5B16D6]" },
-  { who: "Sardor", what: "Sauvage, 1 dona", sum: "990 000", state: "Tayyor", icon: Package, tone: "bg-[#FFF0D9] text-[#8A4B00]" },
-  { who: "Malika", what: "Toy Boy, 2 dona", sum: "1 680 000", state: "Yo'lda", icon: Truck, tone: "bg-[#E2EEFF] text-[#1D4FA8]" },
-  { who: "Jasur", what: "CK One, 1 dona", sum: "550 000", state: "Yetkazildi", icon: Check, tone: "bg-[#DFF5E5] text-[#146C35]" },
-];
-/** Coming back: the panel that waits for them. */
-function PanelSide() {
+
+/** Switches between the two windows; both are pages of their own. */
+export function AuthTabs({ register }: { register: boolean }) {
   return (
-    <>
-      <h2 className={head}>Buyurtmalaringiz bitta joyda</h2>
-      <div className="mt-10 rounded-[16px] bg-white p-6 text-[#18123F] shadow-[0_40px_90px_rgba(18,4,60,.45)]">
-        <div className="flex items-center justify-between"><b className="text-[21px] font-extrabold tracking-[-0.02em]">Buyurtmalar</b><span className="text-[15px] font-medium text-[#5F5890]">Namuna</span></div>
-        <ul className="mt-3 divide-y divide-[#EEE8F8]">
-          {ROWS.map((row) => (
-            <li key={row.who} className="flex items-center gap-4 py-4">
-              <span className={cn("grid size-11 shrink-0 place-items-center rounded-[12px]", row.tone)}><row.icon className="size-[22px]" /></span>
-              <span className="min-w-0 flex-1 leading-snug"><b className="block text-[16.5px] font-bold">{row.who}</b><span className="block truncate text-[15px] text-[#5F5890]">{row.what}</span></span>
-              <span className="text-right leading-snug"><b className="block whitespace-nowrap text-[16.5px] font-bold tabular-nums">{row.sum} so&apos;m</b><span className="text-[15px] font-medium text-[#5F5890]">{row.state}</span></span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </>
+    <nav aria-label="Kirish yoki ro'yxatdan o'tish" className="mb-7 grid grid-cols-2 rounded-[14px] bg-[#F1ECFA] p-1 max-sm:mb-6">
+      {([["/royxatdan-otish", "Ro'yxatdan o'tish", register], ["/kirish", "Kirish", !register]] as const).map(([href, text, on]) => <Link key={href} href={href} replace aria-current={on ? "page" : undefined} className={cn("flex h-[46px] items-center justify-center rounded-[11px] text-[16px] font-bold transition", on ? "bg-white shadow-[0_2px_8px_rgba(59,13,166,.14)]" : "hover:text-[#18123F]")} style={{ color: on ? W.deep : W.muted }}>{text}</Link>)}
+    </nav>
   );
 }
