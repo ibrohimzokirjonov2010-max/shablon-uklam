@@ -149,6 +149,10 @@ export const NICHES: NicheInfo[] = [
 
 export const nicheOf = (id: WizNiche | null) => NICHES.find((one) => one.id === id) ?? NICHES[0];
 
+/** "Boshqa" can be a shop or a service; the owner says which. The other directions are always one of them. */
+export const isService = (wiz: Wiz) => (wiz.niche === "boshqa" ? wiz.answers.tur === "xizmat" : ["clinic", "salon"].includes(nicheOf(wiz.niche).panel));
+export const wordOf = (wiz: Wiz) => (wiz.niche === "boshqa" ? (isService(wiz) ? "xizmatlar" : "mahsulotlar") : nicheOf(wiz.niche).word);
+
 /** The older template picker sends a NicheId; this finds the step-1 choice for it. */
 export function fromAppNiche(niche: NicheId | null | undefined, template?: string): WizNiche | null {
   if (!niche) return null;
@@ -494,6 +498,7 @@ function leadOf(wiz: Wiz, names: string[]) {
   const goods = list.length > 1 ? `${list.slice(0, -1).join(", ")} va ${list.at(-1)}` : list[0] ?? "";
   const has = (key: string) => wiz.features.includes(key);
   const act = has("booking") ? "Qulay kun va vaqtga saytning o'zida yoziling."
+    : isService(wiz) ? "Yozing, siz bilan bog'lanib kelishamiz."
     : has("cart") && has("delivery") ? "Saytda buyurtma bering, manzilingizga yetkazamiz."
     : has("cart") ? "Buyurtmani saytning o'zida bering."
     : wiz.goals.includes("call") && cleanPhone(wiz.phone) ? "Savollar uchun qo'ng'iroq qiling."
@@ -556,7 +561,7 @@ export function buildPack(wiz: Wiz): Pack {
         return { ...section, hidden: categories.length < 2, data: { ...data, title: "Kategoriyalar", items: JSON.stringify(items) } };
       }
       case "products":
-        return { ...section, hidden: !products.length, data: { ...data, cardStyle: data.cardStyle === "service" ? "service" : concept.cards, columns: concept.columns, title: info.panel === "restaurant" ? "Menyu" : info.word === "xizmatlar" ? "Xizmatlar" : "Mahsulotlar", text: "", count: products.length, category: categories[0] ?? "", showCatalog: products.length > 6, showPrice: showPrices, action: cart ? (info.panel === "restaurant" ? "Savatga" : "Savatga") : info.panel === "clinic" || info.panel === "salon" ? "Yozilish" : "So'rash" } };
+        return { ...section, hidden: !products.length, data: { ...data, cardStyle: isService(wiz) ? "service" : concept.cards, columns: concept.columns, title: info.panel === "restaurant" ? "Menyu" : isService(wiz) ? "Xizmatlar" : "Mahsulotlar", text: "", count: products.length, category: categories[0] ?? "", showCatalog: products.length > 6, showPrice: showPrices, action: cart ? (info.panel === "restaurant" ? "Savatga" : "Savatga") : info.panel === "clinic" || info.panel === "salon" ? "Yozilish" : "So'rash" } };
       case "features":
         return { ...section, hidden: features.length < 2, data: { ...data, title: "Biz bilan qulay", text: "", columns: Math.min(4, Math.max(2, features.length)), items: JSON.stringify(features.slice(0, 4)) } };
       case "about": {

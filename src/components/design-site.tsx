@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useShop } from "./shop";
 import type { Product, Section, SiteStyle } from "@/lib/data/types";
+import { cleanPhone } from "@/lib/phone";
 import { bindDesign, factsOf } from "@/lib/design-bind";
 
 /**
@@ -164,7 +165,18 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
       const form = target.closest("form, section");
       const inputs = form ? Array.from(form.querySelectorAll<HTMLInputElement>("input[type='tel'], input[type='text'], input:not([type])")) : [];
       const phoneInput = inputs.find((input) => input.type === "tel" || /tel|raqam|\+998/i.test(input.placeholder + input.name));
-      if (shop && phoneInput && phoneInput.value.trim()) {
+      if (shop && phoneInput && !cleanPhone(phoneInput.value)) {
+        // the form is here: say what is missing instead of leading away from it
+        const hint = form!.querySelector<HTMLElement>("[data-form-hint]") ?? phoneInput.insertAdjacentElement("afterend", document.createElement("small")) as HTMLElement;
+        hint.setAttribute("data-form-hint", "");
+        hint.setAttribute("role", "alert");
+        hint.style.cssText = "display:block;margin-top:6px;font-size:14px;font-weight:600";
+        hint.textContent = "Telefon raqamingizni to'liq yozing: +998 90 123 45 67";
+        phoneInput.focus();
+        return;
+      }
+      if (shop && phoneInput) {
+        form!.querySelector("[data-form-hint]")?.remove();
         const nameInput = inputs.find((input) => input !== phoneInput);
         const picked = form ? Array.from(form.querySelectorAll<HTMLSelectElement>("select")).map((select) => select.value).filter(Boolean).join(", ") : "";
         void shop.send({ customer: nameInput?.value.trim() || "Mijoz", phone: phoneInput.value, call: true, ...(picked ? { note: picked } : {}) }).then((result) => {
@@ -197,12 +209,21 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
     if (none) none.hidden = left > 0;
     if (go) list.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  /** "Enter" (the phone keyboard's send key) in a drawn form presses its button. */
+  const sendForm = (event: React.KeyboardEvent) => {
+    const input = event.target as HTMLInputElement;
+    if (editing || input.tagName !== "INPUT" || input.matches("[data-search]")) return;
+    const form = input.closest("form") ?? input.closest("section");
+    if (!form?.querySelector("input[type='tel'],input[placeholder*='+998']")) return;
+    event.preventDefault();
+    Array.from(form.querySelectorAll<HTMLElement>("button[data-a='list'], a[data-a='list']")).pop()?.click();
+  };
   const inputOf = (event: React.SyntheticEvent) => (event.target as Element).closest<HTMLInputElement>("input[data-search]");
 
   if (failed) return null;
   if (!data || !html) return <div className="grid min-h-[60vh] place-items-center text-[15px] text-body">Sayt ochilmoqda...</div>;
   return (
-    <div ref={box} className={`dz-root dz-${data.id}${editing ? " dz-edit" : ""}`} style={{ background: data.bg }} onClick={onClick} onInput={(event) => { const input = inputOf(event); if (input) search(input, false); }} onKeyDown={(event) => { const input = event.key === "Enter" ? inputOf(event) : null; if (input) { search(input, true); input.blur(); } }} onSubmit={(event) => event.preventDefault()}>
+    <div ref={box} className={`dz-root dz-${data.id}${editing ? " dz-edit" : ""}`} style={{ background: data.bg }} onClick={onClick} onSubmit={(event) => event.preventDefault()} onInput={(event) => { const input = inputOf(event); if (input) search(input, false); }} onKeyDown={(event) => { if (event.key === "Enter") sendForm(event); const input = event.key === "Enter" ? inputOf(event) : null; if (input) { search(input, true); input.blur(); } }}>
       <style>{RESET + data.css}</style>
       <div className={`dz-d dz-${data.id}-d`} dangerouslySetInnerHTML={{ __html: html.d }} />
       <div className={`dz-m dz-${data.id}-m`} dangerouslySetInnerHTML={{ __html: html.m }} />

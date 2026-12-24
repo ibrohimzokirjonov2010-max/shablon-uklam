@@ -59,7 +59,7 @@ const nav: { href: string; label: string; icon: LucideIcon; badge?: string }[] =
   { href: "/admin/tariflar", label: "Tariflar", icon: Tag },
   { href: "/admin/domenlar", label: "Domenlar", icon: Globe },
   { href: "/admin/shablonlar", label: "Shablonlar", icon: LayoutGrid },
-  { href: "/admin/murojaatlar", label: "Murojaatlar", icon: MessageSquareMore, badge: "12" },
+  { href: "/admin/murojaatlar", label: "Murojaatlar", icon: MessageSquareMore },
   { href: "/admin/ai", label: "AI sarfi", icon: Sparkles },
   { href: "/admin/elonlar", label: "E'lonlar", icon: Megaphone },
   { href: "/admin/leadlar", label: "Leadlar", icon: Filter },

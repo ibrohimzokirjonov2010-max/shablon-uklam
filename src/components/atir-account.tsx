@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -12,6 +12,8 @@ import { downloadTable } from "@/lib/device";
 import { shrinkImage } from "@/lib/image";
 import { addressOf, useSite } from "@/lib/own";
 import { cn } from "@/lib/cn";
+import { cleanPhone, phoneField } from "@/lib/phone";
+import { readTickets, sendTicket, type TicketState } from "@/lib/support";
 import { rankOf, TARIFFS, usedAbove, type TariffId, type Ticket } from "@/lib/atir";
 import type { PaymentMethod } from "@/lib/data/types";
 import { useTouch } from "./food-kit";
@@ -283,12 +285,13 @@ type Line = { me: boolean; text: string; at: string };
 
 export function AtirHelp() {
   const app = useAtirData();
+  const { account, slug } = useApp();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(0);
   const [all, setAll] = useState(false);
   const [chat, setChat] = useState<Line[]>(() => [{ me: false, text: "Assalomu alaykum! 👋\nSaytStudio bo'yicha savollaringiz bo'lsa, marhamat, yozing. Sizga yordam beraman.", at: new Date().toISOString() }]);
   const [say, setSay] = useState("");
-  const [ticket, setTicket] = useState<{ subject: string; text: string } | null>(null);
+  const [ticket, setTicket] = useState<{ subject: string; text: string; phone: string } | null>(null);
   const params = useSearchParams();
   const go = useGo();
   const asked = params.get("savol");
@@ -303,10 +306,25 @@ export function AtirHelp() {
   };
   const tickets = app.data.tickets;
   const state: Record<Ticket["state"], [string, Parameters<typeof Pill>[0]["tone"]]> = { yangi: ["Yuborildi", "purple"], korilmoqda: ["Ko'rib chiqilmoqda", "blue"], javob: ["Javob berildi", "green"], yopilgan: ["Yakunlangan", "green"] };
-  const sendTicket = () => {
+  // answers of the team
+  const ids = tickets.map((one) => one.id).filter((id) => id.length === 36).join(",");
+  const [news, setNews] = useState<TicketState[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void readTickets(ids ? ids.split(",") : []).then((list) => { if (alive) setNews(list); });
+    return () => { alive = false; };
+  }, [ids]);
+  const [sending, setSending] = useState(false);
+  const submitTicket = async () => {
+    if (sending) return;
     if (!ticket?.subject.trim()) return app.toast("error", "Mavzuni yozing");
-    app.write((now) => ({ ...now, tickets: [{ id: `t${Date.now()}`, number: 4600 + now.tickets.length + 1, subject: ticket.subject.trim(), text: ticket.text.trim(), at: new Date().toISOString(), state: "yangi" }, ...now.tickets] }));
-    app.toast("success", "Murojaat saqlandi");
+    if (!cleanPhone(ticket.phone)) return app.toast("error", "Telefon raqamingizni to'liq yozing");
+    setSending(true);
+    const result = await sendTicket({ name: account.name, phone: ticket.phone, subject: ticket.subject, text: ticket.text.trim() || ticket.subject, slug });
+    setSending(false);
+    if (!result.ok) return app.toast("error", result.text);
+    app.write((now) => ({ ...now, tickets: [{ id: result.id, number: result.number, subject: ticket.subject.trim(), text: ticket.text.trim(), at: new Date().toISOString(), state: "yangi" }, ...now.tickets] }));
+    app.toast("success", `Murojaat №${result.number} yuborildi`);
     setTicket(null);
   };
   return (
@@ -327,7 +345,7 @@ export function AtirHelp() {
         <img src="/design/atir/banner-yordam.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[280px] object-cover [mask-image:linear-gradient(to_right,transparent,#000_40%)] max-xl:hidden" />
       </section>
       <div className="grid grid-cols-3 gap-[18px] max-md:gap-[8px]">
-        {([[Play, "Video qo'llanmalar", "Platformadan foydalanish bo'yicha bosqichma-bosqich videolar.", () => app.toast("info", "Video qo'llanmalar tez orada qo'shiladi")], [Send, "Telegram qo'llab-quvvatlash", "Tezkor javob olish uchun yordam chatiga yozing.", () => document.getElementById("atir-chat")?.focus()], [Headphones, "Murojaat yuborish", "Muammo yoki taklifingizni rasmiy ravishda yuboring.", () => setTicket({ subject: "", text: "" })]] as const).map(([Icon, title, text, go], index) => (
+        {([[Play, "Video qo'llanmalar", "Platformadan foydalanish bo'yicha bosqichma-bosqich videolar.", () => app.toast("info", "Video qo'llanmalar tez orada qo'shiladi")], [Send, "Telegram qo'llab-quvvatlash", "Tezkor javob olish uchun yordam chatiga yozing.", () => document.getElementById("atir-chat")?.focus()], [Headphones, "Murojaat yuborish", "Muammo yoki taklifingizni rasmiy ravishda yuboring.", () => setTicket({ subject: "", text: "", phone: account.phone })]] as const).map(([Icon, title, text, go], index) => (
           <button key={title} type="button" onClick={go} className="flex items-center gap-[16px] rounded-[18px] border border-[#f0e8f6] bg-white p-[16px] text-left shadow-[0_6px_24px_rgba(90,40,130,.06)] hover:bg-[#fdfaff] max-md:flex-col max-md:gap-[6px] max-md:p-[10px] max-md:text-center">
             {index === 1 ? <span className="grid size-[70px] shrink-0 place-items-center rounded-full bg-[#2aa3e8] text-white max-md:size-[52px]"><Send className="size-[32px]" /></span> : <IconTile icon={Icon} size={70} className="max-md:!size-[52px]" />}
             <span className="min-w-0 flex-1"><b className="block text-[21px] font-bold tracking-[-0.02em] max-md:text-[14px] max-md:leading-[1.2]">{title}</b><span className="text-[15.5px] leading-[1.4] text-[#4f4860] max-md:hidden">{text}</span></span>
@@ -362,8 +380,8 @@ export function AtirHelp() {
             <p className="mt-[8px] text-[13px] text-[#7d7590]">Tayyor javoblar avtomatik beriladi. Murakkab savol bo&apos;lsa, murojaat yuboring.</p>
           </Card>
           <Card className="p-[16px]">
-            <Title icon={FileText} title="Mening murojaatlarim" sub="Yuborgan murojaatlaringiz holati."><button type="button" onClick={() => setTicket({ subject: "", text: "" })} className="flex items-center gap-1 text-[16px] font-semibold text-[#6b2190]">Yangi murojaat <Plus className="size-[18px]" /></button></Title>
-            <div className="mt-[10px]">{tickets.map((one) => <div key={one.id} className="grid grid-cols-[76px_minmax(0,1fr)_120px_auto] items-center gap-x-[12px] border-b border-[#f6f1fa] py-[10px] text-[15.5px] last:border-0 max-md:grid-cols-[66px_1fr_auto]"><Pill tone="gray" className="font-bold">#{one.number}</Pill><span className="truncate">{one.subject}</span><span className="text-[14.5px] text-[#4f4860] max-md:hidden">{dateText(one.at, false)}, {clock(one.at)}</span><Pill tone={state[one.state][1]} className="text-[13.5px]">{one.state === "korilmoqda" ? <Clock className="size-[14px]" /> : <CircleCheck className="size-[14px]" />}{state[one.state][0]}</Pill></div>)}{!tickets.length ? <p className="py-6 text-center text-[15px] text-[#7d7590]">Hali murojaat yo&apos;q.</p> : null}</div>
+            <Title icon={FileText} title="Mening murojaatlarim" sub="Yuborgan murojaatlaringiz holati."><button type="button" onClick={() => setTicket({ subject: "", text: "", phone: account.phone })} className="flex items-center gap-1 text-[16px] font-semibold text-[#6b2190]">Yangi murojaat <Plus className="size-[18px]" /></button></Title>
+            <div className="mt-[10px]">{tickets.map((old) => { const fresh = news.find((item) => item.id === old.id); return { ...old, state: fresh?.state ?? old.state, answer: fresh?.answer ?? "" }; }).map((one) => <div key={one.id} className="grid grid-cols-[76px_minmax(0,1fr)_120px_auto] items-center gap-x-[12px] border-b border-[#f6f1fa] py-[10px] text-[15.5px] last:border-0 max-md:grid-cols-[66px_1fr_auto]"><Pill tone="gray" className="font-bold">#{one.number}</Pill><span className="truncate">{one.subject}</span><span className="text-[14.5px] text-[#4f4860] max-md:hidden">{dateText(one.at, false)}, {clock(one.at)}</span><Pill tone={state[one.state][1]} className="text-[13.5px]">{one.state === "korilmoqda" ? <Clock className="size-[14px]" /> : <CircleCheck className="size-[14px]" />}{state[one.state][0]}</Pill>{one.answer ? <p className="col-span-full mt-[8px] whitespace-pre-line rounded-[11px] bg-[#f6f1fa] px-[14px] py-[10px] text-[15px] leading-[1.45]"><b>Javob:</b> {one.answer}</p> : null}</div>)}{!tickets.length ? <p className="py-6 text-center text-[15px] text-[#7d7590]">Hali murojaat yo&apos;q.</p> : null}</div>
           </Card>
         </div>
       </div>
@@ -372,9 +390,10 @@ export function AtirHelp() {
         <Modal label="Yangi murojaat" close={() => setTicket(null)}>
           <div className="space-y-[14px] p-[22px]">
             <Label text="Mavzu" must><input className={field} value={ticket.subject} onChange={(event) => setTicket({ ...ticket, subject: event.target.value.slice(0, 80) })} placeholder="Masalan: Click to'lovini ulashda muammo" /></Label>
+            <Label text="Telefon" must><input className={field} autoComplete="tel" {...phoneField(ticket.phone, (value) => setTicket((old) => (old ? { ...old, phone: value } : old)))} /></Label>
             <Label text="Batafsil"><textarea rows={4} value={ticket.text} onChange={(event) => setTicket({ ...ticket, text: event.target.value.slice(0, 1000) })} className="w-full rounded-[11px] border border-[#e6ddef] p-[12px] text-[15px] outline-none focus:border-[#8a3db0]" /></Label>
-            <p className="text-[13.5px] text-[#7d7590]">Murojaat shu qurilmada saqlanadi va holati shu yerda ko&apos;rinadi.</p>
-            <div className="flex justify-end gap-[10px]"><button type="button" onClick={() => setTicket(null)} className={cn(softBtn, "h-[48px] px-[20px]")}>Bekor qilish</button><button type="button" onClick={sendTicket} className={cn(mainBtn, "h-[48px] px-[24px]")}>Yuborish</button></div>
+            <p className="text-[13.5px] text-[#7d7590]">Javob shu yerda chiqadi yoki telefoningizga beriladi.</p>
+            <div className="flex justify-end gap-[10px]"><button type="button" onClick={() => setTicket(null)} className={cn(softBtn, "h-[48px] px-[20px]")}>Bekor qilish</button><button type="button" disabled={sending} onClick={() => void submitTicket()} className={cn(mainBtn, "h-[48px] px-[24px]")}>Yuborish</button></div>
           </div>
         </Modal>
       ) : null}

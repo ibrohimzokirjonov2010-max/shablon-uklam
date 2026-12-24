@@ -68,3 +68,22 @@ alter table public.ss_owners enable row level security;
 alter table public.ss_login_codes enable row level security;
 revoke all on public.ss_owners, public.ss_login_codes from anon, authenticated;
 grant select, insert, update on public.ss_owners, public.ss_login_codes to service_role;
+
+-- Sayt Studio jamoasiga murojaatlar ("Yordam" sahifasi va egasining paneli).
+create table if not exists public.ss_tickets (
+  id uuid primary key default gen_random_uuid(),
+  number bigint generated always as identity (start with 101) unique,
+  name text not null check (length(name) between 1 and 120),
+  phone text not null check (phone ~ '^\+998[0-9]{9}$'),
+  subject text not null default '' check (length(subject) <= 120),
+  text text not null check (length(text) between 1 and 1000),
+  slug text not null default '' check (length(slug) <= 60),
+  state text not null default 'yangi' check (state in ('yangi', 'korilmoqda', 'javob', 'yopilgan')),
+  answer text not null default '' check (length(answer) <= 1000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists ss_tickets_time on public.ss_tickets (created_at desc);
+alter table public.ss_tickets enable row level security;
+revoke all on public.ss_tickets from anon, authenticated;
+grant select, insert, update on public.ss_tickets to service_role;

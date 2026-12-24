@@ -250,7 +250,7 @@ export function HelpScreen() {
     const now = new Date();
     const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     const answer = answers.find((item) => item.test.test(value));
-    setMessages((list) => [...list, { from: "user", text: value, time }, { from: "bot", text: answer?.text ?? "Bu savolga tayyor javobim yo'q. Operator bilan gaplashing, jonli odam yordam beradi.", time, link: answer?.link ?? ["Operator bilan gaplashish", "/kabinet"] }]);
+    setMessages((list) => [...list, { from: "user", text: value, time }, { from: "bot", text: answer?.text ?? "Bu savolga tayyor javobim yo'q. Operator bilan gaplashing, jonli odam yordam beradi.", time, link: answer?.link ?? ["Operatorga yozish", "/yordam#murojaat"] }]);
     setText("");
   };
   const bubble = "rounded-[13px] border border-line/60 bg-white text-[13px] leading-[1.4] shadow-[0_2px_10px_rgba(20,50,120,.05)]";
@@ -258,7 +258,7 @@ export function HelpScreen() {
     ["Mahsulot qo'shish", ShoppingCart, () => router.push("/studio/mahsulot")],
     ["Rangni o'zgartirish", Palette, () => router.push("/studio/ranglar")],
     ["Domen ulash", Globe, () => router.push("/studio/domen")],
-    ["Operator bilan gaplashish", Headphones, () => toast("info", "Operator so'rovi qabul qilindi. Ish vaqti: 09:00 – 18:00")],
+    ["Operator bilan gaplashish", Headphones, () => router.push("/yordam#murojaat")],
   ];
   return (
     <Behind>

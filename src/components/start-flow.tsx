@@ -14,7 +14,7 @@ import { cleanPhone, phoneField, typePhone } from "@/lib/phone";
 import { som } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import {
-  buildPack, cap, categoryGuess, conceptsFor, newItemId, NICHES, nicheOf, patchWizard, readPrice, samplePhoto, slugOf, suggestFeatures, suggestGoals, useWizard, wizardNow,
+  isService, wordOf, buildPack, cap, categoryGuess, conceptsFor, newItemId, NICHES, nicheOf, patchWizard, readPrice, samplePhoto, slugOf, suggestFeatures, suggestGoals, useWizard, wizardNow,
   type Item, type Wiz, type WizNiche,
 } from "@/lib/wizard";
 
@@ -23,13 +23,14 @@ import {
  * on the right takes it in, and the next question slides in by itself. Six steps; some hold two or three questions.
  */
 
-type Screen = "yonalish" | "nom" | "kimga" | "narx" | "logo" | "tarmoq" | "dizayn" | "mahsulot" | "tekshirish";
-const STEP: Record<Screen, number> = { yonalish: 1, nom: 2, kimga: 2, narx: 2, logo: 3, tarmoq: 3, dizayn: 4, mahsulot: 5, tekshirish: 6 };
+type Screen = "yonalish" | "nom" | "tur" | "kimga" | "narx" | "logo" | "tarmoq" | "dizayn" | "mahsulot" | "tekshirish";
+const STEP: Record<Screen, number> = { yonalish: 1, nom: 2, tur: 2, kimga: 2, narx: 2, logo: 3, tarmoq: 3, dizayn: 4, mahsulot: 5, tekshirish: 6 };
 const STEP_NAME = ["Yo'nalish", "Biznesingiz", "Logo va sahifalar", "Dizayn", "Mahsulotlar", "Tekshirish"];
 const WEARS: WizNiche[] = ["atir", "kiyim", "soat", "krossovka"];
-const screensOf = (niche: WizNiche | null): Screen[] => ["yonalish", "nom", ...(niche && WEARS.includes(niche) ? ["kimga" as const] : []), "narx", "logo", "tarmoq", "dizayn", "mahsulot", "tekshirish"];
+const screensOf = (niche: WizNiche | null): Screen[] => ["yonalish", "nom", ...(niche === "boshqa" ? ["tur" as const] : []), ...(niche && WEARS.includes(niche) ? ["kimga" as const] : []), "narx", "logo", "tarmoq", "dizayn", "mahsulot", "tekshirish"];
 
 const FOR = [["ayol", "Ayollarga"], ["erkak", "Erkaklarga"], ["hamma", "Hammaga"]] as const;
+const KIND = [["mahsulot", "Mahsulot sotaman", "Savat, buyurtma va yetkazish"], ["xizmat", "Xizmat ko'rsataman", "Mijoz ariza qoldiradi, siz qo'ng'iroq qilasiz"]] as const;
 const RANGE = [["hamyonbop", "Hamyonbop", "Arzon va ommabop"], ["orta", "O'rta", "Sifat va narx muvozanati"], ["premium", "Premium", "Qimmatbaho, tanlangan"]] as const;
 /** Which designs come first for the owner's price range. */
 const FIRST: Record<string, string[]> = { premium: ["c3", "c6", "c1"], orta: ["c1", "c6", "c2"], hamyonbop: ["c5", "c4", "c2"] };
@@ -167,12 +168,13 @@ export function StartFlow() {
   const HEAD: Record<Screen, [string, string]> = {
     yonalish: [owner ? `${owner}, biznesingiz qaysi yo'nalishda?` : "Biznesingiz qaysi yo'nalishda?", "Bittasini bosing, sayt shunga moslashadi."],
     nom: ["Biznesingiz nomi nima?", "Sayt tepasida va manzilida shu nom turadi."],
+    tur: ["Nima taklif qilasiz?", "Saytdagi tugmalar shunga moslashadi."],
     kimga: ["Asosan kimga sotasiz?", "Mahsulotlar bo'limi shunga qarab ochiladi."],
     narx: ["Narxlaringiz qaysi toifada?", "Sizga mos dizaynni birinchi qo'yamiz."],
     logo: ["Logongiz bormi?", "Bo'lmasa, nomingiz chiroyli yoziladi."],
     tarmoq: ["Mijozlar sizni qayerda topadi?", "Saytga havola bo'lib chiqadi. Birini yozsangiz ham bo'ladi."],
     dizayn: ["Mana, saytingiz!", "Yoqqanini tanlang. Keyin istalgan payt almashtirasiz."],
-    mahsulot: [info.word === "xizmatlar" ? "Qaysi xizmatlaringiz bor?" : "Nima sotasiz?", "Boshlash uchun 3 ta yetarli. Rasm va narxni keyin qo'shsangiz ham bo'ladi."],
+    mahsulot: [wordOf(wiz) === "xizmatlar" ? "Qaysi xizmatlaringiz bor?" : "Nima sotasiz?", "Boshlash uchun 3 ta yetarli. Rasm va narxni keyin qo'shsangiz ham bo'ladi."],
     tekshirish: ["Hammasi to'g'rimi?", "Oxirgi qadam. Keyin sayt o'zi quriladi."],
   };
 
@@ -194,6 +196,7 @@ export function StartFlow() {
         {go("Davom etish", { disabled: !wiz.name.trim() })}
       </form>
     ),
+    tur: () => <div className="grid gap-3">{KIND.map(([id, name, text]) => tile(id, wiz.answers.tur === id, <span className="block px-6 py-4"><b className="block text-[22px] font-extrabold tracking-[-0.03em]">{name}</b><span className="text-[16px] font-semibold" style={{ color: W.muted }}>{text}</span></span>, () => answer(id, () => patchWizard((old) => ({ answers: { ...old.answers, tur: id, delivery: id === "xizmat" ? "yoq" : "ha" } })))))}</div>,
     kimga: () => <div className="grid gap-3">{FOR.map(([id, name]) => tile(id, wiz.audience === id, <span className="block px-6 py-5 text-[22px] font-extrabold tracking-[-0.03em]">{name}</span>, () => answer(id, () => patchWizard({ audience: id }))))}</div>,
     narx: () => <div className="grid gap-3">{RANGE.map(([id, name, text]) => tile(id, wiz.segment === id, <span className="block px-6 py-4"><b className="block text-[22px] font-extrabold tracking-[-0.03em]">{name}</b><span className="text-[16px] font-semibold" style={{ color: W.muted }}>{text}</span></span>, () => answer(id, () => patchWizard({ segment: id, concept: (FIRST[id] ?? []).find((one) => conceptsFor(wizardNow().niche).some((concept) => concept.id === one)) ?? "c1" }))))}</div>,
     logo: () => (
@@ -242,13 +245,13 @@ export function StartFlow() {
       <form onSubmit={(event) => { event.preventDefault(); finish(); }} className="grid gap-3">
         <label className="block"><span className="mb-1.5 block text-[16px] font-extrabold">Telefon</span><input aria-label="Telefon" autoComplete="tel" {...phoneField(wiz.phone, (value) => { patchWizard({ phone: value }); setError(""); })} className={field} /></label>
         <label className="block"><span className="mb-1.5 block text-[16px] font-extrabold">Manzil <span className="font-semibold" style={{ color: W.muted }}>(ixtiyoriy)</span></span><input aria-label="Manzil" autoComplete="street-address" value={wiz.address} onChange={(event) => patchWizard({ address: event.target.value })} placeholder="Toshkent, Chilonzor" className={field} /></label>
-        {info.panel === "shop" || info.panel === "restaurant" ? (
+        {(info.panel === "shop" || info.panel === "restaurant") && !isService(wiz) ? (
           <button type="button" role="switch" aria-checked={wiz.answers.delivery !== "yoq"} onClick={() => patchWizard((old) => ({ answers: { ...old.answers, delivery: old.answers.delivery === "yoq" ? "ha" : "yoq" } }))} className="flex h-[64px] items-center gap-4 rounded-[16px] border-2 border-[#E4D8F8] bg-white px-5 text-left text-[18px] font-extrabold">
             <Truck className="size-6" style={{ color: W.primary }} /><span className="flex-1">Yetkazib beramiz</span>
             <span className={cn("relative h-[32px] w-[56px] rounded-full transition-colors duration-200", wiz.answers.delivery !== "yoq" ? "bg-[#7B2CF0]" : "bg-[#B9B0D3]")}><span className={cn("absolute left-1 top-1 size-6 rounded-full bg-white shadow transition-transform duration-200", wiz.answers.delivery !== "yoq" && "translate-x-6")} /></span>
           </button>
         ) : null}
-        <p className="mb-2 mt-1 text-[16px] font-semibold leading-relaxed" style={{ color: W.muted }}><b style={{ color: W.ink }}>{wiz.name}</b>, {info.short.toLowerCase()}. Dizayn: {concepts.find((one) => one.id === wiz.concept)?.name}. {cap(info.word)}: {wiz.items.length || "hali yo'q"}.</p>
+        <p className="mb-2 mt-1 text-[16px] font-semibold leading-relaxed" style={{ color: W.muted }}><b style={{ color: W.ink }}>{wiz.name}</b>, {info.short.toLowerCase()}. Dizayn: {concepts.find((one) => one.id === wiz.concept)?.name}. {cap(wordOf(wiz))}: {wiz.items.length || "hali yo'q"}.</p>
         {go("Saytimni yaratish", { icon: <Rocket className="size-5" /> })}
       </form>
     ),

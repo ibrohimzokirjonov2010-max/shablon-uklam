@@ -407,14 +407,14 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
   });
 
   // Menu links that name the sample shop's departments name the owner's categories instead.
-  if (categories.length >= 2) {
+  {
     root.querySelectorAll("header nav, footer nav").forEach((nav) => {
       const links = Array.from(nav.querySelectorAll("a")).filter((link) => (link.textContent ?? "").trim().length > 0 && !link.querySelector("svg, img"));
-      if (links.length < 3) return;
+      if (links.length < 3 && categories.length >= 2) return;
       const keep = /aloqa|haqida|biz |kontakt|yetkaz|menyu|katalog|narx|xizmat|yozil|savol|blog|aksiya|chegirma|filial|manzil/i;
       const swap = links.filter((link) => !keep.test(link.textContent ?? ""));
       swap.forEach((link, index) => {
-        if (index < categories.length) { link.textContent = categories[index]; link.setAttribute("data-a", "list"); }
+        if (categories.length >= 2 && index < categories.length) { link.textContent = categories[index]; link.setAttribute("data-a", "list"); }
         else drop(link);
       });
     });
@@ -429,12 +429,19 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     next += 1;
   });
 
+  // a service is booked, not put in a basket
+  if (facts.service) root.querySelectorAll("button, a, [data-act-item] span, [data-pid] span, [data-pid] div").forEach((el) => {
+    if (el.children.length === 0 && /^\+? ?(Savatga|Savatcha)$/.test((el.textContent ?? "").trim())) el.textContent = "Yozilish";
+    else el.childNodes.forEach((node) => { if (node.nodeType === 3 && /^\s*\+? ?Savatga\s*$/.test(node.textContent ?? "")) node.textContent = "Yozilish"; });
+  });
   contactBlock(root, facts);
 
   // Links and buttons
   root.querySelectorAll<HTMLElement>("a, button").forEach((el) => {
     if (el.hasAttribute("data-a")) return;
     const text = `${el.textContent ?? ""} ${el.getAttribute("aria-label") ?? ""}`.trim();
+    // "Qayta qo'ng'iroq so'rash" under a phone field sends the form, it does not dial
+    if (el.tagName === "BUTTON" && el.closest("form")?.querySelector("input[type='tel'],input[placeholder*='+998']")) { el.setAttribute("data-a", "list"); return; }
     const kind = LINKS.find(([test]) => test.test(text))?.[1] ?? (el.querySelector("[data-f='phone']") ? "tel" : "");
     if (kind === "tg") {
       if (facts.telegram) { el.setAttribute("href", `https://t.me/${facts.telegram}`); el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener"); el.setAttribute("data-a", "link"); }
