@@ -176,7 +176,7 @@ export function AiEditor() {
     const result = await publishSite(app, app.slug, wiz.name || app.sites.find((one) => one.id === app.activeSiteId)?.name || "Sayt");
     setSaving(false);
     if ("token" in result) { app.publish(app.slug, { online: result.state === "online", token: result.token }); app.toast("success", "Saqlandi va saytda yangilandi"); }
-    else app.toast("error", "Saytga chiqmadi. Internetni tekshirib qayta bosing");
+    else app.toast("error", result.state === "newer" ? "Boshqa qurilmada yangiroq nusxa bor. Boshqaruv panelini oching va qaysi biri qolishini tanlang" : "Saytga chiqmadi. Internetni tekshirib qayta bosing");
   }
 
   const quick = [
@@ -482,6 +482,7 @@ export function Publish() {
     setBusy(false);
     if (result.state === "band") { setRemote({ slug, state: "taken" }); app.toast("error", "Bu manzil band, boshqasini yozing"); return; }
     if (result.state === "big") { app.toast("error", "Rasmlar juda katta: bir nechtasini kichraytiring"); return; }
+    if (result.state === "newer") { app.toast("error", "Boshqa qurilmada yangiroq nusxa bor. Boshqaruv panelini oching va qaysi biri qolishini tanlang"); return; }
     if (!("token" in result)) { app.toast("error", "Chiqarilmadi. Internetni tekshirib qayta bosing"); return; }
     app.publish(slug, { online: result.state === "online", token: result.token });
     patchWizard({ created: wiz.created ? { ...wiz.created, slug } : wiz.created });

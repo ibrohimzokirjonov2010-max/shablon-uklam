@@ -95,11 +95,13 @@ export function useShopData() {
     const read = store.read()[shop] ?? EMPTY;
     const taken = read.taken?.[order.id];
     const sold = status !== "yangi" && status !== "bekor";
+    // Another device may have confirmed this order: its goods have left the stock already.
+    const before = Boolean(taken) || (order.status !== "yangi" && order.status !== "bekor");
     if (!sample && !isTrial(order)) {
       const moves: Omit<Move, "id" | "at">[] = [];
       const lines: [string, number, number][] = [];
       const fresh = new Map(app.products.map((product) => [product.id, product]));
-      if (sold && !taken) {
+      if (sold && !before) {
         for (const item of dishesOf(order)) {
           const product = [...fresh.values()].find((one) => one.name === item.name);
           if (!product) continue;
@@ -112,8 +114,12 @@ export function useShopData() {
           moves.push({ name: product.name, image: product.image, variant: index >= 0 ? variantName(product.variants![index]) : "", qty: -gone, why: `Buyurtma №${order.number}` });
         }
         write((now) => ({ ...now, taken: { ...now.taken, [order.id]: lines } }));
-      } else if (!sold && taken) {
-        for (const [id, index, qty] of taken) {
+      } else if (!sold && before) {
+        const back: [string, number, number][] = taken ?? dishesOf(order).flatMap((item) => {
+          const product = app.products.find((one) => one.name === item.name);
+          return product ? [[product.id, lineVariant(product, item.meta), item.qty] as [string, number, number]] : [];
+        });
+        for (const [id, index, qty] of back) {
           const product = fresh.get(id);
           if (!product) continue;
           fresh.set(id, counted(product, index < (product.variants?.length ?? 0) ? index : -1, qty));

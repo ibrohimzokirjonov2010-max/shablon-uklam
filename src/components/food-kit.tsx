@@ -96,6 +96,9 @@ export function useMenu() {
 }
 
 /** Tells the owner that the live site still shows the old menu, and sends the new one. */
+/** Asks OwnerSync which copy to keep. */
+export const NEWER = "saytstudio-yangiroq";
+
 export function ChangedBar() {
   const app = useApp();
   const site = useSite();
@@ -107,6 +110,7 @@ export function ChangedBar() {
     setBusy(true);
     const result = await publishSite(app, app.slug, site.name);
     setBusy(false);
+    if (result.state === "newer") { window.dispatchEvent(new Event(NEWER)); return; }
     if (!("token" in result)) { app.toast("error", result.state === "big" ? "Rasmlar juda ko'p: bir nechtasini o'chirib qayta bosing" : "Yuborilmadi. Internetni tekshirib qayta bosing"); return; }
     app.publish(app.slug, { online: result.state === "online", token: result.token });
     changedStore.write({ ...changedStore.read(), [app.activeSiteId]: false });

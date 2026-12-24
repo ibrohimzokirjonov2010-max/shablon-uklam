@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AtSign, Bell, Camera, Check, Copy, CreditCard, ExternalLink, Globe, Info as InfoIcon, Link2, MapPin, Pencil, Phone, Plus, Send, Store, Trash2, Truck, UserRound, Users, Volume2 } from "lucide-react";
 import { PayLogo } from "./atir-kit";
+import { DeviceCard } from "./owner-sync";
 import { TeamContact } from "./marketing";
 import { Card, Field, Head, Info, Pill, Sheet, Sum, Switch, Tabs, Title, box, lineBtn, mainBtn, muted, softBtn } from "./shop-kit";
 import { cn } from "@/lib/cn";
@@ -164,11 +165,14 @@ export function ShopSettings() {
       ) : null}
 
       {tab === "hisob" ? (
-        <Card className="max-w-[680px] p-4 md:p-5">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-2">
+        <Card className="p-4 md:p-5">
           <Title sub="Saytda ko'rinmaydi, faqat siz uchun">Hisobim</Title>
           <div className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="Ismingiz"><input value={me.name} onChange={(event) => mine({ name: event.target.value })} className={cn(box, "h-12")} /></Field><Field label="Telefoningiz"><input {...phoneField(me.phone, (phone) => mine({ phone }))} className={cn(box, "h-12")} /></Field><Field label="Email" note="ixtiyoriy" className="sm:col-span-2"><input type="email" value={me.email} onChange={(event) => mine({ email: event.target.value })} className={cn(box, "h-12")} /></Field></div>
-          <div className="mt-5"><Info icon={InfoIcon}>Ombor tarixi, mijoz eslatmalari va &quot;to&apos;langan&quot; belgilari shu qurilmada saqlanadi. Boshqa telefondan kirsangiz, ular ko&apos;rinmaydi.</Info></div>
+          <div className="mt-5"><Info icon={InfoIcon}>Ombor tarixi, mijoz eslatmalari va &quot;to&apos;langan&quot; belgilari shu qurilmada saqlanadi. Boshqa qurilmada ular ko&apos;rinmaydi.</Info></div>
         </Card>
+        <DeviceCard />
+        </div>
       ) : null}
 
       <div className={cn("sticky bottom-0 z-40 -mx-4 mt-4 flex items-center gap-3 border-t border-[#E5DFF4] bg-white/95 px-4 py-3 backdrop-blur max-md:bottom-[88px] max-md:rounded-[18px] max-md:border md:-mx-6 md:px-6", !dirty && "hidden")}><span className="mr-auto text-[15.5px] font-semibold">Saqlanmagan o&apos;zgarish bor</span><button type="button" onClick={save} className={cn(mainBtn, "h-[50px] px-7 text-[16.5px]")}><Check className="size-5" strokeWidth={3} />Saqlash</button></div>

@@ -3,9 +3,9 @@ import { db, DbError, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash,
 
 /** Publishes a site and gives it to visitors. The owner is whoever holds the secret token made at the first publish. */
 
-type Row = { id: string; slug: string; name: string; edit_hash: string; owner_phone: string | null; data: unknown };
+type Row = { id: string; slug: string; name: string; edit_hash: string; owner_phone: string | null; data: unknown; updated_at: string };
 const NICHES = new Set(["kiyim", "atir", "kafe", "klinika", "salon", "boshqa"]);
-type Body = { slug?: unknown; oldSlug?: unknown; token?: unknown; name?: unknown; data?: { sections?: unknown; style?: unknown; products?: unknown; promos?: unknown; niche?: unknown; template?: unknown } };
+type Body = { slug?: unknown; oldSlug?: unknown; token?: unknown; name?: unknown; seen?: unknown; data?: { sections?: unknown; style?: unknown; products?: unknown; promos?: unknown; niche?: unknown; template?: unknown } };
 const LIMIT = 4_000_000;
 const RESERVED = new Set(["admin", "www", "api", "saytstudio", "moda-uz", "aromalux", "coffeebox", "medlife", "beautylab"]);
 
@@ -52,20 +52,22 @@ export async function POST(request: Request) {
   };
   try {
     const old = goodSlug(body?.oldSlug) && body.oldSlug !== slug ? body.oldSlug : null;
-    const found = await db<Row>(`ss_sites?slug=in.(${[slug, old].filter(Boolean).join(",")})&select=id,slug,edit_hash,owner_phone`);
+    const found = await db<Row>(`ss_sites?slug=in.(${[slug, old].filter(Boolean).join(",")})&select=id,slug,edit_hash,owner_phone,updated_at`);
     // Saytni tokeni bor brauzer yoki saytga bog'langan egasi o'zgartira oladi; boshqa egasining saytiga yozib bo'lmaydi.
     const allowed = (item: Row) => sameHash(item.edit_hash, edit_hash) || Boolean(phone && item.owner_phone === phone);
     const taken = found.find((item) => item.slug === slug);
     if (taken && (!allowed(taken) || (taken.owner_phone && phone && taken.owner_phone !== phone))) return fail("band", 409);
     const mine = taken ?? found.find(allowed);
     if (mine) {
+      // Boshqa qurilmadan yangiroq nusxa chiqarilgan bo'lsa, u indamay o'chib ketmaydi.
+      if (typeof body?.seen === "number" && Date.parse(mine.updated_at) !== body.seen) return fail("newer", 412);
       // Telefon orqali kirgan, lekin eski tokeni yo'q qurilma: eski token o'z kuchida qoladi.
       const sameToken = sameHash(mine.edit_hash, edit_hash);
       const { edit_token_enc, ...rest } = row as typeof row & { edit_token_enc?: string };
       await db(`ss_sites?id=eq.${mine.id}&select=id`, { method: "PATCH", body: sameToken ? { ...rest, ...(edit_token_enc ? { edit_token_enc } : {}) } : rest });
     }
     else await db("ss_sites?select=id", { method: "POST", body: { ...row, edit_hash } });
-    return Response.json({ ok: true, slug });
+    return Response.json({ ok: true, slug, at: row.updated_at });
   } catch (error) {
     if (error instanceof DbError && error.code === "23505") return fail("band", 409);
     return dbFail(error);

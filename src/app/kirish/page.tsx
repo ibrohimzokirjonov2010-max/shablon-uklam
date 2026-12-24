@@ -83,6 +83,7 @@ export default function AuthPage() {
     }
     setError("");
     if (sms) { void (step === "phone" ? sendCode() : checkCode()); return; }
+    if (!register && !own) { setError("SMS bilan kirish hali ulanmagan. Do'koningiz ochiq turgan qurilmada Sozlamalar, Hisobim bo'limiga kiring va kodni shu telefonda skanerlang."); return; }
     // SMS xizmati ulanmagan: yolg'on "kod yuborildi" o'rniga to'g'ridan-to'g'ri davom etadi.
     goOn(0);
   }
