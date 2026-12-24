@@ -21,9 +21,8 @@ export function Pricing({ start }: { start: (plan: PlanId) => void }) {
   const site = PLANS.find((one) => one.id === plan)!;
   const line = "flex items-baseline justify-between gap-4";
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-12 max-lg:max-w-[720px] lg:grid-cols-[minmax(0,1fr)_400px]">
-      <div className="min-w-0">
-        <fieldset>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-8 max-lg:max-w-[720px] lg:gap-y-12 lg:grid-cols-[minmax(0,1fr)_400px]">
+        <fieldset className="min-w-0">
           <legend className="text-[24px] font-black tracking-[-0.04em] sm:text-[28px]">Sayt: bir marta to&apos;laysiz</legend>
           <div className="mt-5 grid gap-3">
             {PLANS.map((one) => {
@@ -36,7 +35,7 @@ export function Pricing({ start }: { start: (plan: PlanId) => void }) {
                     <b className="whitespace-nowrap text-[21px] sm:text-[25px] font-black tabular-nums tracking-[-0.045em]">{som(one.once)}</b>
                   </span>
                   <span className={cn("mt-2 block text-[17.5px] font-medium leading-[1.4]", soft)}>{one.text}</span>
-                  <span className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+                  <span className={cn("mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2", !on && "max-sm:hidden")}>
                     {one.list.map((text) => <span key={text} className="flex gap-2.5 text-[16.5px] font-semibold leading-[1.35]"><Check className="mt-0.5 size-[18px] shrink-0 text-[#6A22E0]" strokeWidth={3.5} />{text}</span>)}
                   </span>
                 </label>
@@ -45,18 +44,17 @@ export function Pricing({ start }: { start: (plan: PlanId) => void }) {
           </div>
         </fieldset>
 
-        <section className="mt-12">
+        <section className="order-last min-w-0 lg:order-none lg:col-start-1">
           <h3 className="text-[24px] font-black tracking-[-0.04em] sm:text-[28px]">Boshqaruv paneli: har oy to&apos;laysiz</h3>
           <p className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1"><b className="text-[30px] font-black tabular-nums tracking-[-0.045em] text-[#5312CC] sm:text-[36px]">{som(PANEL.monthly)} / oy</b><span className="text-[17.5px] font-semibold">yiliga bir marta to&apos;lansa {som(PANEL.yearly)} / oy</span></p>
           <p className={cn("mt-2 max-w-[620px] text-[17.5px] font-medium leading-[1.45]", soft)}>Buyurtma yoki qabul oladigan saytlar uchun. Narxi bitta, hamma imkoniyat ichida.</p>
-          <ul className="mt-5 grid gap-x-8 border-t-2 border-[#18123F] sm:grid-cols-2">
-            {PANEL.list.map(([title, text]) => <li key={title} className="border-b border-[#DDD3F0] py-4"><b className="text-[18.5px] font-extrabold tracking-[-0.03em]">{title}</b><span className={cn("mt-0.5 block text-[16.5px] font-medium leading-[1.4]", soft)}>{text}</span></li>)}
+          <ul className="mt-5 grid grid-cols-2 gap-x-5 border-t-2 border-[#18123F] sm:gap-x-8">
+            {PANEL.list.map(([title, text]) => <li key={title} className="border-b border-[#DDD3F0] py-3 sm:py-4"><b className="block text-[17px] font-extrabold leading-tight tracking-[-0.03em] sm:text-[18.5px]">{title}</b><span className={cn("mt-0.5 block text-[16.5px] max-sm:hidden font-medium leading-[1.4]", soft)}>{text}</span></li>)}
           </ul>
-          <p className="mt-6 max-w-[640px] rounded-[20px] bg-[#FFF3CF] px-5 py-4 text-[17px] font-medium leading-[1.45]"><b className="font-extrabold">Panelni to&apos;xtatsangiz, saytingiz yopilmaydi.</b> Mijoz narxlarni ko&apos;radi va qo&apos;ng&apos;iroq qiladi. Saytdan buyurtma olish, mijozlar ro&apos;yxati va hisobot esa to&apos;xtab turadi.</p>
+          <p className="mt-5 max-w-[640px] rounded-[20px] bg-[#FFF3CF] sm:mt-6 px-5 py-4 text-[17px] font-medium leading-[1.45]"><b className="font-extrabold">Panelni to&apos;xtatsangiz, saytingiz yopilmaydi.</b> <span className="max-sm:hidden">Mijoz narxlarni ko&apos;radi va qo&apos;ng&apos;iroq qiladi.</span> Saytdan buyurtma olish, mijozlar ro&apos;yxati va hisobot esa to&apos;xtab turadi.</p>
         </section>
-      </div>
 
-      <aside className="lg:sticky lg:top-[92px] lg:self-start">
+      <aside className="max-lg:order-2 lg:sticky lg:top-[92px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
         <div className="lp-shadow"><div className="lp-receipt bg-white px-5 pb-9 pt-8 min-[380px]:px-6 sm:px-7">
           <h3 className="text-center text-[22px] font-black tracking-[-0.04em]">Sizning hisobingiz</h3>
           {site.panel ? (
