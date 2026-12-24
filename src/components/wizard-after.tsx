@@ -26,6 +26,7 @@ const NAV = [{ href: "/panel", label: "Mening saytlarim", icon: Briefcase }, { h
 export function AfterShell({ title, sub, back, progress, children }: { title: string; sub?: string; back: string; progress?: number; children: React.ReactNode }) {
   return (
     <div className="min-h-screen pb-28 lg:pb-10" style={{ background: `radial-gradient(900px 500px at 85% -10%, #EFE3FF, transparent), ${W.page}`, color: W.ink }}>
+      <div className="ss-fit">
       <header className="flex items-center justify-between gap-4 px-5 pt-4 sm:px-8 lg:px-10">
         <div className="flex items-center gap-8"><Brand /><nav className="hidden gap-2 xl:flex">{NAV.map((item) => <Link key={item.href} href={item.href} className="inline-flex h-[44px] items-center gap-2.5 rounded-[12px] px-4 text-[16px] font-bold hover:bg-[#F1E8FF]" style={{ color: W.ink }}><item.icon className="size-5" style={{ color: W.muted }} />{item.label}</Link>)}</nav></div>
         <div className="flex items-center gap-4"><Bell className="hidden size-6 sm:block" style={{ color: W.ink }} /><UserChip /></div>
@@ -33,6 +34,7 @@ export function AfterShell({ title, sub, back, progress, children }: { title: st
       <PhoneStep label={title} sub={sub} back={back} />
       {progress !== undefined ? <div className="mx-5 mt-3 h-[9px] overflow-hidden rounded-full bg-[#E7DDF8] sm:mx-8 lg:hidden"><div className="h-full rounded-full bg-[linear-gradient(90deg,#8A33F6,#6519E4)]" style={{ width: `${progress}%` }} /></div> : null}
       <main className="ss-step mx-auto mt-4 max-w-[1480px] px-4 sm:px-8 lg:mt-7 lg:px-6">{children}</main>
+      </div>
     </div>
   );
 }
@@ -431,7 +433,8 @@ export function Publish() {
             </div>
             <span className={cn("inline-flex items-center gap-2 rounded-[14px] px-4 text-[16px] font-extrabold", state === "free" ? "bg-[#E6F7EC] text-[#15803D]" : state === "checking" || state === "idle" ? "bg-[#F3EEFB] text-[#8A84AD]" : state === "off" ? "bg-[#FFF5DE] text-[#A86400]" : "bg-[#FFEDEC] text-[#C2412D]")}>{state === "checking" ? <LoaderCircle className="size-5 ss-spin" /> : state === "free" ? <Check className="size-5" strokeWidth={3} /> : null}{{ idle: "...", checking: "Tekshirilmoqda", free: "Mavjud", taken: "Band", short: "Juda qisqa", off: "Tekshirib bo'lmadi" }[state]}</span>
           </div>
-          <p className="mt-2 text-[14px] font-semibold" style={{ color: state === "taken" || state === "short" ? "#C2412D" : W.muted }}>{state === "taken" ? "Bu nom band, boshqasini yozing." : state === "short" ? "Kamida 3 ta harf yoki raqam." : state === "off" ? "Baza ulanmagan: sayt faqat shu brauzerda saqlanadi." : "Faqat lotin harflari, raqam va chiziqcha. Saytingiz HTTPS bilan ochiladi."}</p>
+          <p className="mt-2 text-[14px] font-semibold" style={{ color: state === "taken" || state === "short" ? "#C2412D" : W.muted }}>{state === "taken" ? "Bu nom band. Quyidagidan birini bosing yoki boshqasini yozing." : state === "short" ? "Kamida 3 ta harf yoki raqam." : state === "off" ? "Baza ulanmagan: sayt faqat shu brauzerda saqlanadi." : "Faqat lotin harflari, raqam va chiziqcha. Saytingiz HTTPS bilan ochiladi."}</p>
+          {state === "taken" ? <div className="mt-2 flex flex-wrap gap-2">{["uz", "shop", "2"].map((tail) => { const next = `${slug.slice(0, 34).replace(/-+$/, "")}-${tail}`; return <button key={tail} type="button" onClick={() => setValue(next)} className="h-[44px] rounded-[12px] bg-[#F0E6FF] px-4 text-[16px] font-extrabold" style={{ color: W.deep }}>{next}</button>; })}</div> : null}
           <button type="button" disabled={busy || !(state === "free" || state === "off")} onClick={publish} className={cn(mainBtn, "mt-4 h-[60px] w-full text-[20px]")}>{busy ? <LoaderCircle className="size-6 ss-spin" /> : <Rocket className="size-6" />} {done ? "Qayta nashr qilish" : "Nashr qilish"} <ArrowRight className="size-5" /></button>
           <div className="mt-5 rounded-[18px] bg-[#F7F2FF] p-4">
             <div className="mb-2 text-[17px] font-extrabold">Nashrdan oldingi tekshiruv</div>

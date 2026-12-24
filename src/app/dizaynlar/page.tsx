@@ -28,7 +28,7 @@ function sampleWiz(niche: WizNiche, concept: string): Wiz {
     answers: { delivery: "ha", prices: "ha" }, questions: null, summary: null,
     goals: [service ? "booking" : "online_order", "call", "brand"], features: service ? ["booking", "prices"] : ["cart", "delivery", "prices"],
     items: GOODS[niche].map(([name, category, price], index) => ({ id: `s-${index}`, name, category, price: price || null, image: samplePhoto(name, niche, index) || undefined, imageFrom: "namuna" })),
-    concept, copy: null, created: null, testOrder: null, plan: null,
+    audience: "", segment: "", concept, copy: null, created: null, testOrder: null, plan: null,
   };
 }
 

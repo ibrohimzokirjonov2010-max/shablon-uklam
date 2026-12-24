@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { buildTemplate } from "@/lib/templates";
 import { cleanPhone, showPhone } from "@/lib/phone";
+import { hoursByDay, pickedOf } from "@/lib/niche-questions";
 import type { NicheId, Product, Section, SiteStyle } from "@/lib/data/types";
 
 /**
@@ -20,11 +21,16 @@ export type Item = {
   category: string;
   /** null = the owner has not given a price; the site then says "Narxini so'rang". */
   price: number | null;
+  /** The owner wrote "dan": a starting price. */
+  from?: boolean;
   image?: string;
   /** client = the owner's own photo, namuna = a sample photo from the template, shown until replaced. */
   imageFrom?: "client" | "namuna";
   /** Read from a menu photo by AI: the owner checks the low and medium ones. */
   confidence?: "high" | "medium" | "low";
+  /** Perfume: the bottle's volume and the prices of poured volumes. */
+  volume?: string;
+  portions?: { name: string; price: number }[];
 };
 
 export type Question = { field: string; text: string; hint?: string; type: "yes_no" | "choice" | "multi" | "text"; options: { key: string; label: string }[] };
@@ -45,6 +51,10 @@ export type Wiz = {
   summary: { text: string; ai: boolean } | null;
   goals: string[];
   features: string[];
+  /** "ayol" | "erkak" | "hamma": who the shop sells to. */
+  audience: string;
+  /** "hamyonbop" | "orta" | "premium": decides which designs come first. */
+  segment: string;
   logo?: string;
   items: Item[];
   menuFile?: { name: string; size: number };
@@ -54,11 +64,13 @@ export type Wiz = {
   created: { siteId: string; slug: string; at: string } | null;
   testOrder: string | null;
   plan: "start" | "biznes" | "pro" | null;
+  /** The currency the owner writes prices in; missing = so'm. */
+  currency?: "uzs" | "usd";
 };
 
 const BLANK: Wiz = {
   v: 1, niche: null, name: "", about: "", products: [], instagram: "", telegram: "", phone: "", address: "", hours: "",
-  answers: {}, questions: null, summary: null, goals: [], features: [], items: [], concept: "c1", copy: null, created: null, testOrder: null, plan: null,
+  answers: {}, questions: null, summary: null, goals: [], features: [], audience: "", segment: "", items: [], concept: "c1", copy: null, created: null, testOrder: null, plan: null,
 };
 
 const KEY = "saytstudio-wizard-v1";
@@ -134,7 +146,7 @@ export type NicheInfo = {
 
 export const NICHES: NicheInfo[] = [
   { id: "fastfood", title: "Fast-food", text: "Burger, lavash, hot-dog kabi taomlar uchun", short: "Fast-food", niche: "kafe", template: "burgerhouse", panel: "restaurant", word: "taomlar", sample: { image: "/design/tpl/burgerhouse.jpg", name: "Namuna fast-food sayti", chips: ["Burger", "Lavash", "Hot-dog"] }, examples: "Masalan: burger, lavash, hot-dog" },
-  { id: "stomatologiya", title: "Stomatologiya", text: "Klinika va stomatologiya xizmatlari uchun", short: "Klinika", niche: "klinika", template: "medcare", panel: "clinic", word: "xizmatlar", sample: { image: "/design/tpl/medcare.jpg", name: "Namuna klinika sayti", chips: ["Ko'rik", "Plomba", "Tish oqartirish"] }, examples: "Masalan: ko'rik, plomba, implant" },
+  { id: "stomatologiya", title: "Stomatologiya", text: "Klinika va stomatologiya xizmatlari uchun", short: "Stomatologiya", niche: "klinika", template: "medcare", panel: "clinic", word: "xizmatlar", sample: { image: "/design/tpl/medcare.jpg", name: "Namuna klinika sayti", chips: ["Ko'rik", "Plomba", "Tish oqartirish"] }, examples: "Masalan: ko'rik, plomba, implant" },
   { id: "kiyim", title: "Kiyim", text: "Kiyim do'koni va brendlar uchun", short: "Kiyim do'koni", niche: "kiyim", template: "modawear", panel: "shop", word: "mahsulotlar", sample: { image: "/design/tpl/modawear.jpg", name: "Namuna kiyim do'koni", chips: ["Ko'ylak", "Kurtka", "Shim"] }, examples: "Masalan: ko'ylak, kurtka, shim" },
   { id: "atir", title: "Atir", text: "Atir va parfyumeriya mahsulotlari uchun", short: "Atir do'koni", niche: "atir", template: "aromalux", panel: "shop", word: "mahsulotlar", sample: { image: "/design/tpl/aromalux.jpg", name: "Namuna atir do'koni", chips: ["Ayollar atiri", "Erkaklar atiri", "Sovg'a to'plami"] }, examples: "Masalan: ayollar atiri, erkaklar atiri" },
   { id: "soat", title: "Soat", text: "Soat do'koni va aksessuarlar uchun", short: "Soat do'koni", niche: "kiyim", template: "gentleman", panel: "shop", word: "mahsulotlar", sample: { image: "/design/tpl/gentleman.jpg", name: "Namuna soat do'koni", chips: ["Qo'l soati", "Aqlli soat", "Tasma"] }, examples: "Masalan: qo'l soati, aqlli soat, tasma" },
@@ -144,6 +156,10 @@ export const NICHES: NicheInfo[] = [
 ];
 
 export const nicheOf = (id: WizNiche | null) => NICHES.find((one) => one.id === id) ?? NICHES[0];
+
+/** "Boshqa" can be a shop or a service; the owner says which. The other directions are always one of them. */
+export const isService = (wiz: Wiz) => (wiz.niche === "boshqa" ? wiz.answers.tur === "xizmat" : ["clinic", "salon"].includes(nicheOf(wiz.niche).panel));
+export const wordOf = (wiz: Wiz) => (wiz.niche === "boshqa" ? (isService(wiz) ? "xizmatlar" : "mahsulotlar") : nicheOf(wiz.niche).word);
 
 /** The older template picker sends a NicheId; this finds the step-1 choice for it. */
 export function fromAppNiche(niche: NicheId | null | undefined, template?: string): WizNiche | null {
@@ -325,11 +341,25 @@ export function catalogOf(wiz: Wiz): Item[] {
   return chosen.map((name, index) => ({ id: newItemId(), name, category: categoryGuess(name, wiz.niche), price: null, image: samplePhoto(name, wiz.niche, index), imageFrom: samplePhoto(name, wiz.niche, index) ? "namuna" as const : undefined }));
 }
 
+const USD = /\$|usd|dollar|dollor|доллар/i;
+const FROM = /(^|\s)(dan(\s+boshlab)?|от)(\s|$)/i;
+
+/** Reads a price as the owner typed it: "$1500" is dollars, "5 000 000 dan" is a starting price. */
+export function readPriceText(raw: string, inUsd = false): { price: number | null; usd: boolean; from: boolean } {
+  const usd = inUsd || USD.test(raw);
+  const from = FROM.test(raw.trim());
+  const text = raw.toLowerCase().replace(/\$|usd|dollar|dollor|доллар/g, " ").replace(FROM, " ").trim();
+  if (!usd) return { price: readPrice(text), usd, from };
+  const digits = text.replace(/[\s'`’]/g, "").replace(/,(?=\d{3}\b)/g, "").replace(",", ".");
+  const value = /^\d{1,7}(\.\d{1,2})?$/.test(digits) ? Math.round(Number(digits)) : null;
+  return { price: value && value > 0 ? value : null, usd, from };
+}
+
 /** Reads a price written by people: "32 000", "32.000 so'm", "32k". */
 export function readPrice(raw: unknown): number | null {
   if (typeof raw === "number") return raw > 0 ? Math.round(raw) : null;
   if (typeof raw !== "string") return null;
-  const text = raw.toLowerCase().replace(/so'?m|sum|uzs|сум/g, "").trim();
+  const text = raw.toLowerCase().replace(/so'?m|sum|uzs|сум/g, "").replace(FROM, " ").trim();
   const thousands = /^(\d+(?:[.,]\d+)?)\s*(k|ming)$/.exec(text);
   if (thousands) return Math.round(Number(thousands[1].replace(",", ".")) * 1000);
   const digits = text.replace(/[\s.,'`’]/g, "");
@@ -353,13 +383,15 @@ export type Concept = {
 type Look = [primary: string, heroColor: string, page: string, font: SiteStyle["font"], radius: number, button: SiteStyle["buttonStyle"]];
 type Plan = { hero: string; look: Look; cards?: Concept["cards"]; columns?: number; own?: boolean; header?: Concept["header"] };
 
-/** The five design kinds every direction has; each direction fills them with its own colours and photos. */
+/** The design kinds: every direction has the first five; each direction fills them with its own colours and photos. */
 const KINDS = [
   { id: "c1", name: "Klassik", header: "light" as const, style: { heroLayout: "art", heroBg: "color", heroHeight: "mid", heroAlign: "left", heroOverlay: 40 } as Partial<SiteStyle> },
   { id: "c2", name: "Zamonaviy", header: "light" as const, style: { heroLayout: "right", heroBg: "color", heroHeight: "mid", heroAlign: "left", heroOverlay: 30 } as Partial<SiteStyle>, order: ["header", "hero", "products", "categories", "features"] as Section["type"][] },
   { id: "c3", name: "Premium", header: "dark" as const, style: { heroLayout: "full", heroBg: "gradient", heroHeight: "screen", heroAlign: "left", heroOverlay: 70 } as Partial<SiteStyle>, order: ["header", "hero", "about", "products", "categories"] as Section["type"][] },
   { id: "c4", name: "Minimal", header: "light" as const, style: { heroLayout: "left", heroBg: "color", heroHeight: "small", heroAlign: "left", heroOverlay: 20 } as Partial<SiteStyle>, order: ["header", "hero", "products", "contact"] as Section["type"][] },
   { id: "c5", name: "Yorqin", header: "dark" as const, style: { heroLayout: "art", heroBg: "color", heroHeight: "screen", heroAlign: "left", heroOverlay: 40 } as Partial<SiteStyle>, order: ["header", "hero", "categories", "products", "features"] as Section["type"][] },
+  // Only directions with a sixth plan have this one.
+  { id: "c6", name: "Zumrad", header: "dark" as const, style: { heroLayout: "right", heroBg: "gradient", heroHeight: "screen", heroAlign: "left", heroOverlay: 40 } as Partial<SiteStyle>, order: ["header", "hero", "categories", "products", "about"] as Section["type"][] },
 ];
 
 const ART = (name: string) => `/design/art/${name}`;
@@ -397,13 +429,14 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   atir: {
-    texts: ["Yashil va oltin: atir oilalari, asl nusxa va razliv.", "Toza va zamonaviy: hid testi va filtrli katalog.", "Qora va oltin: nota piramidasi va kolleksiyalar, butik uslubi.", "Oq fon, qatorlar: sinov to'plami va oddiy katalog.", "Quvnoq ranglar: kayfiyat bo'yicha tanlash va sovg'a qutisi."],
+    texts: ["Yashil va oltin: atir oilalari, asl nusxa va razliv.", "Toza va zamonaviy: hid testi va filtrli katalog.", "Qora va oltin: nota piramidasi va kolleksiyalar, butik uslubi.", "Oq fon, qatorlar: sinov to'plami va oddiy katalog.", "Quvnoq ranglar: kayfiyat bo'yicha tanlash va sovg'a qutisi.", "To'q yashil butik: qidiruv, bo'limlar va razliv hajmlari."],
     plans: [
       { hero: ART("hero-eliteparfum.jpg"), look: ["#9C6B2F", "#231913", "#FBF7F1", "Montserrat", 4, "solid"], cards: "rich", columns: 4 },
       { hero: "/design/atir.jpg", look: ["#DB2777", "#FFF1F5", "#FFFFFF", "Manrope", 18, "pill"], cards: "shadow", columns: 4 },
       { hero: ART("hero-aromalux.jpg"), look: ["#D4AF37", "#0E0E10", "#F8F6F1", "Playfair", 2, "solid"], cards: "rich", columns: 3 },
       { hero: "/design/p/perfume.jpg", look: ["#3F3F46", "#F6F4F1", "#FFFFFF", "Inter", 8, "outline"], cards: "border", columns: 4 },
       { hero: ART("hero-eliteparfum.jpg"), look: ["#A855F7", "#1E0B33", "#FBF7FF", "Montserrat", 20, "pill"], cards: "shadow", columns: 4 },
+      { hero: ART("atir-ambar.svg"), look: ["#0B382D", "#06251E", "#FFFFFF", "Playfair", 12, "pill"], cards: "rich", columns: 4, own: true },
     ],
   },
   soat: {
@@ -454,6 +487,7 @@ const POINTS: Record<string, string[]> = {
   c3: ["To'q fon va oltin rang", "Nafis shrift", "Premium mijozlar uchun"],
   c4: ["Oq va sodda fon", "Ortiqcha bezak yo'q", "Tez yuklanadi"],
   c5: ["Yorqin ranglar", "Katta, ekranni to'ldiradigan bosh qism", "Ijtimoiy tarmoqlar uchun mos"],
+  c6: ["Qidiruv birinchi ekranda", "Razliv hajmlari va 1 ml narxi", "Telefonda qulay"],
 };
 
 /** How many ready designs each direction has. */
@@ -461,7 +495,7 @@ export const designCount = (niche: WizNiche | null) => DESIGNS[niche ?? "boshqa"
 
 export function conceptsFor(niche: WizNiche | null): Concept[] {
   const set = DESIGNS[niche ?? "boshqa"];
-  return KINDS.map((kind, index) => {
+  return KINDS.slice(0, set.plans.length).map((kind, index) => {
     const plan = set.plans[index];
     const [primary, heroColor, page, font, radius, buttonStyle] = plan.look;
     return {
@@ -486,6 +520,7 @@ function leadOf(wiz: Wiz, names: string[]) {
   const goods = list.length > 1 ? `${list.slice(0, -1).join(", ")} va ${list.at(-1)}` : list[0] ?? "";
   const has = (key: string) => wiz.features.includes(key);
   const act = has("booking") ? "Qulay kun va vaqtga saytning o'zida yoziling."
+    : isService(wiz) ? "Yozing, siz bilan bog'lanib kelishamiz."
     : has("cart") && has("delivery") ? "Saytda buyurtma bering, manzilingizga yetkazamiz."
     : has("cart") ? "Buyurtmani saytning o'zida bering."
     : wiz.goals.includes("call") && cleanPhone(wiz.phone) ? "Savollar uchun qo'ng'iroq qiling."
@@ -511,8 +546,12 @@ export function buildPack(wiz: Wiz): Pack {
   const showPrices = info.panel === "restaurant" || info.panel === "shop" ? wiz.answers.prices !== "yoq" : wiz.features.includes("prices");
   const catalog = catalogOf(wiz);
   const products: Product[] = catalog.map((item, index) => ({
-    id: item.id || `p-${index + 1}`, name: item.name, sku: `P-${String(index + 1).padStart(3, "0")}`, category: item.category || "Asosiy", price: item.price ?? 0, stock: 10, active: true,
-    image: item.image || samplePhoto(item.name, wiz.niche, index) || "", description: "", sizes: [], colors: [], hidePrice: !showPrices || !item.price,
+    id: item.id || `p-${index + 1}`, name: item.name, sku: `P-${String(index + 1).padStart(3, "0")}`, category: item.category || "Asosiy", price: item.price ?? Math.max(0, ...(item.portions ?? []).map((one) => one.price)), ...(item.from && item.price ? { from: true } : {}), stock: 10, active: true,
+    image: item.image || samplePhoto(item.name, wiz.niche, index) || "", description: "", colors: [],
+    sizes: item.volume ? [item.volume] : item.category === "Aksessuarlar" ? [] : pickedOf(wiz, "olcham"),
+    ...(item.volume ? { volume: item.volume } : {}),
+    ...(item.portions?.length ? { portions: [...item.portions, ...(item.price ? [{ name: `${item.volume ?? "100 ml"} flakon`, price: item.price }] : [])] } : {}),
+    hidePrice: !showPrices || !(item.price || item.portions?.length),
   }));
   const categories = [...new Set(products.map((product) => product.category))];
   const ownPhoto = catalog.find((item) => item.image && item.imageFrom === "client")?.image ?? "";
@@ -548,7 +587,7 @@ export function buildPack(wiz: Wiz): Pack {
         return { ...section, hidden: categories.length < 2, data: { ...data, title: "Kategoriyalar", items: JSON.stringify(items) } };
       }
       case "products":
-        return { ...section, hidden: !products.length, data: { ...data, cardStyle: data.cardStyle === "service" ? "service" : concept.cards, columns: concept.columns, title: info.panel === "restaurant" ? "Menyu" : info.word === "xizmatlar" ? "Xizmatlar" : "Mahsulotlar", text: "", count: products.length, category: categories[0] ?? "", showCatalog: products.length > 6, showPrice: showPrices, action: cart ? (info.panel === "restaurant" ? "Savatga" : "Savatga") : info.panel === "clinic" || info.panel === "salon" ? "Yozilish" : "So'rash" } };
+        return { ...section, hidden: !products.length, data: { ...data, cardStyle: isService(wiz) ? "service" : concept.cards, columns: concept.columns, title: info.panel === "restaurant" ? "Menyu" : isService(wiz) ? "Xizmatlar" : "Mahsulotlar", text: "", count: products.length, category: categories[0] ?? "", showCatalog: products.length > 6, showPrice: showPrices, action: cart ? (info.panel === "restaurant" ? "Savatga" : "Savatga") : info.panel === "clinic" || info.panel === "salon" ? "Yozilish" : "So'rash" } };
       case "features":
         return { ...section, hidden: features.length < 2, data: { ...data, title: "Biz bilan qulay", text: "", columns: Math.min(4, Math.max(2, features.length)), items: JSON.stringify(features.slice(0, 4)) } };
       case "about": {
@@ -581,7 +620,8 @@ export function buildPack(wiz: Wiz): Pack {
 
   const style: SiteStyle = {
     ...base.style, ...concept.look, design: concept.design,
-    checkout: { delivery, pickup: !delivery || info.panel === "restaurant", price: 0, min: 0, free: 0, zones: [], pay: ["naqd"], hours: [] },
+    ...(wiz.currency === "usd" ? { currency: "usd" as const } : {}),
+    checkout: { delivery, pickup: !delivery || (info.panel === "restaurant" && wiz.answers.olish !== "yetkazish"), price: 0, min: 0, free: 0, zones: [], pay: ["naqd"], hours: info.panel === "restaurant" ? hoursByDay(hours) : [] },
     modules,
     ...(base.style.booking || wiz.features.includes("booking") ? { booking: { on: wiz.features.includes("booking"), ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}),
   };

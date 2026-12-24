@@ -13,6 +13,7 @@ import { VisitDialog } from "./salon-visit";
 import { useApp } from "@/lib/data/store";
 import { useSite } from "@/lib/own";
 import { PLANS, som } from "@/lib/format";
+import { GlassTabs } from "./glass-tabs";
 import { cn } from "@/lib/cn";
 import { mins, money, nameOf, setSalonSample, shift, shortDate, until, useClients, useSalonData, type Visit, type VisitState } from "@/lib/salon";
 
@@ -100,7 +101,7 @@ export function SalonShell({ children, foot }: { children: React.ReactNode; foot
         </div>
         <div aria-hidden className="pointer-events-none -mx-[16px] h-[108px] shrink-0"><img src="/design/salon/flower.webp" alt="" className="h-full w-[190px] object-cover object-left [mask-composite:intersect] [mask-image:linear-gradient(to_right,#000_60%,transparent),linear-gradient(to_bottom,transparent,#000_30%)]" /></div>
       </aside>
-      <div className="relative flex min-w-0 flex-1 flex-col overflow-x-clip">
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-x-clip max-md:pb-[100px]">
         {sample ? (
           <div role="status" data-sample className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-[#6b1d8f] px-4 py-1 text-[13.5px] text-white">
             <span><b>Namuna ma&apos;lumot, haqiqiy emas.</b> <span className="max-md:hidden">Yozilish, mijoz va pullar o&apos;ylab topilgan, saytga ta&apos;sir qilmaydi.</span></span>
@@ -115,10 +116,7 @@ export function SalonShell({ children, foot }: { children: React.ReactNode; foot
         <div className="min-w-0 flex-1 px-[16px] py-[12px] max-md:px-[14px]">{children}</div>
         {foot}
       </div>
-      <nav aria-label="Asosiy bo'limlar" className="food-nav sticky bottom-0 z-30 flex shrink-0 rounded-t-[22px] bg-white px-[6px] pb-[calc(12px+env(safe-area-inset-bottom))] pt-[13px] shadow-[0_-4px_22px_rgba(120,40,110,.12)] md:hidden">
-        {phone.map(({ href, label, icon: Icon, badge }) => <Link key={href} href={href} aria-current={at(href) ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center gap-[5px] text-[14.5px] font-medium tracking-[-0.02em]", at(href) ? "text-[#a3208d]" : "text-ink")}><span className="relative"><Icon className="size-[27px]" strokeWidth={1.8} />{badge && waiting ? <span className="absolute -right-[17px] -top-[9px] grid h-[23px] min-w-[25px] place-items-center rounded-full bg-[#a3208d] px-1.5 text-[14px] text-white">{waiting}</span> : null}</span>{label.replace(" (CRM)", "")}</Link>)}
-        <button type="button" onClick={() => setOpened(pathname)} className={cn("flex min-w-0 flex-1 flex-col items-center gap-[5px] text-[14.5px] font-medium", phone.some((item) => at(item.href)) ? "text-ink" : "text-[#a3208d]")}><LayoutGrid className="size-[27px]" strokeWidth={1.8} />Boshqa</button>
-      </nav>
+      <GlassTabs className="food-nav" tone="#9c1c86" mark="#a3208d" tabs={phone.map(({ href, label, icon, badge }) => ({ href, label: label.replace(" (CRM)", ""), icon, on: at(href), count: badge ? waiting : 0 }))} more={{ label: "Boshqa", icon: LayoutGrid, on: !phone.some((item) => at(item.href)), open: drawer, click: () => setOpened(pathname), controls: "salon-menu" }} />
     </div>
   );
 }
@@ -163,7 +161,7 @@ export function Stat({ icon: Icon, label, value, more, gold }: { icon: LucideIco
   return (
     <Box className="flex min-h-[92px] items-center gap-[14px] p-[11px] max-md:min-h-[82px] max-md:gap-[10px]">
       <span className={cn("grid size-[60px] shrink-0 place-items-center rounded-full max-md:size-[46px]", gold ? "bg-[#fff3dd] text-[#ef8a00]" : "bg-[#fce3f7] text-[#a3208d]")}><Icon className="size-[31px] max-md:size-[25px]" strokeWidth={1.7} /></span>
-      <div className="min-w-0 flex-1"><div className="truncate text-[15.5px] font-medium tracking-[-0.02em] text-ink max-md:text-[14.5px]">{label}</div><div className="flex flex-wrap items-center justify-between gap-x-2"><b className="whitespace-nowrap text-[23px] font-bold leading-[1.45] tracking-[-0.04em] text-ink max-md:text-[19px]">{value}</b>{more}</div></div>
+      <div className="min-w-0 flex-1"><div className="truncate text-[15.5px] font-medium tracking-[-0.02em] text-ink max-md:whitespace-normal max-md:text-[14.5px] max-md:leading-[1.15]">{label}</div><div className="flex flex-wrap items-center justify-between gap-x-2"><b className="whitespace-nowrap text-[23px] font-bold leading-[1.45] tracking-[-0.04em] text-ink max-md:text-[19px]">{value}</b>{more}</div></div>
     </Box>
   );
 }

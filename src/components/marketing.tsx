@@ -54,7 +54,7 @@ export function MarketingHeader() {
           >
             Kirish
           </Link>
-          <Link href="/boshlash" className="inline-flex h-[34px] items-center whitespace-nowrap rounded-[9px] bg-primary px-5 text-[14px] font-semibold text-white">
+          <Link href="/kirish" className="inline-flex h-[34px] items-center whitespace-nowrap rounded-[9px] bg-primary px-5 text-[14px] font-semibold text-white">
             Bepul boshlash
           </Link>
           <Link href="/m/ommaviy" className="grid size-10 place-items-center rounded-lg text-ink md:hidden" aria-label="Menyu">

@@ -1,7 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { StepGoals } from "@/components/wizard-steps";
-
+/** The step lives in the one-question flow now. */
 export default function Page() {
-  return <StepGoals />;
+  redirect("/boshlash?savol=logo");
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleCheck, Link2, MoreHorizontal, Pencil, Plus } from "lucide-react";
+import { CircleCheck, Link2, MoreHorizontal, Pencil, Plus, Rocket } from "lucide-react";
 import { sitePreviews, templates } from "@/lib/data/seed";
 import { useApp } from "@/lib/data/store";
 import { addressOf } from "@/lib/own";
@@ -59,6 +59,9 @@ export function SitesPage() {
                   <Link href={`/studio?site=${site.id}`} onClick={(event) => { if (!own) return; event.preventDefault(); openSite(site.id); router.push("/studio"); }} className="inline-flex h-[36px] flex-1 items-center justify-center gap-3 rounded-[9px] bg-[#e3edff] text-[15.5px] font-semibold text-primary hover:bg-[#d5e4ff]">
                     <Pencil className="size-[18px]" /> Tahrirlash
                   </Link>
+                  {own && !live ? <button type="button" aria-label="Saytni internetga chiqarish" onClick={() => { openSite(site.id); router.push("/studio/chop-etish"); }} className="inline-flex h-[36px] flex-1 items-center justify-center gap-2 rounded-[9px] bg-primary text-[15.5px] font-semibold text-white">
+                    <Rocket className="size-[18px]" /> Chiqarish
+                  </button> : null}
                   <div className="relative">
                     <button onClick={() => setMenu(menu === site.id ? null : site.id)} className="grid h-[36px] w-[48px] place-items-center rounded-[9px] border border-line text-ink hover:bg-slate-50" aria-label="Yana" aria-expanded={menu === site.id}>
                       <MoreHorizontal className="size-5" />

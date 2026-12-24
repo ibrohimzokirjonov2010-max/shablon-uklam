@@ -54,7 +54,7 @@ import { BagIcon, CapIcon, DressIcon, HangerIcon, TeeIcon, TelegramIcon } from "
 import { Logo } from "./logo";
 import { ClassicFrame, field } from "./studio-canvas";
 import { publishSite } from "@/lib/online";
-import { SITE_HOST, useSite } from "@/lib/own";
+import { SITE_HOST, useSite, useWords } from "@/lib/own";
 import { cleanPhone } from "@/lib/phone";
 import { Storefront } from "./storefront";
 import { useApp } from "@/lib/data/store";
@@ -250,7 +250,7 @@ export function HelpScreen() {
     const now = new Date();
     const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     const answer = answers.find((item) => item.test.test(value));
-    setMessages((list) => [...list, { from: "user", text: value, time }, { from: "bot", text: answer?.text ?? "Bu savolga tayyor javobim yo'q. Operator bilan gaplashing, jonli odam yordam beradi.", time, link: answer?.link ?? ["Operator bilan gaplashish", "/kabinet"] }]);
+    setMessages((list) => [...list, { from: "user", text: value, time }, { from: "bot", text: answer?.text ?? "Bu savolga tayyor javobim yo'q. Operator bilan gaplashing, jonli odam yordam beradi.", time, link: answer?.link ?? ["Operatorga yozish", "/yordam#murojaat"] }]);
     setText("");
   };
   const bubble = "rounded-[13px] border border-line/60 bg-white text-[13px] leading-[1.4] shadow-[0_2px_10px_rgba(20,50,120,.05)]";
@@ -258,7 +258,7 @@ export function HelpScreen() {
     ["Mahsulot qo'shish", ShoppingCart, () => router.push("/studio/mahsulot")],
     ["Rangni o'zgartirish", Palette, () => router.push("/studio/ranglar")],
     ["Domen ulash", Globe, () => router.push("/studio/domen")],
-    ["Operator bilan gaplashish", Headphones, () => toast("info", "Operator so'rovi qabul qilindi. Ish vaqti: 09:00 – 18:00")],
+    ["Operator bilan gaplashish", Headphones, () => router.push("/yordam#murojaat")],
   ];
   return (
     <Behind>
@@ -317,6 +317,7 @@ export function PublishScreen() {
   const app = useApp();
   const { slug, products, sections, publish, toast, own } = app;
   const site = useSite();
+  const words = useWords();
   const router = useRouter();
   const [working, setWorking] = useState(false);
   const run = async () => {
@@ -337,9 +338,9 @@ export function PublishScreen() {
   const short = value.length < 3;
   const header = sections.find((section) => section.type === "header")?.data ?? {};
   const checks: [string, LucideIcon, boolean][] = [
-    ["Logo bor", ImageIcon, Boolean(header.logoText)],
+    [header.logoImage ? "Logo bor" : "Logo yo'q: sayt nomi yoziladi", ImageIcon, Boolean(header.logoImage)],
     ["Telefon raqam bor", Phone, own ? Boolean(cleanPhone(header.phone)) : Boolean(header.phone)],
-    [`Mahsulotlar: ${products.filter((product) => product.active).length}`, Package, products.some((product) => product.active)],
+    [`${words.goods}: ${products.filter((product) => product.active).length}`, Package, products.some((product) => product.active)],
     ["Telefon versiyasi (mobil) tayyor", Smartphone, true],
   ];
   return (

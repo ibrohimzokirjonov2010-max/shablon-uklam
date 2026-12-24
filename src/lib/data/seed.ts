@@ -1,5 +1,8 @@
 import type { AdminClient, AppState, Customer, Order, Product, Promo, Section, Ticket } from "./types";
 
+/** The made-up owner of the sample shop; a real visitor is never greeted with this name. */
+export const SAMPLE_OWNER = "Ibrohim Hasanov";
+
 export const photos = {
   rack: "/design/p/rack.jpg",
   perfume: "/design/p/perfume.jpg",
@@ -371,10 +374,11 @@ export function createSeed(): AppState {
     online: false,
     token: "",
     saved: {},
+    // Hech kim kirmagan: ism, telefon va email bo'sh. Ular kirishda yoki sayt yaratishda to'ldiriladi.
     account: {
-      name: "Ibrohim Hasanov",
-      phone: "+998 90 123 45 67",
-      email: "ibrohim@modauz.uz",
+      name: "",
+      phone: "",
+      email: "",
       plan: "biznes",
       language: "uz",
     },

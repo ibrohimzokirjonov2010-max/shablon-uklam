@@ -9,13 +9,14 @@ import {
 import { AsideRow, AsideTitle, BizCard, BrowserBar, ICONS, MiniSite, NavButtons, OptionRow, Split, StepHead, W, WizShell, mainBtn } from "./wizard-ui";
 import { ProductTiles } from "./wizard-steps";
 import { useApp } from "@/lib/data/store";
+import { SAMPLE_OWNER } from "@/lib/data/seed";
 import { addressOf } from "@/lib/own";
 import { shrinkImage } from "@/lib/image";
 import { readMenuFile } from "@/lib/sheet";
 import { askStudio } from "@/lib/wizard-ai";
 import { cn } from "@/lib/cn";
 import {
-  buildPack, cap, catalogOf, categoryGuess, conceptsFor, featuresFor, modulesOf, newItemId, nicheOf, patchWizard, qaOf, readPrice, sameName, slugOf, useWizard, wizardNow,
+  buildPack, cap, catalogOf, categoryGuess, conceptsFor, featuresFor, modulesOf, newItemId, nicheOf, patchWizard, qaOf, readPriceText, sameName, slugOf, useWizard, wizardNow,
   type Check as QaCheck, type Item, type Wiz,
 } from "@/lib/wizard";
 
@@ -23,7 +24,7 @@ function useGuard(wiz: Wiz, need: "name" | "goals") {
   const router = useRouter();
   useEffect(() => {
     if (!wiz.niche || !wiz.name.trim()) router.replace("/boshlash");
-    else if (need === "goals" && !wiz.goals.length) router.replace("/boshlash/maqsad");
+    else if (need === "goals" && !wiz.goals.length) router.replace("/boshlash?savol=tekshirish");
   }, [wiz.niche, wiz.name, wiz.goals.length, need, router]);
 }
 
@@ -96,16 +97,45 @@ function Drop({ label, text, accept, many, onFiles, className }: { label: string
 
 const MB5 = 5 * 1024 * 1024;
 
+/** One price box: keeps what the owner is typing ("$1 500", "500 000 dan") and reads it as they go. */
+function PriceBox({ item, usd, onType }: { item: Item; usd: boolean; onType: (raw: string) => void }) {
+  const shown = item.price ? `${usd ? "$" : ""}${item.price.toLocaleString("ru-RU").replace(/\s/g, " ")}${item.from ? " dan" : ""}` : "";
+  const [raw, setRaw] = useState<string | null>(null);
+  return (
+    <input
+      value={raw ?? shown}
+      onChange={(event) => { setRaw(event.target.value); onType(event.target.value); }}
+      onBlur={() => setRaw(null)}
+      placeholder="Narxini so'rang"
+      aria-label="Narxi"
+      className="h-9 min-w-0 rounded-[9px] bg-transparent px-2 text-[15px] font-bold outline-none placeholder:text-[13px] placeholder:font-semibold placeholder:text-[#B2ABCF] focus:bg-white focus:ring-2 focus:ring-[#D9C2FB]"
+    />
+  );
+}
+
 export function StepContent() {
   const wiz = useWizard();
   const router = useRouter();
   const { toast } = useApp();
-  useGuard(wiz, "goals");
+  useGuard(wiz, "name");
   const [reading, setReading] = useState("");
   const info = nicheOf(wiz.niche);
   const items = catalogOf(wiz);
   const setItems = (next: Item[]) => patchWizard({ items: next });
   const edit = (id: string, patch: Partial<Item>) => setItems(items.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+  const services = info.panel === "clinic" || info.panel === "salon";
+  const words = {
+    photos: info.panel === "restaurant" ? "Taom rasmlari" : services ? "Xizmat rasmlari" : "Mahsulot rasmlari",
+    list: info.panel === "restaurant" ? "Menyu (narxlar ro'yxati)" : "Narxlar ro'yxati",
+    one: info.panel === "restaurant" ? "taom" : services ? "xizmat" : "mahsulot",
+  };
+  const usd = wiz.currency === "usd";
+  /** What the owner typed in one price box: "$" switches the site to dollars, "dan" marks a starting price. */
+  const typePrice = (id: string, raw: string) => {
+    const read = readPriceText(raw, usd);
+    if (read.usd && !usd) { patchWizard({ currency: "usd" }); toast("info", "Narxlar dollarda ko'rsatiladi. Kerak bo'lsa, so'mga qaytaring."); }
+    edit(id, { price: read.price, from: read.from || undefined, confidence: undefined });
+  };
 
   async function takeLogo(file?: File) {
     if (!file) return;
@@ -122,7 +152,7 @@ export function StepContent() {
         const guess = cap(file.name.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ").trim());
         const match = next.find((item) => sameName(item.name, guess)) ?? next.find((item) => item.imageFrom !== "client" && guess.toLowerCase().includes(item.name.toLowerCase()));
         if (match) next = next.map((item) => (item.id === match.id ? { ...item, image, imageFrom: "client" } : item));
-        else next = [...next, { id: newItemId(), name: guess || "Yangi mahsulot", category: categoryGuess(guess, wiz.niche), price: null, image, imageFrom: "client" }];
+        else next = [...next, { id: newItemId(), name: guess || `Yangi ${words.one}`, category: categoryGuess(guess, wiz.niche), price: null, image, imageFrom: "client" }];
       } catch {
         toast("error", `${file.name} ochilmadi`);
       }
@@ -138,7 +168,9 @@ export function StepContent() {
       let found: Item[] = [];
       if (/\.(xlsx|csv)$/i.test(file.name)) {
         const rows = await readMenuFile(file);
-        found = rows.map((row) => ({ id: newItemId(), name: cap(row.name), category: row.category || categoryGuess(row.name, wiz.niche), price: readPrice(row.price) }));
+        const read = rows.map((row) => readPriceText(row.price, usd));
+        if (read.some((one) => one.usd) && !usd) patchWizard({ currency: "usd" });
+        found = rows.map((row, index) => ({ id: newItemId(), name: cap(row.name), category: row.category || categoryGuess(row.name, wiz.niche), price: read[index].price, ...(read[index].from ? { from: true } : {}) }));
       } else if (/^image\//.test(file.type)) {
         const image = await shrinkImage(file, 1600, "image/jpeg");
         const answer = await askStudio<{ items: { category: string; name: string; price: number | null; confidence: "high" | "medium" | "low" }[]; note_uz: string }>("menyu", { image, niche: wiz.niche }, 90_000);
@@ -149,7 +181,7 @@ export function StepContent() {
         toast("error", "Excel (.xlsx), CSV yoki rasm yuklang");
         return;
       }
-      if (!found.length) { toast("info", "Fayldan mahsulot topilmadi"); return; }
+      if (!found.length) { toast("info", `Fayldan ${words.one} topilmadi`); return; }
       // Bir xil nomli mahsulotning narxi yangilanadi, rasmi saqlanadi.
       const merged = [...items];
       for (const row of found) {
@@ -158,7 +190,7 @@ export function StepContent() {
         else merged.push({ ...row, image: undefined });
       }
       patchWizard({ items: merged.slice(0, 200), menuFile: { name: file.name, size: file.size } });
-      toast("success", `${found.length} ta mahsulot o'qildi`);
+      toast("success", `${found.length} ta ${words.one} o'qildi`);
     } catch {
       toast("error", "Fayl o'qilmadi. Boshqa faylni sinang yoki qo'lda yozing.");
     } finally {
@@ -169,17 +201,17 @@ export function StepContent() {
   const photos = items.filter((item) => item.imageFrom === "client").length;
   const priced = items.filter((item) => item.price).length;
   return (
-    <WizShell step={6}>
+    <WizShell step={5}>
       <Split aside={(
         <>
           <BizCard wiz={wiz} />
           <AsideTitle>Yuklangan kontent</AsideTitle>
           <div className="space-y-2">
             <AsideRow icon={ImageIcon} label="Logo" right={wiz.logo ? undefined : <span className="text-[13px] font-semibold" style={{ color: W.muted }}>Yo&apos;q: nom yoziladi</span>} />
-            <AsideRow icon={Images} label={`Mahsulot rasmlari (${photos} ta)`} right={photos ? undefined : <span className="text-[13px] font-semibold" style={{ color: W.muted }}>Yo&apos;q</span>} />
+            <AsideRow icon={Images} label={`${words.photos} (${photos} ta)`} right={photos ? undefined : <span className="text-[13px] font-semibold" style={{ color: W.muted }}>Yo&apos;q</span>} />
             <AsideRow icon={FileSpreadsheet} label={`Narxlar (${priced}/${items.length})`} right={priced ? undefined : <span className="text-[13px] font-semibold" style={{ color: W.muted }}>&quot;Narxini so&apos;rang&quot;</span>} />
           </div>
-          <ProductTiles wiz={wiz} title="Mahsulotlar" />
+          <ProductTiles wiz={wiz} title={cap(info.word)} />
         </>
       )}>
         <StepHead icon={ImageIcon} title="Kontent yuklash" text="Saytingiz uchun kerakli fayllarni yuklang." />
@@ -195,7 +227,7 @@ export function StepContent() {
               <Drop label={wiz.logo ? "Boshqa logo yuklash" : "Logo yuklash"} text="PNG, JPG (maks. 5 MB)" accept="image/png,image/jpeg,image/svg+xml,image/webp" onFiles={(files) => takeLogo(files[0])} className="h-[130px]" />
             </div>
           </Card>
-          <Card icon={Images} title="Mahsulot rasmlari" text="Fayl nomi mahsulot nomi bo'lsa, rasm o'zi joyiga tushadi.">
+          <Card icon={Images} title={words.photos} text={`Fayl nomi ${words.one} nomi bo'lsa, rasm o'zi joyiga tushadi.`}>
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
               {items.filter((item) => item.imageFrom === "client").map((item) => (
                 <div key={item.id} className="relative">
@@ -207,7 +239,7 @@ export function StepContent() {
               <Drop label="Rasm qo'shish" text="PNG, JPG" accept="image/png,image/jpeg,image/webp" many onFiles={takePhotos} className="aspect-square" />
             </div>
           </Card>
-          <Card icon={FileSpreadsheet} title="Menyu (narxlar ro'yxati)" text="Excel (.xlsx), CSV yoki menyu rasmini yuklang.">
+          <Card icon={FileSpreadsheet} title={words.list} text={`Excel (.xlsx), CSV yoki ${info.panel === "restaurant" ? "menyu" : "narxlar ro'yxati"} rasmini yuklang.`}>
             <div className="grid gap-3 sm:grid-cols-2">
               {wiz.menuFile ? (
                 <div className="flex items-center gap-3 rounded-[16px] border bg-white p-3" style={{ borderColor: W.line }}>
@@ -216,15 +248,22 @@ export function StepContent() {
                   <button type="button" aria-label="Faylni olib tashlash" onClick={() => patchWizard({ menuFile: undefined })} className="grid size-7 place-items-center rounded-full bg-[#9B94C2] text-white"><X className="size-4" /></button>
                 </div>
               ) : null}
-              {reading ? <div className="flex items-center gap-3 rounded-[16px] bg-[#F6F1FF] p-4 text-[15px] font-bold" style={{ color: W.primary }}><LoaderCircle className="size-5 ss-spin" />{reading} o&apos;qilmoqda...</div> : <Drop label={wiz.menuFile ? "Boshqa fayl yuklash" : "Menyu faylini yuklash"} text="Excel, CSV, JPG, PNG (maks. 10 MB)" accept=".xlsx,.csv,image/png,image/jpeg,image/webp" onFiles={(files) => takeMenu(files[0])} className="min-h-[96px]" />}
+              {reading ? <div className="flex items-center gap-3 rounded-[16px] bg-[#F6F1FF] p-4 text-[15px] font-bold" style={{ color: W.primary }}><LoaderCircle className="size-5 ss-spin" />{reading} o&apos;qilmoqda...</div> : <Drop label={wiz.menuFile ? "Boshqa fayl yuklash" : info.panel === "restaurant" ? "Menyu faylini yuklash" : "Narxlar faylini yuklash"} text="Excel, CSV, JPG, PNG (maks. 10 MB)" accept=".xlsx,.csv,image/png,image/jpeg,image/webp" onFiles={(files) => takeMenu(files[0])} className="min-h-[96px]" />}
             </div>
-            <div className="mt-4 overflow-hidden rounded-[16px] border" style={{ borderColor: "#EFE7FB" }}>
-              <div className="grid grid-cols-[1fr_120px_36px] gap-2 bg-[#F8F5FE] px-3 py-2 text-[13px] font-extrabold sm:grid-cols-[1fr_160px_140px_36px]" style={{ color: W.muted }}><span>Nomi</span><span className="max-sm:hidden">Kategoriya</span><span>Narxi (so&apos;m)</span><span /></div>
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="text-[14.5px] font-extrabold">Narxlar qaysi pulda?</span>
+              <span role="radiogroup" aria-label="Valyuta" className="inline-flex rounded-[11px] bg-[#F3EEFB] p-1">
+                {([["uzs", "So'm"], ["usd", "Dollar ($)"]] as const).map(([key, label]) => <button key={key} type="button" role="radio" aria-checked={(key === "usd") === usd} onClick={() => patchWizard({ currency: key === "usd" ? "usd" : undefined })} className={cn("h-8 rounded-[8px] px-3.5 text-[14px] font-extrabold", (key === "usd") === usd ? "bg-white shadow-sm" : "")} style={{ color: (key === "usd") === usd ? W.primary : W.muted }}>{label}</button>)}
+              </span>
+              <span className="text-[13px] font-semibold" style={{ color: W.muted }}>Boshlang&apos;ich narx bo&apos;lsa, oxiriga &quot;dan&quot; yozing: 500 000 dan</span>
+            </div>
+            <div className="mt-3 overflow-hidden rounded-[16px] border" style={{ borderColor: "#EFE7FB" }}>
+              <div className="grid grid-cols-[1fr_120px_36px] gap-2 bg-[#F8F5FE] px-3 py-2 text-[13px] font-extrabold sm:grid-cols-[1fr_160px_140px_36px]" style={{ color: W.muted }}><span>Nomi</span><span className="max-sm:hidden">Kategoriya</span><span>Narxi ({usd ? "$" : "so'm"})</span><span /></div>
               {items.map((item) => (
                 <div key={item.id} className={cn("grid grid-cols-[1fr_120px_36px] items-center gap-2 border-t px-3 py-1.5 sm:grid-cols-[1fr_160px_140px_36px]", item.confidence && item.confidence !== "high" && "bg-[#FFF8E6]")} style={{ borderColor: "#F2ECFB" }}>
                   <input value={item.name} onChange={(event) => edit(item.id, { name: event.target.value })} aria-label="Nomi" className="h-9 min-w-0 rounded-[9px] bg-transparent px-2 text-[15px] font-bold outline-none focus:bg-white focus:ring-2 focus:ring-[#D9C2FB]" />
                   <input value={item.category} onChange={(event) => edit(item.id, { category: event.target.value })} aria-label="Kategoriya" className="h-9 min-w-0 rounded-[9px] bg-transparent px-2 text-[14.5px] font-semibold outline-none focus:bg-white focus:ring-2 focus:ring-[#D9C2FB] max-sm:hidden" />
-                  <input value={item.price ?? ""} inputMode="numeric" onChange={(event) => edit(item.id, { price: readPrice(event.target.value) ?? (event.target.value.replace(/\D/g, "") ? Number(event.target.value.replace(/\D/g, "")) : null), confidence: undefined })} placeholder="Narxini so'rang" aria-label="Narxi" className="h-9 min-w-0 rounded-[9px] bg-transparent px-2 text-[15px] font-bold outline-none placeholder:text-[13px] placeholder:font-semibold placeholder:text-[#B2ABCF] focus:bg-white focus:ring-2 focus:ring-[#D9C2FB]" />
+                  <PriceBox item={item} usd={usd} onType={(raw) => typePrice(item.id, raw)} />
                   <button type="button" aria-label={`${item.name}ni o'chirish`} onClick={() => setItems(items.filter((one) => one.id !== item.id))} className="grid size-8 place-items-center rounded-[9px] text-[#A39CC6] hover:bg-[#FFF0F0] hover:text-[#D93036]"><Trash2 className="size-4" /></button>
                 </div>
               ))}
@@ -234,7 +273,7 @@ export function StepContent() {
             {items.some((item) => item.imageFrom !== "client") ? <p className="mt-2 text-[13.5px] font-semibold" style={{ color: W.muted }}>Rasmi yuklanmagan {info.word}ga namuna rasm qo&apos;yildi. O&apos;z rasmingizni yuklasangiz, almashtiriladi.</p> : null}
           </Card>
         </div>
-        <NavButtons back="/boshlash/funksiyalar" disabled={items.some((item) => !item.name.trim())} note={items.some((item) => !item.name.trim()) ? "Bo'sh qatorga nom yozing yoki o'chiring" : undefined} onNext={() => { patchWizard({ items: items.filter((item) => item.name.trim()) }); router.push("/boshlash/dizayn"); }} />
+        <NavButtons back="/boshlash?savol=mahsulot" disabled={items.some((item) => !item.name.trim())} note={items.some((item) => !item.name.trim()) ? "Bo'sh qatorga nom yozing yoki o'chiring" : undefined} onNext={() => { patchWizard({ items: items.filter((item) => item.name.trim()) }); router.push("/boshlash?savol=mahsulot"); }} />
       </Split>
     </WizShell>
   );
@@ -252,7 +291,7 @@ export function StepDesign() {
   const packs = useMemo(() => Object.fromEntries(concepts.map((concept) => [concept.id, buildPack({ ...wiz, concept: concept.id })])), [concepts, wiz]);
   const chosen = concepts.find((concept) => concept.id === wiz.concept) ?? concepts[0];
   return (
-    <WizShell step={7}>
+    <WizShell step={4}>
       <Split wide aside={(
         <>
           <BizCard wiz={wiz} />
@@ -350,7 +389,7 @@ export function StepBuild() {
       const final = buildPack(now);
       const app = live.current;
       const old = now.created?.siteId && app.sites.some((site) => site.id === now.created?.siteId && site.status === "draft") ? now.created.siteId : app.newId("site");
-      app.createSite({ id: old, name: final.name, slug: final.slug, niche: final.niche, template: final.template, sections: final.sections, style: final.style, products: final.products, owner: app.account.name || "", phone: final.phone });
+      app.createSite({ id: old, name: final.name, slug: final.slug, niche: final.niche, template: final.template, sections: final.sections, style: final.style, products: final.products, owner: app.account.name === SAMPLE_OWNER ? "" : app.account.name || "", phone: final.phone });
       patchWizard({ created: { siteId: old, slug: final.slug, at: new Date().toISOString() }, testOrder: null });
       await pause(600);
       setChecks(qaOf(final, now));
@@ -361,7 +400,7 @@ export function StepBuild() {
   const percent = Math.round((Math.min(done, tasks.length) / tasks.length) * 100);
   const ready = done >= tasks.length && checks.length > 0;
   return (
-    <WizShell step={8}>
+    <WizShell step={6}>
       <Split wide aside={(
         <>
           <BizCard wiz={wiz} />
@@ -371,13 +410,13 @@ export function StepBuild() {
           </div>
           <div className="rounded-[18px] bg-[#F7F2FF] p-4">
             <div className="mb-2 flex items-center gap-2 text-[18px] font-extrabold"><Sparkles className="size-5" style={{ color: W.primary }} />Yaratilayotgan sayt haqida</div>
-            {[["Sahifalar", ["Bosh sahifa", info.panel === "restaurant" ? "Menyu" : "Katalog", "Aloqa"].join(", ")], [cap(info.word), catalogOf(wiz).slice(0, 4).map((item) => item.name).join(", ") || "—"], ["Funksiyalar", featuresFor(wiz).filter((item) => wiz.features.includes(item.key)).map((item) => item.title).join(", ") || "—"], ["Dizayn", `${conceptsFor(wiz.niche).find((one) => one.id === wiz.concept)?.name ?? "Klassik"} (tanlangan)`]].map(([label, value]) => <div key={label} className="py-1 text-[15.5px] font-bold"><span>{label}:</span> <span style={{ color: W.primary }}>{value}</span></div>)}
+            {[["Sahifalar", ["Bosh sahifa", info.panel === "restaurant" ? "Menyu" : info.panel === "clinic" || info.panel === "salon" ? "Xizmatlar" : "Katalog", "Aloqa"].join(", ")], [`${cap(info.word)} (${catalogOf(wiz).length} ta)`, catalogOf(wiz).slice(0, 4).map((item) => item.name).join(", ") + (catalogOf(wiz).length > 4 ? " va boshqalar" : "") || "—"], ["Funksiyalar", featuresFor(wiz).filter((item) => wiz.features.includes(item.key)).map((item) => item.title).join(", ") || "—"], ["Dizayn", `${conceptsFor(wiz.niche).find((one) => one.id === wiz.concept)?.name ?? "Klassik"} (tanlangan)`]].map(([label, value]) => <div key={label} className="py-1 text-[15.5px] font-bold"><span>{label}:</span> <span style={{ color: W.primary }}>{value}</span></div>)}
           </div>
         </>
       )}>
         <StepHead icon={Rocket} title={ready ? "Saytingiz tayyor!" : "Saytingiz yaratilmoqda"} text={ready ? `${wiz.name} uchun sayt va admin panel tayyorlandi.` : `${wiz.name} uchun zamonaviy sayt tayyorlanmoqda. Iltimos, biroz kuting...`} />
         <div className="mb-5 flex items-center gap-5">
-          <span className="w-[120px] text-[54px] font-black tracking-[-0.05em] sm:text-[64px]" style={{ color: W.primary }}>{percent}%</span>
+          <span className="min-w-[132px] shrink-0 text-[54px] font-black tracking-[-0.05em] sm:min-w-[164px] sm:text-[64px]" style={{ color: W.primary }}>{percent}%</span>
           <div className="flex-1"><div className="h-[18px] overflow-hidden rounded-full bg-[#ECE3FB]"><div className="h-full rounded-full bg-[linear-gradient(90deg,#8A33F6,#6519E4)] transition-[width] duration-700" style={{ width: `${percent}%` }} /></div></div>
         </div>
         <div className="overflow-hidden rounded-[20px] border" style={{ borderColor: "#EFE7FB" }}>

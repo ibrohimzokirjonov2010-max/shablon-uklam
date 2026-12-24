@@ -349,11 +349,10 @@ select {
 @media (min-width: 1880px) { .food-ui { --base-ui: 1.13; } }
 @media (min-width: 2400px) { .food-ui { --base-ui: 1.45; } }
 /* Telefon dizaynlari ham shu o'lchamlarda chizilgan, ekranga sig'adigan qilib kichraytiriladi. */
-@media (max-width: 767px) { .food-ui { --base-ui: 0.84; } }
+@media (max-width: 767px) { .food-ui { --base-ui: 0.9; } }
 @media (max-width: 374px) { .food-ui { --base-ui: 0.78; } }
 @media (min-width: 408px) and (max-width: 767px) { .food-ui { --base-ui: 0.92; } }
 @media (min-width: 480px) and (max-width: 767px) { .food-ui { --base-ui: 0.96; } }
-@media (max-width: 767px) { :root:has(.food-nav) .ss-toasts { bottom: 78px; } }
 .side-scroll { scrollbar-width: none; }
 .side-scroll::-webkit-scrollbar { display: none; }
 
@@ -369,7 +368,6 @@ select {
 @media (max-width: 767px) { .atir-ui { --base-ui: 0.92; } }
 @media (max-width: 374px) { .atir-ui { --base-ui: 0.8; } }
 @media (min-width: 480px) and (max-width: 767px) { .atir-ui { --base-ui: 0.96; } }
-@media (max-width: 767px) { :root:has(.atir-ui) .ss-toasts { bottom: 96px; } }
 @media (max-width: 767px) { .atir-ui:has([data-phone-top]) [data-phone-bar] { display: none; } }
 @keyframes sheet-up { from { transform: translateY(40%); opacity: 0.4; } to { transform: none; opacity: 1; } }
 
@@ -386,3 +384,104 @@ select {
     animation: none;
   }
 }
+
+/* The start flow: the answer gets a drawn tick, the question leaves to the left, the next one comes from the right. */
+@keyframes sf-in { from { opacity: 0; transform: translateX(var(--from, 44px)); } }
+@keyframes sf-out { to { opacity: 0; transform: translateX(-44px); } }
+@keyframes sf-draw { from { stroke-dashoffset: 1; } }
+@keyframes sf-badge { from { opacity: 0; transform: scale(0.4); } 60% { transform: scale(1.12); } }
+@keyframes sf-pop { from { opacity: 0; transform: translateY(-12px) scale(0.97); } }
+@keyframes sf-beat { 40% { transform: scale(0.985); box-shadow: 0 0 0 5px #cdaefa, 0 30px 70px rgba(60, 25, 140, 0.18); } }
+.sf-in > *, .sf-back > * { animation: sf-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.sf-back > * { --from: -44px; }
+.sf-screen > *:nth-child(2) { animation-delay: 0.05s; }
+.sf-screen > .sf-body { animation-delay: 0.1s; }
+.sf-out { animation: sf-out 0.23s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
+.sf-tick { stroke-dasharray: 1; animation: sf-draw 0.32s 0.08s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+.sf-badge { animation: sf-badge 0.34s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sf-pop, .sf-swap { animation: sf-pop 0.36s cubic-bezier(0.16, 1, 0.3, 1); }
+.sf-beat { animation: sf-beat 0.6s ease-out; }
+.sf-tile { transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s, border-color 0.2s, box-shadow 0.2s, background-color 0.2s; }
+.sf-tile:active { transform: scale(0.98); }
+.sf-tile[data-pick="yes"] { border-color: #16a34a; transform: scale(1.02); }
+.sf-tile[data-pick="no"] { opacity: 0.38; }
+.sf-go.sf-done { background: #16a34a; box-shadow: none; }
+.sf :is(button, a):focus-visible { outline: 3px solid #a66bf7; outline-offset: 3px; }
+@media (hover: hover) { .sf-tile[data-pick=""]:hover { border-color: #a66bf7; } }
+@media (prefers-reduced-motion: reduce) {
+  .sf-screen, .sf-screen > *, .sf-tick, .sf-badge, .sf-pop, .sf-swap, .sf-beat { animation: none; }
+  .sf-tile { transition: none; }
+}
+/* Sayt yaratish oqimi katta ekran (1920) uchun chizilgan: noutbukda butun qadam ekranga sig'ishi uchun kichraytiriladi. */
+@media (min-width: 1024px) {
+  .ss-fit { zoom: 0.8; }
+}
+@media (min-width: 1024px) and (max-height: 800px) {
+  .ss-fit { zoom: 0.72; }
+}
+@media (min-width: 1680px) and (min-height: 900px) {
+  .ss-fit { zoom: 0.9; }
+}
+@media (min-width: 1900px) and (min-height: 1000px) {
+  .ss-fit { zoom: 1; }
+}
+
+/* Telefonda pastki menyusi bor panellarda xabar menyu ustida chiqadi. */
+
+/* Telefonda barmoq uchun: panel tugmalari ko'rinishi o'zgarmaydi, bosiladigan joyi kattaroq. */
+@layer base {
+  @media (max-width: 767px) {
+    :is(.food-ui, .atir-ui, .clinic-ui) button { position: relative; }
+    :is(.food-ui, .atir-ui, .clinic-ui) button::after { content: ""; position: absolute; inset: -7px 0; }
+  }
+}
+
+/* Telefon panellarining pastki menyusi: suzib turadigan "suyuq shisha" kapsula (glass-tabs.tsx). */
+.gl { position: fixed; inset: auto 0 0; z-index: 40; pointer-events: none; zoom: calc(1 / var(--base-ui)); padding: 26px 12px max(12px, calc(env(safe-area-inset-bottom) - 6px)); font-family: var(--font-sans), sans-serif; }
+/* Orqadagi matn menyu ostida mayin so'nadi, yozuvlar aralashib ketmaydi. */
+.gl::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent, var(--fade, rgb(255 255 255 / 0.6)) 62%); -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
+.gl-bar {
+  position: relative; max-width: 460px; margin: 0 auto; padding: 5px; border-radius: 999px; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.68), rgb(255 255 255 / 0.46) 55%, rgb(255 255 255 / 0.62));
+  -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%);
+  box-shadow: inset 0 1px 0.5px #fff, inset 0 -1px 0.5px rgb(255 255 255 / 0.85), inset 0 0 0 1px rgb(255 255 255 / 0.45), inset 0 -9px 14px -10px rgb(20 35 80 / 0.12), 0 0 0 0.5px rgb(20 35 80 / 0.13), 0 10px 30px rgb(20 35 80 / 0.17), 0 2px 6px rgb(20 35 80 / 0.07);
+}
+.gl-row { position: relative; }
+.gl-cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.gl-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; height: 56px; border-radius: 999px; outline: none; color: #232a3d; -webkit-tap-highlight-color: transparent; }
+.gl-icon { position: relative; }
+.gl-label { max-width: 100%; white-space: nowrap; font-size: 11.5px; line-height: 1.15; font-weight: 600; letter-spacing: -0.025em; }
+.gl-counts { position: absolute; inset: 0; pointer-events: none; }
+.gl-count { position: absolute; left: calc(50% + 2px); top: 2px; display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: #d6112b; color: #fff; font-size: 12px; line-height: 1; font-weight: 700; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.9); }
+.gl-rest { -webkit-mask-image: linear-gradient(90deg, #000 var(--l), transparent 0, transparent calc(100% - var(--r)), #000 0); mask-image: linear-gradient(90deg, #000 var(--l), transparent 0, transparent calc(100% - var(--r)), #000 0); }
+.gl-lit { position: absolute; inset: 0; pointer-events: none; clip-path: inset(var(--y) var(--r) var(--y) var(--l) round 999px); }
+.gl-lit .gl-tab { color: var(--gl); }
+.gl-lit .gl-icon { transform: scale(calc(1.04 + var(--lift) * 0.14)); }
+.gl-drop {
+  position: absolute; left: var(--l); right: var(--r); top: var(--y); bottom: var(--y); border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / calc(0.1 + var(--lift) * 0.4)), rgb(255 255 255 / 0) 50%), color-mix(in srgb, var(--gl) calc(13% - var(--lift) * 8%), rgb(255 255 255 / 0.35));
+  box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.95), inset 0 -1px 1px rgb(255 255 255 / 0.7), inset 0 0 9px rgb(255 255 255 / 0.55), inset 0 0 0 0.75px color-mix(in srgb, var(--gl) 16%, transparent), 0 calc(var(--lift) * 7px) calc(var(--lift) * 18px) rgb(20 35 80 / calc(var(--lift) * 0.2));
+}
+.gl-tab:focus-visible { box-shadow: 0 0 0 2.5px var(--gl); }
+.gl-row:has(.gl-tab:focus-visible) .gl-rest { -webkit-mask-image: none; mask-image: none; }
+/* Oshxona ekrani qora: shisha ham qora, yozuv oq. */
+.gl-dark { --fade: rgb(21 10 8 / 0.7); }
+.gl-dark .gl-bar { background: linear-gradient(180deg, rgb(70 50 46 / 0.66), rgb(38 22 20 / 0.62)); box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.38), inset 0 0 0 1px rgb(255 255 255 / 0.09), 0 10px 30px rgb(0 0 0 / 0.4); }
+.gl-dark .gl-rest .gl-tab { color: #fff; }
+.gl-dark .gl-drop { background: rgb(255 255 255 / calc(0.13 + var(--lift) * 0.06)); box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.4), inset 0 0 8px rgb(255 255 255 / 0.08); }
+.gl-dark .gl-count { box-shadow: 0 0 0 1.5px rgb(40 22 20 / 0.9); }
+@media (max-width: 374px) { .gl { padding-inline: 8px; } .gl-label { font-size: 10.8px; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .gl-bar { background: #fff; } .gl-dark .gl-bar { background: #2b1512; } .gl-bar { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .gl-bar { background: rgb(255 255 255 / 0.96); } }
+@media (max-width: 767px) { :root:has(.gl) .ss-toasts { bottom: 98px; } }
+
+/* Kiyim, poyabzal, soat va boshqa do'konlar: telefon panelining qolgan qismi ham shu shishadan. */
+.glass { background: linear-gradient(180deg, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.62)); -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); box-shadow: inset 0 1px 0.5px #fff, inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 0 0 0.5px rgb(20 35 80 / 0.12), 0 6px 20px rgb(20 35 80 / 0.1); }
+.gl-press { transition: transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1); -webkit-tap-highlight-color: transparent; }
+.gl-press:active { transform: scale(0.965); transition-duration: 0.08s; }
+@keyframes gl-sheet { from { transform: translateY(100%); } }
+@keyframes gl-dim { from { opacity: 0; } }
+.gl-sheet { animation: gl-sheet 0.42s cubic-bezier(0.2, 1, 0.3, 1); }
+.gl-dim { animation: gl-dim 0.25s ease-out; }
+@media (prefers-reduced-motion: reduce) { .gl-sheet, .gl-dim { animation: none; } .gl-press { transition: none; } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }

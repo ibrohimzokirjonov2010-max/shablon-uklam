@@ -15,6 +15,7 @@ import { SampleLayer, setSample, useSample, useShopId } from "@/lib/sample-mode"
 import { hallStore } from "@/lib/team";
 import { addressOf, buyersOf, dayOf, timeOf, useSite, useWords } from "@/lib/own";
 import { PLANS, som } from "@/lib/format";
+import { GlassTabs } from "./glass-tabs";
 import { cn } from "@/lib/cn";
 import type { Order, OrderStatus } from "@/lib/data/types";
 
@@ -132,8 +133,8 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
         </Link>
       </aside>
       <PhoneBar />
-      <div className={cn("relative flex min-w-0 flex-1 flex-col overflow-x-clip md:rounded-l-[15px] max-md:rounded-t-[24px]", dark ? "bg-[#150a08]" : "bg-[linear-gradient(180deg,#fff,#f9f8fd_120px,#f7f6fc)]")}><SampleStrip /><div className="relative min-w-0 flex-1 max-md:pt-[8px]">{children}</div>{foot}</div>
-      <PhoneNav pathname={pathname} fresh={fresh} more={() => setOpened(pathname)} />
+      <div className={cn("relative flex min-w-0 flex-1 flex-col overflow-x-clip max-md:pb-[100px] md:rounded-l-[15px] max-md:rounded-t-[24px]", dark ? "bg-[#150a08]" : "bg-[linear-gradient(180deg,#fff,#f9f8fd_120px,#f7f6fc)]")}><SampleStrip /><div className="relative min-w-0 flex-1 max-md:pt-[8px]">{children}</div>{foot}</div>
+      <PhoneNav pathname={pathname} fresh={fresh} open={drawer} more={() => setOpened(pathname)} />
     </div>
   );
 }
@@ -165,22 +166,15 @@ function shown(href: string, modules?: { delivery?: boolean; promos?: boolean })
 }
 
 /** Phone: five places at the bottom, as drawn. The fourth follows the open screen; "Yana" opens the whole menu. */
-function PhoneNav({ pathname, fresh, more }: { pathname: string; fresh: number; more: () => void }) {
+function PhoneNav({ pathname, fresh, open, more }: { pathname: string; fresh: number; open: boolean; more: () => void }) {
   const at = (href: string) => (href === "/kabinet" ? pathname === href : pathname.startsWith(href));
   const now = [...menu].reverse().find((item) => at(item.href)) ?? menu[0];
   const stats = menu.find((item) => item.href === "/kabinet/analitika")!;
   const fixed = ["/kabinet", "/kabinet/buyurtmalar", "/kabinet/menyu", "/kabinet/kategoriyalar", "/kabinet/analitika"].includes(now.href);
   const fourth = fixed ? stats : { ...now, label: now.label.replace(" (KDS)", "").replace("Yetkazib berish", "Yetkazish").replace("Stol band qilish", "Stollar") };
   const items = [menu[0], menu[1], { href: "/kabinet/menyu", label: "Menyu", icon: Hamburger }, fourth];
-  const look = "flex min-w-0 flex-1 flex-col items-center gap-[5px] text-[14.5px] font-medium tracking-[-0.02em]";
   return (
-    <nav aria-label="Asosiy bo'limlar" className="food-nav sticky bottom-0 z-30 flex shrink-0 rounded-t-[22px] bg-[#2b0b10] px-[4px] pb-[calc(12px+env(safe-area-inset-bottom))] pt-[13px] text-white shadow-[0_-4px_22px_rgba(40,0,10,.25)] md:hidden">
-      {items.map(({ href, label, icon: Icon }) => {
-        const on = href === "/kabinet/menyu" ? at(href) || at("/kabinet/kategoriyalar") : at(href);
-        return <Link key={href} href={href} aria-current={on ? "page" : undefined} className={cn(look, on ? "text-[#ffb21f]" : "text-white/92")}><span className="relative"><Icon className="size-[29px]" strokeWidth={1.7} fill={on ? "currentColor" : "none"} fillOpacity={on ? 0.25 : 0} />{href === "/kabinet/buyurtmalar" && fresh ? <span className="absolute -right-[15px] -top-[8px] grid h-[21px] min-w-[23px] place-items-center rounded-full bg-[#fb1f1f] px-1.5 text-[12.5px] font-semibold text-white">{fresh}</span> : null}</span><span className="max-w-full truncate">{label}</span></Link>;
-      })}
-      <button type="button" data-drawer aria-controls="food-menu" onClick={more} className={cn(look, "text-white/92")}><MoreHorizontal className="size-[29px]" strokeWidth={1.9} />Yana</button>
-    </nav>
+    <GlassTabs className="food-nav" tone="#b3140f" mark="#d6112b" dark={pathname === "/kabinet/oshxona"} tabs={items.map(({ href, label, icon }) => ({ href, label, icon, on: href === "/kabinet/menyu" ? at(href) || at("/kabinet/kategoriyalar") : at(href), count: href === "/kabinet/buyurtmalar" ? fresh : 0 }))} more={{ label: "Yana", icon: MoreHorizontal, on: false, open, click: more, controls: "food-menu" }} />
   );
 }
 
@@ -263,8 +257,8 @@ export function Tile({ icon, tone, label, value, more, className, phone = "row",
     <Card className={cn("flex min-h-[82px] items-center gap-[14px] p-[14px]", { row: "max-md:min-h-[74px] max-md:gap-[9px] max-md:p-[10px] max-md:[&_[title]]:h-[23px] max-md:[&_[title]]:px-[6px] max-md:[&_[title]]:text-[12.5px]", stack: "max-md:min-h-[158px] max-md:flex-col max-md:items-start max-md:gap-[7px] max-md:p-[12px]", under: "max-md:items-start max-md:gap-[14px] max-md:p-[13px]", mini: "max-md:min-h-[64px] max-md:gap-[8px] max-md:p-[8px]" }[phone], className)}>
       <span className={cn("shrink-0", { row: "max-md:[zoom:.86]", stack: "max-md:[zoom:.74]", under: "", mini: "max-md:[zoom:.76]" }[phone])}><ToneIcon icon={icon} tone={tone} /></span>
       <div className={cn("min-w-0 flex-1", phone === "stack" && "max-md:flex max-md:w-full max-md:flex-col", phone === "mini" && "max-md:flex max-md:flex-col-reverse")}>
-        <div className={cn("whitespace-nowrap text-[15.5px] font-medium text-ink", { row: "max-md:text-[15px] max-md:font-semibold max-md:tracking-[-0.02em]", stack: "max-md:min-h-[39px] max-md:whitespace-normal max-md:leading-[1.25] max-md:tracking-[-0.02em]", under: "", mini: "max-md:text-[13px] max-md:font-normal max-md:tracking-[-0.02em] max-md:text-body" }[phone])}>{brief ? <><span className="max-md:hidden">{label}</span><span className="md:hidden">{brief}</span></> : label}</div>
-        <div className={cn("flex flex-wrap items-center justify-between gap-x-1 min-[93.75rem]:flex-nowrap", { row: "", stack: "max-md:mt-[5px] max-md:flex-1 max-md:flex-col max-md:items-start max-md:gap-[5px]", under: "max-md:flex-col max-md:items-start max-md:gap-[3px]", mini: "" }[phone])}><b className={cn("whitespace-nowrap text-[24px] font-bold leading-[1.3] tracking-[-0.035em] text-ink", { row: "max-md:text-[21px]", stack: "max-md:whitespace-normal max-md:text-[21px] max-md:leading-[1.1]", under: "max-md:text-[22px]", mini: "max-md:text-[19px] max-md:leading-[1.15]" }[phone])}>{value}</b>{more}</div>
+        <div className={cn("whitespace-nowrap text-[15.5px] font-medium text-ink", { row: "max-md:whitespace-normal max-md:text-[14.5px] max-md:font-semibold max-md:leading-[1.15] max-md:tracking-[-0.02em]", stack: "max-md:min-h-[39px] max-md:whitespace-normal max-md:leading-[1.25] max-md:tracking-[-0.02em]", under: "", mini: "max-md:text-[13px] max-md:font-normal max-md:tracking-[-0.02em] max-md:text-body" }[phone])}>{brief ? <><span className="max-md:hidden">{label}</span><span className="md:hidden">{brief}</span></> : label}</div>
+        <div className={cn("flex flex-wrap items-center justify-between gap-x-1 min-[93.75rem]:flex-nowrap", { row: "", stack: "max-md:mt-[5px] max-md:flex-1 max-md:flex-col max-md:items-start max-md:gap-[5px]", under: "max-md:flex-col max-md:items-start max-md:gap-[3px]", mini: "" }[phone])}><b className={cn("whitespace-nowrap text-[24px] font-bold leading-[1.3] tracking-[-0.035em] text-ink", { row: "max-md:text-[19.5px]", stack: "max-md:whitespace-normal max-md:text-[21px] max-md:leading-[1.1]", under: "max-md:text-[22px]", mini: "max-md:text-[19px] max-md:leading-[1.15]" }[phone])}>{value}</b>{more}</div>
       </div>
     </Card>
   );
@@ -384,7 +378,7 @@ export function FoodHome() {
           <div className="relative max-w-[60%] px-[38px] py-[25px] max-md:max-w-[50%] max-md:pl-[22px] max-md:pr-0 max-md:py-[18px]">
             <h2 className="text-[34px] font-bold leading-[1.2] tracking-[-0.035em] max-md:text-[26px] max-md:leading-[1.15]">{published ? "Saytingiz tayyor! 🚀" : "Saytingiz deyarli tayyor 🚀"}</h2>
             <p className="mt-[4px] text-[17.5px] max-md:text-[15px] max-md:leading-[1.25]">{published ? "Mijozlar onlayn buyurtma berishi mumkin." : "Chop eting, shunda mijozlar buyurtma bera oladi."}</p>
-            <Link href={published ? `/s/${slug}` : "/studio/chop-etish"} className="mt-[16px] inline-flex h-[43px] items-center gap-3 rounded-full bg-white px-[20px] text-[17px] max-md:mt-[11px] max-md:h-[38px] max-md:text-[16px] font-medium text-ink">{published ? <><ExternalLink className="size-[21px]" /> Saytni ko&apos;rish</> : "Chop etish"} <ArrowRight className="size-[19px]" /></Link>
+            <Link href={published ? `/s/${slug}` : "/studio/chop-etish"} className="mt-[16px] inline-flex h-[43px] items-center gap-3 whitespace-nowrap rounded-full bg-white px-[20px] text-[17px] max-md:mt-[11px] max-md:h-[38px] max-md:text-[16px] font-medium text-ink">{published ? <><ExternalLink className="size-[21px]" /> Saytni ko&apos;rish</> : "Chop etish"} <ArrowRight className="size-[19px]" /></Link>
           </div>
         </section>
         <Card className="flex items-center gap-[18px] max-md:order-6 bg-[linear-gradient(120deg,#fbf9ff,#fdeef0)] p-[16px]">

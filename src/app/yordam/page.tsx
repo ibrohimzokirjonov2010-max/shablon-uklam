@@ -1,11 +1,11 @@
-import Link from "next/link";
+import { SupportForm } from "@/components/support-form";
 import { MarketingShell } from "@/components/marketing";
 
 const items = [
-  { q: "Saytni qanday yarataman?", a: "Bepul boshlash tugmasini bosing, soha va shablonni tanlang. Muharrirda matn, rasm va ranglarni o'zgartirasiz." },
+  { q: "Saytni qanday yarataman?", a: "\"Bepul boshlash\" tugmasini bosing va 6 ta oddiy savolga javob bering. Keyin matn, rasm va ranglarni o'zgartirasiz." },
   { q: "Domen qanday ulanadi?", a: "Chop etish oynasida o'z domeningizni yozasiz. A yozuvi 76.76.21.21 va CNAME www → cname.saytstudio.uz." },
-  { q: "Buyurtmalar qayerga keladi?", a: "Kabinetdagi Buyurtmalar bo'limiga va, xohlasangiz, Telegram botingizga." },
-  { q: "To'lovni qanday qilaman?", a: "Click, Payme yoki Uzum. Tarif bo'limida chek saqlanadi." },
+  { q: "Buyurtmalar qayerga keladi?", a: "Kabinetdagi Buyurtmalar bo'limiga. Telegram bot tez orada ulanadi." },
+  { q: "To'lovni qanday qilaman?", a: "Onlayn to'lov tez orada ulanadi. Hozircha tarif bo'yicha pastda bizga yozing." },
 ];
 
 export default function HelpPage() {
@@ -13,7 +13,7 @@ export default function HelpPage() {
     <MarketingShell>
       <div className="mx-auto max-w-[760px] px-6 py-14">
         <h1 className="text-[36px] font-bold tracking-tight text-ink">Yordam</h1>
-        <p className="mt-2 text-body">Qisqa javoblar. Kerak bo&apos;lsa operator bilan bog&apos;laning.</p>
+        <p className="mt-2 text-body">Qisqa javoblar. Topmasangiz, pastda bizga yozing.</p>
         <div className="mt-8 space-y-3">
           {items.map((item) => (
             <article key={item.q} className="rounded-2xl border border-line bg-white p-5 shadow-sm">
@@ -22,9 +22,7 @@ export default function HelpPage() {
             </article>
           ))}
         </div>
-        <Link href="/studio/yordam" className="mt-6 inline-flex h-11 items-center rounded-[10px] bg-primary px-5 text-sm font-semibold text-white">
-          Yordamchi bilan yozishish
-        </Link>
+        <SupportForm />
       </div>
     </MarketingShell>
   );

@@ -10,6 +10,7 @@ import { AppLayer, useApp, type Store } from "@/lib/data/store";
 import { useOrderStatus } from "@/lib/online";
 import { buyersOf, useSite } from "@/lib/own";
 import { useSample, useShopId } from "@/lib/sample-mode";
+import { GlassTabs } from "./glass-tabs";
 import { cn } from "@/lib/cn";
 import { ART, atirStore, dataOf, sampleShop, setAtirSample, type AtirData, type PersonCard } from "@/lib/atir";
 import type { Order, OrderStatus, Product, Promo } from "@/lib/data/types";
@@ -324,19 +325,7 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
         <main className="min-w-0 flex-1 px-[22px] pb-[26px] pt-[16px] max-md:px-[14px] max-md:pb-[110px] max-md:pt-[4px]">{children}</main>
         {foot}
       </div>
-      <nav aria-label="Asosiy bo'limlar" className="fixed inset-x-0 bottom-0 z-40 flex gap-[4px] border-t border-[#f0e8f6] bg-white/97 px-[8px] pb-[calc(10px+env(safe-area-inset-bottom))] pt-[8px] shadow-[0_-6px_24px_rgba(90,40,130,.08)] md:hidden">
-        {phoneMenu(pathname).map((href) => MENU.find((item) => item.href === href)!).map((item) => {
-          const Icon = item.icon;
-          const on = isOn(pathname, item);
-          return (
-            <Link key={item.href} href={item.href} aria-current={on ? "page" : undefined} className={cn("relative flex min-w-0 flex-1 flex-col items-center gap-[3px] rounded-[14px] py-[6px] text-[12.5px] font-medium", on ? "bg-[#f1e6fb] font-semibold text-[#6b2190]" : "text-[#3d3650]")}>
-              <Icon className="size-[25px]" strokeWidth={1.7} /><span className="max-w-full truncate px-[2px]">{item.label.replace(" (Atirlar)", "")}</span>
-              {item.href === "/kabinet/buyurtmalar" && fresh ? <span className="absolute right-[10%] top-0 grid h-[20px] min-w-[24px] place-items-center rounded-full bg-[#7a2a9b] px-1 text-[12px] font-semibold text-white">{fresh}</span> : null}
-            </Link>
-          );
-        })}
-        <button type="button" aria-expanded={more === pathname} onClick={() => setMore(more === pathname ? "" : pathname)} className={cn("flex min-w-0 flex-1 flex-col items-center gap-[3px] rounded-[14px] py-[6px] text-[12.5px] font-medium", more === pathname ? "bg-[#f1e6fb] font-semibold text-[#6b2190]" : "text-[#3d3650]")}><LayoutGrid className="size-[25px]" strokeWidth={1.7} />Yana</button>
-      </nav>
+      <GlassTabs tone="#6b2190" mark="#7a2a9b" tabs={phoneMenu(pathname).map((href) => MENU.find((item) => item.href === href)!).map((item) => ({ href: item.href, label: item.label.replace(" (Atirlar)", ""), icon: item.icon, on: isOn(pathname, item), count: item.href === "/kabinet/buyurtmalar" ? fresh : 0 }))} more={{ label: "Yana", icon: LayoutGrid, on: false, open: more === pathname, click: () => setMore(more === pathname ? "" : pathname) }} />
       {more === pathname ? (
         <div className="fixed inset-0 z-[45] bg-[#2a1238]/40 md:hidden" onClick={() => setMore("")}>
           <div className="absolute inset-x-0 bottom-0 rounded-t-[26px] bg-white px-[16px] pb-[110px] pt-[12px]" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) setMore(""); else event.stopPropagation(); }}>

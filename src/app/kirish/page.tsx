@@ -7,16 +7,17 @@ import { Brand, W, mainBtn } from "@/components/wizard-ui";
 import { cleanPhone, groupPhone, typePhone } from "@/lib/phone";
 import { cn } from "@/lib/cn";
 import { useApp, type ServerSite } from "@/lib/data/store";
+import { SAMPLE_OWNER } from "@/lib/data/seed";
 
 const perks = [
-  { icon: Zap, title: "8 ta oddiy qadam", text: "Dizayn va dasturlash bilish shart emas." },
+  { icon: Zap, title: "6 ta oddiy qadam", text: "Dizayn va dasturlash bilish shart emas." },
   { icon: Layers, title: "Tayyor admin panel", text: "Buyurtmalar, mahsulotlar va mijozlar bir joyda." },
   { icon: BarChart3, title: "AI yordamchi", text: "Matn va ko'rinishni oddiy gap bilan o'zgartiring." },
 ];
 
 export default function AuthPage() {
   const { auth, patchAuth, patchOnboarding, own, restoreSites, account, patchAccount } = useApp();
-  const [name, setName] = useState(account.name ?? "");
+  const [name, setName] = useState(account.name === SAMPLE_OWNER ? "" : account.name ?? "");
   const router = useRouter();
   const [error, setError] = useState("");
   // SMS ulangan bo'lsa: raqam -> kod -> kirish. Ulanmagan bo'lsa eski oddiy yo'l ishlaydi.

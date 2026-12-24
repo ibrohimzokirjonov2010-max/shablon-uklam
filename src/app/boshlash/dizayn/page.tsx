@@ -1,7 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { StepDesign } from "@/components/wizard-build";
-
+/** The step lives in the one-question flow now. */
 export default function Page() {
-  return <StepDesign />;
+  redirect("/boshlash?savol=dizayn");
 }

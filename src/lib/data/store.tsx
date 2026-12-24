@@ -10,7 +10,7 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import { createSeed } from "./seed";
+import { createSeed, SAMPLE_OWNER } from "./seed";
 import { buildTemplate, type TemplateInfo } from "@/lib/templates";
 import type { AppState, NicheId, Order, OrderStatus, PlanId, Product, Promo, Section, SiteContent, SiteStyle } from "./types";
 
@@ -71,12 +71,18 @@ const contentOf = (state: AppState): SiteContent => ({
 });
 
 /** Older saved states mixed the sample shops with the owner's own sites; only the open own site had its content. */
+/** The old demo profile ("Ibrohim Hasanov") that every visitor used to see before logging in. */
+const OLD_DEMO = new Set(["Ibrohim Hasanov", "ibrohim@modauz.uz"]);
+
 function cleanOld(state: AppState): AppState {
+  if (OLD_DEMO.has(state.account.name) || OLD_DEMO.has(state.account.email)) {
+    state = { ...state, account: { ...state.account, name: OLD_DEMO.has(state.account.name) ? "" : state.account.name, email: OLD_DEMO.has(state.account.email) ? "" : state.account.email, phone: state.own ? state.account.phone : "" } };
+  }
   const mine = state.sites.find((site) => site.id === state.activeSiteId && site.id.startsWith("site-"));
   if (state.own || !mine) return state;
   return {
     ...state, own: true, sites: [mine], saved: {}, orders: [], customers: [], promos: [], domain: "", domainStatus: "idle",
-    account: { ...state.account, name: mine.name, phone: state.onboarding.phone, email: "", plan: "start" },
+    account: { ...state.account, name: "", phone: state.onboarding.phone, email: "", plan: "start" },
   };
 }
 
@@ -303,7 +309,7 @@ function reducer(state: AppState, action: Action): AppState {
         own: true, online: false, token: "",
         saved: mine.some((site) => site.id === state.activeSiteId) ? { ...kept, [state.activeSiteId]: contentOf(state) } : kept,
         orders: [], customers: [], promos: [], domain: "", domainStatus: "idle",
-        account: { ...state.account, name: pack.owner || state.account.name || pack.name, phone: pack.phone || state.account.phone, email: state.own ? state.account.email : "" },
+        account: { ...state.account, name: pack.owner || (state.account.name !== SAMPLE_OWNER && state.account.name) || "", phone: pack.phone || state.account.phone, email: state.own ? state.account.email : "" },
         sections: pack.sections, style: pack.style, products: pack.products, selectedSectionId: "hero",
         sites: [{ id: pack.id, name: pack.name, slug, status: "draft", niche: pack.niche, template: pack.template }, ...mine],
         activeSiteId: pack.id, slug, published: false,

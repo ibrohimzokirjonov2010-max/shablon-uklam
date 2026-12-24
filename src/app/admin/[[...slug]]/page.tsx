@@ -2,7 +2,8 @@
 
 import { useParams } from "next/navigation";
 import { AdminClients, AdminHome, LoginAdmin, Payments, PlansEditor, SitesAdmin } from "@/components/admin-core";
-import { AiAdmin, Announcements, DomainsAdmin, LeadsAdmin, TemplatesAdmin, Tickets } from "@/components/admin-extra";
+import { AiAdmin, Announcements, DomainsAdmin, LeadsAdmin, TemplatesAdmin } from "@/components/admin-extra";
+import { TeamTickets } from "@/components/admin-tickets";
 import { AdminMobile } from "@/components/admin-phones";
 import { AdminClient, ReportsAdmin, SettingsAdmin, SupportGate, SystemAdmin, TeamAdmin } from "@/components/admin-system";
 
@@ -19,7 +20,7 @@ export default function AdminPage() {
   if (key === "tariflar") return <PlansEditor />;
   if (key === "domenlar") return <DomainsAdmin />;
   if (key === "shablonlar") return <TemplatesAdmin />;
-  if (key === "murojaatlar") return <Tickets />;
+  if (key === "murojaatlar") return <TeamTickets />;
   if (key === "ai") return <AiAdmin />;
   if (key === "elonlar") return <Announcements />;
   if (key === "leadlar") return <LeadsAdmin />;

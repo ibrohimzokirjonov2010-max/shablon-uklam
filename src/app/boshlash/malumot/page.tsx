@@ -1,7 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { StepInfo } from "@/components/wizard-steps";
-
+/** The step lives in the one-question flow now. */
 export default function Page() {
-  return <StepInfo />;
+  redirect("/boshlash?savol=nom");
 }

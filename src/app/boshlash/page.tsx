@@ -1,7 +1,5 @@
-"use client";
-
-import { StepNiche } from "@/components/wizard-steps";
+import { StartFlow } from "@/components/start-flow";
 
 export default function Page() {
-  return <StepNiche />;
+  return <StartFlow />;
 }
