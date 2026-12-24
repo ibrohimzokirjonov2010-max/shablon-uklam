@@ -11,6 +11,7 @@ import { addressOf } from "@/lib/own";
 import { som } from "@/lib/format";
 import type { PlanId } from "@/lib/data/types";
 import { Pricing } from "./pricing";
+import { TeamContact } from "./marketing";
 import { BLANK, conceptsFor, NICHES, patchWizard, slugOf, wizardNow, type WizNiche } from "@/lib/wizard";
 import { cn } from "@/lib/cn";
 
@@ -79,7 +80,6 @@ const STEPS: [string, string][] = [
   ["Telefon va manzil", "Mijoz sizni topishi uchun. Shundan keyin sayt quriladi."],
 ];
 
-const WORKS = ["Sayt yaratish va internetga chiqarish", "Saytdan buyurtma, qabul va ariza olish", "Yo'nalishingizga mos boshqaruv paneli", "Himoyalangan havola (https)", "Chiqarishdan oldin o'zingiz sinab ko'rish", "Yordam bo'limidan yozsangiz, javob panelingizga keladi"];
 const LATER: [string, string][] = [["Click va Payme", "Hozircha mijoz bilan to'lovni o'zingiz kelishasiz, masalan naqd."], ["Telegramga xabar", "Hozircha yangi buyurtma panelda ko'rinadi."], ["SMS orqali kirish", "Hozircha telefon raqamingiz bilan kirasiz."]];
 
 const FAQ: [string, string][] = [
@@ -90,7 +90,7 @@ const FAQ: [string, string][] = [
   ["Oylik to'lovni to'xtatsam, sayt o'chadimi?", "Yo'q. Sayt ochiq qoladi: mijoz narxlarni ko'radi va qo'ng'iroq qiladi. Saytdan buyurtma olish, mijozlar ro'yxati va hisobot to'xtab turadi. To'lovni davom ettirsangiz, yana ishlaydi."],
   ["Keyin o'zgartira olamanmi?", "Ha. Matn, rasm, rang, narx va mahsulotlarni istalgan payt o'zgartirasiz. \"Saytga chiqarish\" tugmasini bossangiz, mijozlar yangisini ko'radi."],
   ["Buyurtma kelganini qanday bilaman?", "Panelingizda \"Yangi\" belgisi bilan chiqadi. Panel ochiq tursa, ovozli xabar ham yoqishingiz mumkin. Telegramga xabar yuborish hali ulanmagan."],
-  ["Adashib qolsam, kim yordam beradi?", "Yordam bo'limida savolingizni yozasiz, jamoamiz javobi panelingizga keladi."],
+  ["Adashib qolsam, kim yordam beradi?", "Bizga qo'ng'iroq qiling yoki Telegramda yozing. Yordam bo'limidan yozsangiz, javob panelingizga ham keladi."],
 ];
 
 const wide = "(min-width: 768px)";
@@ -124,7 +124,7 @@ export function Landing() {
     if (typed) {
       const old = wizardNow();
       const same = old.niche === niche && !old.created;
-      patchWizard({ ...(same ? {} : { ...BLANK, plan: plan ?? old.plan }), niche, name: typed, concept });
+      patchWizard({ ...(same ? {} : { ...BLANK, plan: plan ?? old.plan }), niche, name: typed, concept, answers: { ...(same ? old.answers : {}), dizayn: concept } });
     }
     const list = screensOf(niche);
     router.push(!own ? "/kirish" : typed ? `/boshlash?savol=${list[list.indexOf("nom") + 1]}` : "/boshlash");
@@ -146,7 +146,7 @@ export function Landing() {
               <fieldset className="mt-4 min-w-0 sm:mt-5">
                 <legend className="mb-2 text-[16px] font-bold">Yo&apos;nalishi</legend>
                 <div className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-                  {NICHES.map((one) => <button key={one.id} type="button" aria-pressed={niche === one.id} onClick={() => choose(one.id)} className={cn("h-[46px] shrink-0 whitespace-nowrap rounded-full px-[17px] text-[16px] font-bold", niche === one.id ? "bg-[#FFC93C] text-[#18123F]" : "bg-white/14 text-white hover:bg-white/22")}>{one.title}</button>)}
+                  {NICHES.map((one) => <button key={one.id} type="button" aria-pressed={niche === one.id} onClick={() => choose(one.id)} className={cn("h-[46px] shrink-0 whitespace-nowrap rounded-full px-[17px] text-[16px] font-bold", niche === one.id ? "bg-[#FFC93C] text-[#18123F]" : "bg-[#3B0C9E] text-white hover:bg-[#2F0983]")}>{one.title}</button>)}
                 </div>
               </fieldset>
               <button type="submit" className={cn(cta, "mt-5 w-full bg-[#FFC93C] text-[#18123F]")}>{typed ? "Shu saytni davom ettirish" : "Saytimni boshlash"}</button>
@@ -164,21 +164,21 @@ export function Landing() {
               <div className="h-[clamp(400px,50vw,690px)] bg-white">{isWide && site ? <MiniSite key={`d-${niche}-${concept}`} site={site} width={1280} height={690} /> : null}</div>
             </div>
             <div className="mx-auto w-[300px] overflow-hidden rounded-[42px] border-[8px] border-[#18123F] bg-white shadow-[0_26px_60px_rgba(24,8,80,.45)] md:absolute md:-bottom-8 md:-right-3 md:w-[186px] md:rounded-[30px] md:border-[6px] xl:-right-10">
-              <div className="h-[470px] bg-white md:h-[336px]">{isWide !== null && site ? <MiniSite key={`p-${niche}-${concept}`} site={site} width={390} height={isWide ? 336 : 470} /> : null}</div>
+              <div className="h-[370px] bg-white md:h-[336px]">{isWide !== null && site ? <MiniSite key={`p-${niche}-${concept}`} site={site} width={390} height={isWide ? 336 : 470} /> : null}</div>
             </div>
           </div>
         </div>
       </section>
 
       {/* What changes in the owner's day: the same customer in a chat and on the panel. */}
-      <section className="bg-white pb-20 pt-32 sm:pb-28 sm:pt-44">
+      <section className="bg-white pb-14 pt-28 sm:pb-28 sm:pt-44">
         <div className={wrap}>
           <h2 className={cn(h2, "max-w-[860px]")}>{story.title}</h2>
-          <div className="mt-10 grid items-stretch gap-10 md:grid-cols-2 md:gap-16">
+          <div className="mt-7 grid items-stretch gap-7 sm:mt-10 sm:gap-10 md:grid-cols-2 md:gap-16">
             <div className="flex flex-col">
               <h3 className="text-[21px] font-extrabold tracking-[-0.03em]">Hozir: har kimga alohida javob</h3>
               <div className="mt-4 flex flex-1 flex-col justify-end gap-2.5 rounded-[26px] bg-[#E9EDF2] p-5 sm:p-7">
-                {story.ask.map((line, index) => <p key={line} className="w-fit max-w-[80%] rounded-[20px] rounded-bl-[6px] bg-white px-4 py-2.5 text-[17px] font-medium">{line}<span className="ml-3 text-[13px] text-[#5E677A]">{["09:12", "09:13", "11:40"][index]}</span></p>)}
+                {story.ask.map((line, index) => <p key={line} className={cn("w-fit max-w-[80%] rounded-[20px] rounded-bl-[6px] bg-white px-4 py-2.5 text-[17px] font-medium", index === 1 && "max-sm:hidden")}>{line}<span className="ml-3 text-[13px] text-[#5E677A]">{["09:12", "09:13", "11:40"][index]}</span></p>)}
                 <p className="ml-auto w-fit max-w-[84%] rounded-[20px] rounded-br-[6px] bg-[#CFE9C4] px-4 py-2.5 text-[17px] font-medium">Kechirasiz, endi ko&apos;rdim<span className="ml-3 text-[13px] text-[#3F5E35]">14:05</span></p>
                 <p className="w-fit max-w-[80%] rounded-[20px] rounded-bl-[6px] bg-white px-4 py-2.5 text-[17px] font-medium">Rahmat, boshqa joydan oldim<span className="ml-3 text-[13px] text-[#5E677A]">14:09</span></p>
               </div>
@@ -203,66 +203,64 @@ export function Landing() {
 
       {/* The panel, photographed from the product, one per direction. */}
       <section className="bg-[#F1EAFF]">
-        <div className={cn(wrap, "grid grid-cols-[minmax(0,1fr)] items-end gap-x-12 gap-y-10 pt-20 sm:pt-28 lg:grid-cols-[250px_340px_minmax(0,1fr)]")}>
+        <div className={cn(wrap, "grid grid-cols-[minmax(0,1fr)] items-end gap-x-12 gap-y-7 pt-14 sm:gap-y-10 sm:pt-28 lg:grid-cols-[250px_340px_minmax(0,1fr)]")}>
           <div className="lg:col-span-3"><h2 className={cn(h2, "max-w-[760px]")}>Boshqaruv paneli ham sizning ishingiz tilida</h2><p className="mt-4 max-w-[600px] text-[19px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>Klinikaga savat, do&apos;konga qabul jadvali kerak emas. Shuning uchun har yo&apos;nalishning paneli alohida.</p></div>
           <div role="group" aria-label="Panelni ko'rish" className="-mx-5 flex gap-1 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:self-center lg:px-0">
-            {NICHES.map((one) => <button key={one.id} type="button" aria-pressed={niche === one.id} onClick={() => choose(one.id)} className={cn("min-h-[46px] shrink-0 whitespace-nowrap rounded-full px-4 text-left text-[18px] font-extrabold tracking-[-0.03em] lg:rounded-none lg:px-0 lg:text-[25px]", niche === one.id ? "text-[#6A22E0] max-lg:bg-white" : "text-[#6E68A0] hover:text-[#18123F]")}>{one.title}</button>)}
+            {NICHES.map((one) => <button key={one.id} type="button" aria-pressed={niche === one.id} onClick={() => choose(one.id)} className={cn("min-h-[46px] shrink-0 whitespace-nowrap rounded-full px-4 text-left text-[18px] font-extrabold tracking-[-0.03em] lg:rounded-none lg:px-0 lg:text-[25px]", niche === one.id ? "text-[#6A22E0] max-lg:bg-white" : "text-[#564E8C] hover:text-[#18123F]")}>{one.title}</button>)}
           </div>
-          <div className="order-last mx-auto w-[320px] overflow-hidden rounded-t-[46px] border-x-[9px] border-t-[9px] border-[#18123F] bg-white lg:order-none lg:w-[340px]">
+          <div className="order-last mx-auto h-[340px] w-[320px] overflow-hidden lg:h-auto rounded-t-[46px] border-x-[9px] border-t-[9px] border-[#18123F] bg-white lg:order-none lg:w-[340px]">
             <img key={niche} src={`/design/panel/${niche}.webp`} width={644} height={1080} alt={`${NICHES.find((one) => one.id === niche)?.title}: telefondagi boshqaruv paneli`} loading="lazy" className="block w-full" />
           </div>
-          <dl className="space-y-7 lg:self-center lg:pb-12">
+          <dl className="space-y-5 sm:space-y-7 lg:self-center lg:pb-12">
             {story.points.map(([title, text]) => <div key={title}><dt className="text-[23px] font-extrabold tracking-[-0.035em]">{title}</dt><dd className="mt-1.5 max-w-[440px] text-[18px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>{text}</dd></div>)}
             <p className="text-[15px] font-medium" style={{ color: "#5F5890" }}>Sahifadagi ismlar, narxlar va summalar namuna.</p>
           </dl>
         </div>
       </section>
 
-      <section id="qanday" className="scroll-mt-20 bg-white py-20 sm:py-28">
+      <section id="qanday" className="scroll-mt-20 bg-white py-14 sm:py-28">
         <div className={cn(wrap, "grid gap-x-20 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]")}>
           <div>
             <h2 className={h2}>Olti qadam, keyin sayt tayyor</h2>
-            <div className="mt-8 rounded-[26px] bg-[#FFF3CF] p-6 sm:p-7">
+            <div className="mt-6 rounded-[26px] bg-[#FFF3CF] p-5 sm:mt-8 sm:p-7">
               <h3 className="text-[21px] font-extrabold tracking-[-0.03em]">Boshlashdan oldin tayyorlab qo&apos;ying</h3>
               <ul className="mt-3 space-y-2 text-[18px] font-medium">{["biznesingiz nomi", "telefon raqamingiz", "uchta mahsulot yoki xizmat va narxi"].map((line) => <li key={line} className="flex gap-3"><Check className="mt-1 size-5 shrink-0" strokeWidth={3} />{line}</li>)}</ul>
             </div>
-            <p className="mt-6 max-w-[460px] text-[18px] font-medium leading-[1.5]" style={{ color: "#4E4682" }}>Sayt darrov ommaga chiqmaydi. Avval o&apos;zingiz mijoz bo&apos;lib sinaysiz, yoqsa, keyin chiqarasiz.</p>
+            <p className="mt-6 max-w-[460px] text-[18px] max-sm:hidden font-medium leading-[1.5]" style={{ color: "#4E4682" }}>Sayt darrov ommaga chiqmaydi. Avval o&apos;zingiz mijoz bo&apos;lib sinaysiz, yoqsa, keyin chiqarasiz.</p>
           </div>
           <ol className="border-t-2 border-[#18123F]">
-            {STEPS.map(([title, text], index) => <li key={title} className="grid grid-cols-[46px_minmax(0,1fr)] gap-x-3 border-b border-[#DDD3F0] py-5 sm:grid-cols-[72px_minmax(0,1fr)]"><span className="text-[32px] font-black leading-none tracking-[-0.05em] text-[#6A22E0] sm:text-[40px]">{index + 1}</span><div><h3 className="text-[21px] font-extrabold tracking-[-0.03em]">{title}</h3><p className="mt-1 text-[17px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>{text}</p></div></li>)}
+            {STEPS.map(([title, text], index) => <li key={title} className="grid grid-cols-[46px_minmax(0,1fr)] gap-x-3 border-b border-[#DDD3F0] py-3 max-sm:items-center sm:grid-cols-[72px_minmax(0,1fr)] sm:py-5"><span className="text-[32px] font-black leading-none tracking-[-0.05em] text-[#6A22E0] sm:text-[40px]">{index + 1}</span><div><h3 className="text-[21px] font-extrabold tracking-[-0.03em]">{title}</h3><p className="mt-1 text-[17px] font-medium leading-[1.45] max-sm:hidden" style={{ color: "#4E4682" }}>{text}</p></div></li>)}
           </ol>
         </div>
       </section>
 
-      <section className="bg-[#18123F] py-20 text-white sm:py-28">
-        <div className={wrap}>
-          <h2 className={cn(h2, "max-w-[820px]")}>Nima ishlaydi, nima hali yo&apos;q: ochiq aytamiz</h2>
-          <div className="mt-10 grid gap-12 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-16">
-            <div><h3 className="text-[21px] font-extrabold">Bugun ishlaydi</h3><ul className="mt-4 space-y-3.5">{WORKS.map((line) => <li key={line} className="flex gap-3.5 text-[19px] font-semibold leading-[1.35]"><Check className="mt-0.5 size-6 shrink-0 text-[#5BE08A]" strokeWidth={3} />{line}</li>)}</ul></div>
-            <div><h3 className="text-[21px] font-extrabold">Hali ulanmagan</h3><ul className="mt-4 space-y-5">{LATER.map(([title, text]) => <li key={title} className="flex gap-3.5"><Clock3 className="mt-0.5 size-6 shrink-0 text-[#FFC93C]" /><div><b className="text-[19px] font-semibold">{title}</b><p className="mt-0.5 text-[17px] leading-[1.45] text-white/80">{text}</p></div></li>)}</ul></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="narxlar" className="scroll-mt-20 bg-[#FBF9FF] py-20 sm:py-28">
+      <section id="narxlar" className="scroll-mt-20 bg-[#FBF9FF] py-14 sm:py-28">
         <div className={wrap}>
           <h2 className={cn(h2, "max-w-[820px]")}>Saytni bir marta olasiz, panelni oyma-oy yuritasiz</h2>
-          <p className="mb-12 mt-4 max-w-[640px] text-[19px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>Turini tanlang, qancha to&apos;lashingiz chekda chiqadi.</p>
+          <p className="mb-8 mt-4 max-w-[640px] sm:mb-12 text-[19px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>Turini tanlang, qancha to&apos;lashingiz chekda chiqadi.</p>
           <Pricing start={start} />
           <Link href="/tariflar" className="mt-8 inline-flex min-h-11 items-center text-[18px] font-bold text-[#5B16D6] underline decoration-2 underline-offset-4">Uch turni jadvalda solishtirish</Link>
         </div>
       </section>
 
-      <section className="bg-[#F1EAFF] py-20 sm:py-28">
+      <section className="bg-[#F1EAFF] py-14 sm:py-28">
         <div className={cn(wrap, "grid gap-x-20 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]")}>
-          <div><h2 className={h2}>Ko&apos;p so&apos;raladigan savollar</h2><Link href="/yordam" className="mt-5 inline-flex min-h-11 items-center text-[18px] font-bold text-[#5B16D6] underline decoration-2 underline-offset-4">O&apos;z savolimni yozaman</Link></div>
+          <div>
+            <h2 className={h2}>Savolingiz bormi? Bizga yozing</h2>
+            <p className="mt-4 max-w-[440px] text-[18px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>Qo&apos;ng&apos;iroq qiling yoki Telegramda yozing, jamoamiz javob beradi.</p>
+            <TeamContact className="mt-6" />
+            <div className="mt-6 rounded-[24px] bg-white p-5 sm:mt-8 sm:p-6">
+              <h3 className="flex items-center gap-2.5 text-[19px] font-extrabold tracking-[-0.03em]"><Clock3 className="size-5 shrink-0 text-[#8A5A00]" />Hali ulanmagan</h3>
+              <ul className="mt-3 space-y-2.5 text-[16.5px] font-medium leading-[1.4]" style={{ color: "#4E4682" }}>{LATER.map(([title, text]) => <li key={title}><b className="font-extrabold text-[#18123F]">{title}.</b> {text}</li>)}</ul>
+            </div>
+          </div>
           <div className="border-t-2 border-[#18123F]">
-            {FAQ.map(([q, a]) => <details key={q} className="group border-b border-[#CFC1EC]"><summary className="flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[20px] font-extrabold tracking-[-0.03em] [&::-webkit-details-marker]:hidden">{q}<Plus className="size-6 shrink-0 text-[#6A22E0] transition-transform group-open:rotate-45" strokeWidth={2.5} /></summary><p className="max-w-[660px] pb-6 text-[18px] font-medium leading-[1.5]" style={{ color: "#4E4682" }}>{a}</p></details>)}
+            {FAQ.map(([q, a]) => <details key={q} className="group border-b border-[#CFC1EC]"><summary className="flex min-h-[58px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[18px] leading-[1.25] sm:min-h-[68px] sm:py-4 sm:text-[20px] font-extrabold tracking-[-0.03em] [&::-webkit-details-marker]:hidden">{q}<Plus className="size-6 shrink-0 text-[#6A22E0] transition-transform group-open:rotate-45" strokeWidth={2.5} /></summary><p className="max-w-[660px] pb-6 text-[18px] font-medium leading-[1.5]" style={{ color: "#4E4682" }}>{a}</p></details>)}
           </div>
         </div>
       </section>
 
-      <section className="bg-[#5312CC] py-20 text-white sm:py-28">
+      <section className="bg-[#5312CC] py-14 text-white sm:py-28">
         <div className={cn(wrap, "flex flex-col items-start gap-8 lg:flex-row lg:items-end lg:justify-between")}>
           <h2 className="max-w-[760px] text-balance break-words text-[38px] font-black leading-[1.04] tracking-[-0.055em] sm:text-[60px]">{typed ? `${typed} sayti sizni kutyapti` : "Biznesingizni internetga bugun chiqaring"}</h2>
           <div className="w-full shrink-0 lg:w-auto"><button type="button" onClick={() => start()} className={cn(cta, "w-full bg-[#FFC93C] text-[#18123F] lg:w-auto lg:px-12")}>{typed ? "Shu saytni davom ettirish" : "Saytimni boshlash"}</button><p className="mt-3 text-[16px] font-semibold text-white/90">Hozir bepul. Karta so&apos;ralmaydi.</p></div>

@@ -2,6 +2,7 @@ import { db, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrig
 import { bookingOf, hoursIn, lengthOf, tashkent, timeProblem, whenOf } from "@/lib/booking";
 import { takenOn } from "@/lib/booking-db";
 import { billOf, PAYS, rulesOf } from "@/lib/checkout";
+import { withDeals } from "@/lib/deals";
 import { priceOf } from "@/lib/goods";
 import { checkPromo } from "@/lib/promo-db";
 import { cleanPhone } from "@/lib/phone";
@@ -22,17 +23,18 @@ export async function POST(request: Request) {
   const slug = body?.slug;
   const customer = line(body?.customer, 120);
   const phone = cleanPhone(body?.phone);
-  const wanted = Array.isArray(body?.items) ? (body.items as ({ id?: unknown; qty?: unknown; portion?: unknown; extras?: unknown } | null)[]).slice(0, 48) : [];
+  const wanted = Array.isArray(body?.items) ? (body.items as ({ id?: unknown; qty?: unknown; portion?: unknown; extras?: unknown; color?: unknown } | null)[]).slice(0, 48) : [];
   if (!goodSlug(slug) || !customer || !phone || (!wanted.length && body?.call !== true)) return fail("input", 400);
   if (tooMany(request, "buyurtma", 60)) return fail("limit", 429);
   try {
     const [site] = await db<Site>(`ss_sites?slug=eq.${slug}&published=is.true&select=id,data`);
     if (!site) return fail("none", 404);
     // Narx brauzerdan olinmaydi: faqat bazadagi mahsulot narxi hisoblanadi.
+    const stock = withDeals(site.data.products, site.data.style?.deals);
     const items = wanted.flatMap((item) => {
-      const product = site.data.products.find((one) => one.id === item?.id && one.active && !one.offline);
+      const product = stock.find((one) => one.id === item?.id && one.active && !one.offline);
       const qty = Math.min(99, Math.max(1, Math.floor(Number(item?.qty)) || 1));
-      const choice = { portion: line(item?.portion, 80) || undefined, extras: Array.isArray(item?.extras) ? item.extras.slice(0, 30).map((one) => line(one, 80)) : [] };
+      const choice = { portion: line(item?.portion, 80) || undefined, color: line(item?.color, 40) || undefined, extras: Array.isArray(item?.extras) ? item.extras.slice(0, 30).map((one) => line(one, 80)) : [] };
       const cost = product ? priceOf(product, choice) : null;
       return product && cost ? [{ id: product.id, name: product.name, qty, price: cost.price as number, meta: cost.meta }] : [];
     });
@@ -50,7 +52,7 @@ export async function POST(request: Request) {
       if (!pickup && goods < rules.min) return fail("min", 409);
       const found = body?.promo ? await checkPromo(site, body.promo, goods, phone) : null;
       if (found?.problem) return Response.json({ error: "promo", text: found.problem }, { status: 409 });
-      const bill = billOf(rules, goods, pickup, found?.promo);
+      const bill = billOf(rules, goods, pickup, found?.promo, zone);
       items.push(...bill.extra.map(({ name, qty, price, meta }) => ({ id: "", name, qty, price, meta })));
       total = bill.total;
       address = pickup ? "" : [rules.zones.length ? zone : "", address].filter(Boolean).join(", ");

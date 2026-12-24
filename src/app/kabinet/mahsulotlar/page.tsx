@@ -1,15 +1,13 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { useAtir } from "@/components/atir-kit";
 import { AtirGoods } from "@/components/atir-goods";
-import { PhoneGoods } from "@/components/shop-phone";
+import { ShopGoods } from "@/components/shop-goods";
 import { ProductsScreen } from "@/components/studio-products";
-import { useApp } from "@/lib/data/store";
+import { useShopPanel } from "@/lib/shop-panel";
 
 export default function Page() {
   // Atir do'koni egasi o'z mahsulotlar sahifasini ko'radi.
-  const [atir, { own }, params] = [useAtir(), useApp(), useSearchParams()];
-  if (atir) return <AtirGoods />;
-  return own ? <><div className="md:hidden"><PhoneGoods start={params.get("yangi") === "1"} /></div><div className="dense-ui max-md:hidden"><ProductsScreen /></div></> : <ProductsScreen />;
+  const [atir, shop] = [useAtir(), useShopPanel()];
+  return atir ? <AtirGoods /> : shop ? <ShopGoods /> : <ProductsScreen />;
 }

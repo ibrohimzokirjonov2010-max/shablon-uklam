@@ -19,7 +19,7 @@ export const codeLine = (code: string) => CODE + code;
 
 export const cleanCode = (value: unknown) => (typeof value === "string" ? value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 24) : "");
 
-const dayNumber = (text: string) => Number(text.split(".").reverse().join("")) || 0;
+export const dayNumber = (text: string) => Number(text.split(".").reverse().join("")) || 0;
 /** Today in Tashkent as 20261218, whatever clock the server has. */
 export const todayNumber = (now = new Date()) => Number(new Date(now.getTime() + 5 * 3_600_000).toISOString().slice(0, 10).replace(/-/g, ""));
 
@@ -34,10 +34,17 @@ export function promoProblem(promo: Promo | undefined, { goods, used, orders, to
   return "";
 }
 
+/** Delivery price and free limit of one zone. */
+export function rateOf(rules: Checkout, zone = "") {
+  const own = rules.rates?.find((one) => one.on && one.name === zone);
+  return own ? { price: own.price, free: own.free } : { price: rules.price, free: rules.free };
+}
+
 /** The delivery and discount lines that follow the dishes, and the sum to pay. */
-export function billOf(rules: Checkout, goods: number, pickup: boolean, promo?: Promo | null) {
+export function billOf(rules: Checkout, goods: number, pickup: boolean, promo?: Promo | null, zone = "") {
+  const rate = rateOf(rules, zone);
   const off = !promo || promo.type === "yetkazish" ? 0 : promo.type === "foiz" ? Math.min(goods, Math.round((goods * promo.value) / 10_000) * 100) : Math.min(goods, promo.value);
-  const ride = pickup || !goods || (rules.free > 0 && goods >= rules.free) || promo?.type === "yetkazish" ? 0 : rules.price;
+  const ride = pickup || !goods || (rate.free > 0 && goods >= rate.free) || promo?.type === "yetkazish" ? 0 : rate.price;
   const extra: OrderItem[] = [];
   if (ride) extra.push({ name: FEE, qty: 1, price: ride, image: "", meta: "" });
   if (promo) extra.push({ name: codeLine(promo.code), qty: 1, price: -off, image: "", meta: promo.type === "yetkazish" ? "Bepul yetkazish" : "" });

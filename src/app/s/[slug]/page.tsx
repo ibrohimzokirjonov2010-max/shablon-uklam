@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ShopProvider, type ShopSite } from "@/components/shop";
+import { ShopProvider, withPrices, type ShopSite } from "@/components/shop";
 import { Storefront } from "@/components/storefront";
 import { useApp } from "@/lib/data/store";
 
@@ -39,7 +39,8 @@ export default function PublicSite() {
   }, [ready, local, params.slug]);
 
   const found = remote?.slug === params.slug ? remote : null;
-  const site: ShopSite | null = content ? { sections: content.sections, style: content.style, products: content.products, promo: content.promos.some((one) => one.active) } : found?.state === "ok" ? found.site : null;
+  const raw: ShopSite | null = content ? { sections: content.sections, style: content.style, products: content.products, promo: content.promos.some((one) => one.active) } : found?.state === "ok" ? found.site : null;
+  const site = raw && withPrices(raw);
   const name = card?.name ?? (found?.state === "ok" ? found.name : "");
   useEffect(() => { if (name) document.title = name; }, [name]);
 

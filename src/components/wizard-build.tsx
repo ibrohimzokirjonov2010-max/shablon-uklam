@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Check, FileSpreadsheet, Globe, ImageIcon, Images, Layers, LoaderCircle, Monitor, Palette, Plus, Rocket, Settings, ShieldCheck, ShoppingCart, Smartphone, Sparkles, Trash2, Upload, X,
+  Check, FileSpreadsheet, ImageIcon, Images, LoaderCircle, Monitor, Plus, Settings, Smartphone, Trash2, Upload, X,
   type LucideIcon,
 } from "lucide-react";
-import { AsideRow, AsideTitle, BizCard, BrowserBar, ICONS, MiniSite, NavButtons, OptionRow, Split, StepHead, W, WizShell, mainBtn } from "./wizard-ui";
+import { AsideRow, AsideTitle, BizCard, BrowserBar, ICONS, MiniSite, NavButtons, OptionRow, Split, StepHead, W, WizShell } from "./wizard-ui";
 import { ProductTiles } from "./wizard-steps";
 import { useApp } from "@/lib/data/store";
 import { SAMPLE_OWNER } from "@/lib/data/seed";
@@ -16,8 +16,8 @@ import { readMenuFile } from "@/lib/sheet";
 import { askStudio } from "@/lib/wizard-ai";
 import { cn } from "@/lib/cn";
 import {
-  buildPack, cap, catalogOf, categoryGuess, conceptsFor, featuresFor, modulesOf, newItemId, nicheOf, patchWizard, qaOf, readPriceText, sameName, slugOf, useWizard, wizardNow,
-  type Check as QaCheck, type Item, type Wiz,
+  buildPack, cap, catalogOf, categoryGuess, conceptsFor, featuresFor, modulesOf, newItemId, nicheOf, patchWizard, readPriceText, sameName, slugOf, useWizard, wizardNow, wordOf,
+  type Item, type Wiz,
 } from "@/lib/wizard";
 
 function useGuard(wiz: Wiz, need: "name" | "goals") {
@@ -334,9 +334,9 @@ export function StepDesign() {
 
 /* ------------------------------------------------------------ 8. Yaratish */
 
-type Task = { title: string; text: string; icon: LucideIcon };
 const pause = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
+/** The owner watches the site itself come together, not a list of technical jobs; then it opens by itself. */
 export function StepBuild() {
   const wiz = useWizard();
   const router = useRouter();
@@ -344,17 +344,9 @@ export function StepBuild() {
   useGuard(wiz, "goals");
   const info = nicheOf(wiz.niche);
   const slug = slugOf(wiz.name) || "mening-saytim";
-  const tasks: Task[] = [
-    { title: "Asosiy tuzilmani yaratish", text: "Sahifalar va navigatsiyani sozlash", icon: Settings },
-    { title: "Dizaynni tatbiq etish", text: "Tanlangan dizaynni o'rnatish", icon: Palette },
-    { title: "Kontentni joylashtirish", text: "Logo, mahsulot rasmlari va menyu", icon: Layers },
-    { title: "Funksiyalarni sozlash", text: [wiz.features.includes("cart") && "Savatcha", wiz.features.includes("delivery") && "yetkazib berish", wiz.features.includes("booking") && "onlayn yozilish", "admin panel bo'limlari"].filter(Boolean).join(", "), icon: ShoppingCart },
-    { title: "Manzilni bog'lash", text: `${addressOf(slug)} manzilini tekshirish`, icon: Globe },
-    { title: "Yakuniy tekshirish", text: "Saytni tekshirib, tayyor holatga o'tkazish", icon: ShieldCheck },
-  ];
+  const goods = info.panel === "restaurant" ? "Menyuingiz" : wordOf(wiz) === "xizmatlar" ? "Xizmatlaringiz" : "Mahsulotlaringiz";
+  const lines = [`"${wiz.name}" nomi qo'yilmoqda`, "Tanlagan dizayningiz kiydirilmoqda", "Sarlavha va matnlar yozilmoqda", `${goods} joylanmoqda`, "Sayt manzili tayyorlanmoqda", "Oxirgi marta tekshirilmoqda"];
   const [done, setDone] = useState(0);
-  const [checks, setChecks] = useState<QaCheck[]>([]);
-  const [copyNote, setCopyNote] = useState("");
   const pack = useMemo(() => buildPack(wiz), [wiz]);
   const ran = useRef(false);
   const live = useRef({ createSite, newId, account, sites });
@@ -374,14 +366,11 @@ export function StepBuild() {
         const copy = await askStudio<{ title_uz: string; subtitle_uz: string; about_uz: string }>("matn", { input: { niche: info.id, name: wiz.name, description: wiz.about, products: goods, goals: wiz.goals, features: wiz.features, delivery: wiz.answers.delivery ?? null, city_or_address: wiz.address || null } });
         if (copy?.title_uz.trim()) {
           patchWizard({ copy: { title: copy.title_uz.trim().slice(0, 60), text: copy.subtitle_uz.trim().slice(0, 140), about: copy.about_uz.trim().slice(0, 320), ai: true } });
-          setCopyNote("Sarlavha va matnlarni AI yozdi: AI Editor yoki muharrirda o'zgartirasiz.");
-        } else setCopyNote(wiz.about.trim() ? "Sarlavha va matnlar sizning tavsifingizdan olindi." : "Tavsif yozilmagan: sarlavhada nomingiz turadi.");
+        }
       }
       setDone(3);
       await pause(600);
       setDone(4);
-      const taken = await fetch(`/api/sayt?slug=${encodeURIComponent(slug)}`).then((response) => response.status === 200).catch(() => false);
-      if (taken) setCopyNote((note) => `${note} ${slug} manzili band: nashr paytida boshqa nom tanlaysiz.`.trim());
       await pause(500);
       setDone(5);
       // Sayt AI matni tayyor bo'lgandan keyin quriladi, tekshiriladi va saqlanadi.
@@ -392,58 +381,26 @@ export function StepBuild() {
       app.createSite({ id: old, name: final.name, slug: final.slug, niche: final.niche, template: final.template, sections: final.sections, style: final.style, products: final.products, owner: app.account.name === SAMPLE_OWNER ? "" : app.account.name || "", phone: final.phone });
       patchWizard({ created: { siteId: old, slug: final.slug, at: new Date().toISOString() }, testOrder: null });
       await pause(600);
-      setChecks(qaOf(final, now));
       setDone(6);
+      await pause(900);
+      router.replace("/boshlash/sayt-tayyor");
     })();
-  }, [wiz, info.id, slug]);
+  }, [wiz, info.id, slug, router]);
 
-  const percent = Math.round((Math.min(done, tasks.length) / tasks.length) * 100);
-  const ready = done >= tasks.length && checks.length > 0;
+  const ready = done >= lines.length;
   return (
-    <WizShell step={6}>
-      <Split wide aside={(
-        <>
-          <BizCard wiz={wiz} />
-          <div className="overflow-hidden rounded-[18px] border shadow-sm" style={{ borderColor: W.line }}>
-            <BrowserBar address={addressOf(slug)} />
-            <MiniSite site={pack} height={250} />
-          </div>
-          <div className="rounded-[18px] bg-[#F7F2FF] p-4">
-            <div className="mb-2 flex items-center gap-2 text-[18px] font-extrabold"><Sparkles className="size-5" style={{ color: W.primary }} />Yaratilayotgan sayt haqida</div>
-            {[["Sahifalar", ["Bosh sahifa", info.panel === "restaurant" ? "Menyu" : info.panel === "clinic" || info.panel === "salon" ? "Xizmatlar" : "Katalog", "Aloqa"].join(", ")], [`${cap(info.word)} (${catalogOf(wiz).length} ta)`, catalogOf(wiz).slice(0, 4).map((item) => item.name).join(", ") + (catalogOf(wiz).length > 4 ? " va boshqalar" : "") || "—"], ["Funksiyalar", featuresFor(wiz).filter((item) => wiz.features.includes(item.key)).map((item) => item.title).join(", ") || "—"], ["Dizayn", `${conceptsFor(wiz.niche).find((one) => one.id === wiz.concept)?.name ?? "Klassik"} (tanlangan)`]].map(([label, value]) => <div key={label} className="py-1 text-[15.5px] font-bold"><span>{label}:</span> <span style={{ color: W.primary }}>{value}</span></div>)}
-          </div>
-        </>
-      )}>
-        <StepHead icon={Rocket} title={ready ? "Saytingiz tayyor!" : "Saytingiz yaratilmoqda"} text={ready ? `${wiz.name} uchun sayt va admin panel tayyorlandi.` : `${wiz.name} uchun zamonaviy sayt tayyorlanmoqda. Iltimos, biroz kuting...`} />
-        <div className="mb-5 flex items-center gap-5">
-          <span className="min-w-[132px] shrink-0 text-[54px] font-black tracking-[-0.05em] sm:min-w-[164px] sm:text-[64px]" style={{ color: W.primary }}>{percent}%</span>
-          <div className="flex-1"><div className="h-[18px] overflow-hidden rounded-full bg-[#ECE3FB]"><div className="h-full rounded-full bg-[linear-gradient(90deg,#8A33F6,#6519E4)] transition-[width] duration-700" style={{ width: `${percent}%` }} /></div></div>
+    <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-10 text-center" style={{ background: `radial-gradient(900px 560px at 50% 40%, #E9DAFF, transparent), ${W.page}`, color: W.ink }}>
+      <h1 className="text-balance text-[34px] font-black leading-[1.06] tracking-[-0.05em] sm:text-[52px]">{ready ? "Saytingiz tayyor!" : "Saytingiz yig'ilmoqda"}</h1>
+      <p role="status" key={done} className="sf-pop mt-3 min-h-[28px] text-[18px] font-semibold sm:text-[20px]" style={{ color: W.muted }}>{ready ? "Hozir ochamiz" : lines[done]}</p>
+      <div className="mt-8 w-full max-w-[260px] overflow-hidden rounded-[36px] border-[8px] border-[#1E1B2E] bg-white shadow-[0_30px_70px_rgba(60,25,140,.24)] sm:max-w-[860px] sm:rounded-[20px] sm:border-0">
+        <div className="hidden sm:block"><BrowserBar address={addressOf(slug)} /></div>
+        <div className="relative">
+          <div className="sm:hidden"><MiniSite site={pack} width={390} height={430} /></div>
+          <div className="hidden sm:block"><MiniSite site={pack} height={440} /></div>
+          <div className="absolute inset-0 origin-bottom bg-[#F3ECFF] transition-transform duration-700 ease-out" style={{ transform: `scaleY(${1 - Math.min(done, lines.length) / lines.length})` }} />
         </div>
-        <div className="overflow-hidden rounded-[20px] border" style={{ borderColor: "#EFE7FB" }}>
-          {tasks.map((task, index) => {
-            const state = index < done ? "done" : index === done ? "now" : "wait";
-            return (
-              <div key={task.title} className={cn("flex items-center gap-3.5 border-b px-3.5 py-3.5 last:border-0 sm:px-5", state === "now" && "bg-[#F6F0FF]")} style={{ borderColor: "#F2ECFB" }}>
-                {state === "done" ? <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#16A34A] text-white"><Check className="size-5" strokeWidth={3} /></span> : state === "now" ? <LoaderCircle className="size-9 shrink-0 ss-spin" style={{ color: W.primary }} /> : <span className="size-9 shrink-0 rounded-full border-2" style={{ borderColor: "#D9CCF3" }} />}
-                <task.icon className="size-8 shrink-0 max-sm:hidden" style={{ color: W.muted }} strokeWidth={1.6} />
-                <div className="min-w-0 flex-1"><div className="text-[18px] font-extrabold tracking-[-0.03em]">{task.title}</div><div className="truncate text-[14.5px] font-semibold" style={{ color: W.muted }}>{task.text}</div></div>
-                <span className={cn("shrink-0 rounded-full px-3 py-1.5 text-[14px] font-bold max-sm:text-[12.5px]", state === "done" ? "bg-[#E6F7EC] text-[#15803D]" : state === "now" ? "bg-[#EDE1FF] text-[#6A22E0]" : "bg-[#F1EEF7] text-[#8A84AD]")}>{state === "done" ? "Bajarildi" : state === "now" ? "Bajarilmoqda..." : "Kutilmoqda"}</span>
-              </div>
-            );
-          })}
-        </div>
-        {copyNote ? <p className="mt-3 text-[14px] font-semibold" style={{ color: W.muted }}>{copyNote}</p> : null}
-        {ready ? (
-          <div className="mt-5 rounded-[20px] border bg-white p-4" style={{ borderColor: "#EFE7FB" }}>
-            <div className="mb-2 text-[17px] font-extrabold">Avtomatik tekshiruv</div>
-            <div className="grid gap-1.5 sm:grid-cols-2">{checks.map((check) => <div key={check.label} className="flex items-start gap-2 text-[14.5px] font-bold"><span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-white", check.ok ? "bg-[#16A34A]" : "bg-[#E8A317]")}>{check.ok ? <Check className="size-3.5" strokeWidth={3} /> : "!"}</span><span>{check.label}{check.note ? <span className="block text-[12.5px] font-semibold" style={{ color: W.muted }}>{check.note}</span> : null}</span></div>)}</div>
-          </div>
-        ) : null}
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-4 py-3 backdrop-blur lg:static lg:mt-6 lg:flex lg:justify-end lg:border-0 lg:bg-transparent lg:p-0" style={{ borderColor: W.line }}>
-          <button type="button" disabled={!ready} onClick={() => router.push("/boshlash/sayt-tayyor")} className={cn(mainBtn, "h-[58px] w-full text-[19px] lg:w-[320px]")}>{ready ? "Saytni ko'rish" : "Yaratilmoqda..."}</button>
-        </div>
-      </Split>
-    </WizShell>
+      </div>
+      <div role="progressbar" aria-label="Sayt tayyorligi" aria-valuemin={0} aria-valuemax={lines.length} aria-valuenow={done} className="mt-8 h-[10px] w-full max-w-[260px] overflow-hidden rounded-full bg-[#DDCFF6] sm:max-w-[420px]"><div className="h-full origin-left rounded-full bg-[#6A22E0] transition-transform duration-700" style={{ transform: `scaleX(${done / lines.length})` }} /></div>
+    </main>
   );
 }
-

@@ -31,6 +31,10 @@ export async function publishSite(app: AppState, slug: string, name: string): Pr
 
 type Row = { id: string; number: number; customer: string; phone: string; address: string; note: string; items: (OrderItem & { id: string })[]; total: number; payment: PaymentMethod; status: OrderStatus; created_at: string };
 
+/** Asks for the orders at once, e.g. after the owner typed one in. */
+const RELOAD = "saytstudio-buyurtmalar";
+export const reloadOrders = () => window.dispatchEvent(new Event(RELOAD));
+
 /** Keeps the owner's order list fresh while the cabinet or the studio is open. */
 export function OrderSync() {
   const words = useWords();
@@ -60,7 +64,8 @@ export function OrderSync() {
     };
     void load();
     const timer = window.setInterval(load, 20_000);
-    return () => { alive = false; window.clearInterval(timer); };
+    window.addEventListener(RELOAD, load);
+    return () => { alive = false; window.clearInterval(timer); window.removeEventListener(RELOAD, load); };
     // Sayt almashganda yoki buyurtma soni o'zgarganda qayta boshlanadi, har bir bosishda emas.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [own, online, slug, token, activeSiteId, orders.length]);

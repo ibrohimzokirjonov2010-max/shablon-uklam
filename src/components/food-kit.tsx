@@ -113,8 +113,8 @@ export function ChangedBar() {
     app.toast("success", "O'zgarishlar saytga chiqdi");
   };
   return (
-    <div role="status" className="sticky bottom-0 max-md:bottom-[86px] z-30 flex flex-wrap items-center gap-3 border-t border-line bg-white px-5 py-3 shadow-[0_-8px_24px_rgba(60,20,10,.08)]">
-      <Globe className="size-6 text-[color:var(--food)]" /><span className="mr-auto text-[15px] text-ink"><b>O&apos;zgarishlar bor.</b> Mijozlar saytda hali eskisini ko&apos;ryapti.</span>
+    <div role="status" className="sticky bottom-0 max-md:bottom-[86px] z-30 flex flex-wrap items-center gap-3 border-t border-line bg-white px-5 py-3 max-md:gap-2.5 max-md:px-4 max-md:py-2 shadow-[0_-8px_24px_rgba(60,20,10,.08)]">
+      <Globe className="size-6 text-[color:var(--food)]" /><span className="mr-auto text-[15px] text-ink"><b>O&apos;zgarishlar bor.</b><span className="max-md:hidden"> Mijozlar saytda hali eskisini ko&apos;ryapti.</span></span>
       <button type="button" disabled={busy} onClick={send} data-publish className={cn(redButton, "h-[44px] px-5 text-[15px]")}><CloudUpload className="size-5" /> {busy ? "Yuborilmoqda..." : "Saytga chiqarish"}</button>
     </div>
   );

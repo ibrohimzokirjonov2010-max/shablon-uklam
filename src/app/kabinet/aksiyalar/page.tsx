@@ -9,6 +9,8 @@ import { AtirMarketing } from "@/components/atir-marketing";
 import { FoodMarketing } from "@/components/food-marketing";
 import { useSalon } from "@/components/salon-admin";
 import { SalonMarketing } from "@/components/salon-marketing";
+import { ShopDeals } from "@/components/shop-deals";
+import { useShopPanel } from "@/lib/shop-panel";
 import { StoreShell } from "@/components/store-shell";
 import { useApp } from "@/lib/data/store";
 import type { Promo } from "@/lib/data/types";
@@ -167,6 +169,6 @@ function Promos() {
 }
 
 export default function PromosPage() {
-  const [food, salon, atir] = [useFood(), useSalon(), useAtir()];
-  return atir ? <AtirMarketing /> : food ? <FoodMarketing /> : salon ? <SalonMarketing /> : <Suspense fallback={null}><Promos /></Suspense>;
+  const [food, salon, atir, shop] = [useFood(), useSalon(), useAtir(), useShopPanel()];
+  return atir ? <AtirMarketing /> : food ? <FoodMarketing /> : salon ? <SalonMarketing /> : shop ? <ShopDeals /> : <Suspense fallback={null}><Promos /></Suspense>;
 }

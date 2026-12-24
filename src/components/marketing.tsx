@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, Phone, Send, X } from "lucide-react";
 import { Brand } from "./wizard-ui";
 import { cn } from "@/lib/cn";
+import { TEAM } from "@/lib/contact";
 
 const links = [
   { href: "/#qanday", label: "Qanday ishlaydi" },
@@ -13,6 +14,17 @@ const links = [
   { href: "/tariflar", label: "Tariflar" },
   { href: "/yordam", label: "Yordam" },
 ];
+
+/** A real person to ask: two plain links, the same on every public page. */
+export function TeamContact({ dark, className }: { dark?: boolean; className?: string }) {
+  const link = cn("inline-flex min-h-[54px] items-center gap-3 rounded-[16px] px-5 text-[18px] font-extrabold tracking-[-0.02em]", dark ? "bg-white/12 text-white hover:bg-white/20" : "border-2 border-[#CDB8F3] bg-white text-[#18123F] hover:border-[#6A22E0]");
+  return (
+    <div className={cn("flex flex-wrap gap-3", className)}>
+      <a href={TEAM.tel} className={link}><Phone className="size-5 shrink-0" /><span className="whitespace-nowrap tabular-nums">{TEAM.phone}</span></a>
+      <a href={TEAM.telegramUrl} target="_blank" rel="noreferrer" aria-label={`Telegram: ${TEAM.telegram}`} className={link}><Send className="size-5 shrink-0" />{TEAM.telegram}</a>
+    </div>
+  );
+}
 
 export function MarketingHeader() {
   const pathname = usePathname();
@@ -33,7 +45,8 @@ export function MarketingHeader() {
       </div>
       {open ? (
         <nav aria-label="Telefon menyusi" className="absolute inset-x-0 top-full border-b border-[#E7DCFA] bg-white px-5 pb-5 shadow-[0_24px_40px_rgba(40,15,110,.14)] sm:px-8 lg:hidden">
-          {[...links, { href: "/kirish", label: "Kirish" }].map((link) => <Link key={link.href} href={link.href} onClick={() => setOpened("")} className="flex min-h-[56px] items-center border-b border-[#EFE8FB] text-[19px] font-bold text-[#18123F] last:border-0">{link.label}</Link>)}
+          {[...links, { href: "/kirish", label: "Kirish" }].map((link) => <Link key={link.href} href={link.href} onClick={() => setOpened("")} className="flex min-h-[56px] items-center border-b border-[#EFE8FB] text-[19px] font-bold text-[#18123F]">{link.label}</Link>)}
+          <TeamContact className="mt-5" />
         </nav>
       ) : null}
     </header>
@@ -44,7 +57,7 @@ export function MarketingFooter() {
   return (
     <footer className="bg-[#18123F] text-white">
       <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
-        <div className="[&_a>span:last-child]:!text-white"><Brand small /><p className="mt-3 text-[16px] text-white/80">Kichik bizneslar uchun sayt va boshqaruv paneli.</p></div>
+        <div className="[&_a>span:last-child]:!text-white"><Brand small /><p className="mt-3 text-[16px] text-white/80">Kichik bizneslar uchun sayt va boshqaruv paneli.</p><TeamContact dark className="mt-5" /></div>
         <nav aria-label="Pastki" className="flex flex-wrap gap-x-7">
           {links.map((link) => <Link key={link.href} href={link.href} className="flex min-h-11 items-center text-[16px] font-semibold text-white/90 hover:text-white hover:underline">{link.label}</Link>)}
         </nav>
