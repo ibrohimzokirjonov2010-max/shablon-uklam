@@ -4,7 +4,7 @@ import { googleId, googleUser } from "@/lib/google";
 import { openToken, sealToken, sessionCookie, sessionOn } from "@/lib/session";
 
 /**
- * Login with Google. POST {credential, tokens}: checks Google's token, ties the sites this browser already holds the
+ * Login with Google. POST {credential, nonce, tokens}: checks Google's token, ties the sites this browser already holds the
  * key of to the account, and gives back all sites of the account.
  */
 type Site = { id: string; slug: string; name: string; data: Record<string, unknown>; edit_token_enc: string | null };
@@ -13,9 +13,9 @@ export async function POST(request: Request) {
   if (!sameOrigin(request)) return fail("origin", 403);
   if (!dbOn || !sessionOn || !googleId) return fail("off", 503);
   if (tooMany(request, "google", 40)) return fail("limit", 429);
-  const body = (await request.json().catch(() => null)) as { credential?: unknown; tokens?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { credential?: unknown; nonce?: unknown; tokens?: unknown } | null;
   try {
-    const user = await googleUser(body?.credential).catch(() => undefined);
+    const user = await googleUser(body?.credential, body?.nonce).catch(() => undefined);
     if (user === undefined) return fail("google", 502);
     if (!user) return fail("wrong", 401);
     await db("ss_accounts?on_conflict=sub&select=sub", { method: "POST", body: { ...user, last_login: new Date().toISOString() }, upsert: true });

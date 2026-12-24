@@ -127,7 +127,7 @@ export function Landing() {
       patchWizard({ ...(same ? {} : { ...BLANK, plan: plan ?? old.plan }), niche, name: typed, concept, answers: { ...(same ? old.answers : {}), dizayn: concept } });
     }
     const list = screensOf(niche);
-    router.push(!own ? "/kirish" : typed ? `/boshlash?savol=${list[list.indexOf("nom") + 1]}` : "/boshlash");
+    router.push(!own ? "/royxatdan-otish" : typed ? `/boshlash?savol=${list[list.indexOf("nom") + 1]}` : "/boshlash");
   }
 
   return (

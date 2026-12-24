@@ -39,7 +39,7 @@ export function MarketingHeader() {
         </nav>
         <div className="flex items-center gap-2 max-[340px]:gap-1">
           <Link href="/kirish" className="hidden h-11 items-center rounded-full px-4 text-[16px] font-bold text-[#18123F] hover:bg-[#F3ECFF] sm:flex">Kirish</Link>
-          <Link href="/kirish" className="flex h-11 items-center whitespace-nowrap rounded-full bg-[#6A22E0] px-5 text-[16px] max-[374px]:px-4 max-[340px]:px-3 max-[340px]:text-[14.5px] font-bold text-white hover:bg-[#5B16D6]">Boshlash</Link>
+          <Link href="/royxatdan-otish" className="flex h-11 items-center whitespace-nowrap rounded-full bg-[#6A22E0] px-5 text-[16px] max-[374px]:px-4 max-[340px]:px-3 max-[340px]:text-[14.5px] font-bold text-white hover:bg-[#5B16D6]">Boshlash</Link>
           <button type="button" aria-label={open ? "Menyuni yopish" : "Menyu"} aria-expanded={open} onClick={() => setOpened(open ? "" : pathname)} className="-mr-2 grid size-11 place-items-center rounded-full text-[#18123F] lg:hidden">{open ? <X className="size-6" /> : <Menu className="size-6" />}</button>
         </div>
       </div>

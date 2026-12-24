@@ -57,7 +57,7 @@ export function UserChip() {
         <div className="absolute right-0 top-[48px] z-50 w-[220px] rounded-[14px] border bg-white p-1.5 shadow-[0_18px_40px_rgba(40,20,100,.16)]" style={{ borderColor: W.line }}>
           <Link href="/panel" className="block rounded-[10px] px-3 py-2.5 text-[15px] font-semibold hover:bg-[#F6F0FF]" style={{ color: W.ink }}>Shaxsiy panel</Link>
           <Link href="/kabinet" className="block rounded-[10px] px-3 py-2.5 text-[15px] font-semibold hover:bg-[#F6F0FF]" style={{ color: W.ink }}>Biznes paneli</Link>
-          <Link href="/kirish" className="block rounded-[10px] px-3 py-2.5 text-[15px] font-semibold hover:bg-[#F6F0FF]" style={{ color: W.ink }}>Boshqa raqam bilan kirish</Link>
+          <Link href="/kirish" className="block rounded-[10px] px-3 py-2.5 text-[15px] font-semibold hover:bg-[#F6F0FF]" style={{ color: W.ink }}>Boshqa hisob bilan kirish</Link>
         </div>
       ) : null}
     </div>
