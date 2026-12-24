@@ -192,6 +192,8 @@ function GoodForm({ app, id }: { app: AtirApp; id: string }) {
       name: form.name.trim(), category: form.category, brand: form.brand.trim(), volume: form.volume, concentration: form.concentration, sizes: [form.volume], price, salePrice: sale || undefined,
       stock: form.stock, minStock: Number(form.minStock) || 0, autoOut: form.autoOut, description: form.description.trim(), image: form.images[0] ?? "", images: form.images.slice(1),
       active: !draft && form.active && !out, draft, featured: form.featured, badge: form.badge, promo: form.badge === "Chegirma" || Boolean(sale), newTill: form.badge === "Yangi" ? month.toISOString().slice(0, 10) : old?.newTill, tags: form.tags,
+      // made without a price in the wizard: the first price typed here shows on the site
+      hidePrice: old?.hidePrice && !(old.price === 0 && price > 0) ? true : undefined,
       portions: poured.length ? [...poured, ...(bottle ? [{ name: `${form.volume} flakon`, price: bottle }] : [])] : undefined,
       sku: old?.sku || `${form.brand.slice(0, 3).toUpperCase()}-${form.volume.replace(/\D/g, "")}`,
       colors: old?.colors ?? [],
