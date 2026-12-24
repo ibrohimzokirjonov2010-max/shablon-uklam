@@ -15,7 +15,7 @@ import { AtirPeople } from "@/components/atir-people";
 function Other() {
   const { own } = useApp();
   const [food, salon] = [useFood(), useSalon()];
-  return food ? <FoodGuests /> : salon ? <SalonGuests /> : own ? <><div className="md:hidden"><PhonePeople /></div><div className="max-md:hidden"><CustomersScreen /></div></> : <CustomersScreen />;
+  return food ? <FoodGuests /> : salon ? <SalonGuests /> : own ? <><div className="md:hidden"><PhonePeople /></div><div className="dense-ui max-md:hidden"><CustomersScreen /></div></> : <CustomersScreen />;
 }
 
 export default function Page() {

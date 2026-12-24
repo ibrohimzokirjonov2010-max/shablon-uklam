@@ -122,8 +122,8 @@ export const growth = (now: number, before: number) => (before ? ((now - before)
 export function Stat({ icon, label, value, grow, className, tone }: { icon: LucideIcon; label: string; value: React.ReactNode; grow?: number; className?: string; tone?: string }) {
   return (
     <Card className={cn("@container flex min-h-[90px] min-w-0 items-center gap-[14px] px-[16px] py-[12px] max-md:min-h-[74px] max-md:gap-[10px] max-md:px-[11px]", className)}>
-      <IconTile icon={icon} size={52} className={cn("max-md:!size-[40px]", tone)} />
-      <div className="min-w-0 flex-1"><div className="truncate text-[14.5px] font-medium text-ink max-md:text-[13px]">{label}</div><div className="flex flex-wrap items-center gap-x-[10px]"><b className={cn("whitespace-nowrap font-bold tracking-[-0.03em] text-ink", String(value).length > 12 ? "text-[23px] @max-[260px]:text-[18px] max-md:text-[14px] max-md:tracking-[-0.04em]" : "text-[26px] max-md:text-[19px]")}>{value}</b>{grow ? <Growth value={grow} /> : null}</div></div>
+      <IconTile icon={icon} size={52} className={cn("max-md:!size-[40px] @max-[230px]:!size-[42px]", tone)} />
+      <div className="min-w-0 flex-1"><div className="line-clamp-2 text-[14.5px] font-medium leading-[1.2] text-ink max-md:text-[13px]">{label}</div><div className="flex flex-wrap items-center gap-x-[10px]"><b className={cn("whitespace-nowrap font-bold tracking-[-0.03em] text-ink", String(value).length > 9 ? "text-[23px] @max-[260px]:text-[17px] @max-[205px]:text-[15.5px] max-md:text-[14px] max-md:tracking-[-0.04em]" : "text-[26px] max-md:text-[19px]")}>{value}</b>{grow ? <Growth value={grow} /> : null}</div></div>
     </Card>
   );
 }
@@ -271,9 +271,9 @@ export function TopRight({ me = true }: { me?: boolean }) {
 /** The page title with its lilac icon on the left. */
 export function PageHead({ icon: Icon, title, sub, children, me = true, top = true }: { icon: Glyph; title: string; sub: string; children?: React.ReactNode; me?: boolean; /** Bell and name on the right. */ top?: boolean }) {
   return (
-    <header className="flex items-center gap-[18px] max-md:flex-wrap max-md:items-start max-md:gap-[12px]">
+    <header className="flex items-center gap-[18px] md:max-lg:flex-wrap max-md:flex-wrap max-md:items-start max-md:gap-[12px]">
       <span className="grid size-[64px] shrink-0 place-items-center rounded-[16px] bg-[linear-gradient(135deg,#f7effd,#efe2fa)] text-[#7a2a9b] max-md:size-auto max-md:bg-none max-md:pt-[4px]"><Icon className="size-[36px] max-md:size-[30px]" strokeWidth={1.5} /></span>
-      <div className="min-w-0 flex-1 max-md:basis-[calc(100%-60px)]"><h1 className="text-[36px] font-bold leading-[1.1] tracking-[-0.04em] text-ink max-md:text-[25px]">{title}</h1><p className="mt-[2px] text-[16.5px] text-[#4f4860] max-md:text-[14.5px]">{sub}</p></div>
+      <div className="min-w-0 flex-1 md:max-lg:mr-auto md:max-lg:flex-none max-md:basis-[calc(100%-60px)]"><h1 className="text-[36px] font-bold leading-[1.1] tracking-[-0.04em] text-ink max-md:text-[25px]">{title}</h1><p className="mt-[2px] text-[16.5px] text-[#4f4860] md:max-lg:hidden max-md:text-[14.5px]">{sub}</p></div>
       {children}
       {top ? <TopRight me={me} /> : null}
     </header>

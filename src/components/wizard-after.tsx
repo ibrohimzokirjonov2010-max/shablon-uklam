@@ -420,7 +420,7 @@ export function Plans() {
           const on = chosen === plan.id;
           const show = open === plan.id || on;
           return (
-            <div key={plan.id} role="button" tabIndex={0} onClick={() => setChosen(plan.id)} onKeyDown={(event) => { if (event.key === "Enter") setChosen(plan.id); }} className={cn("relative cursor-pointer rounded-[26px] border-2 bg-white p-5 transition", plan.popular && "lg:-mt-3")} style={{ borderColor: on ? "#8A3BF2" : "#EEE6FA", boxShadow: on ? "0 16px 40px rgba(110,40,230,.14)" : undefined }}>
+            <div key={plan.id} role="button" tabIndex={0} onClick={() => setChosen(plan.id)} onKeyDown={(event) => { if (event.key === "Enter") setChosen(plan.id); }} className={cn("relative cursor-pointer rounded-[26px] border-2 bg-white p-5 transition", plan.popular && "lg:-mt-1")} style={{ borderColor: on ? "#8A3BF2" : "#EEE6FA", boxShadow: on ? "0 16px 40px rgba(110,40,230,.14)" : undefined }}>
               {plan.popular ? <span className="absolute -top-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full px-4 py-1.5 text-[14px] font-bold text-white" style={{ background: W.primary }}><Crown className="size-4" />Tavsiya etiladi</span> : null}
               <div className="flex items-start gap-3.5">
                 <span className="grid size-[60px] shrink-0 place-items-center rounded-[16px] bg-[#F3ECFF]" style={{ color: W.primary }}><perk.icon className="size-8" strokeWidth={1.8} /></span>
@@ -442,7 +442,7 @@ export function Plans() {
         {["Payme", "Click", "Karta"].map((name) => <span key={name} className="rounded-[14px] border bg-white px-5 py-2.5 text-[17px] font-extrabold opacity-70" style={{ borderColor: W.line }}>{name}</span>)}
       </div>
       <p className="mx-auto mt-3 max-w-[720px] text-center text-[14.5px] font-semibold" style={{ color: W.muted }}>Onlayn to&apos;lov (Click, Payme) hali ulanmagan: hozir tarif belgilanadi, pul olinmaydi. To&apos;lov ulangach, shu tarif uchun to&apos;lov so&apos;raladi.</p>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-4 py-3 backdrop-blur lg:static lg:mt-6 lg:flex lg:justify-center lg:border-0 lg:bg-transparent lg:p-0" style={{ borderColor: W.line }}>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-4 py-3 backdrop-blur lg:sticky lg:mt-4 lg:flex lg:justify-center lg:border-0 lg:bg-transparent lg:bg-[linear-gradient(transparent,#F9F6FF_30%)] lg:px-0 lg:py-3 lg:backdrop-blur-none" style={{ borderColor: W.line }}>
         <button type="button" onClick={go} className={cn(mainBtn, "h-[60px] w-full text-[20px] lg:w-[420px]")}>Davom etish <ArrowRight className="size-5" /></button>
       </div>
     </AfterShell>

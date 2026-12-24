@@ -253,7 +253,7 @@ export function StartFlow() {
     dizayn: () => (
       <div>
         <div key={wiz.concept} className="sf-swap mx-auto mb-4 w-[258px] overflow-hidden rounded-[30px] border-[6px] border-[#1E1B2E] lg:hidden">{packs[wiz.concept] ? <MiniSite site={packs[wiz.concept]} width={390} height={400} /> : null}</div>
-        <div className="mb-6 flex snap-x gap-3 overflow-x-auto px-1 py-1.5 lg:grid lg:grid-cols-2 lg:overflow-visible">
+        <div className="mb-6 flex snap-x gap-3 overflow-x-auto px-1 py-1.5 lg:grid lg:grid-cols-3 lg:overflow-visible">
           {concepts.map((one, index) => {
             const on = one.id === wiz.concept;
             return (
@@ -264,10 +264,10 @@ export function StartFlow() {
             );
           })}
         </div>
-        {go("Shu menga yoqdi", { onClick: () => answer("ok") })}
+        <div className="sf-stick">{go("Shu menga yoqdi", { onClick: () => answer("ok") })}</div>
       </div>
     ),
-    mahsulot: () => <Goods wiz={wiz} beat={() => setBeat((old) => old + 1)} fail={(text) => toast("error", text)} next={wiz.items.length ? go("Davom etish", { onClick: () => answer("ok") }) : later("Keyinroq qo'shaman")} />,
+    mahsulot: () => <Goods wiz={wiz} beat={() => setBeat((old) => old + 1)} fail={(text) => toast("error", text)} next={wiz.items.length ? <div className="sf-stick">{go("Davom etish", { onClick: () => answer("ok") })}</div> : later("Keyinroq qo'shaman")} />,
     tekshirish: () => (
       <form onSubmit={(event) => { event.preventDefault(); finish(); }} className="grid gap-3">
         <label className="block"><span className="mb-1.5 block text-[16px] font-extrabold">Telefon</span><input aria-label="Telefon" autoComplete="tel" {...phoneField(wiz.phone, (value) => { patchWizard({ phone: value }); setError(""); })} className={field} /></label>
@@ -290,7 +290,7 @@ export function StartFlow() {
   }, [at, account.name, account.phone]);
 
   return (
-    <div className="sf min-h-[100dvh] overflow-x-clip" style={{ background: W.page, color: W.ink }}>
+    <div className="sf overflow-x-clip" style={{ background: W.page, color: W.ink }}>
       <header className="flex items-center justify-between px-4 pt-4 sm:px-8"><Brand small /><Link href="/yordam" className="flex h-11 items-center px-2 text-[16px] font-bold">Yordam</Link></header>
       <div className="mx-auto grid max-w-[1360px] grid-cols-[minmax(0,1fr)] items-start gap-10 px-4 pb-14 pt-4 sm:px-8 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:gap-16 lg:pt-8">
         <main>
