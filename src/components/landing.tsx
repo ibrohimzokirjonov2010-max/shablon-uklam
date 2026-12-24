@@ -13,6 +13,7 @@ import type { PlanId } from "@/lib/data/types";
 import { Pricing } from "./pricing";
 import { TeamContact } from "./marketing";
 import { BLANK, conceptsFor, NICHES, patchWizard, slugOf, wizardNow, type WizNiche } from "@/lib/wizard";
+import { PAY_LATER, usePayOn } from "@/lib/pay-on";
 import { cn } from "@/lib/cn";
 
 /**
@@ -103,6 +104,7 @@ const cta = "inline-flex min-h-[60px] items-center justify-center rounded-[16px]
 export function Landing() {
   const router = useRouter();
   const { own, setPlan } = useApp();
+  const payOn = usePayOn();
   const isWide = useWide();
   const [niche, setNiche] = useState<WizNiche>("stomatologiya");
   const [name, setName] = useState("");
@@ -255,7 +257,7 @@ export function Landing() {
             </div>
           </div>
           <div className="border-t-2 border-[#18123F]">
-            {FAQ.map(([q, a]) => <details key={q} className="group border-b border-[#CFC1EC]"><summary className="flex min-h-[58px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[18px] leading-[1.25] sm:min-h-[68px] sm:py-4 sm:text-[20px] font-extrabold tracking-[-0.03em] [&::-webkit-details-marker]:hidden">{q}<Plus className="size-6 shrink-0 text-[#6A22E0] transition-transform group-open:rotate-45" strokeWidth={2.5} /></summary><p className="max-w-[660px] pb-6 text-[18px] font-medium leading-[1.5]" style={{ color: "#4E4682" }}>{a}</p></details>)}
+            {FAQ.map(([q, text]) => [q, payOn && q.startsWith("Hozir pul") ? PAY_LATER : text]).map(([q, a]) => <details key={q} className="group border-b border-[#CFC1EC]"><summary className="flex min-h-[58px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[18px] leading-[1.25] sm:min-h-[68px] sm:py-4 sm:text-[20px] font-extrabold tracking-[-0.03em] [&::-webkit-details-marker]:hidden">{q}<Plus className="size-6 shrink-0 text-[#6A22E0] transition-transform group-open:rotate-45" strokeWidth={2.5} /></summary><p className="max-w-[660px] pb-6 text-[18px] font-medium leading-[1.5]" style={{ color: "#4E4682" }}>{a}</p></details>)}
           </div>
         </div>
       </section>

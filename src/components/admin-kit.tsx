@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, Home, Layers, MessageSquareMore, ShoppingCart, Users, type LucideIcon } from "lucide-react";
+import { Activity, Home, Layers, CreditCard, MessageSquareMore, ShoppingCart, Users, type LucideIcon } from "lucide-react";
 import { Logo } from "./logo";
 import { cn } from "@/lib/cn";
 
@@ -12,6 +12,7 @@ const NAV: [string, string, LucideIcon][] = [
   ["/admin/foydalanuvchilar", "Egalar", Users],
   ["/admin/saytlar", "Saytlar", Layers],
   ["/admin/buyurtmalar", "Buyurtmalar", ShoppingCart],
+  ["/admin/tolovlar", "To'lovlar", CreditCard],
   ["/admin/harakatlar", "Amallar", Activity],
   ["/admin/murojaatlar", "Savollar", MessageSquareMore],
 ];
@@ -29,7 +30,7 @@ export function AdminShell({ title, side, children }: { title: string; side?: Re
         <header className="mb-5 flex min-h-11 items-center justify-between gap-3"><h1 className="text-[27px] font-extrabold leading-tight tracking-[-0.035em] lg:text-[32px]">{title}</h1>{side}</header>
         {children}
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-[#E3DCF2] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">{NAV.map(([href, label, Icon]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={cn("flex h-[62px] min-w-0 flex-col items-center justify-center gap-1 text-[11px] font-semibold tracking-[-0.02em]", path === href ? "text-[#6A11E8]" : "text-[#5F5890]")}><Icon className="size-[22px]" strokeWidth={1.9} /><span>{label}</span></Link>)}</nav>
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-[#E3DCF2] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">{NAV.filter(([href]) => href !== "/admin/harakatlar").map(([href, label, Icon]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={cn("flex h-[62px] min-w-0 flex-col items-center justify-center gap-1 text-[11px] font-semibold tracking-[-0.02em]", path === href ? "text-[#6A11E8]" : "text-[#5F5890]")}><Icon className="size-[22px]" strokeWidth={1.9} /><span>{label}</span></Link>)}</nav>
     </div>
   );
 }

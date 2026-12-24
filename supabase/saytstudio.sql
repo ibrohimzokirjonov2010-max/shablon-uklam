@@ -171,3 +171,44 @@ create or replace view public.ss_overview with (security_invoker = true) as
     (select count(*) from public.ss_tickets where state = 'yangi') as tickets;
 revoke all on public.ss_site_list, public.ss_overview from anon, authenticated;
 grant select on public.ss_site_list, public.ss_overview to service_role;
+
+-- To'lovlar: Sayt Studio tariflari uchun (HamyonAPI, HUMO va UZCARD). Karta raqamlari saqlanmaydi.
+create table if not exists public.ss_payments (
+  id uuid primary key default gen_random_uuid(),
+  number bigint generated always as identity (start with 1001) unique,
+  site_id uuid not null references public.ss_sites (id) on delete restrict,
+  person_id uuid references public.ss_people (id) on delete set null,
+  item text not null check (item in ('sayt-start', 'sayt-biznes', 'sayt-pro', 'panel-oy', 'panel-yil')),
+  amount bigint not null check (amount > 0),
+  payment_id text unique check (length(payment_id) <= 80),
+  status text not null default 'pending' check (status in ('pending', 'paid', 'cancel')),
+  by_hand boolean not null default false,
+  created_at timestamptz not null default now(),
+  expire_at timestamptz,
+  paid_at timestamptz
+);
+create index if not exists ss_payments_time on public.ss_payments (created_at desc);
+create index if not exists ss_payments_site on public.ss_payments (site_id, created_at desc);
+alter table public.ss_sites add column if not exists plan text check (plan is null or plan in ('start', 'biznes', 'pro'));
+alter table public.ss_sites add column if not exists panel_until timestamptz;
+alter table public.ss_payments enable row level security;
+revoke all on public.ss_payments from anon, authenticated;
+grant select, insert, update on public.ss_payments to service_role;
+
+-- To'lovni faqat bir marta hisobga oladi: xabar ikki marta kelsa ham muddat ikki marta uzaymaydi.
+create or replace function public.ss_pay(p_id uuid, p_hand boolean default false) returns setof public.ss_payments
+language plpgsql security invoker set search_path = '' as $$
+declare pay public.ss_payments;
+begin
+  update public.ss_payments set status = 'paid', paid_at = now(), by_hand = p_hand where id = p_id and status <> 'paid' returning * into pay;
+  if not found then return; end if;
+  if pay.item like 'sayt-%' then
+    update public.ss_sites set plan = substr(pay.item, 6) where id = pay.site_id;
+  else
+    -- Panelning birinchi oyi sovg'a: muddat sayt ochilgandan bir oy keyin boshlanadi.
+    update public.ss_sites set panel_until = greatest(coalesce(panel_until, created_at + interval '1 month'), now()) + case pay.item when 'panel-yil' then interval '12 months' else interval '1 month' end where id = pay.site_id;
+  end if;
+  return next pay;
+end $$;
+revoke all on function public.ss_pay(uuid, boolean) from public, anon, authenticated;
+grant execute on function public.ss_pay(uuid, boolean) to service_role;

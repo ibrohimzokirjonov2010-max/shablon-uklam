@@ -15,6 +15,7 @@ import { useSite } from "@/lib/own";
 import { som } from "@/lib/format";
 import { GlassTabs } from "./glass-tabs";
 import { cn } from "@/lib/cn";
+import { usePlanLabel } from "@/lib/pay-on";
 import { mins, money, nameOf, setSalonSample, shift, shortDate, until, useClients, useSalonData, type Visit, type VisitState } from "@/lib/salon";
 
 export const PINK = "#9c1c86";
@@ -62,6 +63,7 @@ function Mark({ size = 45 }: { size?: number }) {
 }
 
 export function SalonShell({ children, foot }: { children: React.ReactNode; foot?: React.ReactNode }) {
+  const plan = usePlanLabel();
   const pathname = usePathname();
   const { account, activeSiteId, products } = useApp();
   const site = useSite();
@@ -95,9 +97,9 @@ export function SalonShell({ children, foot }: { children: React.ReactNode; foot
           })}
         </nav>
         <div className="relative z-[1] mt-auto rounded-[14px] border border-[#f6e9f5] bg-white/95 p-[14px] shadow-[0_3px_16px_rgba(150,60,140,.07)] max-md:mt-6">
-          <div className="flex items-center gap-[12px] text-[17px] font-semibold tracking-[-0.02em]"><Crown className="size-[25px] text-[#f59a0c]" fill="#f59a0c" strokeWidth={1.6} /> Hozir bepul</div>
+          <div className="flex items-center gap-[12px] text-[17px] font-semibold tracking-[-0.02em]"><Crown className="size-[25px] text-[#f59a0c]" fill="#f59a0c" strokeWidth={1.6} /> {plan[0]}</div>
           <p className="mt-[9px] text-[15px] text-[#4a4f73]">Mijozlar bazasi: <b className="font-semibold text-ink">{clients} ta</b></p>
-          <Link href="/kabinet/tarif" className="mt-[11px] grid h-[46px] place-items-center rounded-[10px] bg-[#fbe1f6] text-[16px] font-semibold text-[#9c1c86] hover:bg-[#f8d4f1]">Narxlarni ko&apos;rish</Link>
+          <Link href="/kabinet/tarif" className="mt-[11px] grid h-[46px] place-items-center rounded-[10px] bg-[#fbe1f6] text-[16px] font-semibold text-[#9c1c86] hover:bg-[#f8d4f1]">{plan[1]}</Link>
         </div>
         <div aria-hidden className="pointer-events-none -mx-[16px] h-[108px] shrink-0"><img src="/design/salon/flower.webp" alt="" className="h-full w-[190px] object-cover object-left [mask-composite:intersect] [mask-image:linear-gradient(to_right,#000_60%,transparent),linear-gradient(to_bottom,transparent,#000_30%)]" /></div>
       </aside>

@@ -17,6 +17,7 @@ import { addressOf, buyersOf, dayOf, timeOf, useSite, useWords } from "@/lib/own
 import { som } from "@/lib/format";
 import { GlassTabs } from "./glass-tabs";
 import { cn } from "@/lib/cn";
+import { usePlanLabel } from "@/lib/pay-on";
 import type { Order, OrderStatus } from "@/lib/data/types";
 
 /** The restaurant cabinet always wears the same red, as drawn; the colour of the site itself is chosen in Sozlamalar. */
@@ -81,6 +82,7 @@ export function FoodShell({ children, foot }: { children: React.ReactNode; foot?
 }
 
 function Frame({ children, foot }: { children: React.ReactNode; foot?: React.ReactNode }) {
+  const plan = usePlanLabel();
   const pathname = usePathname();
   const { orders, sections, sites, activeSiteId, style } = useApp();
   // Telefonda to'liq menyu chap tomondan ochiladi va boshqa sahifaga o'tganda yopiladi.
@@ -127,7 +129,7 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
         </nav>
         <Link href="/kabinet/tarif" className="mt-3 flex h-[70px] shrink-0 items-center gap-[13px] rounded-[13px] bg-[linear-gradient(100deg,#b8502f,#d8392a_50%,#d71f1c)] px-[16px]">
           <Crown className="size-[36px] text-[#ffb62e]" fill="#ffb62e" strokeWidth={1.6} />
-          <span className="flex-1 leading-[1.25]"><b className="block text-[17px] font-semibold">Hozir bepul</b><span className="text-[13px] text-white/95">Narxlarni ko&apos;rish</span></span>
+          <span className="flex-1 leading-[1.25]"><b className="block text-[17px] font-semibold">{plan[0]}</b><span className="text-[13px] text-white/95">{plan[1]}</span></span>
           <ArrowRight className="size-[22px]" />
         </Link>
       </aside>

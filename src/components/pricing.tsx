@@ -6,6 +6,8 @@ import { Check } from "lucide-react";
 import { PANEL, PLANS, som } from "@/lib/format";
 import { useApp } from "@/lib/data/store";
 import type { PlanId } from "@/lib/data/types";
+import { PAY_LATER, usePayOn } from "@/lib/pay-on";
+import { PayPanel } from "./pay-panel";
 import { cn } from "@/lib/cn";
 
 /**
@@ -18,6 +20,7 @@ const soft = "text-[#4E4682]";
 export function Pricing({ start }: { start: (plan: PlanId) => void }) {
   const [plan, setPlan] = useState<PlanId>("biznes");
   const [yearly, setYearly] = useState(false);
+  const payOn = usePayOn();
   const site = PLANS.find((one) => one.id === plan)!;
   const line = "flex items-baseline justify-between gap-4";
   return (
@@ -70,7 +73,7 @@ export function Pricing({ start }: { start: (plan: PlanId) => void }) {
             <p className={cn(line, soft)}>{!site.panel ? <span>Keyin oylik to&apos;lov yo&apos;q</span> : yearly ? <span>Oyiga {som(PANEL.yearly)} dan tushadi</span> : <><span>2-oydan boshlab</span><span className="whitespace-nowrap">{som(PANEL.monthly)} / oy</span></>}</p>
           </div>
           {site.panel && !yearly ? <p className={cn("mt-4 text-[15.5px] font-medium leading-[1.4]", soft)}>Yiliga bir marta to&apos;lasangiz, oyiga {som(PANEL.yearly)} dan tushadi: yilda {som((PANEL.monthly - PANEL.yearly) * 12)} tejaysiz.</p> : null}
-          <div className="mt-6 rounded-[18px] bg-[#DDF5E4] px-5 py-4 text-[#0F4F25]"><b className="block text-[21px] font-black tracking-[-0.035em]">Hozir: 0 so&apos;m</b><span className="text-[16px] font-medium leading-[1.4]">Onlayn to&apos;lov hali ulanmagan. Bu narxlar ulangandan keyin ishlaydi.</span></div>
+          <div className="mt-6 rounded-[18px] bg-[#DDF5E4] px-5 py-4 text-[#0F4F25]"><b className="block text-[21px] font-black tracking-[-0.035em]">Hozir: 0 so&apos;m</b><span className="text-[16px] font-medium leading-[1.4]">{payOn ? PAY_LATER : "Onlayn to'lov hali ulanmagan. Bu narxlar ulangandan keyin ishlaydi."}</span></div>
           <button type="button" onClick={() => start(plan)} className="mt-4 min-h-[58px] w-full rounded-[16px] bg-[#FFC93C] px-6 text-[18px] font-extrabold tracking-[-0.02em] text-[#18123F] hover:brightness-105">Bepul boshlash</button>
         </div></div>
       </aside>
@@ -78,11 +81,13 @@ export function Pricing({ start }: { start: (plan: PlanId) => void }) {
   );
 }
 
-/** "Tarif" of every panel: what was chosen and what will be paid once payments are connected. */
+/** "Tarif" of every panel: paying by card, or the coming prices while payments are not connected. */
 export function PanelBilling() {
   const { account } = useApp();
+  const payOn = usePayOn();
   const site = PLANS.find((one) => one.id === account.plan) ?? PLANS[0];
   const row = "flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-[#E6E9F2] py-4";
+  if (payOn) return <div className="mx-auto max-w-[720px] px-4 py-6 text-[#141833] sm:px-6"><h1 className="text-[30px] font-extrabold tracking-[-0.04em]">Tarif</h1><PayPanel /></div>;
   return (
     <div className="mx-auto max-w-[820px] px-4 py-6 text-[#141833] sm:px-6">
       <h1 className="text-[30px] font-extrabold tracking-[-0.04em]">Tarif</h1>

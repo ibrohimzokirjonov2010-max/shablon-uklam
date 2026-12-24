@@ -7,6 +7,7 @@ import { BarChart3, Bell, Boxes, Check, ChevronDown, ChevronRight, CircleHelp, C
 import { GlassTabs } from "./glass-tabs";
 import { Face, Photo, Sheet, box, card, muted } from "./shop-kit";
 import { cn } from "@/lib/cn";
+import { usePlanLabel } from "@/lib/pay-on";
 import { useApp } from "@/lib/data/store";
 import { money } from "@/lib/format";
 import { useSite, useWords } from "@/lib/own";
@@ -150,6 +151,7 @@ function GlobalFind() {
 }
 
 function Frame({ children, foot }: { children: ReactNode; foot?: ReactNode }) {
+  const plan = usePlanLabel();
   const path = usePathname();
   const params = useSearchParams();
   // An open product has its own row of buttons at the bottom.
@@ -173,7 +175,7 @@ function Frame({ children, foot }: { children: ReactNode; foot?: ReactNode }) {
           })}
         </nav>
         <Link href="/kabinet/yordam" title="Yordam" className="mt-1 flex h-[44px] items-center gap-3.5 rounded-[12px] px-3.5 text-[15.5px] font-semibold hover:bg-[#F0E7FF] md:max-lg:justify-center md:max-lg:px-0"><CircleHelp className="size-[22px]" strokeWidth={1.9} /><span className="md:max-lg:sr-only">Yordam</span></Link>
-        <Link href="/kabinet/tarif" title="Tarif" className="mt-2 flex items-center gap-3 rounded-[14px] bg-[#EDE2FF] p-3 hover:bg-[#E3D2FF] md:max-lg:justify-center"><Crown className="size-7 shrink-0 text-[#5A0BCB]" strokeWidth={1.8} /><span className="leading-tight md:max-lg:sr-only"><b className="block text-[15.5px] font-extrabold">Hozir bepul</b><span className="text-[14px] text-[#4B4569]">Narxlarni ko&apos;rish</span></span></Link>
+        <Link href="/kabinet/tarif" title="Tarif" className="mt-2 flex items-center gap-3 rounded-[14px] bg-[#EDE2FF] p-3 hover:bg-[#E3D2FF] md:max-lg:justify-center"><Crown className="size-7 shrink-0 text-[#5A0BCB]" strokeWidth={1.8} /><span className="leading-tight md:max-lg:sr-only"><b className="block text-[15.5px] font-extrabold">{plan[0]}</b><span className="text-[14px] text-[#4B4569]">{plan[1]}</span></span></Link>
       </aside>
 
       <header className="border-b border-[#EDE8F7] bg-[#F8F6FE] px-4 pb-3 pt-3 md:hidden">

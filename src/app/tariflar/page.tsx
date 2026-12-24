@@ -8,6 +8,7 @@ import { PLANS, som } from "@/lib/format";
 import { useApp } from "@/lib/data/store";
 import type { PlanId } from "@/lib/data/types";
 import { patchWizard } from "@/lib/wizard";
+import { PAY_LATER, usePayOn } from "@/lib/pay-on";
 import { cn } from "@/lib/cn";
 
 const ROWS: [string, (string | boolean)[]][] = [
@@ -36,6 +37,7 @@ const FAQ: [string, string][] = [
 export default function PricingPage() {
   const router = useRouter();
   const { own, setPlan } = useApp();
+  const payOn = usePayOn();
   const start = (plan: PlanId) => { setPlan(plan); patchWizard({ plan }); router.push(own ? "/boshlash" : "/royxatdan-otish"); };
   const h2 = "text-balance text-[31px] font-black leading-[1.08] tracking-[-0.045em] sm:text-[42px]";
   return (
@@ -57,7 +59,7 @@ export default function PricingPage() {
           <div className="mt-24 grid gap-x-20 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
             <h2 className={h2}>To&apos;lov haqida savollar</h2>
             <div className="border-t-2 border-[#18123F]">
-              {FAQ.map(([q, a]) => <details key={q} className="group border-b border-[#CFC1EC]"><summary className="flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[20px] font-extrabold tracking-[-0.03em] [&::-webkit-details-marker]:hidden">{q}<Plus className="size-6 shrink-0 text-[#6A22E0] transition-transform group-open:rotate-45" strokeWidth={2.5} /></summary><p className="max-w-[660px] pb-6 text-[18px] font-medium leading-[1.5] text-[#4E4682]">{a}</p></details>)}
+              {FAQ.map(([q, text]) => [q, payOn && q.startsWith("Hozir pul") ? PAY_LATER : text]).map(([q, a]) => <details key={q} className="group border-b border-[#CFC1EC]"><summary className="flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[20px] font-extrabold tracking-[-0.03em] [&::-webkit-details-marker]:hidden">{q}<Plus className="size-6 shrink-0 text-[#6A22E0] transition-transform group-open:rotate-45" strokeWidth={2.5} /></summary><p className="max-w-[660px] pb-6 text-[18px] font-medium leading-[1.5] text-[#4E4682]">{a}</p></details>)}
             </div>
           </div>
         </div>
