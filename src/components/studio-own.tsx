@@ -198,19 +198,6 @@ export function OwnTelegram() {
   );
 }
 
-export function OwnBilling() {
-  const { products } = useApp();
-  return (
-    <Frame icon={Wallet} title="Tarif" text="Hozir sinov davri: hech qanday to'lov olinmaydi.">
-      <section className={cn(card, "p-6")}>
-        <div className="text-[14.5px] text-body">Joriy tarif</div><div className="text-[27px] font-bold tracking-[-0.03em]">Sinov, bepul</div>
-        <p className="mt-2 text-[15.5px] leading-relaxed text-body">Saytingizda {products.length} ta mahsulot bor. To&apos;lov tizimi hali ulanmagan, shuning uchun karta ham so&apos;ralmaydi.</p>
-        <Link href="/narxlar" className={cn(side, "mt-5")}>Tariflarni ko&apos;rish</Link>
-      </section>
-    </Frame>
-  );
-}
-
 export function OwnAccount() {
   const { account, patchAccount, toast } = useApp();
   const [form, setForm] = useState({ name: account.name, phone: account.phone, email: account.email });

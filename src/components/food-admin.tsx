@@ -14,7 +14,7 @@ import { useApp } from "@/lib/data/store";
 import { SampleLayer, setSample, useSample, useShopId } from "@/lib/sample-mode";
 import { hallStore } from "@/lib/team";
 import { addressOf, buyersOf, dayOf, timeOf, useSite, useWords } from "@/lib/own";
-import { PLANS, som } from "@/lib/format";
+import { som } from "@/lib/format";
 import { GlassTabs } from "./glass-tabs";
 import { cn } from "@/lib/cn";
 import type { Order, OrderStatus } from "@/lib/data/types";
@@ -82,7 +82,7 @@ export function FoodShell({ children, foot }: { children: React.ReactNode; foot?
 
 function Frame({ children, foot }: { children: React.ReactNode; foot?: React.ReactNode }) {
   const pathname = usePathname();
-  const { orders, account, sections, sites, activeSiteId, style } = useApp();
+  const { orders, sections, sites, activeSiteId, style } = useApp();
   // Telefonda to'liq menyu chap tomondan ochiladi va boshqa sahifaga o'tganda yopiladi.
   const [opened, setOpened] = useState("");
   const drawer = opened === pathname;
@@ -98,7 +98,6 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
   const dark = pathname === "/kabinet/oshxona";
   const fresh = orders.filter((order) => order.status === "yangi").length;
   const logo = String(sections.find((section) => section.type === "header")?.data.logoImage || "");
-  const plan = PLANS.find((item) => item.id === account.plan)?.name ?? "Start";
   const kind = kindOf(sections, sites.find((one) => one.id === activeSiteId)?.template);
   return (
     <div className="food-ui flex min-h-[calc(100vh/var(--base-ui))] bg-[#4a0d0c] max-md:flex-col max-md:bg-[linear-gradient(180deg,#2a0b10,#3d0d12_120px,#2a0b10)]" style={{ ["--food" as string]: RED }}>
@@ -128,7 +127,7 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
         </nav>
         <Link href="/kabinet/tarif" className="mt-3 flex h-[70px] shrink-0 items-center gap-[13px] rounded-[13px] bg-[linear-gradient(100deg,#b8502f,#d8392a_50%,#d71f1c)] px-[16px]">
           <Crown className="size-[36px] text-[#ffb62e]" fill="#ffb62e" strokeWidth={1.6} />
-          <span className="flex-1 leading-[1.25]"><b className="block text-[17px] font-semibold">{plan} tarifi</b><span className="text-[13px] text-white/95">Tarifni ko&apos;rish</span></span>
+          <span className="flex-1 leading-[1.25]"><b className="block text-[17px] font-semibold">Hozir bepul</b><span className="text-[13px] text-white/95">Narxlarni ko&apos;rish</span></span>
           <ArrowRight className="size-[22px]" />
         </Link>
       </aside>

@@ -131,7 +131,7 @@ export function BillingScreen() {
             {choosing ? (
               <div className="mt-[12px] grid gap-2 sm:grid-cols-3">
                 {PLANS.map((item) => (
-                  <button key={item.id} type="button" onClick={() => { setPlan(item.id); setChoosing(false); toast("success", `${item.name} tarifi tanlandi`); }} className={cn("rounded-[10px] border p-[10px_12px] text-left", item.id === plan.id ? "border-primary bg-[#eef4ff]" : "border-line hover:border-primary/50")}><b className="text-[14px]">{item.name}</b><div className="text-[12px] text-body">{som(item.monthly)} / oy</div></button>
+                  <button key={item.id} type="button" onClick={() => { setPlan(item.id); setChoosing(false); toast("success", `${item.name} tarifi tanlandi`); }} className={cn("rounded-[10px] border p-[10px_12px] text-left", item.id === plan.id ? "border-primary bg-[#eef4ff]" : "border-line hover:border-primary/50")}><b className="text-[14px]">{item.name}</b><div className="text-[12px] text-body">{som(item.once)} / oy</div></button>
                 ))}
               </div>
             ) : null}

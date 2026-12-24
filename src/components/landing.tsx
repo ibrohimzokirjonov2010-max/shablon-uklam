@@ -8,7 +8,9 @@ import { BrowserBar, MiniSite, W } from "./wizard-ui";
 import { previewOf, screensOf } from "./start-flow";
 import { useApp } from "@/lib/data/store";
 import { addressOf } from "@/lib/own";
-import { PLANS, som } from "@/lib/format";
+import { som } from "@/lib/format";
+import type { PlanId } from "@/lib/data/types";
+import { Pricing } from "./pricing";
 import { BLANK, conceptsFor, NICHES, patchWizard, slugOf, wizardNow, type WizNiche } from "@/lib/wizard";
 import { cn } from "@/lib/cn";
 
@@ -83,7 +85,9 @@ const LATER: [string, string][] = [["Click va Payme", "Hozircha mijoz bilan to'l
 const FAQ: [string, string][] = [
   ["Instagramim bor. Sayt nega kerak?", "Instagram odamni qiziqtiradi, lekin har kimga narx va bo'sh vaqtni alohida yozasiz. Saytda bular ko'rinib turadi, buyurtma esa bitta ro'yxatga tushadi. Havolasini Instagram profilingizga qo'yasiz."],
   ["Kompyuterim yo'q. Telefondan qila olamanmi?", "Ha. Sayt yaratish ham, buyurtmalarni boshqarish ham telefonda ishlaydi."],
-  ["Hozir pul to'laymanmi?", "Yo'q. Sayt yaratish va chiqarish hozir bepul, karta so'ralmaydi. Onlayn to'lov hali ulanmagan, pastdagi narxlar shundan keyin ishlaydi."],
+  ["Hozir pul to'laymanmi?", "Yo'q. Onlayn to'lov hali ulanmagan, shuning uchun sayt ham, panel ham hozir bepul, karta so'ralmaydi. Yuqoridagi narxlar to'lov ulangandan keyin ishlaydi."],
+  ["Nega sayt bir marta, panel har oy?", "Sayt bir marta quriladi, shuning uchun bir marta to'laysiz. Panel esa har kuni ishlaydi: buyurtmalarni qabul qiladi, mijozlaringizni saqlaydi, server va yordam shu narx ichida."],
+  ["Oylik to'lovni to'xtatsam, sayt o'chadimi?", "Yo'q. Sayt ochiq qoladi: mijoz narxlarni ko'radi va qo'ng'iroq qiladi. Saytdan buyurtma olish, mijozlar ro'yxati va hisobot to'xtab turadi. To'lovni davom ettirsangiz, yana ishlaydi."],
   ["Keyin o'zgartira olamanmi?", "Ha. Matn, rasm, rang, narx va mahsulotlarni istalgan payt o'zgartirasiz. \"Saytga chiqarish\" tugmasini bossangiz, mijozlar yangisini ko'radi."],
   ["Buyurtma kelganini qanday bilaman?", "Panelingizda \"Yangi\" belgisi bilan chiqadi. Panel ochiq tursa, ovozli xabar ham yoqishingiz mumkin. Telegramga xabar yuborish hali ulanmagan."],
   ["Adashib qolsam, kim yordam beradi?", "Yordam bo'limida savolingizni yozasiz, jamoamiz javobi panelingizga keladi."],
@@ -98,7 +102,7 @@ const cta = "inline-flex min-h-[60px] items-center justify-center rounded-[16px]
 
 export function Landing() {
   const router = useRouter();
-  const { own } = useApp();
+  const { own, setPlan } = useApp();
   const isWide = useWide();
   const [niche, setNiche] = useState<WizNiche>("stomatologiya");
   const [name, setName] = useState("");
@@ -115,11 +119,12 @@ export function Landing() {
   const choose = (id: WizNiche) => { setNiche(id); setConcept("c1"); setTaken(""); };
 
   /** What was tried here goes on into the real flow, so nothing is asked twice. */
-  function start() {
+  function start(plan?: PlanId) {
+    if (plan) { setPlan(plan); patchWizard({ plan }); }
     if (typed) {
       const old = wizardNow();
       const same = old.niche === niche && !old.created;
-      patchWizard({ ...(same ? {} : BLANK), niche, name: typed, concept });
+      patchWizard({ ...(same ? {} : { ...BLANK, plan: plan ?? old.plan }), niche, name: typed, concept });
     }
     const list = screensOf(niche);
     router.push(!own ? "/kirish" : typed ? `/boshlash?savol=${list[list.indexOf("nom") + 1]}` : "/boshlash");
@@ -239,14 +244,12 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="bg-white py-20 sm:py-28">
+      <section id="narxlar" className="scroll-mt-20 bg-[#FBF9FF] py-20 sm:py-28">
         <div className={wrap}>
-          <h2 className={h2}>Hozir hamma uchun bepul</h2>
-          <p className="mt-4 max-w-[620px] text-[19px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>Sayt yarating, chiqaring, buyurtma oling. Quyidagi oylik narxlar onlayn to&apos;lov ulangandan keyin ishlaydi.</p>
-          <ul className="mt-9 border-t-2 border-[#18123F]">
-            {PLANS.map((plan) => <li key={plan.id} className="grid gap-x-8 gap-y-1 border-b border-[#DDD3F0] py-6 sm:grid-cols-[180px_minmax(0,1fr)_auto] sm:items-baseline"><b className="text-[27px] font-black tracking-[-0.045em]">{plan.name}</b><span className="text-[18px] font-medium" style={{ color: "#4E4682" }}>{plan.sites}, {plan.products.toLowerCase()}{plan.domain ? ", o'z domeningiz" : ""}</span><b className="text-[25px] font-black tabular-nums tracking-[-0.04em]">{som(plan.monthly)}<span className="text-[17px] font-semibold tracking-normal" style={{ color: "#5F5890" }}> oyiga</span></b></li>)}
-          </ul>
-          <Link href="/tariflar" className="mt-5 inline-flex min-h-11 items-center text-[18px] font-bold text-[#5B16D6] underline decoration-2 underline-offset-4">Tariflarni solishtirish</Link>
+          <h2 className={cn(h2, "max-w-[820px]")}>Saytni bir marta olasiz, panelni oyma-oy yuritasiz</h2>
+          <p className="mb-12 mt-4 max-w-[640px] text-[19px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>Turini tanlang, qancha to&apos;lashingiz chekda chiqadi.</p>
+          <Pricing start={start} />
+          <Link href="/tariflar" className="mt-8 inline-flex min-h-11 items-center text-[18px] font-bold text-[#5B16D6] underline decoration-2 underline-offset-4">Uch turni jadvalda solishtirish</Link>
         </div>
       </section>
 
@@ -262,7 +265,7 @@ export function Landing() {
       <section className="bg-[#5312CC] py-20 text-white sm:py-28">
         <div className={cn(wrap, "flex flex-col items-start gap-8 lg:flex-row lg:items-end lg:justify-between")}>
           <h2 className="max-w-[760px] text-balance break-words text-[38px] font-black leading-[1.04] tracking-[-0.055em] sm:text-[60px]">{typed ? `${typed} sayti sizni kutyapti` : "Biznesingizni internetga bugun chiqaring"}</h2>
-          <div className="w-full shrink-0 lg:w-auto"><button type="button" onClick={start} className={cn(cta, "w-full bg-[#FFC93C] text-[#18123F] lg:w-auto lg:px-12")}>{typed ? "Shu saytni davom ettirish" : "Saytimni boshlash"}</button><p className="mt-3 text-[16px] font-semibold text-white/90">Hozir bepul. Karta so&apos;ralmaydi.</p></div>
+          <div className="w-full shrink-0 lg:w-auto"><button type="button" onClick={() => start()} className={cn(cta, "w-full bg-[#FFC93C] text-[#18123F] lg:w-auto lg:px-12")}>{typed ? "Shu saytni davom ettirish" : "Saytimni boshlash"}</button><p className="mt-3 text-[16px] font-semibold text-white/90">Hozir bepul. Karta so&apos;ralmaydi.</p></div>
         </div>
       </section>
     </div>

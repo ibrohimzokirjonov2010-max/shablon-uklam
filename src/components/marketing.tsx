@@ -20,14 +20,14 @@ export function MarketingHeader() {
   const open = opened === pathname;
   return (
     <header className="sticky top-0 z-40 border-b border-[#E7DCFA] bg-white">
-      <div className="mx-auto flex h-[66px] max-w-[1240px] items-center justify-between gap-3 px-5 sm:px-8">
+      <div className="mx-auto flex h-[66px] max-w-[1240px] items-center justify-between gap-3 max-[340px]:gap-1 max-[340px]:px-4 px-5 sm:px-8">
         <Brand small />
         <nav aria-label="Asosiy" className="hidden items-center gap-1 lg:flex">
           {links.map((link) => <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} className={cn("flex h-11 items-center rounded-full px-4 text-[16px] font-bold hover:bg-[#F3ECFF]", pathname === link.href ? "bg-[#F3ECFF] text-[#5B16D6]" : "text-[#18123F]")}>{link.label}</Link>)}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-[340px]:gap-1">
           <Link href="/kirish" className="hidden h-11 items-center rounded-full px-4 text-[16px] font-bold text-[#18123F] hover:bg-[#F3ECFF] sm:flex">Kirish</Link>
-          <Link href="/kirish" className="flex h-11 items-center whitespace-nowrap rounded-full bg-[#6A22E0] px-5 text-[16px] max-[374px]:px-4 font-bold text-white hover:bg-[#5B16D6]">Boshlash</Link>
+          <Link href="/kirish" className="flex h-11 items-center whitespace-nowrap rounded-full bg-[#6A22E0] px-5 text-[16px] max-[374px]:px-4 max-[340px]:px-3 max-[340px]:text-[14.5px] font-bold text-white hover:bg-[#5B16D6]">Boshlash</Link>
           <button type="button" aria-label={open ? "Menyuni yopish" : "Menyu"} aria-expanded={open} onClick={() => setOpened(open ? "" : pathname)} className="-mr-2 grid size-11 place-items-center rounded-full text-[#18123F] lg:hidden">{open ? <X className="size-6" /> : <Menu className="size-6" />}</button>
         </div>
       </div>

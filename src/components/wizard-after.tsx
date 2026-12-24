@@ -13,7 +13,7 @@ import { bookingOf, hoursIn, lengthOf, whenLine, whenOf, type Taken } from "@/li
 import { useApp } from "@/lib/data/store";
 import { addressOf, useWords } from "@/lib/own";
 import { publishSite, useOrderStatus } from "@/lib/online";
-import { PLANS, som } from "@/lib/format";
+import { PANEL, PLANS, som } from "@/lib/format";
 import { cleanPhone } from "@/lib/phone";
 import { cn } from "@/lib/cn";
 import { askStudio } from "@/lib/wizard-ai";
@@ -120,7 +120,7 @@ export function SiteReady() {
           <div className="mt-5 space-y-3">
             <button type="button" onClick={() => router.push("/boshlash/sinov")} className={cn(mainBtn, "h-[60px] w-full text-[19px]")}><ClipboardList className="size-6" /> {trial.title} <ArrowRight className="size-5" /></button>
             <button type="button" onClick={() => router.push("/boshlash/ai-editor")} className={cn(softBtn, "h-[58px] w-full text-[19px]")}><Pencil className="size-5" /> AI bilan tahrirlash</button>
-            <button type="button" onClick={() => router.push("/boshlash/tarif")} className="inline-flex items-center gap-2 text-[16px] font-bold" style={{ color: W.primary }}><Crown className="size-5" /> Tarifni tanlash</button>
+            <button type="button" onClick={() => router.push("/boshlash/tarif")} className="inline-flex items-center gap-2 text-[16px] font-bold" style={{ color: W.primary }}><Crown className="size-5" /> Sayt turini tanlash</button>
           </div>
         </aside>
       </div>
@@ -332,7 +332,7 @@ export function AdminTest() {
           <div className="mt-2 text-[28px] font-black tracking-[-0.04em] text-[#146C35]">Hammasi ishlayapti!</div>
           <p className="text-[16.5px] font-semibold" style={{ color: "#4A6B55" }}>{t.done}</p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
-            <button type="button" onClick={() => router.push("/boshlash/tarif")} className={cn(mainBtn, "h-[54px] px-7 text-[18px]")}>Tarifni tanlash <ArrowRight className="size-5" /></button>
+            <button type="button" onClick={() => router.push("/boshlash/tarif")} className={cn(mainBtn, "h-[54px] px-7 text-[18px]")}>Sayt turini tanlash <ArrowRight className="size-5" /></button>
             <Link href="/kabinet/buyurtmalar" className={cn(softBtn, "h-[54px] px-6 text-[17px]")}><ExternalLink className="size-5" /> Panelda ko&apos;rish</Link>
           </div>
           <button type="button" onClick={() => { app.removeOrder(test.id); patchWizard({ testOrder: null }); app.toast("info", t.dropped); }} className="mt-3 min-h-11 text-[14.5px] font-bold underline" style={{ color: W.muted }}>{t.drop}</button>
@@ -398,40 +398,35 @@ export function AdminTest() {
 
 /* ------------------------------------------------------------ Tarif */
 
-const PERKS: Record<PlanId, { text: string; list: string[]; icon: typeof Zap }> = {
-  start: { text: "Kichik biznes va yangi boshlovchilar uchun", icon: Zap, list: ["1 ta sayt", "Tayyor shablonlar", "Mobilga mos dizayn", "Asosiy tahrirlash (matn, rasm, rang)", "Buyurtmalar va admin panel", "Standart qo'llab-quvvatlash"] },
-  biznes: { text: "O'sayotgan bizneslar uchun eng maqbul tanlov", icon: Briefcase, list: ["3 tagacha sayt", "Premium shablonlar", "Keng tahrirlash (bloklar, menyu)", "O'z domeningizni ulash", "Analitika", "Telegram bildirishnomalari (tez orada)", "Ustuvor qo'llab-quvvatlash"] },
-  pro: { text: "Katta biznes va jadal rivojlanish uchun", icon: Rocket, list: ["10 tagacha sayt", "Barcha premium shablonlar", "To'liq tahrirlash va moslashtirish", "O'z domeningiz", "Keng analitika va hisobotlar", "24/7 ustuvor qo'llab-quvvatlash"] },
-};
+const PLAN_ICON = { start: Zap, biznes: Briefcase, pro: Rocket };
 
 export function Plans() {
-  const words = useWords();
   const { wiz, app } = useMade();
   const router = useRouter();
   const [chosen, setChosen] = useState<PlanId>(wiz.plan ?? (app.account.plan === "start" ? "biznes" : app.account.plan));
   const [open, setOpen] = useState<PlanId | null>(null);
-  const go = () => { app.setPlan(chosen); patchWizard({ plan: chosen }); app.toast("success", `${PLANS.find((plan) => plan.id === chosen)?.name} tarifi tanlandi`); router.push("/boshlash/nashr"); };
+  const go = () => { app.setPlan(chosen); patchWizard({ plan: chosen }); app.toast("success", `${PLANS.find((plan) => plan.id === chosen)?.name} turi tanlandi`); router.push("/boshlash/nashr"); };
   return (
-    <AfterShell title="Tarif tanlash" sub="O'zingizga mos tarifni tanlang" back="/boshlash/sinov" progress={85}>
-      <div className="mb-6 hidden text-center lg:block"><h1 className="text-[44px] font-black tracking-[-0.05em]">O&apos;zingizga mos tarifni tanlang</h1><p className="text-[19px] font-semibold" style={{ color: W.muted }}>Saytingizni AI yordamida yarating, boshqaring va rivojlantiring.</p></div>
+    <AfterShell title="Sayt turi" sub="O'zingizga mosini tanlang" back="/boshlash/sinov" progress={85}>
+      <div className="mb-6 hidden text-center lg:block"><h1 className="text-[44px] font-black tracking-[-0.05em]">Saytingiz nima qilishi kerak?</h1><p className="text-[19px] font-semibold" style={{ color: W.muted }}>Sayt uchun bir marta, boshqaruv paneli uchun oyma-oy to&apos;lanadi.</p></div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
         {PLANS.map((plan) => {
-          const perk = PERKS[plan.id];
+          const PlanIcon = PLAN_ICON[plan.id];
           const on = chosen === plan.id;
           const show = open === plan.id || on;
           return (
             <div key={plan.id} role="button" tabIndex={0} onClick={() => setChosen(plan.id)} onKeyDown={(event) => { if (event.key === "Enter") setChosen(plan.id); }} className={cn("relative cursor-pointer rounded-[26px] border-2 bg-white p-5 transition", plan.popular && "lg:-mt-1")} style={{ borderColor: on ? "#8A3BF2" : "#EEE6FA", boxShadow: on ? "0 16px 40px rgba(110,40,230,.14)" : undefined }}>
               {plan.popular ? <span className="absolute -top-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full px-4 py-1.5 text-[14px] font-bold text-white" style={{ background: W.primary }}><Crown className="size-4" />Tavsiya etiladi</span> : null}
               <div className="flex items-start gap-3.5">
-                <span className="grid size-[60px] shrink-0 place-items-center rounded-[16px] bg-[#F3ECFF]" style={{ color: W.primary }}><perk.icon className="size-8" strokeWidth={1.8} /></span>
-                <div className="min-w-0 flex-1"><div className="text-[28px] font-black tracking-[-0.04em]">{plan.name}</div><div className="text-[15px] font-semibold" style={{ color: W.muted }}>{perk.text}</div></div>
+                <span className="grid size-[60px] shrink-0 place-items-center rounded-[16px] bg-[#F3ECFF]" style={{ color: W.primary }}><PlanIcon className="size-8" strokeWidth={1.8} /></span>
+                <div className="min-w-0 flex-1"><div className="text-[28px] font-black tracking-[-0.04em]">{plan.name}</div><div className="text-[15px] font-semibold" style={{ color: W.muted }}>{plan.text}</div></div>
                 <span className={cn("grid size-8 shrink-0 place-items-center rounded-full border-2", on && "border-transparent")} style={on ? { background: W.primary } : { borderColor: "#CFC4EA" }}>{on ? <span className="size-3 rounded-full bg-white" /> : null}</span>
               </div>
-              <div className="mt-3 text-[34px] font-black tracking-[-0.04em]">{som(plan.monthly, false)} <span className="text-[19px] font-bold">so&apos;m</span> <span className="text-[19px] font-bold" style={{ color: W.muted }}>/ oy</span></div>
+              <div className="mt-3 text-[34px] font-black tracking-[-0.04em]">{som(plan.once, false)} <span className="text-[19px] font-bold">so&apos;m</span> <span className="text-[17px] font-bold" style={{ color: W.muted }}>bir marta</span></div>
+              <div className="mt-1 text-[15.5px] font-bold" style={{ color: W.muted }}>{plan.panel ? `Panel: 1-oy sovg'a, keyin ${som(PANEL.monthly)} / oy` : "Oylik to'lov yo'q"}</div>
               <button type="button" onClick={(event) => { event.stopPropagation(); setOpen(open === plan.id ? null : plan.id); }} className="mt-3 flex w-full items-center gap-2.5 rounded-[14px] bg-[#F3ECFF] px-4 py-2.5 text-[16px] font-bold lg:hidden"><Sparkles className="size-5" style={{ color: W.primary }} />Nimalar kiradi?<ChevronDown className={cn("ml-auto size-5 transition", show && "rotate-180")} /></button>
               <ul className={cn("mt-3 space-y-2", !show && "max-lg:hidden")}>
-                <li className="flex items-center gap-2.5 rounded-[12px] bg-[#F3ECFF] px-3 py-2 text-[16px] font-extrabold" style={{ color: W.primary }}><Check className="size-5" strokeWidth={3} />AI bilan sayt yaratish</li>
-                {perk.list.map((line) => <li key={line} className="flex items-center gap-2.5 px-1 text-[15.5px] font-semibold"><Check className="size-5 shrink-0" style={{ color: W.primary }} strokeWidth={3} />{line.replace("Buyurtmalar va", `${words.list} va`)}</li>)}
+                {plan.list.map((line) => <li key={line} className="flex items-center gap-2.5 px-1 text-[15.5px] font-semibold"><Check className="size-5 shrink-0" style={{ color: W.primary }} strokeWidth={3} />{line}</li>)}
               </ul>
             </div>
           );
@@ -441,7 +436,7 @@ export function Plans() {
         <span className="text-[18px] font-extrabold">To&apos;lov usuli:</span>
         {["Payme", "Click", "Karta"].map((name) => <span key={name} className="rounded-[14px] border bg-white px-5 py-2.5 text-[17px] font-extrabold opacity-70" style={{ borderColor: W.line }}>{name}</span>)}
       </div>
-      <p className="mx-auto mt-3 max-w-[720px] text-center text-[14.5px] font-semibold" style={{ color: W.muted }}>Onlayn to&apos;lov (Click, Payme) hali ulanmagan: hozir tarif belgilanadi, pul olinmaydi. To&apos;lov ulangach, shu tarif uchun to&apos;lov so&apos;raladi.</p>
+      <p className="mx-auto mt-3 max-w-[720px] text-center text-[14.5px] font-semibold" style={{ color: W.muted }}>Hozir hammasi bepul: Click va Payme hali ulanmagan. Siz faqat turini belgilaysiz, narxlar to&apos;lov ulangandan keyin ishlaydi.</p>
       <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-4 py-3 backdrop-blur lg:sticky lg:mt-4 lg:flex lg:justify-center lg:border-0 lg:bg-transparent lg:bg-[linear-gradient(transparent,#F9F6FF_30%)] lg:px-0 lg:py-3 lg:backdrop-blur-none" style={{ borderColor: W.line }}>
         <button type="button" onClick={go} className={cn(mainBtn, "h-[60px] w-full text-[20px] lg:w-[420px]")}>Davom etish <ArrowRight className="size-5" /></button>
       </div>
@@ -506,7 +501,7 @@ export function Publish() {
             <div className="mb-2 text-[17px] font-extrabold">Nashrdan oldingi tekshiruv</div>
             {checks.map((check) => <div key={check.label} className="flex items-start gap-2 py-0.5 text-[14.5px] font-bold"><span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-white", check.ok ? "bg-[#16A34A]" : "bg-[#E8A317]")}>{check.ok ? <Check className="size-3.5" strokeWidth={3} /> : "!"}</span>{check.label}</div>)}
           </div>
-          <p className="mt-3 text-[13.5px] font-semibold" style={{ color: W.muted }}>O&apos;z domeningizni (masalan, pablito.uz) keyin Biznes yoki Pro tarifida ulaysiz. saytstudio.uz kabi qisqa manzillar platforma domeni ulangach beriladi.</p>
+          <p className="mt-3 text-[13.5px] font-semibold" style={{ color: W.muted }}>O&apos;z domeningizni (masalan, pablito.uz) &quot;Tayyor&quot; turida ulab beramiz. saytstudio.uz kabi qisqa manzillar platforma domeni ulangach beriladi.</p>
         </section>
         <section className="space-y-4">
           <div className="overflow-hidden rounded-[22px] border bg-white" style={{ borderColor: W.line }}><BrowserBar address={address} /><MiniSite site={{ sections: app.sections, style: app.style, products: app.products }} height={300} /></div>

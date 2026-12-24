@@ -729,7 +729,7 @@ export function PlansEditor() {
               </ul>
             </Card>
           </div>
-          <div className="flex items-center gap-4 rounded-[11px] border border-[#ffd9b0] bg-[#fff3e5] px-4 py-2.5 text-[12.5px] text-[#7a3600]"><AlertTriangle className="size-6 shrink-0 text-[#e8590c]" /><span><b className="block text-[13.5px]">Narx o&apos;zgarishi faqat yangi obunalarga qo&apos;llanadi.</b>Mavjud {subscribers[id]} mijoz eski narxda ({som(plan.monthly)} / oy) qoladi.</span></div>
+          <div className="flex items-center gap-4 rounded-[11px] border border-[#ffd9b0] bg-[#fff3e5] px-4 py-2.5 text-[12.5px] text-[#7a3600]"><AlertTriangle className="size-6 shrink-0 text-[#e8590c]" /><span><b className="block text-[13.5px]">Narx o&apos;zgarishi faqat yangi obunalarga qo&apos;llanadi.</b>Mavjud {subscribers[id]} mijoz eski narxda ({som(plan.once)} / oy) qoladi.</span></div>
           <div className="flex justify-end gap-3 pt-1">
             <Btn size="lg" className="min-w-[178px]" onClick={() => toast("success", `${names[id]} tarifidan nusxa olindi`)}><Copy className="size-5" /> Nusxa olish</Btn>
             <Btn size="lg" tone="primary" className="min-w-[164px]" disabled={!names[id].trim() || !prices[id]} onClick={() => toast("success", "Tarif saqlandi")}><Check className="size-5" /> Saqlash</Btn>
