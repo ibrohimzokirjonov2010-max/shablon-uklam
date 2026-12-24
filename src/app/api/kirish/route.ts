@@ -1,12 +1,13 @@
 import { randomInt } from "node:crypto";
 import { db, dbFail, dbOn, fail, sameHash, sameOrigin, tooMany } from "@/lib/db";
 import { cleanPhone } from "@/lib/phone";
-import { codeHash, endCookie, openToken, sessionCookie, sessionOn, sessionPhone } from "@/lib/session";
+import { codeHash, endCookie, openToken, sessionCookie, sessionGoogle, sessionOn, sessionPhone } from "@/lib/session";
+import { googleId } from "@/lib/google";
 import { codeText, sendSms, smsOn } from "@/lib/sms";
 
 /**
  * Phone login with an SMS code.
- * GET: is SMS login on, and who is logged in. POST {phone}: sends a code. POST {phone, code}: checks it and logs in.
+ * GET: which logins are on, and who is logged in. POST {phone}: sends a code. POST {phone, code}: checks it and logs in.
  * DELETE: logs out.
  */
 const ready = () => dbOn && sessionOn && smsOn;
@@ -14,7 +15,9 @@ type Code = { id: string; code_hash: string; tries: number };
 type Site = { slug: string; name: string; data: Record<string, unknown>; edit_token_enc: string | null; updated_at: string };
 
 export async function GET(request: Request) {
-  return Response.json({ sms: ready(), phone: sessionPhone(request) });
+  const sub = sessionGoogle(request);
+  const [me] = sub && dbOn ? await db<{ email: string; name: string }>(`ss_accounts?sub=eq.${sub}&select=email,name`).catch(() => []) : [];
+  return Response.json({ sms: ready(), phone: sessionPhone(request), google: dbOn && sessionOn ? googleId : "", me: me ?? null }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {

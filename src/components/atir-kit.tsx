@@ -161,9 +161,9 @@ export function Face({ name, photo, size = 40 }: { name: string; photo?: string;
   const tone = FACES[[...name].reduce((sum, char) => sum + char.charCodeAt(0), 0) % FACES.length];
   return <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full font-semibold", tone)} style={{ width: size, height: size, fontSize: size * 0.42 }}>{name.trim().slice(0, 1).toUpperCase() || "?"}</span>;
 }
-/** A perfume picture, or a drawn bottle when there is none. */
+/** A perfume picture, always the whole bottle, or a drawn bottle when there is none. */
 export function Bottle({ src, size = 48, className }: { src?: string; size?: number; className?: string }) {
-  if (src) return <img src={src} alt="" className={cn("shrink-0 rounded-[10px] bg-[#f6f1fa] object-cover", className)} style={{ width: size, height: size }} />;
+  if (src) return <img src={src} alt="" className={cn("shrink-0 rounded-[10px] bg-[#f6f1fa] object-contain", className)} style={{ width: size, height: size, padding: /^(\/aziz\/|data:image\/png)/.test(src) ? (size ? Math.round(size * 0.06) : 12) : 0 }} />;
   return (
     <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-[10px] bg-[#f4ecfb] text-[#8a4bb0]", className)} style={{ width: size, height: size }}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" style={{ width: size * 0.55, height: size * 0.55 }}><path d="M9.5 3h5v3h-5zM8 6h8l1.5 2.5V19a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V8.5Z" /><path d="M9 12h6" /></svg>

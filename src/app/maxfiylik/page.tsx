@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+import { MarketingShell } from "@/components/marketing";
+import { TEAM } from "@/lib/contact";
+
+export const metadata: Metadata = { title: "Maxfiylik siyosati: Sayt Studio", description: "Sayt Studio qaysi ma'lumotlarni oladi, nima uchun va ularni qanday o'chirtirish mumkin." };
+
+const PARTS: [string, string[]][] = [
+  ["Google bilan kirganingizda", [
+    "Google bizga ismingiz, pochtangiz va Google hisobingizning raqamini beradi. Ularni faqat sizni tanish va saytlaringizni istalgan qurilmada ochib berish uchun ishlatamiz.",
+    "Google parolingizni, xatlaringizni, kontaktlaringizni va fayllaringizni ko'rmaymiz va so'ramaymiz.",
+    "Google'dan olingan ma'lumotni sotmaymiz, reklama uchun ishlatmaymiz.",
+  ]],
+  ["Sayt ochganingizda", [
+    "Siz kiritgan narsalarni saqlaymiz: ism, telefon, biznes nomi, manzil, mahsulotlar, narxlar va rasmlar. Internetga chiqargan saytingizdagi ma'lumotni hamma ko'radi.",
+    "Chiqarilmagan sayt va panel sozlamalari o'z brauzeringizda turadi.",
+  ]],
+  ["Mijoz buyurtma berganda", [
+    "Mijozning ismi, telefoni, manzili, izohi va buyurtmasini saqlaymiz. Uni do'kon egasi ko'radi, chunki buyurtmani u bajaradi. Texnik yordam uchun Sayt Studio jamoasi ham ko'rishi mumkin.",
+  ]],
+  ["Yordamga yozganingizda", [
+    "Ismingiz, telefoningiz va xabaringizni javob berish uchun saqlaymiz.",
+  ]],
+  ["Kimlar yordam beradi", [
+    "Sayt Vercel serverlarida, ma'lumotlar bazasi Supabase'da ishlaydi. Shuning uchun ma'lumot O'zbekistondan tashqarida saqlanishi mumkin.",
+    "Yordamchi sun'iy intellektdan foydalansangiz, yozgan so'rovingiz va saytingiz mazmuni javob tayyorlash uchun Anthropic xizmatiga yuborilishi mumkin.",
+  ]],
+  ["Cookie", [
+    "Bitta zarur cookie ishlatamiz: u hisobingizga kirganingizni eslab turadi. Reklama cookie'lari yo'q. Google tugmasi chiqqan sahifada Google o'z cookie'sini qo'yishi mumkin.",
+  ]],
+  ["O'chirish va savollar", [
+    "Hisobingiz, saytingiz yoki buyurtmangiz ma'lumotini ko'rish, tuzatish yoki o'chirish uchun bizga yozing.",
+  ]],
+];
+
+export default function PrivacyPage() {
+  return (
+    <MarketingShell>
+      <article className="mx-auto w-full max-w-[760px] px-5 py-12 text-[#18123F] sm:py-20">
+        <h1 className="text-[38px] font-black leading-[1.08] tracking-[-0.045em] sm:text-[54px]">Maxfiylik siyosati</h1>
+        <p className="mt-4 text-[18px] font-medium leading-relaxed text-[#5F5890]">Sayt Studio qaysi ma&apos;lumotni oladi va u bilan nima qiladi. Yangilangan sana: 2026-yil 24-dekabr.</p>
+        {PARTS.map(([title, lines]) => (
+          <section key={title} className="mt-10">
+            <h2 className="text-[24px] font-extrabold tracking-[-0.03em]">{title}</h2>
+            {lines.map((line) => <p key={line} className="mt-3 text-[17.5px] leading-[1.65] text-[#342C63]">{line}</p>)}
+          </section>
+        ))}
+        <p className="mt-4 text-[17.5px] leading-[1.65]">Telefon: <a className="font-bold text-[#5B16D6] underline" href={TEAM.tel}>{TEAM.phone}</a>. Telegram: <a className="font-bold text-[#5B16D6] underline" href={TEAM.telegramUrl} target="_blank" rel="noreferrer">{TEAM.telegram}</a>.</p>
+      </article>
+    </MarketingShell>
+  );
+}
