@@ -349,7 +349,7 @@ select {
 @media (min-width: 1880px) { .food-ui { --base-ui: 1.13; } }
 @media (min-width: 2400px) { .food-ui { --base-ui: 1.45; } }
 /* Telefon dizaynlari ham shu o'lchamlarda chizilgan, ekranga sig'adigan qilib kichraytiriladi. */
-@media (max-width: 767px) { .food-ui { --base-ui: 0.84; } }
+@media (max-width: 767px) { .food-ui { --base-ui: 0.9; } }
 @media (max-width: 374px) { .food-ui { --base-ui: 0.78; } }
 @media (min-width: 408px) and (max-width: 767px) { .food-ui { --base-ui: 0.92; } }
 @media (min-width: 480px) and (max-width: 767px) { .food-ui { --base-ui: 0.96; } }
@@ -426,4 +426,15 @@ select {
 }
 @media (min-width: 1900px) and (min-height: 1000px) {
   .ss-fit { zoom: 1; }
+}
+
+/* Telefonda pastki menyusi bor panellarda xabar menyu ustida chiqadi. */
+@media (max-width: 767px) { :root:has(.shop-tabs) .ss-toasts { bottom: 84px; } }
+
+/* Telefonda barmoq uchun: panel tugmalari ko'rinishi o'zgarmaydi, bosiladigan joyi kattaroq. */
+@layer base {
+  @media (max-width: 767px) {
+    :is(.food-ui, .atir-ui, .clinic-ui) button { position: relative; }
+    :is(.food-ui, .atir-ui, .clinic-ui) button::after { content: ""; position: absolute; inset: -7px 0; }
+  }
 }

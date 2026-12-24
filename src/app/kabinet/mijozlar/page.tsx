@@ -1,5 +1,7 @@
 "use client";
 
+import { PhonePeople } from "@/components/shop-phone";
+import { useApp } from "@/lib/data/store";
 import { useClinic } from "@/components/clinic-kit";
 import { ClinicPatients } from "@/components/clinic-patients";
 import { useFood } from "@/components/food-admin";
@@ -11,8 +13,9 @@ import { useAtir } from "@/components/atir-kit";
 import { AtirPeople } from "@/components/atir-people";
 
 function Other() {
+  const { own } = useApp();
   const [food, salon] = [useFood(), useSalon()];
-  return food ? <FoodGuests /> : salon ? <SalonGuests /> : <CustomersScreen />;
+  return food ? <FoodGuests /> : salon ? <SalonGuests /> : own ? <><div className="md:hidden"><PhonePeople /></div><div className="max-md:hidden"><CustomersScreen /></div></> : <CustomersScreen />;
 }
 
 export default function Page() {

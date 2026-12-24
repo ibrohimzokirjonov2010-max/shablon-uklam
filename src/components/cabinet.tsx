@@ -3,7 +3,7 @@
 import { createContext, useContext } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, ChevronDown, CircleHelp, Home, Layers, Settings, ShoppingCart, Users } from "lucide-react";
+import { BarChart3, Boxes, ChevronDown, CircleHelp, Home, Layers, Settings, ShoppingCart, Users } from "lucide-react";
 import { Logo } from "./logo";
 import { cn } from "@/lib/cn";
 import { OrderSync } from "@/lib/online";
@@ -15,10 +15,12 @@ import { SalonShell, useSalon } from "./salon-admin";
 import { ClinicShell, useClinic } from "./clinic-kit";
 import { VisitForm } from "./clinic-visits";
 import { AtirShell, useAtir } from "./atir-kit";
+import { PhoneBar, PhoneTabs, PhoneToday } from "./shop-phone";
 
 const items = [
   { href: "/kabinet", label: "Saytlarim", icon: Home },
   { href: "/kabinet/buyurtmalar", label: "Buyurtmalar", icon: ShoppingCart, badge: "12" },
+  { href: "/kabinet/mahsulotlar", label: "Mahsulotlar", icon: Boxes },
   { href: "/kabinet/mijozlar", label: "Mijozlar", icon: Users },
   { href: "/kabinet/analitika", label: "Analitika", icon: BarChart3 },
   { href: "/kabinet/tarif", label: "Tarif", icon: Layers },
@@ -46,7 +48,7 @@ function NoSite() {
 export function CabinetShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const words = useWords();
-  const label = (href: string, text: string) => (href.endsWith("/buyurtmalar") ? words.list : href.endsWith("/mijozlar") ? words.people : text);
+  const label = (href: string, text: string) => (href.endsWith("/buyurtmalar") ? words.list : href.endsWith("/mahsulotlar") ? words.goods : href.endsWith("/mijozlar") ? words.people : text);
   const { account, own, orders } = useApp();
   const fresh = orders.filter((order) => order.status === "yangi").length;
   const food = useFood();
@@ -59,7 +61,8 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   if (salon) return <><OrderSync /><SalonShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></SalonShell></>;
   return (
     <div className="flex min-h-screen max-md:flex-col">
-      <aside className="cabinet-side sticky top-0 z-20 flex shrink-0 border-line bg-white/90 max-md:items-center max-md:gap-2 max-md:overflow-x-auto max-md:border-b max-md:px-3 max-md:py-2 md:h-[calc(100vh/var(--base-ui))] md:w-[240px] md:flex-col md:border-r md:px-3 md:pb-4 md:pt-[22px]">
+      {own ? <PhoneBar /> : null}
+      <aside className={cn(own && "max-md:hidden", "cabinet-side sticky top-0 z-20 flex shrink-0 border-line bg-white/90 max-md:items-center max-md:gap-2 max-md:overflow-x-auto max-md:border-b max-md:px-3 max-md:py-2 md:h-[calc(100vh/var(--base-ui))] md:w-[240px] md:flex-col md:border-r md:px-3 md:pb-4 md:pt-[22px]")}>
         <Link href="/" className="shrink-0 px-2.5 md:pb-9">
           <Logo size={37} className="max-md:[&>span]:hidden md:[&>span]:text-[23px]" />
         </Link>
@@ -94,7 +97,8 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
         </Link>
       </aside>
       <OrderSync />
-      <div className="min-w-0 flex-1"><InCabinet value={true}>{own || pathname === "/kabinet" || pathname === "/kabinet/yordam" ? children : <NoSite />}</InCabinet></div>
+      <div className={cn("min-w-0 flex-1", own && "max-md:pb-[104px]")}>{own && pathname === "/kabinet" ? <PhoneToday /> : null}<InCabinet value={true}>{own || pathname === "/kabinet" || pathname === "/kabinet/yordam" ? children : <NoSite />}</InCabinet>{own ? <ChangedBar /> : null}</div>
+      {own ? <PhoneTabs /> : null}
     </div>
   );
 }
