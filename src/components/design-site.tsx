@@ -6,6 +6,7 @@ import { useShop } from "./shop";
 import type { Product, Section, SiteStyle } from "@/lib/data/types";
 import { cleanPhone } from "@/lib/phone";
 import { bindDesign, factsOf, type Facts } from "@/lib/design-bind";
+import { runScene } from "@/lib/design-scene";
 import { PEOPLE_CSS, addPeople } from "@/lib/site-people";
 
 /**
@@ -145,6 +146,12 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
     root.querySelectorAll<HTMLElement>(".dz-d, .dz-m").forEach((page) => addPeople(page, people, site.style.primary || "#0060FF", data.bg));
   }, [html, data, people, site.style.primary]);
 
+  useEffect(() => {
+    const pages = html ? Array.from(box.current?.querySelectorAll<HTMLElement>(".dz-d, .dz-m") ?? []).filter((page) => page.querySelector("[data-cut],[data-scene]")) : [];
+    const stops = pages.map((page) => runScene(page, Boolean(live) && !editing));
+    return () => stops.forEach((stop) => stop());
+  }, [html, live, editing]);
+
   const onClick = (event: React.MouseEvent) => {
     if (editing) { if ((event.target as Element).closest("[data-t]")) event.stopPropagation(); event.preventDefault(); return; }
     const target = (event.target as Element).closest("[data-a]") as HTMLElement | null;
@@ -184,6 +191,15 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
       const chip = Array.from(page?.querySelectorAll<HTMLElement>("[data-a='cat']") ?? []).find((one) => one.getAttribute("data-cat") === cat);
       chip?.click();
       (chip ?? page?.querySelector("[data-list-ready]"))?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (act === "scent") {
+      const input = page?.querySelector<HTMLInputElement>("input[data-search]");
+      const family = target.getAttribute("data-scent") ?? "";
+      page?.querySelectorAll<HTMLElement>("[data-a='cat'][data-cat='']").forEach((chip) => chip.click());
+      if (input) input.value = "";
+      page?.querySelectorAll<HTMLElement>("[data-q]").forEach((item) => { item.style.display = (item.getAttribute("data-scents") ?? "").split(" ").includes(family) ? "" : "none"; });
+      page?.querySelector("[data-list-ready]")?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
     if (act === "find") { page?.querySelector("[data-list-ready]")?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }

@@ -34,7 +34,7 @@ const screensFor = (wiz: Wiz) => screensOf(wiz.niche).filter((one) => one !== "n
 
 const RANGE = [["hamyonbop", "Hamyonbop", "Arzon va ommabop"], ["orta", "O'rta", "Sifat va narx muvozanati"], ["premium", "Premium", "Qimmatbaho, tanlangan"]] as const;
 /** Which designs come first for the owner's price range. */
-const FIRST: Record<string, string[]> = { premium: ["c3", "c6", "c1"], orta: ["c1", "c6", "c2"], hamyonbop: ["c5", "c4", "c2"] };
+const FIRST: Record<string, string[]> = { premium: ["c6", "c3", "c1"], orta: ["c6", "c1", "c2"], hamyonbop: ["c5", "c4", "c2"] };
 /** Children's shops start from the bright design; a barber from the one without women's photos. */
 const orderOf = (wiz: Wiz, segment = wiz.segment) => [...(wiz.audience === "bola" ? ["c5"] : wiz.niche === "salon" && wiz.audience === "erkak" ? ["c2", "c4"] : []), ...(FIRST[segment] ?? [])];
 
