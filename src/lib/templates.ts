@@ -1,4 +1,5 @@
 import { AZIZ_LEAD, AZIZ_PHOTO, AZIZ_TITLE, azizGoods } from "./aziz";
+import { BEAUTY_FACTS, BEAUTY_LEAD, BEAUTY_PHOTO, BEAUTY_TITLE, beautyGoods, PLAIN_ROOMS, ROOMS } from "./beauty";
 import { PABLO_CATS, PABLO_LEAD, PABLO_PHOTO, pabloGoods } from "./pablo";
 import { plainRules } from "./checkout";
 import { photos, templates } from "./data/seed";
@@ -32,7 +33,7 @@ type Spec = {
   footer: string;
   social: string;
   /** Contacts of the real business, shown only on the template's own page: a site made from it never gets them. */
-  demo?: { phone: string; address: string };
+  demo?: { phone: string; address: string; telegram: string; instagram: string; lead?: string; rooms?: string[]; /** Rating, reviews and videos of the real salon. */ salon?: string };
 };
 
 const art = (name: string) => `/design/art/${name}.svg`;
@@ -256,12 +257,21 @@ const SPECS: Record<string, Spec> = {
     contact: { ...scent.contact, hours: "Har kuni, 09:00 – 22:00" },
   },
   pablo: {
-    ...cafe, name: "Pablo", social: "pablo", foot: "#FFFFFF", demo: { phone: "+998 33 009 44 44", address: "Istiqbol mahallasi, Olmazor tumani, Toshkent" },
+    ...cafe, name: "Pablo", social: "pablo", foot: "#FFFFFF", demo: { phone: "+998 33 009 44 44", address: "Istiqbol mahallasi, Olmazor tumani, Toshkent", telegram: "", instagram: "" },
     look: { primary: "#FF9F1C", heroColor: "#FFF2E0", page: "#FFFFFF", font: "Montserrat", radius: 20, design: "fastfood-c6", checkout: { ...plainRules, pickup: true, hours: [["10:00", "02:00"], ["10:00", "02:00"], ["10:00", "02:00"]] } },
     hero: { ...cafe.hero, eyebrow: "Fast food", title: "BBQ, klab sendvich, shaurma va fast food", text: PABLO_LEAD, button: "Buyurtma berish", second: "Menyu", image: PABLO_PHOTO("e00101a2") },
     categories: Object.entries(PABLO_CATS),
     contact: { ...cafe.contact, hours: "Har kuni, 10:00 – 02:00" },
     footer: "BBQ qanotlar, sendvich, shaurma va ichimliklar.",
+  },
+  beautystudio: {
+    ...beauty, name: "Beauty Studio 24", social: "salon", foot: "#1D2A24",
+    demo: { phone: "+998 93 868 44 00", address: "Toshkent, Shayxontohur tumani, Labzak dahasi, 15", telegram: "Beautystudio24", instagram: "beautystudio24.uz", lead: "Soch, vizaj, tirnoq va qosh: hammasi Labzakdagi bitta salonda.", rooms: Object.keys(ROOMS), salon: JSON.stringify(BEAUTY_FACTS) },
+    look: { primary: "#33463D", heroColor: "#1D2A24", page: "#EADED4", font: "Playfair", radius: 24, buttonStyle: "pill", design: "salon-c6" },
+    hero: { ...beauty.hero, eyebrow: "Go'zallik saloni", title: BEAUTY_TITLE, text: BEAUTY_LEAD, image: BEAUTY_PHOTO("zal"), position: "50% 60%" },
+    gallery: { title: "Salonga kiring", text: "", images: PLAIN_ROOMS },
+    contact: { ...beauty.contact, hours: "Har kuni, 10:00 – 19:00" },
+    footer: "Soch, vizaj, tirnoq va qosh.",
   },
   umumiy: {
     ...clinic, niche: "boshqa", name: "Yangi sayt", logo: "logo-umumiy", social: "biznes", foot: "#0B1D3F",
@@ -295,31 +305,33 @@ export const templateColor = (id: string) => SPECS[id]?.look.primary ?? "#0060FF
 
 export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
   const spec = SPECS[id] ?? SPECS.umumiy;
-  const info: TemplateInfo = given ?? spec.demo ?? {};
+  const demo = given ? undefined : spec.demo;
+  const info: TemplateInfo = given ?? { phone: demo?.phone, address: demo?.address };
   const name = info.name?.trim() || spec.name;
   const phone = info.phone?.trim() || "+998 90 123 45 67";
   const address = info.address?.trim() || "Toshkent shahri";
   const handle = (info.social?.trim() || spec.social).replace(/^https?:\/\/[^/]+\//, "").replace(/^@/, "");
   const about = info.about?.trim();
+  const telegram = demo ? demo.telegram : handle, instagram = demo ? demo.instagram : handle;
   const list = spec.goods.list;
-  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : list.map(([title, category, price, image, description, sizes], index) => ({
+  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "beautystudio" ? beautyGoods(!given) : list.map(([title, category, price, image, description, sizes], index) => ({
     id: `${id}-${index + 1}`, name: title, sku: `${spec.niche.slice(0, 2).toUpperCase()}-${String(index + 1).padStart(3, "0")}`, category, price, stock: 10, active: true, image, description, sizes: sizes ?? [], colors: [],
   }));
   const section = (type: Section["type"], label: string, data: Section["data"]): Section => ({ id: type, type, label, hidden: false, data });
   const pages = ["/", "/katalog", "/biz-haqimizda", "/aloqa"];
   const sections: (Section | null)[] = [
     section("header", "Sarlavha (menyu)", { logoText: name, logoImage: info.logo || (id === "pablo" && !given ? PABLO_PHOTO("logo") : art(spec.logo)), logoSize: 120, items: spec.menu, button: spec.hero.button, buttonLink: "/aloqa", showPhone: true, showCart: spec.cart, showLang: true, phone, theme: spec.dark ? "dark" : "light" }),
-    section("hero", "Asosiy qism (Hero)", { eyebrow: spec.hero.eyebrow, title: spec.hero.title, text: about || spec.hero.text, button: spec.hero.button, buttonLink: "/katalog", button2: spec.hero.second ?? "", image: spec.hero.image, imagePosition: spec.hero.position ?? "center", imageName: "hero.jpg", imageRight: true }),
+    section("hero", "Asosiy qism (Hero)", { eyebrow: spec.hero.eyebrow, title: spec.hero.title, text: about || demo?.lead || spec.hero.text, button: spec.hero.button, buttonLink: "/katalog", button2: spec.hero.second ?? "", image: spec.hero.image, imagePosition: spec.hero.position ?? "center", imageName: "hero.jpg", imageRight: true }),
     spec.categories ? section("categories", "Kategoriyalar", { title: "Kategoriyalar", items: JSON.stringify(spec.categories.map(([title, image]) => ({ title, image }))) }) : null,
     section("products", spec.goods.card === "service" ? "Xizmatlar" : "Mahsulotlar", { title: spec.goods.title, text: spec.goods.text, source: "all", category: list[0][1], count: list.length, sort: "new", showCatalog: list.length > 6, showPrice: true, columns: spec.goods.columns, cardStyle: spec.goods.card, action: spec.goods.action }),
     section("features", "Afzalliklar", { title: spec.features.title, text: spec.features.text, columns: 4, iconStyle: "circle", items: JSON.stringify(spec.features.list.map(([title, text, icon]) => ({ title, text, icon }))) }),
     section("about", "Biz haqimizda", { eyebrow: "Biz haqimizda", title: spec.about.title.replace("{name}", name), text: spec.about.text, image: spec.about.image, imageName: "biz-haqimizda.jpg", showStats: false, button: spec.about.button, link: "/aloqa", imageSide: "right" }),
-    spec.gallery ? section("gallery", "Galereya", { title: spec.gallery.title, text: spec.gallery.text, layout: "grid", columns: 4, gap: 36, lightbox: true, images: spec.gallery.images }) : null,
+    spec.gallery ? section("gallery", "Galereya", { title: spec.gallery.title, text: spec.gallery.text, layout: "grid", columns: 4, gap: 36, lightbox: true, images: demo?.rooms ?? spec.gallery.images }) : null,
     section("faq", "Savol-javob", { title: "Ko'p so'raladigan savollar", text: "", open: 0, items: JSON.stringify(spec.faq.map(([q, a]) => ({ q, a }))) }),
-    section("contact", "Aloqa", { phone, telegram: `@${handle}`, instagram: `@${handle}`, address, hours: spec.contact.hours, formName: true, formPhone: true, formNote: true, destination: "Telegram bot", title: spec.contact.title, text: spec.contact.text, button: spec.contact.button }),
+    section("contact", "Aloqa", { phone, telegram: telegram && `@${telegram}`, instagram: instagram && `@${instagram}`, address, ...(demo?.salon ? { salon: demo.salon } : {}), hours: spec.contact.hours, formName: true, formPhone: true, formNote: true, destination: "Telegram bot", title: spec.contact.title, text: spec.contact.text, button: spec.contact.button }),
     section("footer", "Pastki qism (Footer)", {
-      showLogo: true, logoText: "", text: spec.footer, copyright: `© 2026 ${name}. Barcha huquqlar himoyalangan.`, telegram: true, instagram: true, facebook: false, youtube: false, color: spec.foot ?? "",
-      socials: JSON.stringify([{ id: "telegram", label: "Telegram", url: `https://t.me/${handle}`, on: true }, { id: "instagram", label: "Instagram", url: `https://instagram.com/${handle}`, on: true }]),
+      showLogo: true, logoText: "", text: spec.footer, copyright: `© 2026 ${name}. Barcha huquqlar himoyalangan.`, telegram: Boolean(telegram), instagram: Boolean(instagram), facebook: false, youtube: false, color: spec.foot ?? "",
+      socials: JSON.stringify([{ id: "telegram", label: "Telegram", url: `https://t.me/${telegram}`, on: Boolean(telegram) }, { id: "instagram", label: "Instagram", url: `https://instagram.com/${instagram}`, on: Boolean(instagram) }]),
       columns: JSON.stringify([
         { title: "Sahifalar", links: spec.menu.split("|").map((label, index) => ({ label, href: pages[index] ?? "/" })) },
         { title: "Mijozlarga", links: [{ label: "Savol-javob", href: "/faq" }, { label: "To'lov usullari", href: "/tolov-usullari" }, { label: spec.contact.button, href: "/aloqa" }] },

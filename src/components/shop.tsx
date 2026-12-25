@@ -23,7 +23,8 @@ type Check = { promo: Promo } | { problem: string };
 type Result = { ok: true; number: string; local: boolean; /** Null when the payment could not be opened. */ pay?: CardPay | null } | { ok: false; text: string };
 type Line = { key: string; product: Product; qty: number; price: number; meta: string };
 type Shop = { category: string; pick: (category: string) => void; count: number; service: boolean; add: (product: Product) => void; /** Puts a choice made on the page itself straight into the basket. */ put: (product: Product, choice?: Choice, qty?: number) => void; openCart: () => void; go: (href: string, label?: string) => void; send: (form: Send) => Promise<Result>;
-  /** For designs that show the basket on the page itself. */ slug: string; lines: Line[]; total: number; change: (key: string, by: number) => void; /** Puts an earlier order into the basket and opens it. */ refill: (items: ({ id: string; qty: number } & Choice)[]) => void; say: (text: string) => void };
+  /** For designs that show the basket on the page itself. */ slug: string; lines: Line[]; total: number; change: (key: string, by: number) => void; /** Puts an earlier order into the basket and opens it. */ refill: (items: ({ id: string; qty: number } & Choice)[]) => void;
+  /** For designs with their own booking window: the salon's free times and a visit for one service, past the basket. */ book: Book | null; card: boolean; visit: (product: Product, form: Send) => Promise<Result>; say: (text: string) => void };
 
 const Ctx = createContext<Shop | null>(null);
 /** The live shop; null in the editor and in previews, where nothing is sold. */
@@ -73,7 +74,7 @@ const places: [RegExp, Section["type"][]][] = [
 export const withPrices = (site: ShopSite): ShopSite => (site.style.deals?.length ? { ...site, products: withDeals(site.products, site.style.deals) } : site);
 
 /** Designs with their own basket button, and the one that keeps the visitor's details and orders on this device. */
-const OWN_BUTTON = ["atir-c6", "fastfood-c6"];
+const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6"];
 const KEEPS = "fastfood-c6";
 
 export function ShopProvider({ site, slug, local, children }: { site: ShopSite; slug: string; local: boolean; children: ReactNode }) {
@@ -144,37 +145,39 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
     }
     return result;
   };
-  const sendOrder = async (form: Send): Promise<Result> => {
+  const sendOrder = async (form: Send, only?: Product): Promise<Result> => {
+    const picks: Line[] = only ? [{ key: only.id, product: only, qty: 1, price: priceOf(only)?.price ?? 0, meta: "" }] : lines;
+    const sum = only ? picks[0].price : total;
     const phone = cleanPhone(form.phone);
     if (!form.customer.trim()) return { ok: false, text: "Ismingizni yozing" };
     if (!phone) return { ok: false, text: "Telefonni to'liq yozing: +998 90 123 45 67" };
     const note = [form.when ? whenLine(form.when.date, form.when.time) : "", form.note?.trim()].filter(Boolean).join(" ");
     if (local) {
-      const wrong = form.when && book ? timeProblem(book.rules, await taken(form.when.date), { ...form.when, minutes: lengthOf(lines.map((line) => line.product)), ...tashkent() }) : "";
+      const wrong = form.when && book ? timeProblem(book.rules, await taken(form.when.date), { ...form.when, minutes: lengthOf(picks.map((line) => line.product)), ...tashkent() }) : "";
       if (wrong) return { ok: false, text: `${wrong}. Boshqasini tanlang.` };
       // Baza hali ulanmagan: buyurtma faqat shu brauzerdagi kabinetga tushadi.
       const found = form.promo && !form.call ? checkLocal(form.promo.code, phone) : null;
       if (found && "problem" in found) return { ok: false, text: found.problem };
-      const bill = billOf(rules, total, Boolean(form.pickup), found?.promo, form.zone);
+      const bill = billOf(rules, sum, Boolean(form.pickup), found?.promo, form.zone);
       const number = trialNumber();
       addOrder({
         id: newId("o"), number, customer: form.customer.trim(), phone: showPhone(phone), address: form.pickup ? "" : [form.zone, form.address?.trim()].filter(Boolean).join(", "), note,
-        payment: form.payment ?? "naqd", status: form.when && book?.rules.auto ? "jarayonda" : "yangi", time: "", at: new Date().toISOString(), total: form.call ? 0 : service ? total : bill.total,
+        payment: form.payment ?? "naqd", status: form.when && book?.rules.auto ? "jarayonda" : "yangi", time: "", at: new Date().toISOString(), total: form.call ? 0 : service ? sum : bill.total,
         items: form.call
           ? [{ name: "Qayta qo'ng'iroq so'rovi", qty: 1, price: 0, image: "", meta: "" }]
-          : [...lines.map(({ product, qty, price, meta }) => ({ name: product.name, qty, price, image: product.image, meta })), ...(service ? [] : bill.extra)],
+          : [...picks.map(({ product, qty, price, meta }) => ({ name: product.name, qty, price, image: product.image, meta })), ...(service ? [] : bill.extra)],
       });
-      if (!form.call) setCart([]);
+      if (!form.call && !only) setCart([]);
       return { ok: true, number, local: true };
     }
     const response = await fetch("/api/buyurtma", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug, items: form.call ? [] : cart, customer: form.customer, phone, address: form.address, note, call: form.call, pickup: form.pickup, zone: form.zone, payment: form.payment, card: form.card, promo: form.promo?.code }),
+      body: JSON.stringify({ slug, items: form.call ? [] : only ? [{ id: only.id, qty: 1 }] : cart, customer: form.customer, phone, address: form.address, note, call: form.call, pickup: form.pickup, zone: form.zone, payment: form.payment, card: form.card, promo: form.promo?.code }),
     }).catch(() => null);
     const answer = await response?.json().catch(() => null);
     if (response?.ok) {
-      if (!form.call) setCart([]);
+      if (!form.call && !only) setCart([]);
       return { ok: true, number: String(answer?.number ?? ""), local: false, pay: answer?.pay };
     }
     if (answer?.error === "items") return { ok: false, text: "Mahsulotlar yangilangan. Sahifani yangilab, qayta tanlang." };
@@ -228,7 +231,7 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
   };
 
   return (
-    <Ctx.Provider value={{ category, pick, count, service, add, put, openCart: () => setOpen(true), go, send, slug, lines, total, change, refill, say: (text) => toast("success", text) }}>
+    <Ctx.Provider value={{ category, pick, count, service, add, put, openCart: () => setOpen(true), go, send, slug, lines, total, change, refill, book, card: !local && Boolean(site.card), visit: (product, form) => sendOrder(form, product), say: (text) => toast("success", text) }}>
       {deal ? <p className="px-4 py-2.5 text-center text-[15px] font-semibold leading-snug" style={{ background: site.style.primary, color: readable(site.style.primary) }}>{deal.title}: {deal.category ? `${deal.category.toLowerCase()} uchun` : "hamma mahsulotga"} −{deal.percent}%, {deal.to.slice(0, 5)} gacha</p> : null}
       {gone.length ? <style>{`${gone.map((id) => `[data-pid="${id}"][data-cat],[data-good="${id}"]`).join(",")}{position:relative;opacity:.6}${gone.map((id) => `[data-pid="${id}"][data-cat]::after,[data-good="${id}"]::after`).join(",")}{content:"Tugagan";position:absolute;z-index:3;left:8px;top:8px;border-radius:8px;background:#14161f;color:#fff;font:600 13px/1 inherit;padding:7px 10px}`}</style> : null}
       {children}
