@@ -138,7 +138,7 @@ export function ShopSettings() {
           <div className="grid gap-4">
             <Card className="p-4 md:p-5">
               <Title sub="Mijoz savatda shulardan tanlaydi"><span className="flex items-center gap-2.5"><CreditCard className="size-6" />To&apos;lov usullari</span></Title>
-              <ul className="mt-2">{(["naqd", "karta", "click", "payme", "uzum"] as PaymentMethod[]).map((one) => <li key={one} className={line}><span className="grid size-[50px] shrink-0 place-items-center rounded-[14px] border border-[#E5DFF4]"><PayLogo id={one} size={30} /></span><span className="min-w-0 flex-1 leading-tight"><b className="block text-[16.5px]">{PAY[one]}</b><span className={cn("text-[14.5px]", muted)}>{PAY_NOTE[one]}</span></span><Switch on={rules.pay.includes(one)} set={(on) => rule({ pay: on ? [...rules.pay, one] : rules.pay.filter((item) => item !== one) })} label={PAY[one]} /></li>)}</ul>
+              <ul className="mt-2">{(["naqd", "karta", "click", "payme", "uzum"] as PaymentMethod[]).map((one) => <li key={one} className={line}><PayLogo id={one} size={46} /><span className="min-w-0 flex-1 leading-tight"><b className="block text-[16.5px]">{PAY[one]}</b><span className={cn("text-[14.5px]", muted)}>{PAY_NOTE[one]}</span></span><Switch on={rules.pay.includes(one)} set={(on) => rule({ pay: on ? [...rules.pay, one] : rules.pay.filter((item) => item !== one) })} label={PAY[one]} /></li>)}</ul>
             </Card>
             <Info icon={InfoIcon} title="Pul o'zingizga tushadi">Click va Payme bilan avtomatik to&apos;lov hali ulanmagan. Hozir mijoz usulni tanlaydi, pulni siz qabul qilasiz va buyurtmada &quot;Pul oldim&quot;ni bosasiz.</Info>
           </div>

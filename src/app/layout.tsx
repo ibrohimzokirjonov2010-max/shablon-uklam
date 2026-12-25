@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Manrope, Montserrat, Playfair_Display, Roboto } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
@@ -29,11 +29,21 @@ const roboto = Roboto({
   variable: "--font-roboto",
 });
 
+const title = "Sayt Studio: biznesingizga sayt va buyurtmalar paneli";
+const description = "Saytingizni telefoningizdan ham yaratasiz. Buyurtma va yozilishlar bitta panelga tushadi.";
 export const metadata: Metadata = {
-  title: "Sayt Studio — biznesingiz uchun sayt",
-  description:
-    "O'zbekiston kichik bizneslari uchun sayt konstruktori. Shablonni tanlang, ma'lumotlarni kiriting, 10 daqiqada chop eting.",
+  metadataBase: new URL(`https://${process.env.NEXT_PUBLIC_SITE_HOST || "sayt-studio.vercel.app"}`),
+  title,
+  description,
+  applicationName: "Sayt Studio",
+  manifest: "/manifest.json",
+  // Belgilar shu yerda yoziladi: mijozlar sayti (/s/...) ularni o'z logotipiga almashtiradi.
+  icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/brand/icon.svg", type: "image/svg+xml" }], apple: "/brand/apple-icon.png" },
+  appleWebApp: { title: "Sayt Studio" },
+  openGraph: { type: "website", siteName: "Sayt Studio", locale: "uz_UZ", title, description, images: [{ url: "/brand/share.png", width: 1200, height: 630, alt: "Sayt Studio" }] },
+  twitter: { card: "summary_large_image", images: ["/brand/share.png"] },
 };
+export const viewport: Viewport = { themeColor: "#5312CC" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

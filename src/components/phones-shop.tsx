@@ -1,5 +1,6 @@
 "use client";
 
+import { PayIcon } from "./brand";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -25,8 +26,7 @@ export function WhatsTile({ size = 34, round = true }: { size?: number; round?: 
   return <span className="grid shrink-0 place-items-center bg-[#20c55b] text-white" style={{ width: size, height: size, borderRadius: round ? "50%" : size * 0.27 }}><WhatsappIcon className="size-[64%]" /></span>;
 }
 export function PayDot({ id }: { id: "click" | "payme" | "uzum" }) {
-  const look = { click: ["C", "#0a78ff"], payme: ["P", "#22b8b2"], uzum: ["U", "#7000ff"] }[id];
-  return <span className="inline-grid size-[18px] shrink-0 place-items-center rounded-[6px] text-[11.500px] font-bold text-white" style={{ background: look[1] }}>{look[0]}</span>;
+  return <PayIcon id={id} size={20} />;
 }
 
 /* -------------------------------------------------------------- 58 uslub */

@@ -1,5 +1,6 @@
 "use client";
 
+import { CardBrands } from "./brand";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, CreditCard, LoaderCircle, X } from "lucide-react";
 import { PANEL, PLANS, som } from "@/lib/format";
@@ -115,6 +116,7 @@ function PayWindow({ pay, token, again, close }: { pay: Open; token: string; aga
               <button type="button" onClick={() => copy(String(pay.amount), "Summa nusxalandi")} className={row}><span><span className={cn("block text-[14.5px]", soft)}>Aniq summa</span><b className="text-[24px] tabular-nums tracking-[-0.02em]">{som(pay.amount)}</b></span><Copy aria-label="Nusxalash" className="size-5 shrink-0 text-[#5A16C9]" /></button>
             </div>
             <p className="mt-4 rounded-[14px] bg-[#FFF3CF] px-4 py-3 text-[16px] font-medium leading-[1.4] text-[#4A3200]">Aynan shu summani o&apos;tkazing. Bir so&apos;m farq qilsa ham, to&apos;lov o&apos;zi topilmaydi.</p>
+            <CardBrands height={16} className="mt-4" />
             <p role="timer" className="mt-4 flex items-center justify-between text-[17px] font-semibold"><span className="flex items-center gap-2.5"><LoaderCircle className="size-5 text-[#5A16C9] ss-spin" />{left ? "To'lov kutilmoqda" : "Oxirgi marta tekshirilmoqda"}</span><b className={cn("text-[20px] tabular-nums", left < 60 && "text-[#A3230F]")}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</b></p>
             <p className={cn("mt-2 text-[15.5px] leading-[1.4]", soft)}>Payme, Click yoki bank ilovangizdan o&apos;tkazing va shu oynaga qayting. Pul tushsa, oyna o&apos;zi yangilanadi.</p>
           </>

@@ -1,5 +1,6 @@
 "use client";
 
+import { PayIcon } from "./brand";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ChevronRight, Bell, Bike, Brush, Calculator, Check, ChefHat, ChevronDown, Clock, Coins, CreditCard, Globe, Pencil, Plus, Save, Settings, Store, Truck, UserRound, UserCog, Users, Volume2, X, type LucideIcon } from "lucide-react";
@@ -31,11 +32,8 @@ type Tab = (typeof TABS)[number][0];
 
 const TIMES = Array.from({ length: 48 }, (_, index) => `${String(Math.floor(index / 2)).padStart(2, "0")}:${index % 2 ? "30" : "00"}`);
 export const COLORS = ["#E11D1D", "#FF6B00", "#F5A800", "#1F7A4D", "#3B1D12"];
-const payLook: Record<PaymentMethod, [string, string]> = { naqd: ["so'm", "#16a34a"], click: ["C", "#0a84ff"], payme: ["P", "#12a8a4"], uzum: ["U", "#6b1fe0"], karta: ["▭", "#2b3a67"] };
-
 export function PayMark({ id, size = 32 }: { id: PaymentMethod; size?: number }) {
-  const [text, color] = payLook[id];
-  return <span aria-hidden className="grid shrink-0 place-items-center rounded-full font-extrabold text-white" style={{ background: color, width: size, height: size, fontSize: text.length > 1 ? size * 0.3 : size * 0.5 }}>{text}</span>;
+  return <PayIcon id={id} size={size} />;
 }
 
 export function Swatches({ value, set, wide }: { value: string; set: (color: string) => void; /** Rounded plates instead of circles. */ wide?: boolean }) {

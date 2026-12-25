@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandTile } from "./brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,12 +17,12 @@ import { SAMPLE } from "@/lib/sample";
 
 /** "Connector": programs the owner already works with. One press, a key or an account, his consent, and the data moves by itself. */
 
-type One = { kind: LinkKind; name: string; mark: string; tone: string; job: string; what: (one: string) => string };
+type One = { kind: LinkKind; name: string; job: string; what: (one: string) => string };
 const ALL: One[] = [
-  { kind: "hamyon", name: "HamyonAPI", mark: "H", tone: "#0E7A4B", job: "To'lov", what: () => "Mijoz saytda karta orqali to'laydi, pul o'zingizning kartangizga tushadi" },
-  { kind: "billz", name: "BILLZ", mark: "B", tone: "#1F2A44", job: "Kassa", what: () => "Tovar, narx va son kassa bilan saytda bir xil turadi" },
-  { kind: "amocrm", name: "amoCRM", mark: "a", tone: "#1267B1", job: "CRM", what: (one) => `Har bir yangi ${one} bitim bo'lib tushadi` },
-  { kind: "bitrix", name: "Bitrix24", mark: "24", tone: "#0B7FA5", job: "CRM", what: (one) => `Har bir yangi ${one} bitim bo'lib tushadi` },
+  { kind: "hamyon", name: "HamyonAPI", job: "To'lov", what: () => "Mijoz saytda karta orqali to'laydi, pul o'zingizning kartangizga tushadi" },
+  { kind: "billz", name: "BILLZ", job: "Kassa", what: () => "Tovar, narx va son kassa bilan saytda bir xil turadi" },
+  { kind: "amocrm", name: "amoCRM", job: "CRM", what: (one) => `Har bir yangi ${one} bitim bo'lib tushadi` },
+  { kind: "bitrix", name: "Bitrix24", job: "CRM", what: (one) => `Har bir yangi ${one} bitim bo'lib tushadi` },
 ];
 const ACCENT: Record<string, string> = { kafe: "#C8170F", atir: "#6B2190", klinika: "#0057E8", salon: "#9C1C86" };
 const clock = (iso: string) => { const at = new Date(iso); const two = (value: number) => String(value).padStart(2, "0"); return `${at.toDateString() === new Date().toDateString() ? "bugun" : `${two(at.getDate())}.${two(at.getMonth() + 1)}`} ${two(at.getHours())}:${two(at.getMinutes())}`; };
@@ -31,7 +32,7 @@ const soft = "text-[#4C5169]";
 const SAID: Record<string, string> = { key: "Kalit ishlamadi. Uni to'liq nusxalaganingizni tekshiring.", input: "Kalit to'liq emas. Uni qaytadan nusxalab qo'ying.", limit: "Juda ko'p urinish. Bir soatdan keyin qayta urining.", down: "Dastur javob bermadi. Bir daqiqadan keyin qayta bosing.", busy: "Dastur hozir band. Bir daqiqadan keyin qayta bosing.", owner: "Bu qurilma do'kondan uzilgan. Hisobingizga qayta kiring." };
 
 function Mark({ one, size = 50 }: { one: One; size?: number }) {
-  return <span aria-hidden className="grid shrink-0 place-items-center rounded-[14px] font-black tracking-[-0.05em] text-white" style={{ background: one.tone, width: size, height: size, fontSize: size * 0.46 }}>{one.mark}</span>;
+  return <BrandTile id={one.kind === "bitrix" ? "bitrix24" : one.kind} size={size} />;
 }
 
 export function Connectors() {

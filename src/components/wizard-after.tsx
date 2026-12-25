@@ -1,5 +1,6 @@
 "use client";
 
+import { CardBrands } from "./brand";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -445,7 +446,7 @@ export function Plans() {
       </div>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <span className="text-[18px] font-extrabold">To&apos;lov usuli:</span>
-        {["HUMO", "UZCARD"].map((name) => <span key={name} className="rounded-[14px] border bg-white px-5 py-2.5 text-[17px] font-extrabold opacity-70" style={{ borderColor: W.line }}>{name}</span>)}
+        <CardBrands height={22} />
       </div>
       <p className="mx-auto mt-3 max-w-[720px] text-center text-[14.5px] font-semibold" style={{ color: W.muted }}>{payOn ? PAY_LATER : "Hozir hammasi bepul: onlayn to'lov hali ulanmagan. Siz faqat turini belgilaysiz, narxlar to'lov ulangandan keyin ishlaydi."}</p>
       <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-4 py-3 backdrop-blur lg:sticky lg:mt-4 lg:flex lg:justify-center lg:border-0 lg:bg-transparent lg:bg-[linear-gradient(transparent,#F9F6FF_30%)] lg:px-0 lg:py-3 lg:backdrop-blur-none" style={{ borderColor: W.line }}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoMark, Wordmark } from "./logo";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -45,15 +46,6 @@ const menu: { href: string; label: string; icon: LucideIcon; badge?: boolean }[]
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];
 
-function Hexagon() {
-  return (
-    <svg viewBox="0 0 40 44" className="size-[38px] shrink-0" aria-hidden>
-      <defs><linearGradient id="salon-logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#d23aa9" /><stop offset="1" stopColor="#7b0f86" /></linearGradient></defs>
-      <path d="M20 2 37 12v20L20 42 3 32V12Z" fill="url(#salon-logo)" stroke="url(#salon-logo)" strokeWidth="3" strokeLinejoin="round" />
-      <text x="20" y="30" textAnchor="middle" fontSize="22" fontWeight="800" fill="#fff">S</text>
-    </svg>
-  );
-}
 
 export function useLogo() {
   const { sections } = useApp();
@@ -81,7 +73,7 @@ export function SalonShell({ children, foot }: { children: React.ReactNode; foot
     <div className="food-ui salon-ui flex min-h-[calc(100vh/var(--base-ui))] bg-[#fef8fe] max-md:flex-col" style={{ ["--food" as string]: PINK, ["--toggle" as string]: PINK, ["--mark" as string]: PINK, ["--choice" as string]: "#1b1f45" }}>
       {drawer ? <button type="button" aria-label="Menyuni yopish" onClick={() => setOpened("")} className="fixed inset-0 z-40 bg-black/40 md:hidden" /> : null}
       <aside id="salon-menu" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) setOpened(""); }} className={cn("top-0 flex h-[calc(100dvh/var(--base-ui))] w-[267px] shrink-0 flex-col overflow-hidden border-r border-[#f7e6f5] bg-[linear-gradient(180deg,#fffcff,#fef3fc)] px-[16px] pt-[13px] text-ink max-md:fixed max-md:left-0 max-md:z-50 max-md:w-[310px] max-md:overflow-y-auto md:sticky md:z-20 md:h-[calc(100vh/var(--base-ui))]", !drawer && "max-md:hidden")}>
-        <Link href="/" className="flex shrink-0 items-center gap-[11px] px-[5px] pb-[15px]"><Hexagon /><span className="text-[22.5px] font-bold tracking-[-0.03em]">Sayt Studio</span></Link>
+        <Link href="/" className="flex shrink-0 items-center gap-[11px] px-[5px] pb-[15px]"><LogoMark size={40} /><Wordmark className="text-[22px]" /></Link>
         <Link href="/kabinet/saytlar" className="mb-[13px] flex h-[63px] shrink-0 items-center gap-[11px] rounded-[12px] border border-[#f6e9f5] bg-white px-[8px] shadow-[0_2px_10px_rgba(150,60,140,.05)]">
           <Mark />
           <span className="min-w-0 flex-1 leading-[1.3]"><b className="block truncate text-[16.5px] font-semibold tracking-[-0.02em]">{site.name}</b><span className="text-[13.5px] text-[#555a7c]">Go&apos;zallik saloni</span></span>

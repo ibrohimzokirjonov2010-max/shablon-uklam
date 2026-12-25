@@ -6,7 +6,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Bell, Box, Camera, Check, Ch
 import Link from "next/link";
 import { Arrow, Bar, Btn, BrandTop, Dots, Find, Foot, In, Keypad, OkDot, Round, Scr, Seg, Sheet, ShopHead, ShopHero, ShopTop, Tabs, Thumb, Tile, Title, Toggle, Veil, card, ph, som, type IconType } from "./phone-kit";
 import { DressIcon, PerfumeIcon, TeeIcon, TelegramIcon } from "./icons";
-import { LogoMark } from "./logo";
+import { LogoMark, Wordmark } from "./logo";
 import { useApp } from "@/lib/data/store";
 import type { NicheId } from "@/lib/data/types";
 import { cn } from "@/lib/cn";
@@ -27,7 +27,7 @@ export function LoginWelcome() {
   return (
     <Scr>
       <div className="phone-top flex min-h-0 flex-1 flex-col px-[20px]">
-        <div className="mt-[20px] flex shrink-0 items-center justify-center gap-[11px] text-[23px] font-semibold tracking-[-0.04em]"><LogoMark size={44} />Sayt Studio</div>
+        <div className="mt-[20px] flex shrink-0 items-center justify-center gap-[11px] text-[23px] font-semibold tracking-[-0.04em]"><LogoMark size={44} /><Wordmark /></div>
         <h1 className="mt-[22px] shrink-0 text-center text-[32px] font-bold leading-[1.15] tracking-[-0.05em]">Biznesingiz uchun<br />sayt — telefoningizdan</h1>
         <p className="mt-[11px] shrink-0 text-center text-[16px] leading-[1.45] text-[#46506c]">Oson, tez va professional sayt yarating,<br />boshqaring va sotuv oling.</p>
         <img src="/design/shop-scene.png" alt="" className="mx-auto mt-[8px] min-h-0 w-[364px] flex-1 object-contain" />
@@ -56,7 +56,7 @@ export function LoginCode() {
   return (
     <Scr>
       <div className="phone-top px-[19px]"><Round href="/m/p/52/1" label="Orqaga" className="mt-[4px]"><ArrowLeft className="size-[21px]" strokeWidth={2.2} /></Round></div>
-      <div className="mt-[4px] flex shrink-0 items-center justify-center gap-[11px] text-[23px] font-semibold tracking-[-0.04em]"><LogoMark size={43} />Sayt Studio</div>
+      <div className="mt-[4px] flex shrink-0 items-center justify-center gap-[11px] text-[23px] font-semibold tracking-[-0.04em]"><LogoMark size={43} /><Wordmark /></div>
       <h1 className="mt-[36px] text-center text-[32.500px] font-bold tracking-[-0.045em]">Kodni kiriting</h1>
       <p className="mt-[9px] text-center text-[16.500px] text-[#46506c]">+998 91 *** 45 67 raqamiga yuborildi</p>
       <div className="mx-[19px] mt-[42px] flex justify-between" aria-label="SMS kod">
@@ -80,7 +80,7 @@ export function LoginName() {
   return (
     <Scr>
       <div className="phone-top px-[19px]"><Round href="/m/p/52/2" label="Orqaga" className="mt-[4px]"><ArrowLeft className="size-[21px]" strokeWidth={2.2} /></Round></div>
-      <div className="mt-[4px] flex shrink-0 items-center justify-center gap-[11px] text-[23px] font-semibold tracking-[-0.04em]"><LogoMark size={43} />Sayt Studio</div>
+      <div className="mt-[4px] flex shrink-0 items-center justify-center gap-[11px] text-[23px] font-semibold tracking-[-0.04em]"><LogoMark size={43} /><Wordmark /></div>
       <div className="flex flex-1 flex-col px-[20px]">
         <h1 className="mt-[40px] text-center text-[32.500px] font-bold tracking-[-0.045em]">Ismingizni kiriting</h1>
         <p className="mt-[8px] text-center text-[16.500px] leading-[1.5] text-[#46506c]">Ilovada sizga qulay bo‘lishi uchun<br />ismingizni yozing.</p>
@@ -252,7 +252,7 @@ export function HomeTop({ dim }: { dim?: boolean }) {
   }
   return (
     <Scr dim={dim} className="bg-[#f8faff]">
-      <div className="phone-top flex h-[54px] shrink-0 items-center px-[20px] pt-[2px]"><LogoMark size={34} /><span className="ml-[10px] text-[19px] font-semibold tracking-[-0.04em]">Sayt Studio</span><Round href="/m/p/54/3" label="Bildirishnomalar" className="relative ml-auto"><Bell className="size-[22px]" strokeWidth={2} /><span className="absolute right-[5px] top-[4px] size-[9px] rounded-full bg-[#0a63ff]" /></Round></div>
+      <div className="phone-top flex h-[54px] shrink-0 items-center px-[20px] pt-[2px]"><LogoMark size={34} /><Wordmark className="ml-[10px] text-[19px]" /><Round href="/m/p/54/3" label="Bildirishnomalar" className="relative ml-auto"><Bell className="size-[22px]" strokeWidth={2} /><span className="absolute right-[5px] top-[4px] size-[9px] rounded-full bg-[#0a63ff]" /></Round></div>
       <div className="scroll flex min-h-0 flex-1 flex-col px-[15px]">
         <h1 className="mt-[8px] shrink-0 px-[4px] text-[26px] font-bold tracking-[-0.05em]">Xayrli kun, {name} 👋</h1>
         <p className="mt-[2px] shrink-0 px-[4px] text-[15.500px] text-[#46506c]">Biznesingiz ajoyib rivojlanmoqda!</p>
@@ -285,7 +285,7 @@ export function HomeScroll() {
   const quick: [string, IconType, string][] = [["Mahsulot\nqo‘shish", PlusCircle, "/m/p/60/1"], ["Aksiya", Percent, "/m/p/81/1"], ["Rang", Palette, "/m/p/58/1"], ["Yordam", CircleQuestionMark, "/m/p/65/1"]];
   return (
     <Scr className="bg-[#f8faff]">
-      <div className="phone-top flex h-[54px] shrink-0 items-center px-[20px] pt-[2px]"><LogoMark size={34} /><span className="ml-[10px] text-[19px] font-semibold tracking-[-0.04em]">Sayt Studio</span><Round href="/m/p/54/3" label="Bildirishnomalar" className="relative ml-auto"><Bell className="size-[22px]" strokeWidth={2} /><span className="absolute right-[5px] top-[4px] size-[9px] rounded-full bg-[#0a63ff]" /></Round></div>
+      <div className="phone-top flex h-[54px] shrink-0 items-center px-[20px] pt-[2px]"><LogoMark size={34} /><Wordmark className="ml-[10px] text-[19px]" /><Round href="/m/p/54/3" label="Bildirishnomalar" className="relative ml-auto"><Bell className="size-[22px]" strokeWidth={2} /><span className="absolute right-[5px] top-[4px] size-[9px] rounded-full bg-[#0a63ff]" /></Round></div>
       <div className="scroll flex min-h-0 flex-1 flex-col px-[15px]">
         <OrderTeaser id="10455" name="Hoodie Classic (L)" price={520000} time="12 daqiqa oldin" image={ph("h-hood")} className="mt-[3px] !h-[88px] items-center" />
         <div className={cn(card, "mt-[18px] shrink-0 px-[15px] pb-[4px] pt-[14px]")}>

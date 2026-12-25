@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, Bell, Check, ChevronRight, ExternalLink, House, Menu, Monitor, MoreHorizontal, Package, Palette, Search, ShoppingCart, SlidersHorizontal, Tag, X, type LucideIcon } from "lucide-react";
 import { BagIcon } from "./icons";
-import { Logo } from "./logo";
+import { Logo, Wordmark } from "./logo";
 import { StatusBar } from "./device";
 import { useApp } from "@/lib/data/store";
 import { som as money } from "@/lib/format";
@@ -67,7 +67,7 @@ export function BrandTop({ back, bell, menu, save, close, center, size = 17 }: {
   return (
     <div className="phone-top relative flex h-[52px] shrink-0 items-center px-[18px] pt-[4px]">
       {back ? <Round href={back} label="Orqaga" flat={!center} className={cn("-ml-[7px]", center ? "absolute left-[21px]" : "mr-[6px]")}><ArrowLeft className="size-[21px]" strokeWidth={2.2} /></Round> : null}
-      <span className={cn("flex items-center gap-[9px] font-semibold tracking-[-0.04em]", center && "mx-auto")} style={{ fontSize: size }}><Logo size={Math.round(size * 1.75)} wordmark={false} />Sayt Studio</span>
+      <span className={cn("flex items-center gap-[9px] font-semibold tracking-[-0.04em]", center && "mx-auto")} style={{ fontSize: size }}><Logo size={Math.round(size * 1.75)} wordmark={false} /><Wordmark /></span>
       <span className="ml-auto flex items-center gap-[4px]">
         {bell ? <Round href="/m/p/54/3" label="Bildirishnomalar" flat><Bell className="size-[22px]" strokeWidth={1.9} /></Round> : null}
         {menu ? <Round href="/m/p/66/1" label="Menyu" flat className="-mr-[8px]"><Menu className="size-[24px]" strokeWidth={2} /></Round> : null}

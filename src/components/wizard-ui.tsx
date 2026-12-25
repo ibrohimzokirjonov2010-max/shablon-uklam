@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoMark, Wordmark } from "./logo";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -35,9 +36,9 @@ export const ICONS: Record<string, LucideIcon> = {
 
 export function Brand({ small }: { small?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5">
-      <span className={cn("grid place-items-center rounded-[11px] bg-[linear-gradient(145deg,#9B3BFF,#6A17E6)] font-black text-white shadow-[0_6px_16px_rgba(110,30,230,.3)]", small ? "size-[34px] text-[19px]" : "size-[42px] text-[24px]")}>S</span>
-      <span className={cn("whitespace-nowrap font-extrabold tracking-[-0.04em]", small ? "text-[21px]" : "text-[25px]")} style={{ color: W.ink }}>Sayt Studio</span>
+    <Link href="/" className="flex items-center gap-2.5" style={{ color: "#160E3A" }}>
+      <LogoMark size={small ? 36 : 42} />
+      <Wordmark className={small ? "text-[20px]" : "text-[24px]"} />
     </Link>
   );
 }

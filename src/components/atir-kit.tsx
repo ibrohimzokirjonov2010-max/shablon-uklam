@@ -1,5 +1,7 @@
 "use client";
 
+import { LogoMark, Wordmark } from "./logo";
+import { PayIcon } from "./brand";
 import { isValidElement, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -200,16 +202,6 @@ export function Modal({ label, close, children, className }: { label: string; cl
 }
 
 // ---- Qobiq ----
-function Mark() {
-  const id = `atir-logo-${useId().replace(/:/g, "")}`;
-  return (
-    <svg viewBox="0 0 40 44" className="size-[38px] shrink-0" aria-hidden>
-      <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7c3bff" /><stop offset=".55" stopColor="#a52ae0" /><stop offset="1" stopColor="#e2309f" /></linearGradient></defs>
-      <path d="M20 2 37 12v20L20 42 3 32V12Z" fill={`url(#${id})`} stroke={`url(#${id})`} strokeWidth="4" strokeLinejoin="round" />
-      <text x="20" y="30.5" textAnchor="middle" fontSize="24" fontWeight="800" fill="#fff">S</text>
-    </svg>
-  );
-}
 export const MENU: { href: string; label: string; icon: LucideIcon; also?: string[] }[] = [
   { href: "/kabinet", label: "Saytlarim", icon: Home, also: ["/kabinet/saytlar"] },
   { href: "/kabinet/buyurtmalar", label: "Buyurtmalar", icon: ShoppingCart },
@@ -303,7 +295,7 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
   return (
     <div className="atir-ui flex min-h-[calc(100vh/var(--base-ui))] bg-[#fbf8fd] text-ink">
       <aside aria-label="Bo'limlar" className="sticky top-0 hidden h-[calc(100vh/var(--base-ui))] w-[266px] shrink-0 flex-col overflow-hidden border-r border-[#f0e8f6] bg-[linear-gradient(180deg,#fdfbfe,#f9f4fc)] px-[12px] pt-[16px] md:flex">
-        <Link href="/" className="flex items-center gap-[10px] px-[10px] pb-[16px]"><Mark /><span className="text-[25px] font-bold tracking-[-0.04em]">Sayt Studio</span></Link>
+        <Link href="/" className="flex items-center gap-[10px] px-[10px] pb-[16px]"><LogoMark size={40} /><Wordmark className="text-[24px]" /></Link>
         <SiteSwitch />
         <nav className="relative z-10 space-y-[6px]">
           {MENU.map((item) => {
@@ -327,7 +319,7 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
           </div>
         ) : null}
         <header data-phone-bar className="sticky top-0 z-30 flex items-center gap-[10px] bg-[#fbf8fd]/95 px-[16px] pb-[8px] pt-[14px] backdrop-blur md:hidden">
-          <Link href="/kabinet" className="flex items-center gap-[8px]"><Mark /><span className="text-[22px] font-bold tracking-[-0.04em]">Sayt Studio</span></Link>
+          <Link href="/kabinet" className="flex items-center gap-[8px]"><LogoMark size={40} /><Wordmark className="text-[21px]" /></Link>
           <Link href="/kabinet/buyurtmalar?holat=yangi" aria-label="Bildirishnomalar" className="relative ml-auto grid size-[46px] place-items-center rounded-[14px] bg-white shadow-[0_4px_14px_rgba(90,40,130,.08)]"><Bell className="size-[23px]" strokeWidth={1.7} />{fresh ? <span className="absolute right-[11px] top-[10px] size-[10px] rounded-full border-2 border-white bg-[#e2187c]" /> : null}</Link>
           <Link href="/kabinet/sozlamalar" aria-label="Sozlamalar" className="grid size-[46px] place-items-center rounded-full bg-[#efe3fa] text-[19px] font-bold text-[#6b2190]">{site.name.slice(0, 1).toUpperCase()}</Link>
         </header>
@@ -429,8 +421,5 @@ export { ART };
 
 /** The mark of the way the customer pays. */
 export function PayLogo({ id, size = 22 }: { id: string; size?: number }) {
-  if (id === "click") return <svg viewBox="0 0 24 24" style={{ width: size, height: size }} aria-hidden><path d="M19 6.5A9 9 0 1 0 19 17.5" fill="none" stroke="#1673f2" strokeWidth="5" strokeLinecap="round" /></svg>;
-  if (id === "payme") return <span aria-hidden className="grid shrink-0 place-items-center rounded-full bg-[#14b8a6] font-extrabold text-white" style={{ width: size, height: size, fontSize: size * 0.62 }}>P</span>;
-  if (id === "uzum") return <span aria-hidden className="grid shrink-0 place-items-center rounded-[6px] bg-[#7000ff] font-extrabold text-white" style={{ width: size, height: size, fontSize: size * 0.6 }}>U</span>;
-  return <svg viewBox="0 0 24 24" fill="none" stroke="#2c2540" strokeWidth="1.7" style={{ width: size, height: size }} aria-hidden><rect x="2.5" y="6" width="19" height="12" rx="2" /><circle cx="12" cy="12" r="2.6" /><path d="M6 9.5v5M18 9.5v5" /></svg>;
+  return <PayIcon id={id} size={size} />;
 }
