@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { LucideIcon } from "lucide-react";
+import { Plug, type LucideIcon } from "lucide-react";
 import {
   ArrowDown, ArrowRight, ArrowUp, BarChart3, Bell, Bike, CalendarDays, ChefHat, ChevronDown, CircleCheck, CircleHelp, ClipboardList, Clock, Coins, Crown, ExternalLink, Flame, Hamburger, Home, Layers,
   LayoutGrid, Link2, MapPin, Megaphone, Monitor, MoreHorizontal, Motorbike, Pencil, Plus, Settings, ShoppingBag, ShoppingCart, Sparkles, Store, Tag, TicketPercent, TrendingUp, Users, Wallet, X, Zap,
@@ -45,6 +45,7 @@ const menu: { href: string; label: string; icon: LucideIcon; badge?: boolean; on
   { href: "/kabinet/aksiyalar", label: "Marketing", icon: Megaphone },
   { href: "/kabinet/moliya", label: "Moliya", icon: Wallet },
   { href: "/kabinet/sayt", label: "Sayt", icon: Monitor, only: true },
+  { href: "/kabinet/connector", label: "Connector", icon: Plug },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];

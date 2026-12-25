@@ -27,7 +27,7 @@ const CATS: Record<string, string> = { kafe: "Fast-food", klinika: "Klinika", ki
 const nicheName = (id: string) => NICHES.find((one) => one.id === id)?.title ?? CATS[id] ?? "";
 const nameOf = (one: Raw) => one.name || one.account?.name || one.business || `Mehmon ${one.number}`;
 const STATUS: Record<string, [string, "blue" | "green" | "orange" | "gray" | "red"]> = { yangi: ["Yangi", "blue"], jarayonda: ["Tasdiqlangan", "orange"], tayyor: ["Tayyor", "orange"], yolda: ["Yo'lda", "orange"], yakunlangan: ["Yakunlangan", "green"], bekor: ["Bekor qilingan", "red"] };
-const SAID: Record<string, string> = { royxat: "Ro'yxatdan o'tdi", google: "Google hisobini uladi", kirdi: "Panelga kirdi", yonalish: "Yo'nalish tanladi", nom: "Biznes nomini yozdi", sayt: "Sayt yaratdi", chiqdi: "Saytni internetga chiqardi", yangiladi: "Saytni yangiladi", mahsulot: "Mahsulot qo'shdi", narx: "Narxni o'zgartirdi", ochirdi: "Mahsulotni o'chirdi", aksiya: "Aksiya yoki promokodni o'zgartirdi", dizayn: "Dizayn yoki matnni o'zgartirdi", daftar: "Panelda yozuv saqladi", holat: "Buyurtma holatini o'zgartirdi", buyurtma: "Yangi buyurtma keldi", tolov: "Tarif uchun to'ladi" };
+const SAID: Record<string, string> = { royxat: "Ro'yxatdan o'tdi", google: "Google hisobini uladi", kirdi: "Panelga kirdi", ulandi: "Dastur uladi", uzildi: "Dasturni uzdi", yonalish: "Yo'nalish tanladi", nom: "Biznes nomini yozdi", sayt: "Sayt yaratdi", chiqdi: "Saytni internetga chiqardi", yangiladi: "Saytni yangiladi", mahsulot: "Mahsulot qo'shdi", narx: "Narxni o'zgartirdi", ochirdi: "Mahsulotni o'chirdi", aksiya: "Aksiya yoki promokodni o'zgartirdi", dizayn: "Dizayn yoki matnni o'zgartirdi", daftar: "Panelda yozuv saqladi", holat: "Buyurtma holatini o'zgartirdi", buyurtma: "Yangi buyurtma keldi", tolov: "Tarif uchun to'ladi" };
 const saidText = (event: Event) => (event.kind === "holat" ? event.text.replace(/: (\w+)$/, (_, status: string) => `, ${(STATUS[status]?.[0] ?? status).toLowerCase()}`) : event.text);
 
 const LEVELS = ["Boshlagan", "Sayt yaratgan", "Internetga chiqargan", "Buyurtma olgan"] as const;
@@ -227,7 +227,7 @@ export function AdminOrders() {
   );
 }
 
-const GROUPS: [string, string[]][] = [["Hammasi", []], ["Yangi egalar", ["royxat", "google", "yonalish", "nom"]], ["Saytlar", ["sayt", "chiqdi", "yangiladi", "dizayn"]], ["Mahsulotlar", ["mahsulot", "narx", "ochirdi", "aksiya"]], ["Buyurtmalar", ["buyurtma", "holat"]], ["To'lovlar", ["tolov"]], ["Panel", ["kirdi", "daftar"]]];
+const GROUPS: [string, string[]][] = [["Hammasi", []], ["Yangi egalar", ["royxat", "google", "yonalish", "nom"]], ["Saytlar", ["sayt", "chiqdi", "yangiladi", "dizayn"]], ["Mahsulotlar", ["mahsulot", "narx", "ochirdi", "aksiya"]], ["Buyurtmalar", ["buyurtma", "holat"]], ["To'lovlar", ["tolov"]], ["Panel", ["kirdi", "daftar", "ulandi", "uzildi"]]];
 export function AdminEvents() {
   const { data, people, error, load } = useData();
   const [tab, setTab] = useState(0);

@@ -26,6 +26,11 @@ const PARTS: [string, string[]][] = [
     "To'lov turi, summasi, vaqti va qaysi saytga tegishli ekanini saqlaymiz. Kartangiz raqamini so'ramaymiz va ko'rmaymiz: pulni o'z bank ilovangizdan o'tkazasiz.",
     "Pul tushganini HamyonAPI xizmati aniqlaydi. Unga faqat to'lov raqami va summasi yuboriladi, ismingiz va telefoningiz yuborilmaydi.",
   ]],
+  ["Boshqa dasturni ulaganingizda", [
+    "HamyonAPI, BILLZ, amoCRM yoki Bitrix24'ni faqat o'zingiz ulaysiz va oldin qaysi ma'lumot o'tishini ko'rib, rozilik berasiz. Bergan kalitingiz bazada shifrlangan holda turadi, uzganingizda o'chiriladi.",
+    "BILLZ'dan tovar, narx va son olinadi. amoCRM va Bitrix24'ga mijozning ismi, telefoni, manzili va buyurtmasi yuboriladi. HamyonAPI'ga to'lov summasi va raqami yuboriladi.",
+    "Mijoz karta orqali to'lasa, pul to'g'ri do'kon egasining kartasiga tushadi. Mijozning karta raqamini so'ramaymiz va ko'rmaymiz.",
+  ]],
   ["Yordamga yozganingizda", [
     "Ismingiz, telefoningiz va xabaringizni javob berish uchun saqlaymiz.",
   ]],

@@ -11,12 +11,13 @@ import type { Checkout, PaymentMethod, Product, Promo, Section, SiteStyle } from
 import { money } from "@/lib/format";
 import { lineKey, needsChoice, portionPrice, priceOf, unitPrices, type Choice, colorsOf, sizesOf } from "@/lib/goods";
 import { cleanPhone, phoneField, showPhone } from "@/lib/phone";
+import { PayByCard, type CardPay } from "./card-pay";
 import { cn } from "@/lib/cn";
 
-export type ShopSite = { sections: Section[]; style: SiteStyle; products: Product[]; /** True when the site has promo codes. */ promo?: boolean };
-type Send = { customer: string; phone: string; address?: string; note?: string; call?: boolean; pickup?: boolean; zone?: string; payment?: PaymentMethod; promo?: Promo | null; when?: When };
+export type ShopSite = { sections: Section[]; style: SiteStyle; products: Product[]; /** True when the site has promo codes. */ promo?: boolean; /** True when the shop takes card payments through HamyonAPI. */ card?: boolean };
+type Send = { customer: string; phone: string; address?: string; note?: string; call?: boolean; pickup?: boolean; zone?: string; payment?: PaymentMethod; card?: boolean; promo?: Promo | null; when?: When };
 type Check = { promo: Promo } | { problem: string };
-type Result = { ok: true; number: string; local: boolean } | { ok: false; text: string };
+type Result = { ok: true; number: string; local: boolean; /** Null when the payment could not be opened. */ pay?: CardPay | null } | { ok: false; text: string };
 type Line = { key: string; product: Product; qty: number; price: number; meta: string };
 type Shop = { category: string; pick: (category: string) => void; count: number; service: boolean; add: (product: Product) => void; /** Puts a choice made on the page itself straight into the basket. */ put: (product: Product, choice?: Choice, qty?: number) => void; openCart: () => void; go: (href: string, label?: string) => void; send: (form: Send) => Promise<Result> };
 
@@ -142,12 +143,12 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
     const response = await fetch("/api/buyurtma", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug, items: form.call ? [] : cart, customer: form.customer, phone, address: form.address, note, call: form.call, pickup: form.pickup, zone: form.zone, payment: form.payment, promo: form.promo?.code }),
+      body: JSON.stringify({ slug, items: form.call ? [] : cart, customer: form.customer, phone, address: form.address, note, call: form.call, pickup: form.pickup, zone: form.zone, payment: form.payment, card: form.card, promo: form.promo?.code }),
     }).catch(() => null);
     const answer = await response?.json().catch(() => null);
     if (response?.ok) {
       if (!form.call) setCart([]);
-      return { ok: true, number: String(answer?.number ?? ""), local: false };
+      return { ok: true, number: String(answer?.number ?? ""), local: false, pay: answer?.pay };
     }
     if (answer?.error === "items") return { ok: false, text: "Mahsulotlar yangilangan. Sahifani yangilab, qayta tanlang." };
     if (answer?.error === "time") return { ok: false, text: `${String(answer.text)}. Boshqasini tanlang.` };
@@ -193,21 +194,26 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
         </button>
       ) : null}
       {dish ? <DishSheet product={dish} style={site.style} onClose={() => setDish(null)} onAdd={(choice, qty) => { put(dish, choice, qty); setDish(null); }} /> : null}
-      {open ? <Cart style={site.style} rules={rules} promos={local ? promos.some((one) => one.active) : Boolean(site.promo)} check={check} service={service} book={book} lines={lines} total={total} change={change} send={send} onClose={() => setOpen(false)} /> : null}
+      {open ? <Cart card={!local && Boolean(site.card)} style={site.style} rules={rules} promos={local ? promos.some((one) => one.active) : Boolean(site.promo)} check={check} service={service} book={book} lines={lines} total={total} change={change} send={send} onClose={() => setOpen(false)} /> : null}
     </Ctx.Provider>
   );
 }
 
 const input = "h-[48px] w-full rounded-[12px] border border-[#cfd6e4] bg-white px-4 text-[16px] text-[#14161f] outline-none focus:border-[#14161f]";
 
-function Cart({ style, rules, promos, check, service, book, lines, total, change: setQty, send, onClose }: { style: SiteStyle; rules: Checkout; promos: boolean; check: (code: string, phone: string) => Promise<Check>; service: boolean; book: Book | null; lines: Line[]; total: number; change: (key: string, by: number) => void; send: Shop["send"]; onClose: () => void }) {
+function Cart({ card, style, rules, promos, check, service, book, lines, total, change: setQty, send, onClose }: { card: boolean; style: SiteStyle; rules: Checkout; promos: boolean; check: (code: string, phone: string) => Promise<Check>; service: boolean; book: Book | null; lines: Line[]; total: number; change: (key: string, by: number) => void; send: Shop["send"]; onClose: () => void }) {
   const [form, setForm] = useState({ customer: "", phone: "", address: "", note: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ number: string; local: boolean } | null>(null);
+  const [done, setDone] = useState<{ number: string; local: boolean; pay?: CardPay | null } | null>(null);
   const [pickup, setPickup] = useState(!rules.delivery && !service);
   const [zone, setZone] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>(rules.pay[0] ?? "naqd");
+  // Narxi aniq bo'lgan buyurtmani hozir karta orqali to'lash mumkin.
+  const cardOk = card && total > 0 && lines.every(({ product, price }) => price > 0 && !product.from && !product.hidePrice);
+  const [byCard, setByCard] = useState(false);
+  const ways: PaymentMethod[] = cardOk ? rules.pay.filter((one) => one !== "karta") : rules.pay;
+  const payNow = cardOk && (byCard || !ways.length);
   const [when, setWhen] = useState<When>({ date: "", time: "" });
   const [again, setAgain] = useState(0);
   const [code, setCode] = useState("");
@@ -238,7 +244,7 @@ function Cart({ style, rules, promos, check, service, book, lines, total, change
     if (!service && !pickup && !form.address.trim()) { setError("Yetkazish manzilini yozing"); return; }
     if (short) { setError(`Yetkazish ${money(rules.min, style.currency)} dan. Yana ${money(short, style.currency)}lik tanlang.`); return; }
     setBusy(true);
-    const result = await send({ ...form, pickup, zone: pickup ? "" : zone, payment, promo, when: book ? when : undefined });
+    const result = await send({ ...form, pickup, zone: pickup ? "" : zone, payment, card: payNow, promo, when: book ? when : undefined });
     setBusy(false);
     if (result.ok) setDone(result);
     else { setError(result.text); if (book) { setWhen((old) => ({ ...old, time: "" })); setAgain((old) => old + 1); } }
@@ -247,16 +253,16 @@ function Cart({ style, rules, promos, check, service, book, lines, total, change
     <div className="fixed inset-0 z-50 flex justify-end bg-[#0b1020]/50" onClick={onClose}>
       <section role="dialog" aria-modal="true" aria-label={service ? "Yozilish" : "Savat"} onClick={(event) => event.stopPropagation()} className="flex h-full w-full max-w-[440px] flex-col bg-white text-[#14161f] shadow-2xl">
         <header className="flex items-center justify-between border-b border-[#e6eaf2] px-5 py-4">
-          <h2 className="text-[21px] font-bold">{done ? "Qabul qilindi" : service ? "Yozilish" : "Savat"}</h2>
+          <h2 className="text-[21px] font-bold">{done?.pay ? "To'lov" : done ? "Qabul qilindi" : service ? "Yozilish" : "Savat"}</h2>
           <button type="button" aria-label="Yopish" onClick={onClose} className="grid size-10 place-items-center rounded-full hover:bg-slate-100"><X className="size-5" /></button>
         </header>
-        {done ? (
+        {done?.pay ? <PayByCard first={done.pay} number={done.number} word={service ? "Yozilish" : "Buyurtma"} main={main} close={onClose} /> : done ? (
           <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
             <CheckCircle2 className="size-16 text-[#0f9d4c]" />
             <p className="mt-4 text-[20px] font-bold">{book ? "Yozildingiz," : service ? "Arizangiz" : "Buyurtmangiz"} №{done.number}</p>
             {book && when.time ? <p className="mt-2 text-[18px] font-semibold">{whenWords(when)}</p> : null}
             <p className="mt-2 text-[16px] leading-relaxed text-[#4a5468]">
-              {done.local ? "Bu sinov: u faqat shu brauzerdagi kabinetda ko'rinadi. Boshqalardan kelishi uchun baza ulanishi kerak." : book?.rules.auto ? "Sizni shu vaqtda kutamiz." : `Tez orada ${showPhone(cleanPhone(form.phone))} raqamiga qo'ng'iroq qilamiz.`}
+              {done.pay === null ? "Karta orqali to'lov hozir ochilmadi, buyurtmangiz esa qabul qilindi. " : ""}{done.local ? "Bu sinov: u faqat shu brauzerdagi kabinetda ko'rinadi. Boshqalardan kelishi uchun baza ulanishi kerak." : book?.rules.auto ? "Sizni shu vaqtda kutamiz." : `Tez orada ${showPhone(cleanPhone(form.phone))} raqamiga qo'ng'iroq qilamiz.`}
             </p>
             <button type="button" onClick={onClose} className="mt-6 h-[50px] w-full rounded-[13px] text-[17px] font-semibold" style={main}>Yopish</button>
           </div>
@@ -296,7 +302,7 @@ function Cart({ style, rules, promos, check, service, book, lines, total, change
                 {!service && pickup && rules.points?.length ? <div className="rounded-[12px] bg-[#f3f5f9] px-4 py-3 text-[15px] leading-snug">{rules.points.map((one) => <p key={one.name + one.address}><b>{one.name}.</b> {one.address}</p>)}</div> : null}
                 {service || pickup ? null : <input name="manzil" aria-label="Yetkazish manzili" autoComplete="street-address" placeholder="Yetkazish manzili" value={form.address} onChange={set("address")} className={input} />}
                 <textarea name="izoh" aria-label="Izoh" placeholder={service && !book ? "Qulay kun va vaqt" : "Izoh (ixtiyoriy)"} value={form.note} onChange={set("note")} className={cn(input, "h-[76px] resize-none py-3")} />
-                {!service && rules.pay.length > 1 ? <div role="group" aria-label="To'lov turi"><div className="mb-2 text-[15px] font-semibold">To&apos;lov turi</div><div className="flex flex-wrap gap-2">{rules.pay.map((one) => <button key={one} type="button" data-pay={one} aria-pressed={payment === one} onClick={() => setPayment(one)} className="h-[44px] rounded-[12px] border border-[#cfd6e4] px-4 text-[15px] font-semibold" style={mark(payment === one)}>{PAY[one]}</button>)}</div></div> : null}
+                {cardOk || (!service && rules.pay.length > 1) ? <div role="group" aria-label="To'lov turi"><div className="mb-2 text-[15px] font-semibold">To&apos;lov turi</div><div className="flex flex-wrap gap-2">{cardOk ? <button type="button" data-pay="hozir" aria-pressed={payNow} onClick={() => setByCard(true)} className="h-[44px] rounded-[12px] border border-[#cfd6e4] px-4 text-[15px] font-semibold" style={mark(payNow)}>Karta orqali hozir</button> : null}{service ? <button type="button" data-pay="joyida" aria-pressed={!payNow} onClick={() => setByCard(false)} className="h-[44px] rounded-[12px] border border-[#cfd6e4] px-4 text-[15px] font-semibold" style={mark(!payNow)}>Joyida</button> : ways.map((one) => <button key={one} type="button" data-pay={one} aria-pressed={!payNow && payment === one} onClick={() => { setPayment(one); setByCard(false); }} className="h-[44px] rounded-[12px] border border-[#cfd6e4] px-4 text-[15px] font-semibold" style={mark(!payNow && payment === one)}>{PAY[one]}</button>)}</div></div> : null}
                 {!service && promos ? <div className="flex gap-2"><input name="promokod" aria-label="Promokod" autoComplete="off" placeholder="Promokod" value={code} onChange={(event) => { setCode(event.target.value.toUpperCase()); setPromo(null); setError(""); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void apply(); } }} className={input} /><button type="button" data-promo disabled={!code.trim()} onClick={apply} className="h-[48px] shrink-0 rounded-[12px] border border-[#cfd6e4] px-4 text-[15px] font-semibold disabled:opacity-50">{promo ? "Qo'llandi" : "Qo'llash"}</button></div> : null}
               </div>
             </div>
@@ -305,8 +311,8 @@ function Cart({ style, rules, promos, check, service, book, lines, total, change
               {!service && bill.extra.length ? <div className="mb-2 space-y-1 text-[14.5px] text-[#4a5468]">{[{ name: "Tanlanganlar", price: total, meta: "" }, ...bill.extra].map((item) => <div key={item.name} className="flex justify-between gap-3"><span>{item.name}</span><span className="whitespace-nowrap">{item.price ? money(item.price, style.currency) : item.meta}</span></div>)}</div> : null}
               {!service && !pickup && rate.free && rate.price && total < rate.free ? <p className="mb-2 text-[14px] text-[#4a5468]">{money(rate.free, style.currency)} dan yetkazish bepul.</p> : null}
               {total ? <div className="mb-3 flex items-baseline justify-between text-[16px]"><span className="text-[#4a5468]">{service ? "Boshlang'ich narx" : "Jami"}</span><b className="text-[20px]">{money(service ? total : bill.total, style.currency)}</b></div> : null}
-              <button type="submit" disabled={busy} className="flex h-[54px] w-full items-center justify-center gap-3 rounded-[14px] text-[17.5px] font-semibold disabled:opacity-60" style={main}>{busy ? "Yuborilmoqda..." : service ? "Yozilish" : "Buyurtma berish"} <ArrowRight className="size-5" /></button>
-              <p className="mt-2.5 text-center text-[13.5px] text-[#4a5468]">To&apos;lov {service ? "joyida" : "mahsulotni olganda"}.</p>
+              <button type="submit" disabled={busy} className="flex h-[54px] w-full items-center justify-center gap-3 rounded-[14px] text-[17.5px] font-semibold disabled:opacity-60" style={main}>{busy ? "Yuborilmoqda..." : service ? "Yozilish" : payNow ? "To'lovga o'tish" : "Buyurtma berish"} <ArrowRight className="size-5" /></button>
+              <p className="mt-2.5 text-center text-[13.5px] text-[#4a5468]">{payNow ? "HUMO yoki UZCARD. Karta raqami keyingi oynada chiqadi." : <>To&apos;lov {service ? "joyida" : "mahsulotni olganda"}.</>}</p>
             </footer>
           </form>
         ) : (

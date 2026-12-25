@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowUp, Bell, Check, ChevronDown, CircleHelp, Home, LayoutGrid, Megaphone, Settings, ShoppingCart, Sparkles, Users, X, BarChart3, Layers, type LucideIcon,
   Plus,
+  Plug,
 } from "lucide-react";
 import { AppLayer, useApp, type Store } from "@/lib/data/store";
 import { useOrderStatus } from "@/lib/online";
@@ -217,6 +218,7 @@ export const MENU: { href: string; label: string; icon: LucideIcon; also?: strin
   { href: "/kabinet/analitika", label: "Analitika", icon: BarChart3 },
   { href: "/kabinet/aksiyalar", label: "Marketing", icon: Megaphone },
   { href: "/kabinet/tarif", label: "Tarif", icon: Layers },
+  { href: "/kabinet/connector", label: "Connector", icon: Plug },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];

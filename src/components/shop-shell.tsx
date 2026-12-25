@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BarChart3, Bell, Boxes, Check, ChevronDown, ChevronRight, CircleHelp, Crown, Ellipsis, ExternalLink, FolderOpen, Home, LayoutGrid, Palette, Plus, Search, Settings, ShoppingCart, Smartphone, Tag, Users, Warehouse, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, Boxes, Check, ChevronDown, ChevronRight, CircleHelp, Crown, Ellipsis, ExternalLink, FolderOpen, Home, LayoutGrid, Palette, Plus, Search, Settings, ShoppingCart, Smartphone, Tag, Users, Warehouse, type LucideIcon, Plug } from "lucide-react";
 import { GlassTabs } from "./glass-tabs";
 import { Face, Photo, Sheet, box, card, muted } from "./shop-kit";
 import { cn } from "@/lib/cn";
@@ -30,6 +30,7 @@ function useMenu(): { href: string; label: string; icon: LucideIcon; count?: num
     { href: "/kabinet/kategoriyalar", label: "Kategoriyalar", icon: FolderOpen },
     ...(words.service ? [] : [{ href: "/kabinet/aksiyalar", label: "Aksiyalar", icon: Tag }]),
     { href: "/kabinet/analitika", label: "Statistika", icon: BarChart3 },
+    { href: "/kabinet/connector", label: "Connector", icon: Plug },
     { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
   ];
 }

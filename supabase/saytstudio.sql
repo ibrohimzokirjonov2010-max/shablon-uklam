@@ -212,3 +212,49 @@ begin
 end $$;
 revoke all on function public.ss_pay(uuid, boolean) from public, anon, authenticated;
 grant execute on function public.ss_pay(uuid, boolean) to service_role;
+
+-- Connector: do'kon egasi ulagan boshqa dasturlar (HamyonAPI, BILLZ, amoCRM, Bitrix24). Kalitlar shifrlangan holda yotadi, brauzerga hech qachon qaytmaydi.
+create table if not exists public.ss_links (
+  id uuid primary key default gen_random_uuid(),
+  site_id uuid not null references public.ss_sites (id) on delete cascade,
+  kind text not null check (kind in ('hamyon', 'billz', 'amocrm', 'bitrix')),
+  secret text not null check (length(secret) <= 12000),
+  state text not null default 'kutilmoqda' check (state in ('kutilmoqda', 'ulangan', 'xato')),
+  title text not null default '' check (length(title) <= 200),
+  problem text not null default '' check (length(problem) <= 300),
+  info jsonb not null default '{}',
+  agreed_at timestamptz,
+  synced_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (site_id, kind)
+);
+-- Qaysi buyurtma qaysi CRM'ga ketgan: bitta buyurtma ikki marta yuborilmaydi.
+create table if not exists public.ss_sent (
+  order_id uuid not null references public.ss_orders (id) on delete cascade,
+  kind text not null check (kind in ('amocrm', 'bitrix')),
+  site_id uuid not null references public.ss_sites (id) on delete cascade,
+  ext_id text check (length(ext_id) <= 80),
+  at timestamptz not null default now(),
+  primary key (order_id, kind)
+);
+create index if not exists ss_sent_site on public.ss_sent (site_id, kind, at desc);
+-- Mijozning do'konga karta orqali to'lovi. Pul do'kon egasining kartasiga tushadi, karta raqamlari saqlanmaydi.
+create table if not exists public.ss_order_pays (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.ss_orders (id) on delete cascade,
+  site_id uuid not null references public.ss_sites (id) on delete cascade,
+  amount bigint not null check (amount > 0),
+  payment_id text not null unique check (length(payment_id) <= 80),
+  status text not null default 'pending' check (status in ('pending', 'paid', 'cancel')),
+  created_at timestamptz not null default now(),
+  expire_at timestamptz not null
+);
+create index if not exists ss_order_pays_order on public.ss_order_pays (order_id, created_at desc);
+create index if not exists ss_order_pays_open on public.ss_order_pays (site_id) where status = 'pending';
+alter table public.ss_orders add column if not exists paid_at timestamptz;
+alter table public.ss_links enable row level security;
+alter table public.ss_sent enable row level security;
+alter table public.ss_order_pays enable row level security;
+revoke all on public.ss_links, public.ss_sent, public.ss_order_pays from anon, authenticated;
+grant select, insert, update, delete on public.ss_links, public.ss_sent to service_role;
+grant select, insert, update on public.ss_order_pays to service_role;
