@@ -1,21 +1,20 @@
 "use client";
 
+import { useAtir, useFood, useSalon, useShopPanel } from "@/lib/family";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Database, Copy, EllipsisVertical, Megaphone, Pencil, Percent, Plus, RefreshCw, Tag, Trash2, Truck, UserRound, X } from "lucide-react";
-import { useFood } from "@/components/food-admin";
-import { useAtir } from "@/components/atir-kit";
-import { AtirMarketing } from "@/components/atir-marketing";
-import { FoodMarketing } from "@/components/food-marketing";
-import { useSalon } from "@/components/salon-admin";
-import { SalonMarketing } from "@/components/salon-marketing";
-import { ShopDeals } from "@/components/shop-deals";
-import { useShopPanel } from "@/lib/shop-panel";
 import { StoreShell } from "@/components/store-shell";
 import { useApp } from "@/lib/data/store";
 import type { Promo } from "@/lib/data/types";
 import { som } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { later } from "@/lib/later";
+
+const AtirMarketing = later(() => import("@/components/atir-marketing").then((part) => part.AtirMarketing));
+const FoodMarketing = later(() => import("@/components/food-marketing").then((part) => part.FoodMarketing));
+const SalonMarketing = later(() => import("@/components/salon-marketing").then((part) => part.SalonMarketing));
+const ShopDeals = later(() => import("@/components/shop-deals").then((part) => part.ShopDeals));
 
 const year = { from: "01.12.2026", to: "31.12.2026", active: true };
 const showcase: Promo[] = [

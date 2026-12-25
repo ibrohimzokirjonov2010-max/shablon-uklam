@@ -1,14 +1,14 @@
 "use client";
 
-import { useClinic } from "@/components/clinic-kit";
-import { ClinicHome } from "@/components/clinic-home";
-import { FoodHome, useFood } from "@/components/food-admin";
-import { SalonHome, useSalon } from "@/components/salon-admin";
-import { SitesPage } from "@/components/sites-list";
-import { useAtir } from "@/components/atir-kit";
-import { ShopHome } from "@/components/shop-home";
-import { useShopPanel } from "@/lib/shop-panel";
-import { AtirSites } from "@/components/atir-sites";
+import { useAtir, useClinic, useFood, useSalon, useShopPanel } from "@/lib/family";
+import { later } from "@/lib/later";
+
+const ClinicHome = later(() => import("@/components/clinic-home").then((part) => part.ClinicHome));
+const FoodHome = later(() => import("@/components/food-admin").then((part) => part.FoodHome));
+const SalonHome = later(() => import("@/components/salon-admin").then((part) => part.SalonHome));
+const SitesPage = later(() => import("@/components/sites-list").then((part) => part.SitesPage));
+const ShopHome = later(() => import("@/components/shop-home").then((part) => part.ShopHome));
+const AtirSites = later(() => import("@/components/atir-sites").then((part) => part.AtirSites));
 
 function Other() {
   // Kafe egasi kabinetga kirganda avval restoran paneli ochiladi; saytlar ro'yxati alohida sahifada.

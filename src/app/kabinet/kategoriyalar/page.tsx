@@ -1,12 +1,12 @@
 "use client";
 
-import { useFood } from "@/components/food-admin";
-import { useSalon } from "@/components/salon-admin";
-import { SalonServices } from "@/components/salon-services";
-import { FoodCategories } from "@/components/food-categories";
-import { ShopCats } from "@/components/shop-cats";
-import { useShopPanel } from "@/lib/shop-panel";
-import { ProductsScreen } from "@/components/studio-products";
+import { useFood, useSalon, useShopPanel } from "@/lib/family";
+import { later } from "@/lib/later";
+
+const SalonServices = later(() => import("@/components/salon-services").then((part) => part.SalonServices));
+const FoodCategories = later(() => import("@/components/food-categories").then((part) => part.FoodCategories));
+const ShopCats = later(() => import("@/components/shop-cats").then((part) => part.ShopCats));
+const ProductsScreen = later(() => import("@/components/studio-products").then((part) => part.ProductsScreen));
 
 export default function Page() {
   const [food, salon, shop] = [useFood(), useSalon(), useShopPanel()];

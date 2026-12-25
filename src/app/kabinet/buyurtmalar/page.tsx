@@ -1,16 +1,14 @@
 "use client";
 
-import { ShopOrders } from "@/components/shop-orders";
-import { useShopPanel } from "@/lib/shop-panel";
-import { useClinic } from "@/components/clinic-kit";
-import { ClinicVisits } from "@/components/clinic-visits";
-import { useFood } from "@/components/food-admin";
-import { useSalon } from "@/components/salon-admin";
-import { SalonVisits } from "@/components/salon-calendar";
-import { FoodOrders } from "@/components/food-orders";
-import { OrdersScreen } from "@/components/studio-sales";
-import { useAtir } from "@/components/atir-kit";
-import { AtirOrders } from "@/components/atir-orders";
+import { useAtir, useClinic, useFood, useSalon, useShopPanel } from "@/lib/family";
+import { later } from "@/lib/later";
+
+const ShopOrders = later(() => import("@/components/shop-orders").then((part) => part.ShopOrders));
+const ClinicVisits = later(() => import("@/components/clinic-visits").then((part) => part.ClinicVisits));
+const SalonVisits = later(() => import("@/components/salon-calendar").then((part) => part.SalonVisits));
+const FoodOrders = later(() => import("@/components/food-orders").then((part) => part.FoodOrders));
+const OrdersScreen = later(() => import("@/components/studio-sales").then((part) => part.OrdersScreen));
+const AtirOrders = later(() => import("@/components/atir-orders").then((part) => part.AtirOrders));
 
 function Other() {
   const shop = useShopPanel();

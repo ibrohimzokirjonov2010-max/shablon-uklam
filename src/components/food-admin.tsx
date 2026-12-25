@@ -27,12 +27,6 @@ export const ORANGE = "#FF5A00";
 export const FLAME = "linear-gradient(90deg,#ff7d0c,#ff2a08)";
 export const useAccent = () => RED;
 
-/** True when the open site is a cafe or fast food: the cabinet then takes the restaurant look. */
-export function useFood() {
-  const { own, sites, activeSiteId } = useApp();
-  return own && sites.find((site) => site.id === activeSiteId)?.niche === "kafe";
-}
-
 const menu: { href: string; label: string; icon: LucideIcon; badge?: boolean; only?: boolean }[] = [
   { href: "/kabinet", label: "Bosh sahifa", icon: Home },
   { href: "/kabinet/buyurtmalar", label: "Buyurtmalar", icon: ShoppingCart, badge: true },

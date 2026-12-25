@@ -19,12 +19,6 @@ import { cn } from "@/lib/cn";
 import { ART, atirStore, dataOf, sampleShop, setAtirSample, type AtirData, type PersonCard } from "@/lib/atir";
 import type { Order, OrderStatus, Product, Promo } from "@/lib/data/types";
 
-/** True when the open site is a perfume shop: the cabinet then takes the perfume look. */
-export function useAtir() {
-  const { own, sites, activeSiteId } = useApp();
-  return own && sites.find((site) => site.id === activeSiteId)?.niche === "atir";
-}
-
 /** Everything the perfume panel reads: the site's orders and goods, and the owner's notes on this device. */
 export function useAtirData() {
   const app = useApp();

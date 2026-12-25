@@ -27,12 +27,6 @@ export const field = "w-full rounded-[10px] border border-[#e9d9e8] bg-white px-
 /** Shades of one plum for the parts of a ring. */
 export const SHADES = ["#a02089", "#bf4cae", "#d676c6", "#e99ddc", "#f5c3ec", "#f9dcf4"];
 
-/** True when the open site is a beauty salon: the cabinet then takes the salon look. */
-export function useSalon() {
-  const { own, sites, activeSiteId } = useApp();
-  return own && sites.find((site) => site.id === activeSiteId)?.niche === "salon";
-}
-
 const menu: { href: string; label: string; icon: LucideIcon; badge?: boolean }[] = [
   { href: "/kabinet", label: "Bosh sahifa", icon: Home },
   { href: "/kabinet/kalendar", label: "Kalendar", icon: CalendarDays },
