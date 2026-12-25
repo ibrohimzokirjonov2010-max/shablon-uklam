@@ -223,12 +223,12 @@ export function DaySheet(props: SheetProps) {
     <section style={vars(tone)} className="-mx-[14px] min-w-0 overflow-x-clip px-[14px] pb-[6px] text-ink">
       <header className="flex items-center gap-[10px] md:hidden">
         <button type="button" aria-expanded={month} aria-label="Oy taqvimi" onClick={() => setMonth(!month)} className="min-w-0 flex-1 text-left"><h1 className="flex items-center gap-[6px] text-[26px] font-extrabold leading-[1.15] tracking-[-0.035em]">{title}<ChevronDown className={cn("size-[22px] shrink-0 transition-transform", month && "rotate-180")} strokeWidth={2.3} /></h1><span className="mt-[2px] block text-[15px] font-medium text-[#4a5272]">{dayTitle(date)}</span></button>
-        {date !== today ? <button type="button" onClick={() => set(today)} className="h-[46px] rounded-[13px] border border-[var(--ds-line)] bg-white px-[13px] text-[15px] font-semibold">Bugun</button> : null}
         <button type="button" data-new onClick={() => add({ date: date < today ? today : date })} className="flex h-[46px] items-center gap-[7px] rounded-[13px] bg-[var(--ds)] px-[15px] text-[15.5px] font-bold text-white shadow-[0_6px_14px_color-mix(in_srgb,var(--ds)_26%,transparent)] active:brightness-95"><Plus className="size-[20px]" strokeWidth={2.5} />Yangi</button>
       </header>
       <div className="hidden items-center gap-[12px] pb-[14px] md:flex"><h2 className="flex-1 text-[21px] font-bold tracking-[-0.03em] first-letter:uppercase">{dayTitle(date)}</h2>{date !== today ? <button type="button" onClick={() => set(today)} className="h-[44px] rounded-[12px] border border-[var(--ds-line)] bg-white px-[16px] text-[15px] font-semibold hover:bg-[var(--ds-soft)]">Bugunga qaytish</button> : null}</div>
       {month ? <MonthGrid date={date} today={today} count={count} tone={tone} set={(iso) => { set(iso); setMonth(false); }} className="mt-[12px] md:hidden" /> : <WeekStrip date={date} today={today} set={set} count={count} tone={tone} className="max-md:mt-[14px]" />}
       <div className="mt-[12px] flex gap-[8px]">
+        {date !== today ? <button type="button" onClick={() => set(today)} className="h-[44px] shrink-0 rounded-[13px] bg-[var(--ds-soft)] px-[14px] text-[15px] font-bold text-[var(--ds)] md:hidden">Bugun</button> : null}
         {people.length > 1 && setWho ? (
           <>
             <div className={scroll}>
