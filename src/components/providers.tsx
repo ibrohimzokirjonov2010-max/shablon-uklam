@@ -1,9 +1,9 @@
 "use client";
 
 import { AppStoreProvider, useApp } from "@/lib/data/store";
-import { Track } from "@/components/track";
 import { X } from "lucide-react";
-import { Suspense, useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 
 function Toasts() {
   const { toasts, dismissToast } = useApp();
@@ -30,6 +30,15 @@ function Toasts() {
   );
 }
 
+const Track = lazy(() => import("@/components/track").then((part) => ({ default: part.Track })));
+/** The owner's history is written down after the page is on the screen; a shop's customers never load it. */
+function LateTrack() {
+  const path = usePathname();
+  const [go, setGo] = useState(false);
+  useEffect(() => { const timer = window.setTimeout(() => setGo(true), 1500); return () => window.clearTimeout(timer); }, []);
+  return go && !path.startsWith("/s/") ? <Track /> : null;
+}
+
 /** Lets the browser install the site as an app and shows a clear page when there is no internet. */
 function AppWorker() {
   useEffect(() => { if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => null); }, []);
@@ -42,7 +51,7 @@ export function Providers({ children }: { children: ReactNode }) {
       {children}
       <Toasts />
       <AppWorker />
-      <Suspense fallback={null}><Track /></Suspense>
+      <Suspense fallback={null}><LateTrack /></Suspense>
     </AppStoreProvider>
   );
 }

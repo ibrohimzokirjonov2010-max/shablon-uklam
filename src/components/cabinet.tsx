@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { useAtir, useClinic, useFood, useSalon, useShopPanel } from "@/lib/family";
+import { createContext, Suspense, useContext, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BarChart3, Boxes, ChevronDown, CircleHelp, Home, Layers, Settings, ShoppingCart, Users, Plug } from "lucide-react";
@@ -10,15 +11,17 @@ import { NotesSync } from "./notes-sync";
 import { OrderSync } from "@/lib/online";
 import { useWords } from "@/lib/own";
 import { useApp } from "@/lib/data/store";
-import { FoodShell, useFood } from "./food-admin";
-import { ChangedBar } from "./food-kit";
-import { OwnerSync } from "./owner-sync";
-import { SalonShell, useSalon } from "./salon-admin";
-import { ClinicShell, useClinic } from "./clinic-kit";
-import { VisitForm } from "./clinic-visits";
-import { AtirShell, useAtir } from "./atir-kit";
-import { ShopShell } from "./shop-shell";
-import { useShopPanel } from "@/lib/shop-panel";
+import { later } from "./parts";
+import { warm } from "./warm";
+
+const FoodShell = later("food-admin", "FoodShell");
+const ChangedBar = later("food-kit", "ChangedBar");
+const OwnerSync = later("owner-sync", "OwnerSync");
+const SalonShell = later("salon-admin", "SalonShell");
+const ClinicShell = later("clinic-kit", "ClinicShell");
+const VisitForm = later("clinic-visits", "VisitForm");
+const AtirShell = later("atir-kit", "AtirShell");
+const ShopShell = later("shop-shell", "ShopShell");
 
 const items = [
   { href: "/kabinet", label: "Saytlarim", icon: Home },
@@ -60,11 +63,14 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   const clinic = useClinic();
   const atir = useAtir();
   const shop = useShopPanel();
-  if (atir) return <><OrderSync /><OwnerSync /><NotesSync /><AtirShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></AtirShell></>;
-  if (food) return <><OrderSync /><OwnerSync /><NotesSync /><FoodShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></FoodShell></>;
-  if (clinic) return <><OrderSync /><OwnerSync /><NotesSync /><ClinicShell foot={<ChangedBar />} form={(start, close) => <VisitForm start={start} close={close} />}><InCabinet value={true}>{children}</InCabinet></ClinicShell></>;
-  if (salon) return <><OrderSync /><OwnerSync /><NotesSync /><SalonShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></SalonShell></>;
-  if (shop) return <><OrderSync /><OwnerSync /><NotesSync /><ShopShell foot={<ChangedBar />}><InCabinet value={true}>{children}</InCabinet></ShopShell></>;
+  const { sites, activeSiteId } = useApp();
+  const niche = own ? sites.find((site) => site.id === activeSiteId)?.niche : undefined;
+  useEffect(() => { if (niche) warm(niche); }, [niche]);
+  if (atir) return <><OrderSync /><Suspense><OwnerSync /></Suspense><NotesSync /><AtirShell foot={<Suspense><ChangedBar /></Suspense>}><InCabinet value={true}><Suspense>{children}</Suspense></InCabinet></AtirShell></>;
+  if (food) return <><OrderSync /><Suspense><OwnerSync /></Suspense><NotesSync /><FoodShell foot={<Suspense><ChangedBar /></Suspense>}><InCabinet value={true}><Suspense>{children}</Suspense></InCabinet></FoodShell></>;
+  if (clinic) return <><OrderSync /><Suspense><OwnerSync /></Suspense><NotesSync /><ClinicShell foot={<Suspense><ChangedBar /></Suspense>} form={(start, close) => <Suspense><VisitForm start={start} close={close} /></Suspense>}><InCabinet value={true}><Suspense>{children}</Suspense></InCabinet></ClinicShell></>;
+  if (salon) return <><OrderSync /><Suspense><OwnerSync /></Suspense><NotesSync /><SalonShell foot={<Suspense><ChangedBar /></Suspense>}><InCabinet value={true}><Suspense>{children}</Suspense></InCabinet></SalonShell></>;
+  if (shop) return <><OrderSync /><Suspense><OwnerSync /></Suspense><NotesSync /><ShopShell foot={<Suspense><ChangedBar /></Suspense>}><InCabinet value={true}><Suspense>{children}</Suspense></InCabinet></ShopShell></>;
   return (
     <div className="flex min-h-screen max-md:flex-col">
       <aside className={cn("cabinet-side sticky top-0 z-20 flex shrink-0 border-line bg-white/90 max-md:items-center max-md:gap-2 max-md:overflow-x-auto max-md:border-b max-md:px-3 max-md:py-2 md:h-[calc(100vh/var(--base-ui))] md:w-[240px] md:flex-col md:border-r md:px-3 md:pb-4 md:pt-[22px]")}>
@@ -101,7 +107,7 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
           <ChevronDown className="size-4 text-ink" />
         </Link>
       </aside>
-      <OrderSync /><OwnerSync /><NotesSync />
+      <OrderSync /><Suspense><OwnerSync /></Suspense><NotesSync />
       <div className={"min-w-0 flex-1"}><InCabinet value={true}>{own || pathname === "/kabinet" || pathname === "/kabinet/yordam" ? children : <NoSite />}</InCabinet>{own ? <ChangedBar /> : null}</div>
     </div>
   );

@@ -1,13 +1,13 @@
 "use client";
 
-import { ShopHelp } from "@/components/shop-help";
-import { useFood } from "@/components/food-admin";
-import { useAtir } from "@/components/atir-kit";
-import { AtirHelp } from "@/components/atir-account";
+import { useAtir, useFood, useShopPanel } from "@/lib/family";
 import { cn } from "@/lib/cn";
-import { useShopPanel } from "@/lib/shop-panel";
 import { useApp } from "@/lib/data/store";
-import { HelpScreen } from "@/components/studio-publish";
+import { later } from "@/components/parts";
+
+const ShopHelp = later("shop-help", "ShopHelp");
+const AtirHelp = later("atir-account", "AtirHelp");
+const HelpScreen = later("studio-publish", "HelpScreen");
 
 export default function Page() {
   const [atir, food, { own }] = [useAtir(), useFood(), useApp()];

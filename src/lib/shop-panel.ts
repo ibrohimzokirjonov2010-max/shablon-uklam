@@ -27,13 +27,6 @@ export type Level = "bor" | "kam" | "yoq";
 export const levelOf = (count: number, low: number): Level => (count <= 0 ? "yoq" : count <= low ? "kam" : "bor");
 const uid = () => `m-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-/** True for the shops without a panel of their own: clothes, shoes, watches and the rest. */
-export function useShopPanel() {
-  const { own, sites, activeSiteId } = useApp();
-  const niche = sites.find((site) => site.id === activeSiteId)?.niche;
-  return own && (niche === "kiyim" || niche === "boshqa");
-}
-
 /** The variant an order line speaks of, by its "O'lcham: L, Rang: Qora". */
 function lineVariant(product: Product, meta: string) {
   if (!product.variants?.length) return -1;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useShopPanel } from "@/lib/family";
 import { useEffect, useState } from "react";
 import { MessageSquare, Plus, Send } from "lucide-react";
 import { TeamContact } from "./marketing";
@@ -9,7 +10,7 @@ import { useApp } from "@/lib/data/store";
 import { deviceStore } from "@/lib/device";
 import { useSite, useWords } from "@/lib/own";
 import { cleanPhone, phoneField } from "@/lib/phone";
-import { useShopPanel, whenText } from "@/lib/shop-panel";
+import { whenText } from "@/lib/shop-panel";
 import { readTickets, sendTicket, type TicketState } from "@/lib/support";
 
 const sent = deviceStore<Record<string, { id: string; number: number; text: string; at: string }[]>>("saytstudio-savollar-v1", {});

@@ -1,8 +1,10 @@
 "use client";
 
-import { useFood } from "@/components/food-admin";
-import { FoodKitchen } from "@/components/food-kitchen";
-import { OrdersScreen } from "@/components/studio-sales";
+import { useFood } from "@/lib/family";
+import { later } from "@/components/parts";
+
+const FoodKitchen = later("food-kitchen", "FoodKitchen");
+const OrdersScreen = later("studio-sales", "OrdersScreen");
 
 export default function Page() {
   return useFood() ? <FoodKitchen /> : <OrdersScreen />;

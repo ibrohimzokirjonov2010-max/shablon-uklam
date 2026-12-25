@@ -1,8 +1,10 @@
 "use client";
 
+import { useFood } from "@/lib/family";
 import Link from "next/link";
-import { useFood } from "@/components/food-admin";
-import { FoodMoney } from "@/components/food-money";
+import { later } from "@/components/parts";
+
+const FoodMoney = later("food-money", "FoodMoney");
 
 export default function Page() {
   if (useFood()) return <FoodMoney />;

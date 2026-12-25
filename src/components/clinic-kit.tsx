@@ -14,12 +14,6 @@ import { cn } from "@/lib/cn";
 import { BLANK, clinicOf, clinicStore, setClinicSample, stateOf, type ClinicSettings, type PatientNote, type Task } from "@/lib/clinic";
 import { useClients, useSalonData, type Visit } from "@/lib/salon";
 
-/** True when the open site is a clinic: the cabinet then becomes the doctor's panel. */
-export function useClinic() {
-  const { own, sites, activeSiteId } = useApp();
-  return own && sites.find((site) => site.id === activeSiteId)?.niche === "klinika";
-}
-
 /** Visits, patients and the doctor's own notes, all in one place. */
 /** Prices and takings in the site's own currency (so'm or $). */
 export function useMoney() {

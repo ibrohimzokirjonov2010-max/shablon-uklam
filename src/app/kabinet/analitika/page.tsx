@@ -1,15 +1,15 @@
 "use client";
 
-import { useFood } from "@/components/food-admin";
-import { useSalon } from "@/components/salon-admin";
-import { SalonStats } from "@/components/salon-stats";
-import { FoodStats } from "@/components/food-stats";
-import { Mine, OwnAnalytics } from "@/components/studio-own";
-import { AnalyticsScreen } from "@/components/studio-sales";
-import { ShopStats } from "@/components/shop-stats";
-import { useShopPanel } from "@/lib/shop-panel";
-import { useAtir } from "@/components/atir-kit";
-import { AtirStats } from "@/components/atir-stats";
+import { useAtir, useFood, useSalon, useShopPanel } from "@/lib/family";
+import { Mine } from "@/components/studio-own";
+import { later } from "@/components/parts";
+
+const SalonStats = later("salon-stats", "SalonStats");
+const FoodStats = later("food-stats", "FoodStats");
+const OwnAnalytics = later("studio-own", "OwnAnalytics");
+const AnalyticsScreen = later("studio-sales", "AnalyticsScreen");
+const ShopStats = later("shop-stats", "ShopStats");
+const AtirStats = later("atir-stats", "AtirStats");
 
 export default function Page() {
   const [food, salon, atir, shop] = [useFood(), useSalon(), useAtir(), useShopPanel()];

@@ -1,13 +1,14 @@
 "use client";
 
+import { useAtir, useShopPanel } from "@/lib/family";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAtir } from "@/components/atir-kit";
-import { AtirGoods } from "@/components/atir-goods";
-import { ShopGoods } from "@/components/shop-goods";
-import { ProductsScreen } from "@/components/studio-products";
 import { useApp } from "@/lib/data/store";
-import { useShopPanel } from "@/lib/shop-panel";
+import { later } from "@/components/parts";
+
+const AtirGoods = later("atir-goods", "AtirGoods");
+const ShopGoods = later("shop-goods", "ShopGoods");
+const ProductsScreen = later("studio-products", "ProductsScreen");
 
 export default function Page() {
   // Atir do'koni egasi o'z mahsulotlar sahifasini ko'radi.

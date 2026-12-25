@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  startTransition,
   useContext,
   Fragment,
   useEffect,
@@ -456,9 +457,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       if (raw) {
         const parsed = JSON.parse(raw) as AppState;
         if (parsed?.sections && parsed?.products) {
-          dispatch({ type: "hydrate", state: cleanOld({ ...createSeed(), ...parsed }) });
           // Daraxt saqlangan ma'lumot bilan qayta o'rnatiladi: kech ulanadigan qismlar server HTML bilan to'qnashmaydi.
-          markRestored();
+          // "Transition": panelning o'z fayli yetib kelguncha oraliqda bo'sh oyna ko'rinmaydi.
+          startTransition(() => { dispatch({ type: "hydrate", state: cleanOld({ ...createSeed(), ...parsed }) }); markRestored(); });
         }
       }
     } catch {
@@ -466,8 +467,18 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Yozish har harfda emas, qisqa tanaffusda bajariladi: rasmi ko'p saytda ham yozish va bosish silliq qoladi. Oyna yopilsa, darrov yoziladi.
+  const keep = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const flush = () => { keep.current?.(); keep.current = null; };
+    const hide = () => { if (document.hidden) flush(); };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", hide);
+    return () => { flush(); window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", hide); };
+  }, []);
   useEffect(() => {
     if (state === seed.current) return;
+    const save = () => {
     const text = JSON.stringify({ ...state, toasts: [] });
     try {
       sessionStorage.setItem(KEY, text);
@@ -480,6 +491,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       full.current = true;
       dispatch({ type: "toast", tone: "error", text: "Brauzer xotirasi to'ldi: oxirgi o'zgarish saqlanmadi. Bir nechta rasmni o'chiring." });
     }
+    };
+    keep.current = save;
+    const timer = window.setTimeout(() => { if (keep.current === save) keep.current = null; save(); }, 220);
+    return () => window.clearTimeout(timer);
   }, [state]);
 
   useEffect(() => {

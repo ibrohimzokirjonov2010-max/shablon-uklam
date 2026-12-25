@@ -1,8 +1,10 @@
 "use client";
 
+import { useShopPanel } from "@/lib/family";
 import Link from "next/link";
-import { ShopStock } from "@/components/shop-stock";
-import { useShopPanel } from "@/lib/shop-panel";
+import { later } from "@/components/parts";
+
+const ShopStock = later("shop-stock", "ShopStock");
 
 export default function Page() {
   if (useShopPanel()) return <ShopStock />;

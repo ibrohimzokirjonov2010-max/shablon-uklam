@@ -1,12 +1,12 @@
 "use client";
 
+import { useClinic, useFood, useSalon } from "@/lib/family";
 import Link from "next/link";
-import { useClinic } from "@/components/clinic-kit";
-import { ClinicSitePeople } from "@/components/clinic-site";
-import { useFood } from "@/components/food-admin";
-import { FoodSite } from "@/components/food-site";
-import { useSalon } from "@/components/salon-admin";
-import { SalonSettings } from "@/components/salon-settings";
+import { later } from "@/components/parts";
+
+const ClinicSitePeople = later("clinic-site", "ClinicSitePeople");
+const FoodSite = later("food-site", "FoodSite");
+const SalonSettings = later("salon-settings", "SalonSettings");
 
 export default function Page() {
   const [food, salon, clinic] = [useFood(), useSalon(), useClinic()];
