@@ -1,6 +1,7 @@
 "use client";
 
 import { AZIZ_LEAD, azizGoods } from "@/lib/aziz";
+import { ALIBI_LEAD, alibiGoods } from "@/lib/alibi";
 import { BEAUTY_LEAD, beautyGoods, PLAIN_ROOMS } from "@/lib/beauty";
 import { PABLO_LEAD, pabloGoods } from "@/lib/pablo";
 import { useSyncExternalStore } from "react";
@@ -467,13 +468,14 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   krossovka: {
-    texts: ["Oq-qora: klassik poyabzal do'koni, razmerlar jadvali bilan.", "Ko'cha uslubi: yangi drop'lar va navbat.", "Qora fon: kolleksion juftliklar, asl nusxa kafolati.", "Oq fon, faqat juftliklar: sodda katalog.", "Quvnoq ranglar: bolalar poyabzali do'koni."],
+    texts: ["Oq-qora: klassik poyabzal do'koni, razmerlar jadvali bilan.", "Ko'cha uslubi: yangi drop'lar va navbat.", "Qora fon: kolleksion juftliklar, asl nusxa kafolati.", "Oq fon, faqat juftliklar: sodda katalog.", "Quvnoq ranglar: bolalar poyabzali do'koni.", "Alibi Store ko'rinishi: aylanadigan 3D krossovka, razmerli katalog va suvsimon menyu."],
     plans: [
       { hero: "/design/media/oyoq-kiyim.jpg", look: ["#111111", "#F2F2F2", "#FFFFFF", "Montserrat", 10, "solid"], cards: "rich", columns: 4, own: true },
       { hero: "/design/p/sneakers.jpg", look: ["#2563EB", "#EEF4FF", "#FFFFFF", "Manrope", 18, "pill"], cards: "shadow", columns: 4, own: true },
       { hero: "/design/p/sneakers.jpg", look: ["#C9A227", "#0F0F0F", "#F8F6F1", "Playfair", 4, "solid"], cards: "rich", columns: 3 },
       { hero: "/design/st/shoes.jpg", look: ["#1F2937", "#F7F7F7", "#FFFFFF", "Inter", 6, "outline"], cards: "border", columns: 4, own: true },
       { hero: "/design/media/oyoq-kiyim.jpg", look: ["#65A30D", "#0F172A", "#F7FEE7", "Montserrat", 20, "pill"], cards: "shadow", columns: 4 },
+      { hero: "/alibi/3d/poster.webp", look: ["#111113", "#EAEAEC", "#EAEAEC", "Inter", 14, "pill"], cards: "rich", columns: 4, header: "light", name: "Alibi", points: ["3D krossovka bosh sahifada", "Razmer, rang va brend bo'yicha katalog", "Telefonda ilovadek"] },
     ],
   },
   boshqa: {
@@ -516,9 +518,9 @@ export function conceptsFor(niche: WizNiche | null): Concept[] {
 /* ------------------------------------------------- step 8: the site */
 
 /** Designs taken from a real shop and its goods. */
-export const READY: Record<string, { goods: () => Product[]; lead: string } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD } };
+export const READY: Record<string, { goods: () => Product[]; lead: string; /** Branded goods: added only when the owner says they sell them. */ ask?: boolean } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD }, "krossovka-c6": { goods: alibiGoods, lead: ALIBI_LEAD, ask: true } };
 /** The chosen design brings its own goods and the owner has not left them out. */
-export const bringsGoods = (wiz: Wiz) => Boolean(READY[`${wiz.niche}-${wiz.concept}`]) && wiz.answers.tayyor !== "yoq";
+export const bringsGoods = (wiz: Wiz) => { const ready = READY[`${wiz.niche}-${wiz.concept}`]; return Boolean(ready) && (ready!.ask ? wiz.answers.tayyor === "ha" : wiz.answers.tayyor !== "yoq"); };
 
 export type Pack = { name: string; slug: string; niche: NicheId; template: string; sections: Section[]; style: SiteStyle; products: Product[]; phone: string };
 
@@ -557,7 +559,7 @@ export function buildPack(wiz: Wiz): Pack {
   const delivery = wiz.features.includes("delivery");
   const showPrices = info.panel === "restaurant" || info.panel === "shop" ? wiz.answers.prices !== "yoq" : wiz.features.includes("prices");
   // Some designs come with the goods of the shop they were taken from; the owner can leave them out in the goods step.
-  const ready = wiz.answers.tayyor === "yoq" ? undefined : READY[concept.design];
+  const ready = bringsGoods({ ...wiz, concept: concept.id }) ? READY[concept.design] : undefined;
   const catalog = catalogOf(wiz).filter((item) => !ready || !item.id?.startsWith("namuna-"));
   const own: Product[] = catalog.map((item, index) => ({
     id: item.id || `p-${index + 1}`, name: item.name, sku: `P-${String(index + 1).padStart(3, "0")}`, category: item.category || "Asosiy", price: item.price ?? Math.max(0, ...(item.portions ?? []).map((one) => one.price)), ...(item.from && item.price ? { from: true } : {}), stock: item.count ?? 10, active: true,

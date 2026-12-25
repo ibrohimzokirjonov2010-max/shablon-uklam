@@ -39,7 +39,7 @@ export default function TemplatePage() {
           </div>
           <div className={cn("overflow-hidden rounded-[18px] border border-line bg-white shadow-[0_16px_44px_rgba(22,45,106,0.12)]", view === "phone" && "mx-auto max-w-[390px]")}>
             <div className="flex h-[34px] items-center gap-[7px] border-b border-line bg-[#f5f8fe] px-4"><span className="size-[10px] rounded-full bg-[#ff6159]" /><span className="size-[10px] rounded-full bg-[#ffbd2e]" /><span className="size-[10px] rounded-full bg-[#28c941]" /><span className="ml-3 truncate text-[12px] text-muted">{template.id}.saytstudio.uz</span></div>
-            <Storefront key={`${template.id}-${view}`} site={site} selectedId={null} />
+            <Storefront key={`${template.id}-${view}`} site={site} selectedId={null} rich />
           </div>
         </div>
         <aside className="rounded-[18px] border border-line bg-white p-5 shadow-sm lg:sticky lg:top-4">

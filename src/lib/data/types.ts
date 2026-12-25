@@ -141,6 +141,8 @@ export type Product = {
   autoOut?: boolean;
   tags?: string[];
   badge?: string;
+  /** A 3D model (GLB) of a shoe: the pair can be turned and tried on. */
+  model?: string;
   draft?: boolean;
   /** Came from a connected till, e.g. "billz:<id>": its price and count follow that till. */
   ext?: string;

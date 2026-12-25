@@ -1,4 +1,5 @@
 import { AZIZ_LEAD, AZIZ_PHOTO, AZIZ_TITLE, azizGoods } from "./aziz";
+import { ALIBI_ASK, ALIBI_FACTS, ALIBI_LEAD, alibi3d, alibiGoods, SAMPLE_SHOE } from "./alibi";
 import { BEAUTY_FACTS, BEAUTY_LEAD, BEAUTY_PHOTO, BEAUTY_TITLE, beautyGoods, PLAIN_ROOMS, ROOMS } from "./beauty";
 import { PABLO_CATS, PABLO_LEAD, PABLO_PHOTO, pabloGoods } from "./pablo";
 import { plainRules } from "./checkout";
@@ -33,7 +34,7 @@ type Spec = {
   footer: string;
   social: string;
   /** Contacts of the real business, shown only on the template's own page: a site made from it never gets them. */
-  demo?: { phone: string; address: string; telegram: string; instagram: string; lead?: string; rooms?: string[]; /** Rating, reviews and videos of the real salon. */ salon?: string };
+  demo?: { phone: string; address: string; telegram: string; instagram: string; lead?: string; rooms?: string[]; /** What is true only of the real business: a salon's rating and reviews, a shop's promises. */ salon?: string };
 };
 
 const art = (name: string) => `/design/art/${name}.svg`;
@@ -273,6 +274,14 @@ const SPECS: Record<string, Spec> = {
     contact: { ...beauty.contact, hours: "Har kuni, 10:00 – 19:00" },
     footer: "Soch, vizaj, tirnoq va qosh.",
   },
+  alibi: {
+    ...wear, name: "Alibi Store", social: "krossovka", foot: "#111113",
+    demo: { phone: "+998 97 450 33 85", address: "Darxon, Asaka ko'chasi 35", telegram: "alibistoreadmin", instagram: "alibistore.new", salon: JSON.stringify(ALIBI_FACTS) },
+    look: { primary: "#111113", heroColor: "#EAEAEC", page: "#EAEAEC", font: "Inter", radius: 14, buttonStyle: "pill", design: "krossovka-c6" },
+    hero: { ...wear.hero, eyebrow: "Krossovkalar", title: ALIBI_ASK, text: ALIBI_LEAD, image: SAMPLE_SHOE.poster },
+    contact: { ...wear.contact, hours: "Har kuni, 10:00 – 20:30" },
+    footer: "Erkaklar va ayollar krossovkalari.",
+  },
   umumiy: {
     ...clinic, niche: "boshqa", name: "Yangi sayt", logo: "logo-umumiy", social: "biznes", foot: "#0B1D3F",
     look: { primary: "#0060FF", heroColor: "#DCE8FF", page: "#FFFFFF", font: "Inter", radius: 12 },
@@ -314,7 +323,7 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
   const about = info.about?.trim();
   const telegram = demo ? demo.telegram : handle, instagram = demo ? demo.instagram : handle;
   const list = spec.goods.list;
-  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "beautystudio" ? beautyGoods(!given) : list.map(([title, category, price, image, description, sizes], index) => ({
+  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "beautystudio" ? beautyGoods(!given) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Alibi")]) : list.map(([title, category, price, image, description, sizes], index) => ({
     id: `${id}-${index + 1}`, name: title, sku: `${spec.niche.slice(0, 2).toUpperCase()}-${String(index + 1).padStart(3, "0")}`, category, price, stock: 10, active: true, image, description, sizes: sizes ?? [], colors: [],
   }));
   const section = (type: Section["type"], label: string, data: Section["data"]): Section => ({ id: type, type, label, hidden: false, data });
