@@ -500,3 +500,10 @@ select {
 
 /* Ilova bo'lib ochilganda: tortganda sahifa qayta yuklanib ketmaydi. */
 @media (display-mode: standalone) { html { overscroll-behavior-y: none; } }
+
+/* Kun yoki hafta almashganda ro'yxat o'sha tomondan kirib keladi. */
+@keyframes ds-next { from { opacity: .25; transform: translateX(22px); } }
+@keyframes ds-prev { from { opacity: .25; transform: translateX(-22px); } }
+.ds-next { animation: ds-next .2s cubic-bezier(.2,.7,.3,1); }
+.ds-prev { animation: ds-prev .2s cubic-bezier(.2,.7,.3,1); }
+@media (prefers-reduced-motion: reduce) { .ds-next, .ds-prev { animation: none; } }
