@@ -97,7 +97,7 @@ export function useShopData() {
     const sold = status !== "yangi" && status !== "bekor";
     // Another device may have confirmed this order: its goods have left the stock already.
     const before = Boolean(taken) || (order.status !== "yangi" && order.status !== "bekor");
-    if (!sample && !isTrial(order)) {
+    if (!sample && !isTrial(order) && !order.taken) {
       const moves: Omit<Move, "id" | "at">[] = [];
       const lines: [string, number, number][] = [];
       const fresh = new Map(app.products.map((product) => [product.id, product]));
@@ -149,8 +149,22 @@ export function useShopData() {
   };
   const dropGuest = (id: string) => { const read = guestStore.read(); guestStore.write({ ...read, [shop]: (read[shop] ?? []).filter((one) => (cleanPhone(one.phone) || one.phone) !== id) }); };
 
+  /** Sales the server took out of the stock by itself stand in the history among the owner's own changes. */
+  const moves = useMemo<Move[]>(() => {
+    const sold = app.orders.flatMap((order) => (order.taken ?? []).flatMap((one, index): Move[] => {
+      const product = app.products.find((item) => item.id === one.id);
+      const line = { name: product?.name ?? "O'chirilgan mahsulot", image: product?.image ?? "", variant: variantName(one) };
+      const back = kept.steps[order.id]?.find((step) => step.status === "bekor")?.at ?? order.at ?? "";
+      return [
+        { ...line, id: `${order.id}-${index}`, at: order.at ?? "", qty: -one.qty, why: `Buyurtma №${order.number}` },
+        ...(order.status === "bekor" ? [{ ...line, id: `${order.id}-${index}-q`, at: back, qty: one.qty, why: `№${order.number} bekor qilindi` }] : []),
+      ];
+    }));
+    return [...kept.moves, ...sold].sort((a, b) => b.at.localeCompare(a.at));
+  }, [app.orders, app.products, kept]);
+
   return {
-    ...app, sample, shop, kept, clients, touch, setStock, move, saveGuest, dropGuest,
+    ...app, sample, shop, kept, clients, moves, touch, setStock, move, saveGuest, dropGuest,
     setPaid: (id: string, on: boolean) => write((now) => { const paid = { ...now.paid }; if (on) paid[id] = new Date().toISOString(); else delete paid[id]; return { ...now, paid }; }),
     setNote: (id: string, note: string) => write((now) => ({ ...now, notes: { ...now.notes, [id]: note } })),
     logNew: (product: Product) => { if (product.stock > 0) log([{ name: product.name, image: product.image, variant: "", qty: product.stock, why: "Yangi mahsulot" }]); },

@@ -406,7 +406,7 @@ function CategoriesView({ data, products, currency }: { data: Data; products: Pr
           {block.text ? <p className="text-[12.5px] text-body">{block.text}</p> : null}
           <div className="mt-[10px] grid grid-cols-2 gap-[12px] @[560px]:grid-cols-4">
             {block.goods.map((product) => (
-              <div key={product.id} {...act((live) => live.add(product))} className="overflow-hidden rounded-[13px] border border-line/60 bg-white">
+              <div key={product.id} data-good={product.id} {...act((live) => live.add(product))} className="overflow-hidden rounded-[13px] border border-line/60 bg-white">
                 <img src={product.image} alt="" className="h-[110px] w-full bg-[#f1f2f4] object-cover" />
                 <div className="p-[9px]"><div className="truncate text-[12.5px] font-bold text-ink">{product.name}</div><div className="text-[12.5px] font-semibold text-ink">{product.price && !product.hidePrice ? money(product.salePrice || product.price, currency) : "Narxini so'rang"}</div></div>
               </div>
@@ -466,7 +466,7 @@ function ProductsView({ data, products, primary, teaser, currency }: { data: Dat
           }
           if (look === "rich") {
             return (
-              <div key={key} className="flex flex-col overflow-hidden rounded-[13px] border border-line/60 bg-white shadow-[0_3px_14px_rgba(30,40,80,.05)]">
+              <div key={key} data-good={product.id} className="flex flex-col overflow-hidden rounded-[13px] border border-line/60 bg-white shadow-[0_3px_14px_rgba(30,40,80,.05)]">
                 <div className="relative h-[168px] bg-[#f1f2f4]">
                   <img src={product.image} alt="" className="size-full object-cover" />
                   {off || product.promo ? <span className="absolute left-[8px] top-[8px] rounded-[6px] bg-[#f23a43] px-[8px] py-[2px] text-[10px] font-semibold text-white">{off ? `−${off}%` : "Aksiya"}</span> : null}
@@ -482,7 +482,7 @@ function ProductsView({ data, products, primary, teaser, currency }: { data: Dat
             );
           }
           return (
-            <div key={key} className={cn("overflow-hidden rounded-[9px] bg-white", String(data.cardStyle) === "shadow" ? "shadow-[0_5px_18px_rgba(20,50,120,.12)]" : "border border-line/60")}>
+            <div key={key} data-good={product.id} className={cn("overflow-hidden rounded-[9px] bg-white", String(data.cardStyle) === "shadow" ? "shadow-[0_5px_18px_rgba(20,50,120,.12)]" : "border border-line/60")}>
               <div className={cn("relative bg-[#ececee]", teaser ? "h-[170px]" : "h-[117px]")}>
                 <img src={product.image} alt="" className="size-full object-cover object-top" />
                 {off && !teaser ? <span className="absolute left-[7px] top-[7px] rounded-[5px] bg-[#f23a43] px-[8px] py-[2px] text-[9.5px] font-semibold text-white">−{off}%</span> : null}

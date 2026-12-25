@@ -1,11 +1,11 @@
 import { after } from "next/server";
 import { randomBytes } from "node:crypto";
-import { billzGoods, billzLogin, billzLook, LinkError, type BillzSecret } from "@/lib/billz";
+import { billzGoods, billzLogin, billzLook, lessHeld, LinkError, type BillzSecret } from "@/lib/billz";
 import { amoWindow, bitrixTry, bitrixUrl } from "@/lib/crm";
 import { db, dbFail, dbOn, fail, goodToken, hashOf, sameOrigin, tooMany } from "@/lib/db";
 import { addEvents } from "@/lib/events";
 import { cancelPayment, openPayment } from "@/lib/hamyon";
-import { followBillz, linkOf, linksOf, patchLink, putLink, seal, sendOrders, settleOpenPays, troubled, billzAccess, type Row } from "@/lib/links-db";
+import { followBillz, heldOf, holdInBillz, linkOf, linksOf, patchLink, putLink, seal, sendOrders, settleOpenPays, troubled, billzAccess, type Row } from "@/lib/links-db";
 import type { Link, LinkKind } from "@/lib/links";
 import type { Product, SiteStyle } from "@/lib/data/types";
 
@@ -32,7 +32,7 @@ export async function GET(request: Request) {
     const site = await siteOf(request);
     if (!site) return fail("owner", 403);
     const { origin } = new URL(request.url);
-    after(() => Promise.all([followBillz(site.id), sendOrders(site.id, origin), settleOpenPays(site.id)]));
+    after(() => Promise.all([followBillz(site.id), holdInBillz(site.id), sendOrders(site.id, origin), settleOpenPays(site.id)]));
     const links = await linksOf(site.id);
     const counts = await Promise.all(links.map((row) => (row.kind === "amocrm" || row.kind === "bitrix" ? db(`ss_sent?site_id=eq.${site.id}&kind=eq.${row.kind}&ext_id=not.is.null&select=order_id&limit=1000`).then((sent) => sent.length, () => undefined) : undefined)));
     return answerOf({ links: links.map((row, at) => ({ ...open(row), info: { ...row.info, ...(counts[at] === undefined ? {} : { sent: counts[at] }) } })), site: site.id });
@@ -94,7 +94,8 @@ export async function POST(request: Request) {
       const start = new Date().toISOString();
       const answer = await billzGoods(await billzAccess(row), shop, site.data.style?.currency === "usd" ? "usd" : "uzs", new Set(site.data.products.flatMap((one) => one.ext ?? [])));
       await patchLink(row.id, { problem: "", synced_at: start, info: { ...row.info, shop, since: start, goods: answer.goods.length } });
-      return answerOf(answer);
+      const held = row.agreed_at ? await heldOf(row) : new Map<string, number>();
+      return answerOf({ ...answer, goods: answer.goods.map((one) => lessHeld(one, held)) });
     }
     if (body.act === "rozi") {
       if (kind === "amocrm" && !row.title) return fail("none", 409);

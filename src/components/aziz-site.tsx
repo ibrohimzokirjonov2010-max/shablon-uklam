@@ -148,7 +148,7 @@ export function AzizSite({ site, live, onText }: { site: Site; live?: boolean; o
   };
 
   const card = (one: Product) => (
-    <article key={one.id} className="card">
+    <article key={one.id} data-good={one.id} className="card">
       <button type="button" onClick={() => open("atir", one.id)} aria-label={[one.brand, one.name].filter(Boolean).join(" ")}>
         <Frame product={one} />
         {one.brand ? <small>{one.brand}</small> : null}

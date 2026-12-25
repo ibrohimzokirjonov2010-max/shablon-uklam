@@ -187,7 +187,7 @@ function Detail({ app, order }: { app: ShopData; order: Order }) {
           {next ? <button type="button" onClick={() => setStop(true)} className="h-12 justify-self-center rounded-[12px] max-xl:order-7 px-5 text-[16px] font-bold text-[#B5121F] hover:bg-[#FFE1E3]">Bekor qilish</button> : null}
         </div>
       </div>
-      {stop ? <Ask title={`№${order.number} bekor qilinsinmi?`} text={`${order.customer}, ${order.phone}. Avval mijozga aytib qo'ying.${kept.taken[order.id]?.length ? " Mahsulotlar omborga qaytadi." : ""}`} yes="Bekor qilish" act={() => { void app.move(order, "bekor"); setWant("bekor"); }} close={() => setStop(false)} /> : null}
+      {stop ? <Ask title={`№${order.number} bekor qilinsinmi?`} text={`${order.customer}, ${order.phone}. Avval mijozga aytib qo'ying.${kept.taken[order.id]?.length || order.taken?.length ? " Mahsulotlar omborga qaytadi." : ""}`} yes="Bekor qilish" act={() => { void app.move(order, "bekor"); setWant("bekor"); }} close={() => setStop(false)} /> : null}
     </>
   );
 }
