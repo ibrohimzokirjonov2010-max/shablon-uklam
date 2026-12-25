@@ -6,7 +6,7 @@ import { isValidElement, useEffect, useId, useMemo, useRef, useState } from "rea
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowUp, Bell, Check, ChevronDown, CircleHelp, Home, LayoutGrid, Megaphone, Settings, ShoppingCart, Sparkles, Users, X, BarChart3, Layers, type LucideIcon,
+  ArrowUp, Bell, Check, ChevronDown, CircleHelp, MonitorSmartphone, Home, LayoutGrid, Megaphone, Settings, ShoppingCart, Sparkles, Users, X, BarChart3, Layers, type LucideIcon,
   Plus,
   Plug,
 } from "lucide-react";
@@ -212,6 +212,7 @@ export const MENU: { href: string; label: string; icon: LucideIcon; also?: strin
   { href: "/kabinet/tarif", label: "Tarif", icon: Layers },
   { href: "/kabinet/connector", label: "Connector", icon: Plug },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
+  { href: "/ilova", label: "Ilova", icon: MonitorSmartphone },
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];
 const BASE = ["/kabinet", "/kabinet/buyurtmalar", "/kabinet/mijozlar"];

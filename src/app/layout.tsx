@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Manrope, Montserrat, Playfair_Display, Roboto } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
+import { CATCH } from "@/lib/install-catch";
 import { Providers } from "@/components/providers";
 
 const inter = Inter({
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "Sayt Studio", locale: "uz_UZ", title, description, images: [{ url: "/brand/share.png", width: 1200, height: 630, alt: "Sayt Studio" }] },
   twitter: { card: "summary_large_image", images: ["/brand/share.png"] },
 };
-export const viewport: Viewport = { themeColor: "#5312CC" };
+export const viewport: Viewport = { themeColor: "#5312CC", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${inter.variable} ${montserrat.variable} ${playfair.variable} ${manrope.variable} ${roboto.variable} h-full antialiased`}
     >
       <body className="min-h-full font-sans text-body">
+        <script dangerouslySetInnerHTML={{ __html: CATCH }} />
         <Providers>
           <Suspense fallback={null}>{children}</Suspense>
         </Providers>

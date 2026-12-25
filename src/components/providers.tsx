@@ -3,7 +3,7 @@
 import { AppStoreProvider, useApp } from "@/lib/data/store";
 import { Track } from "@/components/track";
 import { X } from "lucide-react";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 
 function Toasts() {
   const { toasts, dismissToast } = useApp();
@@ -30,11 +30,18 @@ function Toasts() {
   );
 }
 
+/** Lets the browser install the site as an app and shows a clear page when there is no internet. */
+function AppWorker() {
+  useEffect(() => { if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => null); }, []);
+  return null;
+}
+
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <AppStoreProvider>
       {children}
       <Toasts />
+      <AppWorker />
       <Suspense fallback={null}><Track /></Suspense>
     </AppStoreProvider>
   );

@@ -4,7 +4,7 @@ import { LogoMark, Wordmark } from "./logo";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CircleHelp,
+import { CircleHelp, MonitorSmartphone,
   ArrowRight, BarChart3, Bell, Cake, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronDown, ChevronRight, CircleCheck, Clock, Coins, Crown, Flower2, Home, Hourglass, LayoutGrid, Menu, MoreHorizontal, Pencil, Phone, Plus, Scissors, Send, Settings, Sparkles, Tag, Trash2, Users, X, Zap, type LucideIcon,
   Plug,
 } from "lucide-react";
@@ -43,6 +43,7 @@ const menu: { href: string; label: string; icon: LucideIcon; badge?: boolean }[]
   { href: "/kabinet/aksiyalar", label: "Marketing", icon: Send },
   { href: "/kabinet/connector", label: "Connector", icon: Plug },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
+  { href: "/ilova", label: "Ilova", icon: MonitorSmartphone },
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];
 

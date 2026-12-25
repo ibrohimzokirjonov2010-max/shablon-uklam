@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plug, type LucideIcon } from "lucide-react";
 import {
-  ArrowDown, ArrowRight, ArrowUp, BarChart3, Bell, Bike, CalendarDays, ChefHat, ChevronDown, CircleCheck, CircleHelp, ClipboardList, Clock, Coins, Crown, ExternalLink, Flame, Hamburger, Home, Layers,
+  ArrowDown, ArrowRight, ArrowUp, BarChart3, Bell, Bike, CalendarDays, ChefHat, ChevronDown, CircleCheck, CircleHelp, MonitorSmartphone, ClipboardList, Clock, Coins, Crown, ExternalLink, Flame, Hamburger, Home, Layers,
   LayoutGrid, Link2, MapPin, Megaphone, Monitor, MoreHorizontal, Motorbike, Pencil, Plus, Settings, ShoppingBag, ShoppingCart, Sparkles, Store, Tag, TicketPercent, TrendingUp, Users, Wallet, X, Zap,
 } from "lucide-react";
 import { AreaChart, Donut } from "./charts";
@@ -48,6 +48,7 @@ const menu: { href: string; label: string; icon: LucideIcon; badge?: boolean; on
   { href: "/kabinet/sayt", label: "Sayt", icon: Monitor, only: true },
   { href: "/kabinet/connector", label: "Connector", icon: Plug },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
+  { href: "/ilova", label: "Ilova", icon: MonitorSmartphone },
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];
 

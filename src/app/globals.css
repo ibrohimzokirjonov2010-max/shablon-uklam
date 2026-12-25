@@ -497,3 +497,6 @@ select {
 .shop-ui .text-primary { color: #5a0bcb; }
 .shop-ui .bg-primary { background: #6a11e8; box-shadow: none; }
 .shop-ui .border-primary { border-color: #7a2bf0; }
+
+/* Ilova bo'lib ochilganda: tortganda sahifa qayta yuklanib ketmaydi. */
+@media (display-mode: standalone) { html { overscroll-behavior-y: none; } }
