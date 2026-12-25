@@ -82,7 +82,7 @@ const STEPS: [string, string][] = [
   ["Telefon va manzil", "Mijoz sizni topishi uchun. Shundan keyin sayt quriladi."],
 ];
 
-const LATER: [string, string][] = [["Click va Payme", "Hozircha mijoz bilan to'lovni o'zingiz kelishasiz, masalan naqd."], ["Telegramga xabar", "Hozircha yangi buyurtma panelda ko'rinadi."], ["SMS orqali kirish", "Hozircha telefon raqamingiz bilan kirasiz."]];
+const LATER: [string, string][] = [["Click va Payme", "Hozircha mijoz bilan to'lovni o'zingiz kelishasiz, masalan naqd."], ["Telegram bot", "Hozircha yangi buyurtma telefoningizga ilova xabari bo'lib keladi."], ["SMS orqali kirish", "Hozircha telefon raqamingiz bilan kirasiz."]];
 
 const LINKS: [BrandId, string, string][] = [["hamyon", "HamyonAPI", "Mijoz saytda HUMO yoki UZCARD bilan to'laydi"], ["billz", "BILLZ", "Tovar, narx va son kassa bilan bir xil turadi"], ["amocrm", "amoCRM", "Buyurtma bitim bo'lib tushadi"], ["bitrix24", "Bitrix24", "Buyurtma bitim bo'lib tushadi"]];
 
@@ -93,7 +93,7 @@ const FAQ: [string, string][] = [
   ["Nega sayt bir marta, panel har oy?", "Sayt bir marta quriladi, shuning uchun bir marta to'laysiz. Panel esa har kuni ishlaydi: buyurtmalarni qabul qiladi, mijozlaringizni saqlaydi, server va yordam shu narx ichida."],
   ["Oylik to'lovni to'xtatsam, sayt o'chadimi?", "Yo'q. Sayt ochiq qoladi: mijoz narxlarni ko'radi va qo'ng'iroq qiladi. Saytdan buyurtma olish, mijozlar ro'yxati va hisobot to'xtab turadi. To'lovni davom ettirsangiz, yana ishlaydi."],
   ["Keyin o'zgartira olamanmi?", "Ha. Matn, rasm, rang, narx va mahsulotlarni istalgan payt o'zgartirasiz. \"Saytga chiqarish\" tugmasini bossangiz, mijozlar yangisini ko'radi."],
-  ["Buyurtma kelganini qanday bilaman?", "Panelingizda \"Yangi\" belgisi bilan chiqadi. Panel ochiq tursa, ovozli xabar ham yoqishingiz mumkin. Telegramga xabar yuborish hali ulanmagan."],
+  ["Buyurtma kelganini qanday bilaman?", "Telefoningizga xabar keladi, panel yopiq bo'lsa ham. Uni panelda bir marta yoqasiz. iPhone'da avval ilovani o'rnatish kerak."],
   ["Adashib qolsam, kim yordam beradi?", "Bizga qo'ng'iroq qiling yoki Telegramda yozing. Yordam bo'limidan yozsangiz, javob panelingizga ham keladi."],
 ];
 

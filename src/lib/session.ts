@@ -7,6 +7,9 @@ export const sessionOn = SECRET.length >= 32;
 export const COOKIE = "ss_owner";
 const DAYS = 30;
 
+/** 32 bytes for the key our messages are signed with. */
+export const pushSeed = () => createHmac("sha256", SECRET).update("ss-xabar-kaliti").digest();
+
 const sign = (text: string) => createHmac("sha256", SECRET).update(text).digest("base64url");
 
 /** `who` is "+998901234567" or "g:<Google account number>". */

@@ -1,8 +1,8 @@
 "use client";
 
-import { InstallHint } from "@/components/install";
+import { PanelHints } from "@/components/push";
 import { CustomerPanel } from "@/components/customer-panel";
 
 export default function Page() {
-  return <><CustomerPanel /><InstallHint /></>;
+  return <><CustomerPanel /><PanelHints /></>;
 }

@@ -15,10 +15,11 @@ const subscribe = (fn: () => void) => {
   return () => { window.removeEventListener("ss-install", fn); window.removeEventListener("appinstalled", done); mode.removeEventListener("change", fn); };
 };
 export const inApp = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+export const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const read = (): InstallState => {
   if (inApp()) return "app";
   if (window.ssInstall) return "ready";
-  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "ios" : "hand";
+  return isIos() ? "ios" : "hand";
 };
 export const useInstall = () => useSyncExternalStore(subscribe, read, () => "wait" as InstallState);
 

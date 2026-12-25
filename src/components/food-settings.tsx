@@ -1,5 +1,6 @@
 "use client";
 
+import { usePush } from "./push";
 import { PayIcon } from "./brand";
 import { useState } from "react";
 import Link from "next/link";
@@ -22,7 +23,7 @@ const SECTIONS: [string, string, string, LucideIcon][] = [
   ["vaqt", "Ish vaqti", "Ish kunlari va ish soatlari", Clock],
   ["yetkaz", "Yetkazib berish sozlamalari", "Narxlar, hududlar va minimal buyurtma", Truck],
   ["tolov", "To'lov usullari", "Naqd pul, Click, Payme, Uzum Pay va boshqalar", CreditCard],
-  ["bildir", "Bildirishnomalar", "Tovush, brauzer va Telegram xabarlari", Bell],
+  ["bildir", "Bildirishnomalar", "Tovush va telefonga xabar", Bell],
   ["rol", "Ish joylari", "Oshxona, buyurtma va yetkazish oynalari", Users],
   ["tizim", "Tizim sozlamalari", "Til, valyuta va vaqt zonasi", Settings],
   ["akk", "Akkaunt", "Ismingiz va telefoningiz", UserRound],
@@ -114,13 +115,7 @@ export function FoodSettings() {
     setError("");
     toast("success", online ? "Saqlandi. Endi «Saytga chiqarish» ni bosing" : "Saqlandi");
   };
-  const browser = async (on: boolean) => {
-    if (!on) { alertStore.write({ ...alerts, browser: false }); return; }
-    if (!("Notification" in window)) { toast("error", "Bu brauzer xabar ko'rsata olmaydi"); return; }
-    const answer = await Notification.requestPermission();
-    if (answer !== "granted") { toast("error", "Brauzer ruxsat bermadi. Manzil yonidagi qulfdan yoqing"); return; }
-    alertStore.write({ ...alerts, browser: true });
-  };
+  const push = usePush();
   const money = (label: string, key: "min" | "price" | "free", hint: string) => (
     <label title={hint} className="flex items-center gap-3 border-t border-line/60 py-[2px] text-[15px]">
       <span className="min-w-0 flex-1 text-ink">{label}{tab === "Yetkazib berish" ? <span className="block text-[13px] text-muted">{hint}</span> : null}</span>
@@ -235,10 +230,10 @@ export function FoodSettings() {
             <Title icon={Bell} text="Bildirishnomalar" />
             <div className="mt-2 divide-y divide-line/60">
               <div className="flex items-center gap-4 py-[9px]"><Volume2 className="size-6 text-[color:var(--food)]" /><span className="flex-1 text-[15px] text-ink">Yangi buyurtma tovushi</span><Toggle on={alerts.sound} set={(sound) => { alertStore.write({ ...alerts, sound }); if (sound) ring(); }} title="" name="Yangi buyurtma tovushi" /></div>
-              <div className="flex items-center gap-4 py-[9px]"><Bell className="size-6 text-[color:var(--food)]" /><span className="flex-1 text-[15px] text-ink">Brauzer xabari</span><Toggle on={alerts.browser} set={(on) => void browser(on)} title="" name="Brauzer xabari" /></div>
+              <div className="flex items-center gap-4 py-[9px]"><Bell className="size-6 text-[color:var(--food)]" /><span className="flex-1 text-[15px] text-ink">Telefonga xabar</span><Toggle on={push.on} set={push.set} title="" name="Telefonga xabar" /></div>
               <div className="flex items-center gap-4 py-[9px]"><TelegramIcon className="size-6 text-[#1f9be6]" /><span className="flex-1 text-[15px] text-ink">Telegram xabari</span><span className="rounded-full bg-[#eeeff5] px-2.5 py-1 text-[12.5px] font-semibold text-[#555a70]">Hali ulanmagan</span></div>
             </div>
-            <p className="mt-1 text-[13.5px] text-muted">Tovush va xabar panel ochiq turganda ishlaydi.</p>
+            <p className="mt-1 text-[13.5px] text-muted">Xabar panel yopiq bo&apos;lsa ham keladi, tovush panel ochiq turganda chaladi.</p>
           </Card>
         ) : null}
         {tab === "Umumiy sozlamalar" ? (

@@ -36,6 +36,8 @@ export async function PATCH(request: Request) {
     const [row] = await byToken(token, "id");
     if (!row) return fail("owner", 403);
     await db(`ss_sites?id=eq.${row.id}&select=id`, { method: "PATCH", body: { edit_hash: hashOf(next), ...(ownerOf(request).any ? { edit_token_enc: sealToken(next) } : {}) } });
+    // Uzilgan qurilmaga buyurtma xabari ham bormaydi. Shu qurilma panelni ochganda o'zi qayta yoziladi.
+    await db(`ss_devices?site_id=eq.${row.id}&select=id`, { method: "DELETE" }).catch(() => null);
     return Response.json({ ok: true });
   } catch (error) {
     return dbFail(error);

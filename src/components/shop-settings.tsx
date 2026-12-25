@@ -1,5 +1,6 @@
 "use client";
 
+import { usePush } from "./push";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AtSign, Bell, Camera, Check, Copy, CreditCard, ExternalLink, Globe, Info as InfoIcon, Link2, MapPin, Pencil, Phone, Plus, Send, Store, Trash2, Truck, UserRound, Users, Volume2 } from "lucide-react";
@@ -82,12 +83,7 @@ export function ShopSettings() {
     toast("success", online ? "Saqlandi. Endi \"Saytga chiqarish\"ni bosing" : "Saqlandi");
   };
   const pickLogo = async (file?: File) => { if (!file) return; try { change({ logo: await shrinkImage(file, 400, "image/png") }); } catch { toast("error", "Bu rasm ochilmadi. PNG yoki JPG tanlang"); } };
-  const browser = async (on: boolean) => {
-    if (!on) { alertStore.write({ ...alerts, browser: false }); return; }
-    if (!("Notification" in window)) { toast("error", "Bu brauzer xabar ko'rsata olmaydi"); return; }
-    if ((await Notification.requestPermission()) !== "granted") { toast("error", "Brauzer ruxsat bermadi. Manzil yonidagi qulfdan yoqing"); return; }
-    alertStore.write({ ...alerts, browser: true });
-  };
+  const push = usePush();
   const iconInput = (Icon: typeof Phone, input: React.ReactNode) => <span className="relative block [&_input]:!pl-12"><Icon className="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2" strokeWidth={1.9} />{input}</span>;
   const tile = "grid size-[50px] shrink-0 place-items-center rounded-[14px] bg-[#EDE2FF] text-[#5A0BCB]";
   const line = "flex items-center gap-3 border-t border-[#EDE8F7] py-3 first:border-0 md:gap-4";
@@ -155,10 +151,10 @@ export function ShopSettings() {
           </Card>
           <div className="grid gap-4">
             <Card className="p-4 md:p-5">
-              <div className="flex items-center gap-4"><span className={tile}><Bell className="size-7" strokeWidth={1.8} /></span><Title className="flex-1" sub={`Panel ochiq turganda yangi ${words.one.toLowerCase()} haqida`}>Xabarlar</Title></div>
-              <ul className="mt-3"><li className={line}><Volume2 className="size-6 shrink-0" /><span className="flex-1 text-[16.5px] font-bold">Ovozli signal</span><button type="button" onClick={() => ring()} className="min-h-11 rounded-[10px] px-3 text-[15px] font-bold text-[#5A0BCB] hover:bg-[#F6F0FF]">Eshitish</button><Switch on={alerts.sound} set={(sound) => alertStore.write({ ...alerts, sound })} label="Ovozli signal" /></li><li className={line}><Bell className="size-6 shrink-0" /><span className="flex-1 leading-tight"><b className="block text-[16.5px]">Brauzer xabari</b><span className={cn("text-[14.5px]", muted)}>Boshqa oynada bo&apos;lsangiz ham chiqadi</span></span><Switch on={alerts.browser} set={(on) => void browser(on)} label="Brauzer xabari" /></li></ul>
+              <div className="flex items-center gap-4"><span className={tile}><Bell className="size-7" strokeWidth={1.8} /></span><Title className="flex-1">Xabarlar</Title></div>
+              <ul className="mt-3"><li className={line}><Volume2 className="size-6 shrink-0" /><span className="flex-1 text-[16.5px] font-bold">Ovozli signal</span><button type="button" onClick={() => ring()} className="min-h-11 rounded-[10px] px-3 text-[15px] font-bold text-[#5A0BCB] hover:bg-[#F6F0FF]">Eshitish</button><Switch on={alerts.sound} set={(sound) => alertStore.write({ ...alerts, sound })} label="Ovozli signal" /></li><li className={line}><Bell className="size-6 shrink-0" /><span className="flex-1 leading-tight"><b className="block text-[16.5px]">Telefonga xabar</b><span className={cn("text-[14.5px]", muted)}>Panel yopiq bo&apos;lsa ham keladi</span></span><Switch on={push.on} set={push.set} label="Telefonga xabar" /></li></ul>
             </Card>
-            <Card className="p-4 md:p-5"><div className="flex items-center gap-4"><span className="grid size-[50px] shrink-0 place-items-center rounded-[14px] bg-[#DCEFFF] text-[#0B6FB8]"><Send className="size-7" strokeWidth={1.8} /></span><Title className="flex-1" side={<Pill tone="gray">Hali yo&apos;q</Pill>} sub="Buyurtma kelsa, telefoningizga xabar">Telegram bot</Title></div><p className={cn("mt-3 text-[15.5px] leading-snug", muted)}>Ustida ishlayapmiz. Hozircha yangi buyurtma shu panelda chiqadi.</p></Card>
+            <Card className="p-4 md:p-5"><div className="flex items-center gap-4"><span className="grid size-[50px] shrink-0 place-items-center rounded-[14px] bg-[#DCEFFF] text-[#0B6FB8]"><Send className="size-7" strokeWidth={1.8} /></span><Title className="flex-1" side={<Pill tone="gray">Hali yo&apos;q</Pill>} sub="Buyurtma kelsa, telefoningizga xabar">Telegram bot</Title></div><p className={cn("mt-3 text-[15.5px] leading-snug", muted)}>Ustida ishlayapmiz. Hozircha &quot;Telefonga xabar&quot;ni yoqing.</p></Card>
             <Card className="p-4 md:p-5"><div className="flex items-center gap-4"><span className={tile}><Users className="size-7" strokeWidth={1.8} /></span><Title className="flex-1" side={<Pill tone="gray">Hali yo&apos;q</Pill>} sub="Menejer, omborchi, operator">Xodimlar</Title></div><p className={cn("mt-3 text-[15.5px] leading-snug", muted)}>Xodimlarga alohida kirish hali ochilmagan. Panelga faqat siz kirasiz.</p></Card>
           </div>
         </div>

@@ -18,6 +18,9 @@ const PARTS: [string, string[]][] = [
   ["Mijoz buyurtma berganda", [
     "Mijozning ismi, telefoni, manzili, izohi va buyurtmasini saqlaymiz. Uni do'kon egasi ko'radi, chunki buyurtmani u bajaradi. Texnik yordam uchun Sayt Studio jamoasi ham ko'rishi mumkin.",
   ]],
+  ["Telefonga xabarni yoqsangiz", [
+    "Buyurtma kelganini bildirish uchun qurilmangizning xabar manzilini saqlaymiz. Xabar shifrlangan holda Google, Apple, Microsoft yoki Mozilla xabar xizmati orqali boradi. Sozlamalarda o'chirsangiz, manzil ham o'chadi.",
+  ]],
   ["Panelda yozgan daftarlaringiz", [
     "Mijozlar daftari, moliya, xodimlar, salon va klinika yozuvlari serverda saqlanadi, shunda ular hamma qurilmangizda ochiladi. Klinika yozuvlarida bemorning davolanishi haqida ma'lumot bo'lishi mumkin.",
     "Bu daftarlarning ichi Sayt Studio admin panelida ko'rinmaydi. Mijoz va bemorlaringizdan ma'lumot yozish uchun ruxsat olish sizning zimmangizda.",

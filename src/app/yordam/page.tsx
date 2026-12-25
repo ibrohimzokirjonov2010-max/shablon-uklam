@@ -4,7 +4,7 @@ import { MarketingShell, TeamContact } from "@/components/marketing";
 const items = [
   { q: "Saytni qanday yarataman?", a: "\"Boshlash\" tugmasini bosing va 6 ta oddiy savolga javob bering. Keyin matn, rasm va ranglarni o'zgartirasiz." },
   { q: "Domen qanday ulanadi?", a: "Domenni o'z nomingizga sotib olasiz, saytingizga uni biz ulab beramiz. Buning uchun bizga yozing yoki qo'ng'iroq qiling." },
-  { q: "Buyurtmalar qayerga keladi?", a: "Kabinetdagi Buyurtmalar bo'limiga. Telegram bot tez orada ulanadi." },
+  { q: "Buyurtmalar qayerga keladi?", a: "Kabinetdagi Buyurtmalar bo'limiga. Sozlamalarda \"Telefonga xabar\"ni yoqsangiz, panel yopiq bo'lsa ham telefoningizga xabar keladi." },
   { q: "To'lovni qanday qilaman?", a: "Onlayn to'lov tez orada ulanadi. Hozircha tarif bo'yicha pastda bizga yozing." },
 ];
 

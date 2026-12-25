@@ -67,7 +67,7 @@ export function OrderSync() {
         toast("info", text);
         const alerts = alertStore.read();
         if (alerts.sound) ring();
-        if (alerts.browser && "Notification" in window && Notification.permission === "granted") new Notification(`Yangi ${words.one.toLowerCase()}`, { body: text });
+        // Xabarni serverning o'zi yuboradi (lib/push.ts), shuning uchun bu yerda ikkinchi marta chiqmaydi.
       }
       const paid = list.find((order) => order.paidAt && orders.some((old) => old.id === order.id && !old.paidAt));
       if (paid) toast("success", `№${paid.number} karta orqali to'landi`);

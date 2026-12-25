@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { addEvents } from "@/lib/events";
 import { followBillz, hamyonShop, holdInBillz, openOrderPay, sendOrders, settleOpenPays } from "@/lib/links-db";
+import { orderNote, tell } from "@/lib/push";
 import { putBack, takeOut, type Want } from "@/lib/stock";
 import { changeGoods } from "@/lib/stock-db";
 import { db, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrigin, tooMany } from "@/lib/db";
@@ -16,7 +17,7 @@ import type { PaymentMethod, Product, Promo, SiteStyle, Taken } from "@/lib/data
 
 /** Orders: a visitor sends one, the owner reads them and changes the status with the site's secret token. */
 
-type Site = { id: string; edit_hash: string; data: { products: Product[]; promos?: Promo[]; style?: SiteStyle; sections?: { type: string; data: Record<string, unknown> }[] } };
+type Site = { id: string; name: string; edit_hash: string; data: { niche?: string; products: Product[]; promos?: Promo[]; style?: SiteStyle; sections?: { type: string; data: Record<string, unknown> }[] } };
 type Row = { id: string; number: number };
 export const maxDuration = 120;
 const fixed = (product: Product | undefined) => Boolean(product && !product.from && !product.hidePrice);
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
   if (!goodSlug(slug) || !customer || !phone || (!wanted.length && body?.call !== true)) return fail("input", 400);
   if (tooMany(request, "buyurtma", 60)) return fail("limit", 429);
   try {
-    const [site] = await db<Site>(`ss_sites?slug=eq.${slug}&published=is.true&select=id,data`);
+    const [site] = await db<Site>(`ss_sites?slug=eq.${slug}&published=is.true&select=id,name,data`);
     if (!site) return fail("none", 404);
     // Narx brauzerdan olinmaydi: faqat bazadagi mahsulot narxi hisoblanadi.
     const stock = withDeals(site.data.products, site.data.style?.deals);
@@ -99,7 +100,8 @@ export async function POST(request: Request) {
     await addEvents([{ site_id: site.id, kind: "buyurtma", text: `№${row.number}` }]);
     const pay = card ? await openOrderPay(site.id, { ...row, total }) : null;
     const { origin } = new URL(request.url);
-    after(() => Promise.all([sendOrders(site.id, origin), holdInBillz(site.id)]));
+    const news = orderNote({ slug, name: site.name, niche: site.data.niche, booking: Boolean(site.data.style?.booking?.on), usd: site.data.style?.currency === "usd" }, { number: row.number, customer, note, total, items });
+    after(() => Promise.all([tell(site.id, news), sendOrders(site.id, origin), holdInBillz(site.id)]));
     return Response.json({ ok: true, number: String(row.number), total, ...(card ? { pay } : {}) });
   } catch (error) {
     return dbFail(error);

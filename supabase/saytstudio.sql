@@ -263,3 +263,17 @@ grant select, insert, update on public.ss_order_pays to service_role;
 alter table public.ss_orders add column if not exists taken jsonb;
 alter table public.ss_sent drop constraint if exists ss_sent_kind_check;
 alter table public.ss_sent add constraint ss_sent_kind_check check (kind in ('amocrm', 'bitrix', 'billz'));
+
+-- Buyurtma xabari: egasining qaysi qurilmalariga xabar yuboriladi. Kalitlar faqat serverda turadi.
+create table if not exists public.ss_devices (
+  id uuid primary key default gen_random_uuid(),
+  site_id uuid not null references public.ss_sites (id) on delete cascade,
+  endpoint text not null check (length(endpoint) between 20 and 1000),
+  p256dh text not null check (length(p256dh) <= 200),
+  auth text not null check (length(auth) <= 100),
+  created_at timestamptz not null default now(),
+  unique (site_id, endpoint)
+);
+alter table public.ss_devices enable row level security;
+revoke all on public.ss_devices from anon, authenticated;
+grant select, insert, update, delete on public.ss_devices to service_role;
