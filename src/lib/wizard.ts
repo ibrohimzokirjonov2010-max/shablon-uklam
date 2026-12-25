@@ -1,6 +1,7 @@
 "use client";
 
 import { AZIZ_LEAD, azizGoods } from "@/lib/aziz";
+import { PABLO_LEAD, pabloGoods } from "@/lib/pablo";
 import { useSyncExternalStore } from "react";
 import { buildTemplate } from "@/lib/templates";
 import { cleanPhone, showPhone } from "@/lib/phone";
@@ -384,7 +385,7 @@ export type Concept = {
 };
 
 type Look = [primary: string, heroColor: string, page: string, font: SiteStyle["font"], radius: number, button: SiteStyle["buttonStyle"]];
-type Plan = { hero: string; look: Look; cards?: Concept["cards"]; columns?: number; own?: boolean; header?: Concept["header"] };
+type Plan = { hero: string; look: Look; cards?: Concept["cards"]; columns?: number; own?: boolean; header?: Concept["header"]; /** Instead of the common name and points of the kind. */ name?: string; points?: string[] };
 
 /** The design kinds: every direction has the first five; each direction fills them with its own colours and photos. */
 const KINDS = [
@@ -402,13 +403,14 @@ const ART = (name: string) => `/design/art/${name}`;
 /** Five ready designs per direction: colours, font, buttons, hero photo and goods cards of each. */
 const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
   fastfood: {
-    texts: ["Bo'r doskadagi menyu, kun taklifi va filiallar: oilaviy burgerxona.", "Ilova kabi: chapda bo'limlar, o'rtada taomlar, buyurtma bir bosishda.", "Qora fon va katta sarlavha: kechki, shov-shuvli burger bar.", "Faqat menyu: katta yozuvlar va narxlar ustunlarda.", "Sariq fon, chizilgan burger va kombo: yoshlar va bolalarga."],
+    texts: ["Bo'r doskadagi menyu, kun taklifi va filiallar: oilaviy burgerxona.", "Ilova kabi: chapda bo'limlar, o'rtada taomlar, buyurtma bir bosishda.", "Qora fon va katta sarlavha: kechki, shov-shuvli burger bar.", "Faqat menyu: katta yozuvlar va narxlar ustunlarda.", "Sariq fon, chizilgan burger va kombo: yoshlar va bolalarga.", "Pablo ko'rinishi: ilovadek menyu, buyurtmalar, profil va 41 ta tayyor taom."],
     plans: [
       { hero: ART("hero-burgerhouse.jpg"), look: ["#E11D2A", "#3A0B0B", "#FFF8F1", "Montserrat", 14, "solid"], cards: "rich", columns: 4 },
       { hero: "/design/food/hero.webp", look: ["#F97316", "#FFF1E6", "#FFFFFF", "Manrope", 18, "pill"], cards: "shadow", columns: 3 },
       { hero: "/photos/burger.jpg", look: ["#D4A017", "#111111", "#FAF7F0", "Playfair", 6, "solid"], cards: "rich", columns: 3 },
       { hero: "/design/food/lavash.webp", look: ["#DC2626", "#FAFAF7", "#FFFFFF", "Inter", 10, "outline"], cards: "border", columns: 4 },
       { hero: "/design/food/burger.webp", look: ["#D7261E", "#FFC21A", "#FFFBF0", "Montserrat", 20, "pill"], cards: "shadow", columns: 4, header: "light" },
+      { hero: "/pablo/e00101a2.webp", look: ["#FF9F1C", "#FFF2E0", "#FFFFFF", "Montserrat", 20, "pill"], cards: "shadow", columns: 4, header: "light", name: "Pablo", points: ["Butun menyu bitta sahifada", "Savat, buyurtmalar va profil", "Telefonda ilovadek"] },
     ],
   },
   stomatologiya: {
@@ -502,7 +504,7 @@ export function conceptsFor(niche: WizNiche | null): Concept[] {
     const plan = set.plans[index];
     const [primary, heroColor, page, font, radius, buttonStyle] = plan.look;
     return {
-      id: kind.id, name: kind.name, text: set.texts[index], points: POINTS[kind.id], header: plan.header ?? kind.header, hero: plan.hero, own: plan.own,
+      id: kind.id, name: plan.name ?? kind.name, text: set.texts[index], points: plan.points ?? POINTS[kind.id], header: plan.header ?? kind.header, hero: plan.hero, own: plan.own,
       cards: plan.cards ?? "rich", columns: plan.columns ?? 4, order: kind.order, design: `${niche ?? "boshqa"}-${kind.id}`,
       look: { ...kind.style, primary, heroColor, page, font, radius, buttonStyle },
     };
@@ -510,6 +512,11 @@ export function conceptsFor(niche: WizNiche | null): Concept[] {
 }
 
 /* ------------------------------------------------- step 8: the site */
+
+/** Designs taken from a real shop and its goods. */
+export const READY: Record<string, { goods: () => Product[]; lead: string } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD } };
+/** The chosen design brings its own goods and the owner has not left them out. */
+export const bringsGoods = (wiz: Wiz) => Boolean(READY[`${wiz.niche}-${wiz.concept}`]) && wiz.answers.tayyor !== "yoq";
 
 export type Pack = { name: string; slug: string; niche: NicheId; template: string; sections: Section[]; style: SiteStyle; products: Product[]; phone: string };
 
@@ -547,9 +554,9 @@ export function buildPack(wiz: Wiz): Pack {
   const cart = wiz.features.includes("cart");
   const delivery = wiz.features.includes("delivery");
   const showPrices = info.panel === "restaurant" || info.panel === "shop" ? wiz.answers.prices !== "yoq" : wiz.features.includes("prices");
-  // "Zumrad" comes with the goods of the shop it was taken from; the owner can leave them out in the goods step.
-  const aziz = concept.design === "atir-c6" && wiz.answers.tayyor !== "yoq";
-  const catalog = catalogOf(wiz).filter((item) => !aziz || !item.id?.startsWith("namuna-"));
+  // Some designs come with the goods of the shop they were taken from; the owner can leave them out in the goods step.
+  const ready = wiz.answers.tayyor === "yoq" ? undefined : READY[concept.design];
+  const catalog = catalogOf(wiz).filter((item) => !ready || !item.id?.startsWith("namuna-"));
   const own: Product[] = catalog.map((item, index) => ({
     id: item.id || `p-${index + 1}`, name: item.name, sku: `P-${String(index + 1).padStart(3, "0")}`, category: item.category || "Asosiy", price: item.price ?? Math.max(0, ...(item.portions ?? []).map((one) => one.price)), ...(item.from && item.price ? { from: true } : {}), stock: item.count ?? 10, active: true,
     image: item.image || samplePhoto(item.name, wiz.niche, index) || "", description: "", colors: [],
@@ -558,7 +565,7 @@ export function buildPack(wiz: Wiz): Pack {
     ...(item.portions?.length ? { portions: [...item.portions, ...(item.price ? [{ name: `${item.volume ?? "100 ml"} flakon`, price: item.price }] : [])] } : {}),
     hidePrice: !showPrices || !(item.price || item.portions?.length),
   }));
-  const products = aziz ? [...own, ...azizGoods()] : own;
+  const products = ready ? [...own, ...ready.goods()] : own;
   const categories = [...new Set(products.map((product) => product.category))];
   const ownPhoto = catalog.find((item) => item.image && item.imageFrom === "client")?.image ?? "";
   const ctaGoal = wiz.goals[0] ?? (info.panel === "clinic" || info.panel === "salon" ? "booking" : "online_order");
@@ -586,7 +593,7 @@ export function buildPack(wiz: Wiz): Pack {
         Object.assign(data, { logoText: name, logoImage: wiz.logo || ({ stomatologiya: "/design/art/logo-tish.svg", soat: "/design/art/logo-soat.svg", krossovka: "/design/art/logo-krossovka.svg" } as Partial<Record<WizNiche, string>>)[wiz.niche ?? "boshqa"] || data.logoImage, button, buttonLink: link, showPhone: Boolean(phone), phone, showCart: cart, theme: concept.header });
         return { ...section, data };
       case "hero":
-        Object.assign(data, { image: (concept.own && ownPhoto) || concept.hero, imagePosition: "center", eyebrow: info.short, title: copy?.title || name, text: copy?.text || wiz.about.trim() || (aziz ? AZIZ_LEAD : "") || leadOf(wiz, catalog.map((item) => item.name)), button, buttonLink: link, button2: wiz.goals.includes("call") && phone ? "Qo'ng'iroq qilish" : "" });
+        Object.assign(data, { image: (concept.own && ownPhoto) || concept.hero, imagePosition: "center", eyebrow: info.short, title: copy?.title || name, text: copy?.text || wiz.about.trim() || (ready?.lead ?? "") || leadOf(wiz, catalog.map((item) => item.name)), button, buttonLink: link, button2: wiz.goals.includes("call") && phone ? "Qo'ng'iroq qilish" : "" });
         return { ...section, data };
       case "categories": {
         const items = categories.map((title) => ({ title, image: products.find((product) => product.category === title && product.image)?.image ?? "" }));

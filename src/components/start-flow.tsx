@@ -15,10 +15,11 @@ import { cleanPhone, phoneField, typePhone } from "@/lib/phone";
 import { money } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import {
-  isService, wordOf, buildPack, cap, categoryGuess, conceptsFor, newItemId, NICHES, nicheOf, patchWizard, readPrice, samplePhoto, slugOf, suggestFeatures, suggestGoals, useWizard, wizardNow,
+  bringsGoods, isService, wordOf, buildPack, cap, categoryGuess, conceptsFor, newItemId, NICHES, nicheOf, patchWizard, readPrice, samplePhoto, slugOf, suggestFeatures, suggestGoals, useWizard, wizardNow,
   type Item, type Wiz, type WizNiche,
 } from "@/lib/wizard";
 import { AZIZ_PHOTO } from "@/lib/aziz";
+import { PABLO_COUNT, PABLO_PHOTO } from "@/lib/pablo";
 import { askOf, choicesOf, DAY_SETS, departmentOf, hoursLine, hoursStart, nicheScreens, pickedOf, readyGoods, TIMES, type NicheScreen } from "@/lib/niche-questions";
 
 /**
@@ -279,7 +280,7 @@ export function StartFlow() {
         <div className="sf-stick">{go("Shu menga yoqdi", { onClick: () => answer("ok") })}</div>
       </div>
     ),
-    mahsulot: () => <Goods wiz={wiz} beat={() => setBeat((old) => old + 1)} fail={(text) => toast("error", text)} next={wiz.items.length || (wiz.niche === "atir" && wiz.concept === "c6" && wiz.answers.tayyor !== "yoq") ? <div className="sf-stick">{go("Davom etish", { onClick: () => answer("ok") })}</div> : later("Keyinroq qo'shaman")} />,
+    mahsulot: () => <Goods wiz={wiz} beat={() => setBeat((old) => old + 1)} fail={(text) => toast("error", text)} next={wiz.items.length || bringsGoods(wiz) ? <div className="sf-stick">{go("Davom etish", { onClick: () => answer("ok") })}</div> : later("Keyinroq qo'shaman")} />,
     tekshirish: () => (
       <form onSubmit={(event) => { event.preventDefault(); finish(); }} className="grid gap-3">
         <label className="block"><span className="mb-1.5 block text-[16px] font-extrabold">Telefon</span><input aria-label="Telefon" autoComplete="tel" {...phoneField(wiz.phone, (value) => { patchWizard({ phone: value }); setError(""); })} className={field} /></label>
@@ -290,7 +291,7 @@ export function StartFlow() {
             <span className={cn("relative h-[32px] w-[56px] rounded-full transition-colors duration-200", wiz.answers.delivery !== "yoq" ? "bg-[#7B2CF0]" : "bg-[#B9B0D3]")}><span className={cn("absolute left-1 top-1 size-6 rounded-full bg-white shadow transition-transform duration-200", wiz.answers.delivery !== "yoq" && "translate-x-6")} /></span>
           </button>
         ) : null}
-        <p className="mb-2 mt-1 text-[16px] font-semibold leading-relaxed" style={{ color: W.muted }}><b style={{ color: W.ink }}>{wiz.name}</b>, {info.short.toLowerCase()}. Dizayn: {concepts.find((one) => one.id === wiz.concept)?.name}. {cap(wordOf(wiz))}: {wiz.items.length || "hali yo'q"}.</p>
+        <p className="mb-2 mt-1 text-[16px] font-semibold leading-relaxed" style={{ color: W.muted }}><b style={{ color: W.ink }}>{wiz.name}</b>, {info.short.toLowerCase()}. Dizayn: {concepts.find((one) => one.id === wiz.concept)?.name}. {cap(wordOf(wiz))}: {(bringsGoods(wiz) ? packs[wiz.concept]?.products.length : wiz.items.length) || "hali yo'q"}.</p>
         {go("Saytimni yaratish", { icon: <Rocket className="size-5" /> })}
       </form>
     ),
@@ -421,14 +422,15 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
     try { setPhoto(await shrinkImage(file, 900, "image/jpeg")); } catch { fail("Bu rasm ochilmadi, boshqasini tanlang"); }
   };
   const digits = (value: string) => value.replace(/\D/g, "").slice(0, 9).replace(/\B(?=(\d{3})+$)/g, " ");
-  const stocked = perfume && wiz.concept === "c6";
-  const full = stocked && wiz.answers.tayyor !== "yoq";
+  const stocked = wiz.concept !== "c6" ? null : perfume ? { photo: AZIZ_PHOTO(1388), title: "30 ta tayyor atir", text: "Rasmi, narxi va notalari bilan. Sizda yo'qlarini keyin panelda o'chirasiz." }
+    : wiz.niche === "fastfood" ? { photo: PABLO_PHOTO("e00101a2"), title: `${PABLO_COUNT} ta tayyor taom`, text: "Rasmi, narxi va tarkibi bilan. Narxini o'zgartirish yoki o'chirish keyin panelda." } : null;
+  const full = bringsGoods(wiz);
   return (
     <div>
       {stocked ? (
         <label className="mb-4 flex cursor-pointer items-center gap-4 rounded-[20px] bg-white p-4 shadow-[0_10px_30px_rgba(70,30,150,.08)]">
-          <img src={AZIZ_PHOTO(1388)} alt="" className="h-[72px] w-[52px] shrink-0 object-contain" />
-          <span className="min-w-0 flex-1 leading-snug"><b className="block text-[18px] font-extrabold">30 ta tayyor atir</b><span className="text-[15px] font-semibold" style={{ color: W.muted }}>Rasmi, narxi va notalari bilan. Sizda yo&apos;qlarini keyin panelda o&apos;chirasiz.</span></span>
+          <img src={stocked.photo} alt="" className="h-[72px] w-[60px] shrink-0 object-contain" />
+          <span className="min-w-0 flex-1 leading-snug"><b className="block text-[18px] font-extrabold">{stocked.title}</b><span className="text-[15px] font-semibold" style={{ color: W.muted }}>{stocked.text}</span></span>
           <input type="checkbox" checked={full} onChange={(event) => { const on = event.target.checked; patchWizard((old) => ({ answers: { ...old.answers, tayyor: on ? "ha" : "yoq" } })); beat(); }} className="size-7 shrink-0" style={{ accentColor: W.primary }} />
         </label>
       ) : null}
