@@ -19,6 +19,7 @@ import {
   type Item, type Wiz, type WizNiche,
 } from "@/lib/wizard";
 import { AZIZ_PHOTO } from "@/lib/aziz";
+import { BEAUTY_COUNT, BEAUTY_PHOTO } from "@/lib/beauty";
 import { PABLO_COUNT, PABLO_PHOTO } from "@/lib/pablo";
 import { askOf, choicesOf, DAY_SETS, departmentOf, hoursLine, hoursStart, nicheScreens, pickedOf, readyGoods, TIMES, type NicheScreen } from "@/lib/niche-questions";
 
@@ -423,7 +424,8 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
   };
   const digits = (value: string) => value.replace(/\D/g, "").slice(0, 9).replace(/\B(?=(\d{3})+$)/g, " ");
   const stocked = wiz.concept !== "c6" ? null : perfume ? { photo: AZIZ_PHOTO(1388), title: "30 ta tayyor atir", text: "Rasmi, narxi va notalari bilan. Sizda yo'qlarini keyin panelda o'chirasiz." }
-    : wiz.niche === "fastfood" ? { photo: PABLO_PHOTO("e00101a2"), title: `${PABLO_COUNT} ta tayyor taom`, text: "Rasmi, narxi va tarkibi bilan. Narxini o'zgartirish yoki o'chirish keyin panelda." } : null;
+    : wiz.niche === "fastfood" ? { photo: PABLO_PHOTO("e00101a2"), title: `${PABLO_COUNT} ta tayyor taom`, text: "Rasmi, narxi va tarkibi bilan. Narxini o'zgartirish yoki o'chirish keyin panelda." }
+    : wiz.niche === "salon" ? { photo: BEAUTY_PHOTO("ish-12"), title: `${BEAUTY_COUNT} ta tayyor xizmat`, text: "Soch, tirnoq, vizaj va qosh. Suratlari namuna: o'z ishlaringizni keyin panelda qo'yasiz." } : null;
   const full = bringsGoods(wiz);
   return (
     <div>

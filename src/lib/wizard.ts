@@ -1,6 +1,7 @@
 "use client";
 
 import { AZIZ_LEAD, azizGoods } from "@/lib/aziz";
+import { BEAUTY_LEAD, beautyGoods, PLAIN_ROOMS } from "@/lib/beauty";
 import { PABLO_LEAD, pabloGoods } from "@/lib/pablo";
 import { useSyncExternalStore } from "react";
 import { buildTemplate } from "@/lib/templates";
@@ -455,13 +456,14 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   salon: {
-    texts: ["Iliq pushti va oq: xizmatlar, narxlar va yozilish.", "Binafsha: xizmatlar va bir bosishda yozilish.", "To'q fon va oltinrang: premium salon va spa.", "Oq fon, raqamlangan narxnoma: sodda va aniq.", "Yorqin pushti: rang tanlash va tezkor yozilish."],
+    texts: ["Iliq pushti va oq: xizmatlar, narxlar va yozilish.", "Binafsha: xizmatlar va bir bosishda yozilish.", "To'q fon va oltinrang: premium salon va spa.", "Oq fon, raqamlangan narxnoma: sodda va aniq.", "Yorqin pushti: rang tanlash va tezkor yozilish.", "Beauty Studio 24 ko'rinishi: oynali bosh sahifa, salon ichida sayr va kalendarli yozilish."],
     plans: [
       { hero: "/design/salon/mask.webp", look: ["#B83280", "#FDF0F7", "#FFFFFF", "Manrope", 14, "solid"], columns: 3 },
       { hero: "/design/salon/mirror.webp", look: ["#8B5CF6", "#F5F0FF", "#FFFFFF", "Inter", 18, "pill"], columns: 2 },
       { hero: "/design/p/spa.jpg", look: ["#C8A27A", "#1C1413", "#FBF8F5", "Playfair", 4, "solid"], columns: 3 },
       { hero: "/design/salon/flower.webp", look: ["#44403C", "#FAF7F5", "#FFFFFF", "Inter", 8, "outline"], columns: 2 },
       { hero: "/design/salon/mask.webp", look: ["#EC4899", "#2A0A1F", "#FFF7FB", "Montserrat", 20, "pill"], columns: 3 },
+      { hero: "/beauty24/zal.webp", look: ["#33463D", "#1D2A24", "#EADED4", "Playfair", 24, "pill"], columns: 2, header: "light", name: "Oyna", points: ["Oynali bosh sahifa", "Salon ichida sayr", "Bo'sh vaqtni mijoz o'zi tanlaydi"] },
     ],
   },
   krossovka: {
@@ -514,7 +516,7 @@ export function conceptsFor(niche: WizNiche | null): Concept[] {
 /* ------------------------------------------------- step 8: the site */
 
 /** Designs taken from a real shop and its goods. */
-export const READY: Record<string, { goods: () => Product[]; lead: string } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD } };
+export const READY: Record<string, { goods: () => Product[]; lead: string } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD } };
 /** The chosen design brings its own goods and the owner has not left them out. */
 export const bringsGoods = (wiz: Wiz) => Boolean(READY[`${wiz.niche}-${wiz.concept}`]) && wiz.answers.tayyor !== "yoq";
 
@@ -548,8 +550,8 @@ export function buildPack(wiz: Wiz): Pack {
   const phone = cleanPhone(wiz.phone) ? showPhone(cleanPhone(wiz.phone)!) : "";
   const telegram = handleOf(wiz.telegram);
   const instagram = handleOf(wiz.instagram);
-  const base = buildTemplate(info.template, { name, about: wiz.about, phone, social: telegram || instagram, address: wiz.address, logo: wiz.logo });
   const concept = conceptsFor(wiz.niche).find((one) => one.id === wiz.concept) ?? conceptsFor(wiz.niche)[0];
+  const base = buildTemplate(concept.design === "salon-c6" ? "beautystudio" : info.template, { name, about: wiz.about, phone, social: telegram || instagram, address: wiz.address, logo: wiz.logo });
   const modules = modulesOf(wiz);
   const cart = wiz.features.includes("cart");
   const delivery = wiz.features.includes("delivery");
@@ -608,7 +610,7 @@ export function buildPack(wiz: Wiz): Pack {
         return { ...section, hidden: !text || !wiz.goals.includes("brand"), data: { ...data, title: `${name} haqida`, text, button: "", showStats: false } };
       }
       case "gallery":
-        return { ...section, hidden: true };
+        return concept.design === "salon-c6" && ready ? { ...section, hidden: false, data: { ...data, images: PLAIN_ROOMS } } : { ...section, hidden: true };
       case "faq":
         return { ...section, hidden: faq.length < 2, data: { ...data, items: JSON.stringify(faq) } };
       case "contact":

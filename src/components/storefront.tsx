@@ -65,6 +65,7 @@ import type { Category } from "@/lib/goods";
 import { useApp } from "@/lib/data/store";
 import { SiteMark } from "./site-logo";
 import { AzizSite } from "./aziz-site";
+import { BeautySite } from "./beauty-site";
 import { PabloSite } from "./pablo-site";
 import { DesignSite } from "./design-site";
 import { cn } from "@/lib/cn";
@@ -131,6 +132,7 @@ export function Storefront({
   const { sections, style, products } = site ?? app;
   const currentId = selectedId === undefined ? selectedSectionId : selectedId;
   if (style.design === "atir-c6") return <AzizSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
+  if (style.design === "salon-c6") return <BeautySite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "fastfood-c6") return <PabloSite site={{ sections, style, products }} live={live} editing={interactive && !site} />;
   if (style.design) return <DesignSite design={style.design} site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   const header = sections.find((section) => section.type === "header");
