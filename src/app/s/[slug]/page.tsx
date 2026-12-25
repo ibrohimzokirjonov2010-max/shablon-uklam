@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ShopProvider, withPrices, type ShopSite } from "@/components/shop";
+import { AppBack } from "@/components/install";
 import { Storefront } from "@/components/storefront";
 import { useApp } from "@/lib/data/store";
 
@@ -53,12 +54,19 @@ export default function PublicSite() {
   const site = raw && withPrices(raw);
   const name = card?.name ?? (found?.state === "ok" ? found.name : "");
   useEffect(() => { if (name) document.title = name; }, [name]);
+  // Mijoz do'konni ilova qilib o'rnatsa, do'konning o'z nomi va logotipi chiqsin: brauzer buni faqat <head> ichidan oladi.
+  useEffect(() => {
+    if (!name) return;
+    const link = document.head.querySelector<HTMLLinkElement>("link[rel=manifest]") ?? document.head.appendChild(Object.assign(document.createElement("link"), { rel: "manifest" }));
+    link.href = `/s/${params.slug}/manifest.json`;
+  }, [name, params.slug]);
 
   if (site) {
     return (
       <div className="min-h-screen" style={{ background: site.style.page ?? "#ffffff" }}>
         <ShopProvider site={site} slug={params.slug} local={local && !(own && content?.online)}><Storefront live site={site} /></ShopProvider>
         <p className="sr-only">{name}</p>
+        {mine || (own && card) ? <AppBack /> : null}
       </div>
     );
   }

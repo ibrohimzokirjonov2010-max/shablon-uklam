@@ -1,3 +1,4 @@
+import { PayIcon } from "./brand";
 import type { SVGProps } from "react";
 import { Coffee, LayoutGrid, Scissors } from "lucide-react";
 import type { NicheId } from "@/lib/data/types";
@@ -78,20 +79,19 @@ export function TelegramIcon(props: IconProps) {
 
 export function WhatsappIcon(props: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...props}>
-      <path d="M3.2 20.8 4.5 16A8.9 8.9 0 1 1 8 19.4z" />
-      <path d="M8.8 8.3c.2 3.4 3 6.5 6.6 6.9l1.1-1.8-2.2-1.2-1 1c-1.2-.5-2.1-1.4-2.6-2.6l1-1-1.1-2.2z" fill="currentColor" strokeWidth="0.6" />
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props} stroke="none">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
     </svg>
   );
 }
 
 export function GoogleIcon(props: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden {...props}>
-      <path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.500-.2-2.300H12v4.300h5.900a5 5 0 0 1-2.200 3.300v2.800h3.500c2.100-1.900 3.300-4.700 3.300-8.100z" />
-      <path fill="#34A853" d="M12 23c3 0 5.400-1 7.200-2.600l-3.500-2.800c-1 .7-2.200 1-3.700 1-2.900 0-5.300-1.900-6.200-4.500H2.200v2.800A11 11 0 0 0 12 23z" />
-      <path fill="#FBBC05" d="M5.800 14.100a6.600 6.600 0 0 1 0-4.200V7.100H2.200a11 11 0 0 0 0 9.800z" />
-      <path fill="#EA4335" d="M12 5.400c1.600 0 3.100.6 4.200 1.600l3.100-3.100A11 11 0 0 0 2.200 7.100l3.600 2.800C6.700 7.300 9.100 5.400 12 5.400z" />
+    <svg viewBox="0 0 48 48" aria-hidden {...props}>
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
     </svg>
   );
 }
@@ -117,29 +117,12 @@ export function Brush({ children }: { children: React.ReactNode }) {
   );
 }
 
-const pay: Record<string, { text: string; className: string }> = {
-  payme: { text: "payme", className: "text-[#17b6b3]" },
-  uzum: { text: "uzum", className: "text-[#7000ff]" },
-  naqd: { text: "Naqd", className: "text-emerald-600" },
-  humo: { text: "HUMO", className: "text-[#c2913a]" },
-  uzcard: { text: "UZCARD", className: "text-[#0a5fb4]" },
-};
-
-/** Wordmark for a payment provider (Click, Payme, Uzum, cash). */
+/** A way to pay with its own icon and name. */
 export function PayMark({ id, className }: { id: string; className?: string }) {
   const key = id.toLowerCase();
-  if (key === "click") {
-    return (
-      <span className={cn("inline-flex items-center gap-1 text-[13px] font-bold tracking-tight text-[#0a7cff]", className)}>
-        <svg viewBox="0 0 16 16" className="size-[1.05em]" aria-hidden>
-          <circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" strokeWidth="3.6" />
-        </svg>
-        click
-      </span>
-    );
-  }
-  const item = pay[key] ?? { text: id, className: "text-ink" };
-  return <span className={cn("text-[13px] font-extrabold tracking-tight", item.className, className)}>{item.text}</span>;
+  if (key === "humo" || key === "uzcard") return <img src={`/brands/${key}.webp`} alt={id} className={cn("h-[14px] w-auto", className)} />;
+  const name = { click: "Click", payme: "Payme", uzum: "Uzum", naqd: "Naqd", karta: "Karta" }[key] ?? id;
+  return <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-bold text-ink", className)}><PayIcon id={id} size={20} />{name}</span>;
 }
 
 export function Laptop({ children, className }: { children: React.ReactNode; className?: string }) {

@@ -25,7 +25,7 @@ import {
   Undo2,
   Users,
 } from "lucide-react";
-import { LogoMark } from "./logo";
+import { LogoMark, Wordmark } from "./logo";
 import { OrderSync } from "@/lib/online";
 import { useWords } from "@/lib/own";
 import { useApp } from "@/lib/data/store";
@@ -109,7 +109,7 @@ export function EditorTop({
       <header className="relative z-20 flex h-[52px] shrink-0 items-center bg-white/80 pl-3 pr-3 shadow-[0_2px_12px_rgba(20,50,120,.05)] sm:pl-4">
         <Link href="/kabinet" aria-label="Kabinet" className="flex items-center gap-2.5">
           <LogoMark size={31} />
-          <span className="hidden text-[20px] font-bold leading-none tracking-[-0.045em] text-ink sm:inline">Sayt Studio</span>
+          <Wordmark className="!hidden text-[20px] text-ink sm:!inline-flex" />
         </Link>
         <span className="mx-4 hidden h-5 w-px bg-ink/60 sm:block" />
         <Link href="/kabinet" className="ml-2 text-[#8fb2ea] hover:text-primary sm:ml-0" aria-label="Orqaga"><ArrowLeft className="size-4" /></Link>
@@ -134,7 +134,7 @@ export function EditorTop({
     <header className="relative z-20 flex h-[60px] shrink-0 items-center bg-white/85 shadow-[0_2px_12px_rgba(20,50,120,.04)]">
       <Link href="/kabinet" aria-label="Kabinet" className="flex h-full shrink-0 items-center gap-2.5 pl-3 sm:pl-[21px] lg:w-[199px] lg:border-r lg:border-line/60 lg:bg-white">
         <LogoMark size={32} />
-        <span className="hidden text-[21px] font-bold leading-none tracking-[-0.05em] text-ink lg:inline">Sayt Studio</span>
+        <Wordmark className="!hidden text-[21px] text-ink lg:!inline-flex" />
       </Link>
       <Link href="/kabinet" className="ml-4 text-ink hover:text-primary lg:ml-[25px]" aria-label="Orqaga"><ArrowLeft className="size-5" strokeWidth={1.8} /></Link>
       <span className="mx-3 text-[17px] font-light text-[#b9c6de]">/</span>

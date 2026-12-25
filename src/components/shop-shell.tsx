@@ -1,9 +1,10 @@
 "use client";
 
+import { LogoMark, Wordmark } from "./logo";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BarChart3, Bell, Boxes, Check, ChevronDown, ChevronRight, CircleHelp, Crown, Ellipsis, ExternalLink, FolderOpen, Home, LayoutGrid, Palette, Plus, Search, Settings, ShoppingCart, Smartphone, Tag, Users, Warehouse, type LucideIcon, Plug } from "lucide-react";
+import { BarChart3, Bell, Boxes, Check, ChevronDown, ChevronRight, CircleHelp, MonitorSmartphone, Crown, Ellipsis, ExternalLink, FolderOpen, Home, LayoutGrid, Palette, Plus, Search, Settings, ShoppingCart, Smartphone, Tag, Users, Warehouse, type LucideIcon, Plug } from "lucide-react";
 import { GlassTabs } from "./glass-tabs";
 import { Face, Photo, Sheet, box, card, muted } from "./shop-kit";
 import { cn } from "@/lib/cn";
@@ -50,9 +51,6 @@ function useOutside(close: () => void) {
   return area;
 }
 
-function Mark() {
-  return <span className="grid size-[46px] shrink-0 place-items-center rounded-[14px] bg-[#6A11E8] text-[26px] font-black text-white">S</span>;
-}
 
 /** The open shop, and the way to the owner's other sites. */
 function Switcher({ mini }: { mini?: boolean }) {
@@ -163,11 +161,11 @@ function Frame({ children, foot }: { children: ReactNode; foot?: ReactNode }) {
   const [more, setMore] = useState(false);
   const site = useSite();
   const tabs = ["/kabinet", "/kabinet/buyurtmalar", "/kabinet/mahsulotlar", "/kabinet/mijozlar"].map((href) => menu.find((item) => item.href === href)!);
-  const rest = [...menu.filter((item) => !tabs.includes(item)), { href: "/kabinet/tarif", label: "Tarif", icon: Crown }, { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp }];
+  const rest = [...menu.filter((item) => !tabs.includes(item)), { href: "/kabinet/tarif", label: "Tarif", icon: Crown }, { href: "/ilova", label: "Ilova", icon: MonitorSmartphone }, { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp }];
   return (
     <div className="shop-ui flex min-h-screen bg-[#F8F6FE] text-[#15103A] max-md:flex-col">
       <aside className="sticky top-0 z-40 hidden h-screen shrink-0 flex-col border-r border-[#E5DFF4] bg-[#FBFAFF] px-3 pb-3 pt-4 md:flex md:w-[78px] lg:w-[246px]">
-        <Link href="/" className="mb-4 flex items-center gap-3 px-0.5 md:max-lg:justify-center lg:px-2"><Mark /><span className="leading-tight md:max-lg:hidden"><b className="block text-[20px] font-black tracking-[-0.04em]">Sayt Studio</b><span className={cn("text-[14px]", muted)}>Do&apos;kon boshqaruvi</span></span></Link>
+        <Link href="/" className="mb-4 flex items-center gap-3 px-0.5 md:max-lg:justify-center lg:px-2"><LogoMark size={46} /><span className="leading-tight md:max-lg:hidden"><Wordmark className="!flex mb-1 text-[20px]" /><span className={cn("text-[14px]", muted)}>Do&apos;kon boshqaruvi</span></span></Link>
         <Switcher mini />
         <nav aria-label="Bo'limlar" className="side-scroll mt-4 flex-1 space-y-1 overflow-y-auto">
           {menu.map((item) => {
@@ -175,12 +173,13 @@ function Frame({ children, foot }: { children: ReactNode; foot?: ReactNode }) {
             return <Link key={item.href} href={item.href} title={item.label} aria-current={on ? "page" : undefined} className={cn("relative flex h-[46px] items-center gap-3.5 rounded-[12px] px-3.5 text-[16px] font-semibold tracking-[-0.01em] md:max-lg:justify-center md:max-lg:px-0", on ? "bg-[#6A11E8] text-white" : "hover:bg-[#F0E7FF]")}><item.icon className="size-[23px] shrink-0" strokeWidth={1.9} /><span className="flex-1 truncate md:max-lg:sr-only">{item.label}</span>{item.count ? <span className={cn("rounded-full px-2 py-0.5 text-[13.5px] font-extrabold tabular-nums md:max-lg:absolute md:max-lg:right-1 md:max-lg:top-0.5", on ? "bg-white text-[#5A0BCB]" : "bg-[#6A11E8] text-white")}>{item.count}</span> : null}</Link>;
           })}
         </nav>
+        <Link href="/ilova" title="Ilova" className="mt-1 flex h-[44px] items-center gap-3.5 rounded-[12px] px-3.5 text-[15.5px] font-semibold hover:bg-[#F0E7FF] md:max-lg:justify-center md:max-lg:px-0"><MonitorSmartphone className="size-[22px]" strokeWidth={1.9} /><span className="md:max-lg:sr-only">Ilova</span></Link>
         <Link href="/kabinet/yordam" title="Yordam" className="mt-1 flex h-[44px] items-center gap-3.5 rounded-[12px] px-3.5 text-[15.5px] font-semibold hover:bg-[#F0E7FF] md:max-lg:justify-center md:max-lg:px-0"><CircleHelp className="size-[22px]" strokeWidth={1.9} /><span className="md:max-lg:sr-only">Yordam</span></Link>
         <Link href="/kabinet/tarif" title="Tarif" className="mt-2 flex items-center gap-3 rounded-[14px] bg-[#EDE2FF] p-3 hover:bg-[#E3D2FF] md:max-lg:justify-center"><Crown className="size-7 shrink-0 text-[#5A0BCB]" strokeWidth={1.8} /><span className="leading-tight md:max-lg:sr-only"><b className="block text-[15.5px] font-extrabold">{plan[0]}</b><span className="text-[14px] text-[#4B4569]">{plan[1]}</span></span></Link>
       </aside>
 
       <header className="border-b border-[#EDE8F7] bg-[#F8F6FE] px-4 pb-3 pt-3 md:hidden">
-        <div className="flex items-center gap-3"><Mark /><span className="mr-auto leading-tight"><b className="block text-[20px] font-black tracking-[-0.04em]">Sayt Studio</b><span className={cn("text-[14px]", muted)}>Do&apos;kon boshqaruvi</span></span><BellBox /><Link href="/kabinet/sozlamalar?bolim=hisob" aria-label="Hisobim"><Face name={account.name || site.name} size={46} /></Link></div>
+        <div className="flex items-center gap-3"><LogoMark size={46} /><span className="mr-auto leading-tight"><Wordmark className="!flex mb-1 text-[20px]" /><span className={cn("text-[14px]", muted)}>Do&apos;kon boshqaruvi</span></span><BellBox /><Link href="/kabinet/sozlamalar?bolim=hisob" aria-label="Hisobim"><Face name={account.name || site.name} size={46} /></Link></div>
         <div className="mt-3"><Switcher /></div>
       </header>
 

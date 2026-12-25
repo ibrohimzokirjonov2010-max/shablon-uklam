@@ -1,11 +1,12 @@
 "use client";
 
+import { LogoMark, Wordmark } from "./logo";
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plug, type LucideIcon } from "lucide-react";
 import {
-  ArrowDown, ArrowRight, ArrowUp, BarChart3, Bell, Bike, CalendarDays, ChefHat, ChevronDown, CircleCheck, CircleHelp, ClipboardList, Clock, Coins, Crown, ExternalLink, Flame, Hamburger, Home, Layers,
+  ArrowDown, ArrowRight, ArrowUp, BarChart3, Bell, Bike, CalendarDays, ChefHat, ChevronDown, CircleCheck, CircleHelp, MonitorSmartphone, ClipboardList, Clock, Coins, Crown, ExternalLink, Flame, Hamburger, Home, Layers,
   LayoutGrid, Link2, MapPin, Megaphone, Monitor, MoreHorizontal, Motorbike, Pencil, Plus, Settings, ShoppingBag, ShoppingCart, Sparkles, Store, Tag, TicketPercent, TrendingUp, Users, Wallet, X, Zap,
 } from "lucide-react";
 import { AreaChart, Donut } from "./charts";
@@ -47,20 +48,10 @@ const menu: { href: string; label: string; icon: LucideIcon; badge?: boolean; on
   { href: "/kabinet/sayt", label: "Sayt", icon: Monitor, only: true },
   { href: "/kabinet/connector", label: "Connector", icon: Plug },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
+  { href: "/ilova", label: "Ilova", icon: MonitorSmartphone },
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];
 
-function Hexagon() {
-  // Har bir belgi o'z gradientini oladi: yashirin yon menyudagi nusxa telefondagi belgini o'chirib qo'ymaydi.
-  const id = `food-logo-${useId().replace(/:/g, "")}`;
-  return (
-    <svg viewBox="0 0 40 44" className="size-[38px] shrink-0 drop-shadow-[0_0_10px_rgba(180,60,255,.55)]" aria-hidden>
-      <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7c3bff" /><stop offset=".55" stopColor="#b02bf0" /><stop offset="1" stopColor="#ef2fc0" /></linearGradient></defs>
-      <path d="M20 2 37 12v20L20 42 3 32V12Z" fill={`url(#${id})`} stroke={`url(#${id})`} strokeWidth="3" strokeLinejoin="round" />
-      <text x="20" y="30.5" textAnchor="middle" fontSize="24" fontWeight="800" fill="#fff">S</text>
-    </svg>
-  );
-}
 
 export const KINDS = ["Fast Food", "Kafe", "Restoran", "Pitsa", "Shirinliklar"];
 /** What the owner calls the place; the template tells it until then. */
@@ -107,8 +98,8 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
       {drawer ? <button type="button" aria-label="Menyuni yopish" onClick={() => setOpened("")} className="fixed inset-0 z-40 bg-black/50 md:hidden" /> : null}
       <aside id="food-menu" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) setOpened(""); }} className={cn("top-0 flex h-[calc(100dvh/var(--base-ui))] w-[270px] shrink-0 flex-col bg-[#2b0d0b] px-[15px] pb-[30px] pt-[12px] text-white max-md:fixed max-md:left-0 max-md:z-50 max-md:w-[320px] max-md:overflow-y-auto max-md:pt-[20px] md:sticky md:z-20 md:h-[calc(100vh/var(--base-ui))]", !drawer && "max-md:hidden")} style={{ backgroundImage: "radial-gradient(30px 130px at 100% 33%, rgba(255,30,20,.7), transparent), radial-gradient(52px 190px at 100% 62%, rgba(255,20,14,.75), transparent), radial-gradient(130px 150px at 100% 100%, rgba(225,10,8,.75), transparent), radial-gradient(420px 260px at 0 0, rgba(130,60,50,.3), transparent), linear-gradient(90deg, #33150f 0, #3a1512 55%, #4a0d0c)" }}>
         <Link href="/" className="flex shrink-0 items-center gap-[11px] px-[11px] pb-[18px]">
-          <Hexagon />
-          <span className="text-[24px] font-bold tracking-[-0.03em]">Sayt Studio</span>
+          <LogoMark size={40} />
+          <Wordmark className="text-[23px]" />
         </Link>
         <Link href="/kabinet/saytlar" className="mb-[17px] flex h-[56px] shrink-0 items-center gap-[14px] rounded-[12px] bg-white/10 px-[14px]">
           <span className="grid size-[32px] shrink-0 place-items-center overflow-hidden rounded-[8px]">{logo ? <img src={logo} alt="" className="size-full rounded-[8px] bg-white/90 object-contain p-0.5" /> : <Hamburger className="size-[30px] text-[#ffa63d]" strokeWidth={1.9} />}</span>
@@ -150,7 +141,7 @@ function PhoneBar() {
   if (/^\/kabinet\/[^/]+\/[^/]+$/.test(pathname)) return <div aria-hidden className="h-[10px] shrink-0 md:hidden" />;
   return (
     <div className="relative z-10 flex shrink-0 items-center gap-[10px] px-[16px] pb-[12px] pt-[12px] text-white md:hidden">
-      <Link href="/" className="mr-auto flex min-w-0 items-center gap-[9px]"><span className="[zoom:.88]"><Hexagon /></span><b className="truncate text-[24px] font-semibold tracking-[-0.03em]">Sayt Studio</b></Link>
+      <Link href="/" className="mr-auto flex min-w-0 items-center gap-[9px]"><LogoMark size={36} /><Wordmark className="text-[22px]" /></Link>
       <Link href="/kabinet/buyurtmalar" aria-label="Buyurtmalar" className="relative grid size-[40px] shrink-0 place-items-center"><Bell className="size-[25px]" strokeWidth={1.8} />{orders.some((order) => order.status === "yangi") ? <span className="absolute right-[7px] top-[5px] size-[9px] rounded-full bg-[#fb1f1f] ring-2 ring-[#2a0b10]" /> : null}</Link>
       <Link href="/kabinet/saytlar" className="flex h-[40px] min-w-0 max-w-[176px] items-center gap-[7px] rounded-full bg-white/12 py-1 pl-[4px] pr-[10px]">
         <span className="grid size-[32px] shrink-0 place-items-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#ff9a12,#ff6a06)] text-[17px] font-bold">{logo && !logo.endsWith(".svg") ? <img src={logo} alt="" className="size-full bg-white object-contain p-0.5" /> : site.name.slice(0, 1).toUpperCase()}</span>

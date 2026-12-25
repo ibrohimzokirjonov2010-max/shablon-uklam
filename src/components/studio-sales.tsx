@@ -1,5 +1,6 @@
 "use client";
 
+import { PayIcon } from "./brand";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -81,11 +82,7 @@ const marks: Record<string, [string, string, string]> = {
 };
 
 export function PayTile({ id, size = 17 }: { id: string; size?: number }) {
-  const mark = marks[id];
-  if (!mark) return <Banknote className="text-[#0f9d4a]" style={{ width: size, height: size }} />;
-  return (
-    <span className="grid shrink-0 place-items-center font-extrabold leading-none text-white" style={{ width: size, height: size, background: mark[2], borderRadius: size * 0.28, fontSize: size * 0.72 }}>{mark[1]}</span>
-  );
+  return <PayIcon id={id} size={size + 3} />;
 }
 
 /** Writes a real .csv that Excel opens. */

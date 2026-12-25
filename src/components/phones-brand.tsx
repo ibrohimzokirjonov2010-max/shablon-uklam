@@ -1,5 +1,6 @@
 "use client";
 
+import { PayIcon } from "./brand";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -476,7 +477,7 @@ export function MediaPhone() {
 export function BillingPhone() {
   const { account, toast } = useApp();
   const [pay, setPay] = useState("Click");
-  const methods: [string, React.ReactNode][] = [["Click", <svg key="c" viewBox="0 0 16 16" className="size-[31px]"><circle cx="8" cy="8" r="5.400" fill="none" stroke="#0a63ff" strokeWidth="4" /></svg>], ["Payme", <span key="p" className="rounded-[7px] bg-[#1fbfae] px-[8px] py-[3px] text-[14px] font-bold text-white">Payme</span>], ["Uzum", <span key="u" className="grid size-[33px] place-items-center rounded-[10px] bg-[#6d10f5] text-[20px] font-bold text-white">U</span>]];
+  const methods: [string, React.ReactNode][] = ["Click", "Payme", "Uzum"].map((name) => [name, <PayIcon key={name} id={name} size={33} />]);
   const names = { start: "Start", biznes: "Biznes", pro: "Pro" };
   const history: [string, string, number][] = [["Biznes (1 oy)", "10-dek, 2026", 720000], ["Biznes (1 oy)", "10-noy, 2026", 720000], ["Start (1 oy)", "10-okt, 2026", 89000]];
   function receipt([name, day, sum]: [string, string, number]) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { PayIcon } from "./brand";
 import { useState } from "react";
 import { tashkent } from "@/lib/booking";
 import {
@@ -761,7 +762,7 @@ function FooterView({ data, header, primary, second }: { data: Data; header?: Se
       <div className={cn("mt-[13px] flex flex-wrap items-center justify-between gap-3 border-t pt-[10px]", light ? "border-line" : "border-white/30")}>
         <span>{String(data.copyright)}</span>
         <span className="flex gap-[8px] text-[10.5px] font-bold">
-          {String(data.payments || "Click|Payme|Uzum").split("|").map((name) => <span key={name} className="rounded-full bg-white px-[12px] py-[3px]" style={{ color: name === "Click" ? "#0a5cf5" : name === "Uzum" ? "#6a1fe0" : "#1a1f2e" }}>{name === "Payme" ? <>Pay<span className="text-[#00b8c4]">me</span></> : name === "naqd" ? "Naqd" : name}</span>)}
+          {String(data.payments || "Click|Payme|Uzum").split("|").map((name) => <span key={name} className="inline-flex items-center gap-[5px] rounded-full bg-white py-[3px] pl-[4px] pr-[11px] text-[#160E3A]"><PayIcon id={name} size={18} />{name === "naqd" ? "Naqd" : name}</span>)}
         </span>
       </div>
     </footer>

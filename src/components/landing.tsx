@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandTile, type BrandId } from "./brand";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -82,6 +83,8 @@ const STEPS: [string, string][] = [
 ];
 
 const LATER: [string, string][] = [["Click va Payme", "Hozircha mijoz bilan to'lovni o'zingiz kelishasiz, masalan naqd."], ["Telegramga xabar", "Hozircha yangi buyurtma panelda ko'rinadi."], ["SMS orqali kirish", "Hozircha telefon raqamingiz bilan kirasiz."]];
+
+const LINKS: [BrandId, string, string][] = [["hamyon", "HamyonAPI", "Mijoz saytda HUMO yoki UZCARD bilan to'laydi"], ["billz", "BILLZ", "Tovar, narx va son kassa bilan bir xil turadi"], ["amocrm", "amoCRM", "Buyurtma bitim bo'lib tushadi"], ["bitrix24", "Bitrix24", "Buyurtma bitim bo'lib tushadi"]];
 
 const FAQ: [string, string][] = [
   ["Instagramim bor. Sayt nega kerak?", "Instagram odamni qiziqtiradi, lekin har kimga narx va bo'sh vaqtni alohida yozasiz. Saytda bular ko'rinib turadi, buyurtma esa bitta ro'yxatga tushadi. Havolasini Instagram profilingizga qo'yasiz."],
@@ -217,6 +220,16 @@ export function Landing() {
             {story.points.map(([title, text]) => <div key={title}><dt className="text-[23px] font-extrabold tracking-[-0.035em]">{title}</dt><dd className="mt-1.5 max-w-[440px] text-[18px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>{text}</dd></div>)}
             <p className="text-[15px] font-medium" style={{ color: "#5F5890" }}>Sahifadagi ismlar, narxlar va summalar namuna.</p>
           </dl>
+        </div>
+      </section>
+
+      {/* Programs the owner already works with; each one is connected by himself on the panel. */}
+      <section className="bg-white pt-14 sm:pt-28">
+        <div className={cn(wrap, "grid gap-x-20 gap-y-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]")}>
+          <div><h2 className={h2}>Ishlatayotgan dasturingizni ulang</h2><p className="mt-4 max-w-[440px] text-[18px] font-medium leading-[1.45]" style={{ color: "#4E4682" }}>Paneldagi Connector bo&apos;limida o&apos;z hisobingizni ulaysiz, qolganini tizim o&apos;zi yuboradi.</p></div>
+          <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+            {LINKS.filter(([id]) => id !== "billz" || niche !== "stomatologiya").map(([id, title, text]) => <li key={id} className="flex items-center gap-4"><BrandTile id={id} size={64} /><span className="min-w-0"><b className="block text-[20px] font-extrabold tracking-[-0.03em]">{title}</b><span className="block text-[16.5px] font-medium leading-snug" style={{ color: "#4E4682" }}>{text}</span></span></li>)}
+          </ul>
         </div>
       </section>
 
