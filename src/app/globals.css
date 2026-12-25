@@ -359,7 +359,7 @@ select {
 
 /* Sayt yaratish: each step comes in softly; the summary card follows a moment later. */
 .ss-step {
-  animation: ss-fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: ss-fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 .ss-step-2 {
   animation-delay: 0.08s;
@@ -377,7 +377,6 @@ select {
 @keyframes sf-draw { from { stroke-dashoffset: 1; } }
 @keyframes sf-badge { from { opacity: 0; transform: scale(0.4); } 60% { transform: scale(1.12); } }
 @keyframes sf-pop { from { opacity: 0; transform: translateY(-12px) scale(0.97); } }
-@keyframes sf-beat { 40% { transform: scale(0.985); box-shadow: 0 0 0 5px #cdaefa, 0 30px 70px rgba(60, 25, 140, 0.18); } }
 .sf-in > *, .sf-back > * { animation: sf-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 .sf-back > * { --from: -44px; }
 .sf-screen > *:nth-child(2) { animation-delay: 0.05s; }
@@ -386,7 +385,6 @@ select {
 .sf-tick { stroke-dasharray: 1; animation: sf-draw 0.32s 0.08s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
 .sf-badge { animation: sf-badge 0.34s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .sf-pop, .sf-swap { animation: sf-pop 0.36s cubic-bezier(0.16, 1, 0.3, 1); }
-.sf-beat { animation: sf-beat 0.6s ease-out; }
 .sf-tile { transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s, border-color 0.2s, box-shadow 0.2s, background-color 0.2s; }
 .sf-tile:active { transform: scale(0.98); }
 .sf-tile[data-pick="yes"] { border-color: #16a34a; transform: scale(1.02); }
@@ -395,7 +393,7 @@ select {
 .sf :is(button, a):focus-visible { outline: 3px solid #a66bf7; outline-offset: 3px; }
 @media (hover: hover) { .sf-tile[data-pick=""]:hover { border-color: #a66bf7; } }
 @media (prefers-reduced-motion: reduce) {
-  .sf-screen, .sf-screen > *, .sf-tick, .sf-badge, .sf-pop, .sf-swap, .sf-beat { animation: none; }
+  .sf-screen, .sf-screen > *, .sf-tick, .sf-badge, .sf-pop, .sf-swap { animation: none; }
   .sf-tile { transition: none; }
 }
 /* Sayt yaratish oqimi: noutbukda butun qadam bitta ekranga sig'ishi uchun balandlikka qarab kichrayadi. */
@@ -512,3 +510,21 @@ select {
 @keyframes ss-ochil { 0%, 100% { transform: scale(1); } 50% { transform: scale(.93); } }
 .ss-ochil { animation: ss-ochil 1.4s .3s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .ss-ochil { animation: none; } }
+
+/* Yo'nalishlarning 3D belgilari: 36 ta chizilgan holat bitta uzun rasmda, faqat surilib turadi. */
+.ss-3d { position: relative; display: block; flex: none; width: 92px; height: 92px; overflow: hidden; transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.ss-3d img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ss-3d .ss-3d-yol { width: 3600%; max-width: none; opacity: 0; }
+.ss-3d[data-live] .ss-3d-yol { opacity: 1; animation: ss-3d 1.9s steps(36, jump-none) infinite alternate; }
+@keyframes ss-3d { to { transform: translateX(-97.2222%); } }
+.sf-tile:nth-child(3n + 2) .ss-3d-yol { animation-delay: -0.7s !important; }
+.sf-tile:nth-child(3n) .ss-3d-yol { animation-delay: -1.3s !important; }
+@media (hover: hover) { .sf-tile:hover .ss-3d { transform: scale(1.12); } }
+@media (max-width: 639px) { .ss-3d { width: 104px; height: 104px; } }
+
+/* Sayt ko'rinishini surish: birinchi marta surilguncha pastga tugma o'zini bildirib turadi. */
+.ss-nobar { scrollbar-width: none; }
+.ss-nobar::-webkit-scrollbar { display: none; }
+@keyframes ss-pastga { 0%, 60%, 100% { transform: none; } 72% { transform: translateY(5px); } 84% { transform: translateY(-1px); } }
+.ss-pastga { animation: ss-pastga 2.2s 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ss-pastga { animation: none; } }

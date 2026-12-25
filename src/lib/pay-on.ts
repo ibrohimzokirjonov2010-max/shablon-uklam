@@ -16,7 +16,7 @@ function subscribe(callback: () => void) {
 }
 export const usePayOn = () => useSyncExternalStore(subscribe, () => on, () => false);
 
-export const PAY_LATER = "Boshlash bepul. To'lovni saytingiz tayyor bo'lgach, panelingizning \"Tarif\" bo'limida HUMO yoki UZCARD karta bilan qilasiz.";
+export const PAY_LATER = "Boshlash bepul. To'lovni saytingiz tayyor bo'lgach, internetga chiqarishdan oldin HUMO yoki UZCARD karta bilan qilasiz.";
 
 /** The label above the "Tarif" link of the panels. */
 export const usePlanLabel = (): [string, string] => (usePayOn() ? ["Tarif", "To'lash va muddat"] : ["Hozir bepul", "Narxlarni ko'rish"]);

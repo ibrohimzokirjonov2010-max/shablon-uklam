@@ -382,25 +382,25 @@ export function StepBuild() {
       patchWizard({ created: { siteId: old, slug: final.slug, at: new Date().toISOString() }, testOrder: null });
       await pause(600);
       setDone(6);
-      await pause(900);
+      await pause(1800);
       router.replace("/boshlash/sayt-tayyor");
     })();
   }, [wiz, info.id, slug, router]);
 
   const ready = done >= lines.length;
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-10 text-center" style={{ background: `radial-gradient(900px 560px at 50% 40%, #E9DAFF, transparent), ${W.page}`, color: W.ink }}>
-      <h1 className="text-balance text-[34px] font-black leading-[1.06] tracking-[-0.05em] sm:text-[52px]">{ready ? "Saytingiz tayyor!" : "Saytingiz yig'ilmoqda"}</h1>
-      <p role="status" key={done} className="sf-pop mt-3 min-h-[28px] text-[18px] font-semibold sm:text-[20px]" style={{ color: W.muted }}>{ready ? "Hozir ochamiz" : lines[done]}</p>
-      <div className="mt-8 w-full max-w-[260px] overflow-hidden rounded-[36px] border-[8px] border-[#1E1B2E] bg-white shadow-[0_30px_70px_rgba(60,25,140,.24)] sm:max-w-[860px] sm:rounded-[20px] sm:border-0">
+    <main className="flex h-[calc(100dvh/var(--ui,1))] min-h-[600px] flex-col items-center px-4 pb-5 pt-6 text-center sm:px-8 sm:pb-8" style={{ background: `radial-gradient(900px 560px at 50% 40%, #E9DAFF, transparent), ${W.page}`, color: W.ink }}>
+      <h1 className="text-balance text-[32px] font-black leading-[1.06] tracking-[-0.05em] sm:text-[44px]">{ready ? "Saytingiz tayyor!" : "Saytingiz yig'ilmoqda"}</h1>
+      <p role="status" key={done} className="sf-pop mt-1.5 min-h-[28px] text-[18px] font-semibold sm:text-[19px]" style={{ color: W.muted }}>{ready ? "Hozir ochamiz" : lines[done]}</p>
+      <div role="progressbar" aria-label="Sayt tayyorligi" aria-valuemin={0} aria-valuemax={lines.length} aria-valuenow={done} className="mt-3 h-[8px] w-full max-w-[300px] shrink-0 overflow-hidden rounded-full bg-[#DDCFF6] sm:max-w-[420px]"><div className="h-full origin-left rounded-full bg-[#6A22E0] transition-transform duration-700" style={{ transform: `scaleX(${done / lines.length})` }} /></div>
+      <div className="mt-5 flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-[34px] border-[8px] border-[#1E1B2E] bg-white shadow-[0_30px_70px_rgba(60,25,140,.24)] max-sm:max-w-[340px] sm:max-w-[1240px] sm:rounded-[20px] sm:border-0">
         <div className="hidden sm:block"><BrowserBar address={addressOf(slug)} /></div>
-        <div className="relative">
-          <div className="sm:hidden"><MiniSite site={pack} width={390} height={430} /></div>
-          <div className="hidden sm:block"><MiniSite site={pack} height={440} /></div>
+        <div className="relative min-h-0 flex-1">
+          <div className="h-full sm:hidden"><MiniSite site={pack} width={390} height="100%" /></div>
+          <div className="hidden h-full sm:block"><MiniSite site={pack} height="100%" /></div>
           <div className="absolute inset-0 origin-bottom bg-[#F3ECFF] transition-transform duration-700 ease-out" style={{ transform: `scaleY(${1 - Math.min(done, lines.length) / lines.length})` }} />
         </div>
       </div>
-      <div role="progressbar" aria-label="Sayt tayyorligi" aria-valuemin={0} aria-valuemax={lines.length} aria-valuenow={done} className="mt-8 h-[10px] w-full max-w-[260px] overflow-hidden rounded-full bg-[#DDCFF6] sm:max-w-[420px]"><div className="h-full origin-left rounded-full bg-[#6A22E0] transition-transform duration-700" style={{ transform: `scaleX(${done / lines.length})` }} /></div>
     </main>
   );
 }

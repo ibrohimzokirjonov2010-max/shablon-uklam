@@ -43,6 +43,7 @@ type Action =
   | { type: "toggle-promo"; id: string }
   | { type: "remove-promo"; id: string }
   | { type: "publish"; slug: string; online?: boolean; token?: string }
+  | { type: "hold"; slug: string; token: string }
   | { type: "open-site"; id: string }
   | { type: "delete-site"; id: string }
   | { type: "rename-site"; name: string }
@@ -240,6 +241,9 @@ function reducer(state: AppState, action: Action): AppState {
       };
     case "remove-promo":
       return { ...state, promos: state.promos.filter((promo) => promo.id !== action.id) };
+    // The site waits on the server for its payment: the owner already holds its key, visitors do not see it yet.
+    case "hold":
+      return { ...state, token: action.token, slug: action.slug, sites: state.sites.map((site) => (site.id === state.activeSiteId ? { ...site, slug: action.slug } : site)) };
     case "publish":
       return {
         ...state,
@@ -420,6 +424,7 @@ export type Store = AppState & {
   upsertPromo: (promo: Promo) => void;
   togglePromo: (id: string) => void;
   removePromo: (id: string) => void;
+  hold: (slug: string, token: string) => void;
   publish: (slug: string, server?: { online: boolean; token: string }) => void;
   openSite: (id: string) => void;
   deleteSite: (id: string) => void;
@@ -538,6 +543,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       upsertPromo: (promo) => dispatch({ type: "upsert-promo", promo }),
       togglePromo: (id) => dispatch({ type: "toggle-promo", id }),
       removePromo: (id) => dispatch({ type: "remove-promo", id }),
+      hold: (slug, token) => dispatch({ type: "hold", slug, token }),
       publish: (slug, server) => dispatch({ type: "publish", slug, ...server }),
       openSite: (id) => dispatch({ type: "open-site", id }),
       deleteSite: (id) => dispatch({ type: "delete-site", id }),

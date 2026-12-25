@@ -11,6 +11,8 @@ export const PAY = "id,number,site_id,person_id,item,amount,payment_id,status,ex
 /** Counts the payment once, however many times it is called. */
 export async function settle(pay: Pay, byHand = false) {
   const [done] = await db<Pay>("rpc/ss_pay", { method: "POST", body: { p_id: pay.id, p_hand: byHand } });
+  // Sayt puli tushdi: egasi oynani yopib qo'ygan bo'lsa ham, sayti shu zahoti ochiladi.
+  if (done && pay.item.startsWith("sayt-")) await db(`ss_sites?id=eq.${pay.site_id}&published=is.false&select=id`, { method: "PATCH", body: { published: true } });
   if (done) await addEvents([{ person_id: pay.person_id, site_id: pay.site_id, kind: "tolov", text: `№${pay.number}: ${itemName(pay.item)}, ${som(pay.amount)}` }]);
   return Boolean(done);
 }

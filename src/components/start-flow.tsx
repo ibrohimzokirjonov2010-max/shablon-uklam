@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Camera, FileSpreadsheet, Monitor, Plus, Rocket, Send, Smartphone, Trash2, Truck } from "lucide-react";
 import { InstagramIcon } from "./brand-icons";
-import { Brand, BrowserBar, MiniSite, W, mainBtn } from "./wizard-ui";
+import { NicheArt } from "./niche-art";
+import { Brand, BrowserBar, MiniSite, ScrollPad, W, mainBtn } from "./wizard-ui";
 import { useApp } from "@/lib/data/store";
 import { SAMPLE_OWNER } from "@/lib/data/seed";
 import { addressOf } from "@/lib/own";
@@ -72,6 +73,13 @@ export function StartFlow() {
   const [phone, setPhone] = useState(false);
   const [error, setError] = useState("");
   const [beat, setBeat] = useState(0);
+  const wideBox = useRef<HTMLDivElement>(null), smallBox = useRef<HTMLDivElement>(null);
+  const wideRoll = useRef<HTMLDivElement>(null), smallRoll = useRef<HTMLDivElement>(null);
+  // The frame answers with one beat; the site inside stays where the owner has scrolled it.
+  useEffect(() => {
+    if (!beat || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const box of [wideBox, smallBox]) box.current?.animate([{}, { transform: "scale(0.985)", boxShadow: "0 0 0 5px #cdaefa, 0 30px 70px rgba(60,25,140,.18)", offset: 0.4 }, {}], { duration: 600, easing: "ease-out" });
+  }, [beat]);
   const heading = useRef<HTMLHeadingElement>(null);
   const screens = screensFor(wiz);
   const step = STEP[at];
@@ -207,9 +215,9 @@ export function StartFlow() {
     yonalish: () => (
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
         {NICHES.map((one) => tile(one.id, wiz.niche === one.id, (
-          <span className="flex items-center gap-3 p-2.5 max-sm:flex-col max-sm:items-start max-sm:gap-2.5 sm:p-3">
-            <img src={one.sample.image} alt="" className="h-[74px] w-[84px] shrink-0 rounded-[13px] object-cover object-right max-sm:h-[84px] max-sm:w-full" />
-            <span className="min-w-0 text-[18px] font-extrabold leading-tight tracking-[-0.03em] max-sm:px-1 max-sm:pb-1 max-sm:text-[17px]">{one.title}</span>
+          <span className="flex items-center gap-3 p-2 pr-3 max-sm:flex-col max-sm:gap-1 max-sm:p-2 max-sm:pb-3 max-sm:text-center">
+            <NicheArt id={one.id} />
+            <span className="min-w-0 text-[18px] font-extrabold leading-tight tracking-[-0.03em] max-sm:text-[17px]">{one.title}</span>
           </span>
         ), () => answer(one.id, () => patchWizard((old) => (old.niche === one.id ? {} : { niche: one.id, items: [], products: [], concept: "c1", audience: "", segment: "", hours: "", answers: {} })))))}
       </div>
@@ -316,21 +324,29 @@ export function StartFlow() {
           </div>
           {/* On a phone the site stays in sight between questions, so every answer is seen to change something. */}
           {preview && at !== "yonalish" && at !== "dizayn" && at !== "mahsulot" ? (
-            <div aria-hidden className="mt-9 lg:hidden">
+            <div className="mt-9 lg:hidden">
               <p className="mb-3 text-center text-[15px] font-semibold" style={{ color: W.muted }}>Saytingiz hozir shunday</p>
-              <div key={beat} className={cn("mx-auto w-[248px] overflow-hidden rounded-[32px] border-[7px] border-[#1E1B2E] bg-white shadow-[0_22px_50px_rgba(60,25,140,.2)]", beat > 0 && "sf-beat")}><MiniSite site={preview} width={390} height={380} /></div>
+              <div className="flex items-center justify-center gap-3 pl-14">
+                <div ref={smallBox} className="w-[248px] shrink-0 overflow-hidden rounded-[32px] border-[7px] border-[#1E1B2E] bg-white shadow-[0_22px_50px_rgba(60,25,140,.2)]"><MiniSite site={preview} width={390} height={380} scroll={smallRoll} /></div>
+                <ScrollPad of={smallRoll} />
+              </div>
             </div>
           ) : null}
         </main>
-        <aside aria-hidden className="sticky top-8 hidden lg:block">
-          <div className="mb-3 flex justify-end gap-2">
-            {([[false, Monitor, "Kompyuter"], [true, Smartphone, "Telefon"]] as const).map(([value, Icon, label]) => <button key={label} type="button" tabIndex={-1} onClick={() => setPhone(value)} className={cn("inline-flex h-10 items-center gap-2 rounded-full px-4 text-[15px] font-bold", phone === value ? "bg-[#18123F] text-white" : "bg-white")}><Icon className="size-4" />{label}</button>)}
+        <aside aria-label="Saytingiz ko'rinishi" className="sticky top-8 hidden lg:block">
+          <div className="mb-3 mr-[60px] flex justify-end gap-2">
+            {([[false, Monitor, "Kompyuter"], [true, Smartphone, "Telefon"]] as const).map(([value, Icon, label]) => <button key={label} type="button" aria-pressed={phone === value} onClick={() => setPhone(value)} className={cn("inline-flex h-10 items-center gap-2 rounded-full px-4 text-[15px] font-bold", phone === value ? "bg-[#18123F] text-white" : "bg-white")}><Icon className="size-4" />{label}</button>)}
           </div>
-          <div key={beat} className={cn("overflow-hidden bg-white shadow-[0_30px_70px_rgba(60,25,140,.18)]", beat > 0 && "sf-beat", phone ? "mx-auto w-[318px] rounded-[38px] border-[8px] border-[#1E1B2E]" : "rounded-[18px]")}>
-            {phone ? null : <BrowserBar address={addressOf(slugOf(wiz.name) || "sizning-nomingiz")} />}
-            {preview ? <MiniSite key={phone ? "p" : "d"} site={preview} width={phone ? 390 : 1280} height={phone ? 580 : 560} /> : <Bones phone={phone} />}
+          <div className="flex items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <div ref={wideBox} className={cn("overflow-hidden bg-white shadow-[0_30px_70px_rgba(60,25,140,.18)]", phone ? "mx-auto w-[318px] rounded-[38px] border-[8px] border-[#1E1B2E]" : "rounded-[18px]")}>
+                {phone ? null : <BrowserBar address={addressOf(slugOf(wiz.name) || "sizning-nomingiz")} />}
+                {preview ? <MiniSite key={phone ? "p" : "d"} site={preview} width={phone ? 390 : 1280} height={phone ? 580 : 560} scroll={wideRoll} /> : <Bones phone={phone} />}
+              </div>
+            </div>
+            {preview ? <ScrollPad of={wideRoll} watch={phone ? "p" : "d"} /> : <span className="w-11 shrink-0" />}
           </div>
-          <p className="mt-4 text-center text-[15px] font-semibold" style={{ color: W.muted }}>{!preview ? "Yo'nalishni tanlang, saytingiz shu yerda paydo bo'ladi." : wiz.items.length ? "Saytingiz har javobdan keyin yangilanadi." : "Rasm va mahsulotlar hozircha namuna."}</p>
+          <p className="mr-[60px] mt-4 text-center text-[15px] font-semibold" style={{ color: W.muted }}>{!preview ? "Yo'nalishni tanlang, saytingiz shu yerda paydo bo'ladi." : wiz.items.length ? "Saytingiz har javobdan keyin yangilanadi." : "Rasm va mahsulotlar hozircha namuna."}</p>
         </aside>
       </div>
     </div>

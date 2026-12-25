@@ -315,7 +315,7 @@ export function HelpScreen() {
 
 export function PublishScreen() {
   const app = useApp();
-  const { slug, products, sections, publish, toast, own } = app;
+  const { slug, products, sections, publish, hold, toast, own } = app;
   const site = useSite();
   const words = useWords();
   const router = useRouter();
@@ -330,6 +330,7 @@ export function PublishScreen() {
     if (result.state === "band") { toast("error", "Bu manzil band, boshqasini yozing"); return; }
     if (result.state === "big") { toast("error", "Rasmlar juda ko'p: bir nechtasini o'chirib qayta bosing"); return; }
     if (result.state === "newer") { toast("error", "Boshqa qurilmada yangiroq nusxa bor. Boshqaruv panelini oching va qaysi biri qolishini tanlang"); return; }
+    if (result.state === "pay") { hold(good, result.wait); router.push("/boshlash/tolov"); return; }
     if (!("token" in result)) { toast("error", "Chop etilmadi. Internetni tekshirib qayta bosing"); return; }
     publish(good, { online: result.state === "online", token: result.token });
     router.push("/chop-etildi");

@@ -1,10 +1,11 @@
 "use client";
 
 import { LogoMark, Wordmark } from "./logo";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ChevronUp,
   ArrowLeft, ArrowRight, Bike, Calendar, Check, ChevronDown, CircleHelp, Lock, CreditCard, Grid2x2, Hamburger, Link2, Megaphone, MapPin, Phone, Send, ShoppingCart, Tag, Tags, Target,
   type LucideIcon,
 } from "lucide-react";
@@ -214,25 +215,64 @@ export function OptionRow({ icon, title, text, on, onClick, soon }: { icon: stri
   );
 }
 
-/** The real storefront drawn small: a preview that is the site itself, not a picture of it. */
-export function MiniSite({ site, width = 1280, height, className }: { site: { sections: Section[]; style: SiteStyle; products: Product[] }; width?: number; height: number; className?: string }) {
+/** The real storefront drawn small: a preview that is the site itself, not a picture of it. With `scroll` it can be looked through from top to bottom; nothing inside can be pressed. */
+export function MiniSite({ site, width = 1280, height, className, scroll }: { site: { sections: Section[]; style: SiteStyle; products: Product[] }; width?: number; height: number | string; className?: string; scroll?: RefObject<HTMLDivElement | null> }) {
   const host = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(0);
+  const [long, setLong] = useState(0);
+  const scale = room ? room / width : 0;
+  const drawn = scale > 0;
   useEffect(() => {
     const box = host.current;
     if (!box) return;
-    const watch = new ResizeObserver(() => setRoom(box.clientWidth));
+    const watch = new ResizeObserver(() => { setRoom(box.clientWidth); if (page.current) setLong(page.current.offsetHeight); });
     watch.observe(box);
+    if (page.current) watch.observe(page.current);
     return () => watch.disconnect();
-  }, []);
-  const scale = room ? room / width : 0;
+  }, [drawn]);
+  const body = drawn ? (
+    <div ref={page} inert aria-hidden className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ width, transform: `scale(${scale})` }}>
+      <Storefront site={site} live />
+    </div>
+  ) : null;
   return (
-    <div ref={host} className={cn("relative overflow-hidden", className)} style={{ height }} aria-hidden inert>
-      {scale ? (
-        <div className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ width, transform: `scale(${scale})` }}>
-          <Storefront site={site} live />
-        </div>
-      ) : null}
+    <div ref={host} className={cn("relative overflow-hidden", className)} style={{ height }} aria-hidden={scroll ? undefined : true}>
+      {scroll ? <div ref={scroll} data-sayt-surish className="ss-nobar h-full overflow-y-auto overscroll-y-contain"><div className="relative overflow-hidden" style={{ height: Math.floor(long * scale) || "100%" }}>{body}</div></div> : body}
+    </div>
+  );
+}
+
+/** Buttons beside a preview: they carry the site up and down, and the line between them shows the place on the page. */
+export function ScrollPad({ of, watch, className }: { of: RefObject<HTMLDivElement | null>; /** Changes when another page is shown in the same frame. */ watch?: string; className?: string }) {
+  const [at, setAt] = useState({ top: 0, view: 1, moved: false });
+  useEffect(() => {
+    const box = of.current;
+    if (!box) return;
+    const look = () => {
+      const all = box.scrollHeight || 1;
+      setAt((old) => ({ top: box.scrollTop / all, view: Math.min(1, box.clientHeight / all), moved: old.moved || box.scrollTop > 12 }));
+    };
+    look();
+    // A page inside a frame tells about its scrolling through its document.
+    const whole = box === box.ownerDocument.scrollingElement;
+    const heard: Element | Document = whole ? box.ownerDocument : box;
+    heard.addEventListener("scroll", look, { passive: true });
+    const size = new ResizeObserver(look);
+    size.observe(box);
+    const inside = whole ? box.ownerDocument.body : box.firstElementChild;
+    if (inside) size.observe(inside);
+    return () => { heard.removeEventListener("scroll", look); size.disconnect(); };
+  }, [of, watch]);
+  const step = (way: number) => { const box = of.current; box?.scrollBy({ top: way * box.clientHeight * 0.7, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  const first = at.top < 0.002, last = at.top + at.view > 0.996;
+  if (at.view >= 0.996) return <div aria-hidden className={cn("w-11 shrink-0", className)} />;
+  const key = "grid size-11 place-items-center rounded-full bg-white text-[#5312CC] shadow-[0_4px_16px_rgba(60,25,140,.16)] transition-colors hover:bg-[#5312CC] hover:text-white disabled:bg-white/60 disabled:text-[#B9A9DC] disabled:shadow-none";
+  return (
+    <div role="group" aria-label="Saytni surib ko'rish" className={cn("flex w-11 shrink-0 flex-col items-center gap-3", className)}>
+      <button type="button" aria-label="Saytni tepaga surish" disabled={first} onClick={() => step(-1)} className={key}><ChevronUp className="size-6" strokeWidth={2.4} /></button>
+      <span aria-hidden className="relative h-[96px] w-[6px] overflow-hidden rounded-full bg-[#DDCFF6]"><span className="absolute inset-x-0 top-0 rounded-full bg-[#6A22E0]" style={{ height: `${Math.max(18, at.view * 100)}%`, transform: `translateY(${(at.view < 1 ? at.top / (1 - at.view) : 0) * (100 / Math.max(18, at.view * 100) - 1) * 100}%)` }} /></span>
+      <button type="button" aria-label="Saytni pastga surish" disabled={last} onClick={() => step(1)} className={cn(key, !at.moved && "ss-pastga")}><ChevronDown className="size-6" strokeWidth={2.4} /></button>
     </div>
   );
 }
