@@ -198,7 +198,7 @@ const MENU: { href: string; label: string; icon: Glyph; phone?: Glyph; also?: st
 const SEARCH: [string, string][] = [["/kabinet/menyu", "Xizmat nomi bo'yicha qidirish..."], ["/kabinet/kalendar", "Bemor nomi yoki telefon raqamini qidirish..."], ["/kabinet/sozlamalar", "Bemor, xizmat yoki sozlama bo'yicha qidirish..."], ["/kabinet/mijozlar", "Bemor nomi yoki telefon raqamini qidirish..."], ["", "Bemor, telefon yoki karta raqamini qidirish..."]];
 
 /** One search box for the whole panel: it filters the page it stands on, or opens the patients. */
-function useSearchBox() {
+export function useSearchBox() {
   const pathname = usePathname();
   const router = useRouter();
   const params = useSearchParams();
