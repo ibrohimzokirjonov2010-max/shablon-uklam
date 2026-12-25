@@ -258,3 +258,8 @@ alter table public.ss_order_pays enable row level security;
 revoke all on public.ss_links, public.ss_sent, public.ss_order_pays from anon, authenticated;
 grant select, insert, update, delete on public.ss_links, public.ss_sent to service_role;
 grant select, insert, update on public.ss_order_pays to service_role;
+
+-- Ombor: buyurtma kelganda server nima ayirganini yozib qo'yadi, bekor bo'lsa aynan shuni qaytaradi.
+alter table public.ss_orders add column if not exists taken jsonb;
+alter table public.ss_sent drop constraint if exists ss_sent_kind_check;
+alter table public.ss_sent add constraint ss_sent_kind_check check (kind in ('amocrm', 'bitrix', 'billz'));

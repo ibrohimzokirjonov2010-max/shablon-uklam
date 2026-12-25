@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { MAX_GOODS, type GoodsAnswer, type LinkShop } from "@/lib/links";
+import { followTill, MAX_GOODS, type GoodsAnswer, type LinkShop } from "@/lib/links";
 import type { Product, Variant } from "@/lib/data/types";
 
 /** BILLZ 2.0: the shop's till and stock. Only reads. Server only. */
@@ -7,8 +7,8 @@ const BASE = (process.env.BILLZ_URL || "https://api-admin.billz.ai").replace(/\/
 const PLATFORM = "7d4a4c38-dd84-4902-b744-0488b80a4c01";
 const PAGE = 300;
 export type BillzSecret = { token: string; access?: string; until?: number };
-/** "key": BILLZ does not know this key any more. */
-export class LinkError extends Error { constructor(public why: "key" | "busy" | "down", message: string = why) { super(message); } }
+/** "key": BILLZ does not know this key any more; "rights": the key may not do this; "short": not enough goods. */
+export class LinkError extends Error { constructor(public why: "key" | "busy" | "down" | "rights" | "short", message: string = why) { super(message); } }
 const rest = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 async function ask<T>(path: string, init: { access?: string; body?: unknown } = {}, tries = 4): Promise<T> {
@@ -104,7 +104,7 @@ export function toGoods(raws: Raw[], shop: string, currency: "uzs" | "usd") {
   }
   const goods = [...groups].flatMap(([group, list]): Product[] => {
     if (!group.startsWith("m:")) return list.map((one) => single(one));
-    const variants: Variant[] = list.map(({ raw, stock }) => ({ size: attribute(raw, SIZE), color: attribute(raw, COLOR), sku: text(raw.sku, 60), stock }));
+    const variants: Variant[] = list.map(({ raw, stock }) => ({ size: attribute(raw, SIZE), color: attribute(raw, COLOR), sku: text(raw.sku, 60), stock, ext: raw.id }));
     const names = new Set(variants.map((one) => `${one.size}|${one.color}`));
     const same = list.every((one) => one.price === list[0].price && one.sale === list[0].sale) && names.size === list.length && !names.has("|");
     if (!same) return list.map((one, index) => { const mark = [variants[index].size, variants[index].color].filter(Boolean).join(", "); return single(one, mark ? ` (${mark})` : ""); });
@@ -135,8 +135,84 @@ export async function billzGoods(access: string, shop: string, currency: "uzs" |
   return { goods: here.slice(0, MAX_GOODS), skipped: { empty: goods.length - here.length, price, more: Math.max(0, here.length - MAX_GOODS) } };
 }
 
-/** Only what changed since the given time. When a size of some model changed, all is read, so its other sizes are not lost. */
-export async function billzChanges(access: string, shop: string, currency: "uzs" | "usd", since: Date) {
+/** How many pieces of each till product are already promised to orders the till does not know about. */
+export type Held = Map<string, number>;
+const off = (held: Held, raw: string | undefined, stock: number) => Math.max(0, stock - (raw ? held.get(raw) ?? 0 : 0));
+export function lessHeld(product: Product, held: Held): Product {
+  if (!held.size || !product.ext) return product;
+  const variants = product.variants?.map((one) => ({ ...one, stock: off(held, one.ext, one.stock) }));
+  const stock = variants ? variants.reduce((sum, one) => sum + one.stock, 0) : off(held, product.ext.slice(6), product.stock);
+  return { ...product, ...(variants ? { variants } : {}), stock, active: product.active && stock > 0 };
+}
+
+/** What changed in the till since the given time, as a rule for the site's goods. */
+export async function billzChanges(access: string, shop: string, currency: "uzs" | "usd", since: Date, mine: Product[]): Promise<((goods: Product[], held: Held) => Product[]) | null> {
   const raws = await readAll(access, since.toISOString().slice(0, 19).replace("T", " "));
-  return toGoods(raws.some((one) => one.is_variative && one.parent_id) ? await readAll(access) : raws, shop, currency).goods;
+  if (!raws.length) return null;
+  const ones = new Map(raws.flatMap((raw) => { const one = costOf(raw, shop, currency); return one ? [[raw.id, one] as const] : []; }));
+  const parents = new Map(mine.flatMap((product) => (product.variants && product.ext ? [[product.ext.slice(6), product] as const] : [])));
+  // Modelning narxi o'zgarsa yoki yangi o'lchami qo'shilsa, hammasi qayta o'qiladi: bitta o'lchamga qarab narx qo'yilmaydi.
+  const whole = raws.some((raw) => {
+    const card = raw.is_variative && raw.parent_id ? parents.get(raw.parent_id) : undefined;
+    const one = ones.get(raw.id);
+    return Boolean(card && one && (one.price !== card.price || one.sale !== card.salePrice || !card.variants!.some((part) => part.ext === raw.id)));
+  });
+  if (whole) {
+    const fresh = new Map(toGoods(await readAll(access), shop, currency).goods.map((one) => [one.ext, one]));
+    return (goods, held) => goods.map((one) => { const match = one.ext ? fresh.get(one.ext) : undefined; return match ? followTill(one, lessHeld(match, held)) : one; });
+  }
+  return (goods, held) => goods.map((product) => {
+    if (!product.ext) return product;
+    if (product.variants) {
+      if (!product.variants.some((part) => part.ext && ones.has(part.ext))) return product;
+      const variants = product.variants.map((part) => { const one = part.ext ? ones.get(part.ext) : undefined; return one ? { ...part, stock: off(held, part.ext, one.stock) } : part; });
+      return followTill(product, { ...product, variants, stock: variants.reduce((sum, part) => sum + part.stock, 0) });
+    }
+    const one = ones.get(product.ext.slice(6));
+    return one ? followTill(product, { ...product, price: one.price, salePrice: one.sale, stock: off(held, product.ext.slice(6), one.stock) }) : product;
+  });
+}
+
+// ---- Saytdagi sotuv kassada: ushlab turilgan chek ----
+type Reply = { id?: string; data?: { id?: string; error_code?: number; error?: string } | null; error?: { message?: string } | string | null };
+/** Selling calls are never repeated by themselves after an unclear answer, so one order never becomes two receipts. */
+async function sell(access: string, method: string, path: string, body?: unknown): Promise<Reply> {
+  for (let at = 0; ; at += 1) {
+    await rest(520);
+    const response = await fetch(`${BASE}${path}`, { method, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(25_000), headers: { Accept: "application/json", "Content-Type": "application/json", "Billz-Response-Channel": "HTTP", "platform-id": PLATFORM, Authorization: `Bearer ${access}` }, body: body ? JSON.stringify(body) : undefined }).catch(() => null);
+    if (response?.status === 429 && at < 4) { await rest(900 * 2 ** at); continue; }
+    if (!response) throw new LinkError("down");
+    const answer = (await response.json().catch(() => null)) as Reply | null;
+    if (response.status === 401 || response.status === 403) throw new LinkError("rights", `billz ${path} ${response.status}`);
+    if (!response.ok) throw new LinkError(answer?.data?.error_code === 20016 ? "short" : answer?.data?.error_code === 20116 ? "rights" : "down", `billz ${path} ${response.status} ${answer?.data?.error_code ?? ""}`);
+    return answer ?? {};
+  }
+}
+const drop = (access: string, order: string) => sell(access, "DELETE", `/v2/order/${order}`);
+
+/** Puts the order aside in the till: its goods leave the free stock there and the cashier sees the receipt. Tries the branches one by one. */
+export async function billzHold(access: string, shops: string[], goods: { ext: string; qty: number }[], comment: string) {
+  let last: unknown = new LinkError("short");
+  for (const shop of shops) {
+    let order = "";
+    try {
+      const { cash_boxes } = await ask<{ cash_boxes?: { id: string }[] | null }>(`/v1/cash-box?shop_id=${encodeURIComponent(shop)}&limit=10`, { access });
+      const made = await sell(access, "POST", "/v2/order", { shop_id: shop, ...(cash_boxes?.[0] ? { cashbox_id: cash_boxes[0].id } : {}) });
+      order = made.data?.id ?? made.id ?? "";
+      if (!order) throw new LinkError("down", "billz chek raqami yo'q");
+      for (const one of goods) await sell(access, "POST", `/v2/order-product/${order}`, { product_id: one.ext, sold_measurement_value: one.qty });
+      await sell(access, "POST", "/v2/order/create_postpone", { order_id: order, time: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 19).replace("T", " "), comment: comment.slice(0, 200) });
+      return order;
+    } catch (error) {
+      last = error;
+      if (order) await drop(access, order).catch(() => null);
+      if (!(error instanceof LinkError) || error.why !== "short") break;
+    }
+  }
+  throw last;
+}
+/** The order was cancelled: the receipt is taken off hold and thrown away. */
+export async function billzFree(access: string, order: string) {
+  await sell(access, "POST", "/v2/order/return-postpone", { order_id: order });
+  await drop(access, order);
 }

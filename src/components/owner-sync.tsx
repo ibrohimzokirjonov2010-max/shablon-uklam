@@ -8,8 +8,8 @@ import { NEWER } from "./food-kit";
 import { cn } from "@/lib/cn";
 import { useApp } from "@/lib/data/store";
 import { changedStore } from "@/lib/device";
-import { publishSite } from "@/lib/online";
-import { driftOf, markCopy, moveMark, newToken, onlyCounted, readCopy, seenAt, withCounts } from "@/lib/owner-copy";
+import { publishSite, STOCK } from "@/lib/online";
+import { driftOf, markCopy, moveMark, newToken, onlyCounted, readCopy, seenAt, withCounts, sameCore } from "@/lib/owner-copy";
 import { useSite } from "@/lib/own";
 
 /** Keeps the open shop the same on the owner's phone and computer. Counts go up by themselves; the owner's edits wait for "Saytga chiqarish". */
@@ -32,9 +32,10 @@ export function OwnerSync() {
     const { sections, style, products, promos = [] } = copy.data;
     const part = { sections: sections!, style: style!, products: products!, promos };
     if (!onlyCounted(at.token, part) || copy.slug !== at.slug) return "ask";
-    at.setSite({ sections: at.sections, style: at.style, products: withCounts(at.products, products!) });
+    at.setSite({ sections: at.sections, style: at.style, products: withCounts(at.token, at.products, products!) });
+    const edited = driftOf(at) === "edited";
     markCopy(at.token, copy.updated_at, part);
-    changedStore.write({ ...changedStore.read(), [at.activeSiteId]: true });
+    if (edited) changedStore.write({ ...changedStore.read(), [at.activeSiteId]: true });
     return "merged";
   }, []);
 
@@ -65,9 +66,12 @@ export function OwnerSync() {
       const drift = driftOf(mine);
       if (drift === "new") { markCopy(mine.token, updated_at, mine); return; }
       if (Date.parse(updated_at) !== seenAt(mine.token)) {
-        if (drift === "edited") { if ((await meet()) === "ask") setAsk(true); }
-        else if (drift === "stock" && !mine.products.some((one) => one.ext)) setAsk(true);
-        else if (await take()) now.current.app.toast("info", mine.products.some((one) => one.ext) ? "Yangi narx va sonlar olindi" : "Boshqa qurilmadagi o'zgarishlar olindi");
+        // Buyurtma yoki kassa faqat sonni o'zgartirgan bo'lsa, indamay olinadi.
+        if (drift !== "same") { if ((await meet()) === "ask") setAsk(true); }
+        else {
+          const before = sameCore(mine);
+          if ((await take()) && !before()) now.current.app.toast("info", "Boshqa qurilmadagi o'zgarishlar olindi");
+        }
       } else if (drift === "stock") {
         const result = await publishSite(mine, mine.slug, name);
         if (result.state === "online") changedStore.write({ ...changedStore.read(), [mine.activeSiteId]: false });
@@ -92,7 +96,8 @@ export function OwnerSync() {
     const timer = window.setInterval(show, 30_000);
     document.addEventListener("visibilitychange", show);
     window.addEventListener(NEWER, open);
-    return () => { window.clearTimeout(first); window.clearInterval(timer); document.removeEventListener("visibilitychange", show); window.removeEventListener(NEWER, open); };
+    window.addEventListener(STOCK, show);
+    return () => { window.clearTimeout(first); window.clearInterval(timer); document.removeEventListener("visibilitychange", show); window.removeEventListener(NEWER, open); window.removeEventListener(STOCK, show); };
   }, [live, app.token, check, meet]);
   // Ombor soni o'zgarsa, bir ozdan keyin serverga ham yoziladi.
   useEffect(() => {

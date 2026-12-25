@@ -147,7 +147,10 @@ export type Product = {
 };
 
 /** One size and colour of a product with its own count. */
-export type Variant = { size: string; color: string; sku: string; stock: number };
+export type Variant = { size: string; color: string; sku: string; stock: number; /** The till's own number of this size. */ ext?: string };
+
+/** What an order took out of the stock; the server writes it when the order comes. */
+export type Taken = { id: string; size: string; color: string; qty: number; ext?: string };
 
 export type Extra = { name: string; price: number };
 
@@ -169,6 +172,8 @@ export type Order = {
   at?: string;
   /** ISO time the money came to the shop's card through HamyonAPI. */
   paidAt?: string;
+  /** The server has already taken these out of the stock. */
+  taken?: Taken[];
 };
 
 /** The owner's own trial made before opening the site: it lives in this browser only and is dropped after a day. */

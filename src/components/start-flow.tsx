@@ -382,6 +382,8 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
   const usd = wiz.currency === "usd";
   const [from, setFrom] = useState(false);
   const perfume = wiz.niche === "atir";
+  const counted = nicheOf(wiz.niche).panel === "shop" && !isService(wiz);
+  const [pieces, setPieces] = useState("10");
   const pours = perfume && wiz.answers.razliv === "ha";
   const [volume, setVolume] = useState("100 ml");
   const [poured, setPoured] = useState<Record<string, string>>({});
@@ -393,7 +395,7 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
     if (!title) { nameBox.current?.focus(); return; }
     const image = photo || samplePhoto(title, wiz.niche, wiz.items.length);
     const portions = pours ? POURS.flatMap((name) => { const cost = Number((poured[name] ?? "").replace(/\D/g, "")) || null; return cost ? [{ name, price: cost }] : []; }) : [];
-    patchWizard((old) => ({ items: [...old.items, { id: newItemId(), name: title, category: categoryFor(old, title), price: usd ? Number(price.replace(/\D/g, "")) || null : readPrice(price), ...(from && price ? { from: true } : {}), image, imageFrom: photo ? "client" : image ? "namuna" : undefined, ...(perfume && !/plam/i.test(title) ? { volume, ...(portions.length ? { portions } : {}) } : {}) }] }));
+    patchWizard((old) => ({ items: [...old.items, { id: newItemId(), name: title, category: categoryFor(old, title), price: usd ? Number(price.replace(/\D/g, "")) || null : readPrice(price), ...(from && price ? { from: true } : {}), image, imageFrom: photo ? "client" : image ? "namuna" : undefined, ...(counted ? { count: Number(pieces) || 0 } : {}), ...(perfume && !/plam/i.test(title) ? { volume, ...(portions.length ? { portions } : {}) } : {}) }] }));
     setName(""); setPrice(""); setPhoto(""); setPoured({});
     beat();
     nameBox.current?.focus();
@@ -428,6 +430,7 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
             {pours ? <div className="grid grid-cols-3 gap-2">{POURS.map((one) => <label key={one} className="text-[14.5px] font-bold" style={{ color: W.muted }}>{one}, {usd ? "$" : "so'm"}<input aria-label={`${one} razliv narxi`} inputMode="numeric" value={poured[one] ?? ""} onChange={(event) => { const value = digits(event.target.value); setPoured((old) => ({ ...old, [one]: value })); }} className={cn(field, "mt-1 h-[50px] px-3 text-[16px] tabular-nums")} style={{ color: W.ink }} /></label>)}</div> : null}
           </div>
         ) : null}
+        {counted ? <label className="col-span-2 flex items-center gap-3 px-1 text-[16px] font-bold"><span className="mr-auto">Omborda nechta bor?</span><input name="soni" inputMode="numeric" value={pieces} onChange={(event) => setPieces(event.target.value.replace(/\D/g, "").slice(0, 5))} className={cn(field, "h-[50px] !w-[112px] px-3 text-center text-[17px] tabular-nums")} /></label> : null}
         <button type="submit" disabled={!name.trim()} className="col-span-2 flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-[#EFE4FF] text-[17px] font-extrabold transition-opacity disabled:opacity-55" style={{ color: W.deep }}><Plus className="size-5" />Saytga qo&apos;shish</button>
       </form>
       {ready.length ? (
@@ -439,7 +442,7 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
         {wiz.items.map((item) => (
           <li key={item.id} className="sf-pop flex items-center gap-3.5 rounded-[16px] bg-white p-2 pr-2.5 shadow-[0_2px_10px_rgba(80,40,160,.07)]">
             {item.image ? <img src={item.image} alt="" className="size-[56px] rounded-[11px] object-cover" /> : <span className="grid size-[56px] place-items-center rounded-[11px] bg-[#F3ECFF] text-[22px] font-extrabold">{item.name[0]}</span>}
-            <span className="min-w-0 flex-1"><b className="block truncate text-[17px] font-extrabold">{item.name}</b><span className="text-[15px] font-semibold" style={{ color: W.muted }}>{item.price ? `${money(item.price, wiz.currency)}${item.from ? " dan" : ""}` : item.portions?.length ? `${money(Math.min(...item.portions.map((one) => one.price)), wiz.currency)}dan` : "Narxini so'rang"}{item.portions?.length ? ", razliv" : ""}{item.imageFrom === "namuna" ? ", rasm namuna" : ""}</span></span>
+            <span className="min-w-0 flex-1"><b className="block truncate text-[17px] font-extrabold">{item.name}</b><span className="text-[15px] font-semibold" style={{ color: W.muted }}>{item.price ? `${money(item.price, wiz.currency)}${item.from ? " dan" : ""}` : item.portions?.length ? `${money(Math.min(...item.portions.map((one) => one.price)), wiz.currency)}dan` : "Narxini so'rang"}{item.portions?.length ? ", razliv" : ""}{item.count === undefined ? "" : `, ${item.count} ta`}{item.imageFrom === "namuna" ? ", rasm namuna" : ""}</span></span>
             <button type="button" aria-label={`${item.name}: olib tashlash`} onClick={() => patchWizard((old) => ({ items: old.items.filter((one) => one.id !== item.id) }))} className="grid size-11 place-items-center rounded-full text-[#A01525] hover:bg-[#FDECEE]"><Trash2 className="size-5" /></button>
           </li>
         ))}

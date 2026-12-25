@@ -5,7 +5,8 @@ import type { ServerSite } from "@/lib/data/store";
 /** Keeps one shop the same on all of the owner's devices: what the server had when this device last sent or took it. */
 
 type Part = Pick<AppState, "sections" | "style" | "products" | "promos">;
-type Mark = { at: number; all: string; core: string };
+type Mark = { at: number; all: string; core: string; /** Counts at that time: whole and by variant. */ counts?: Record<string, number[]> };
+const countsOf = (products: Product[]) => Object.fromEntries(products.map((one) => [one.id, [one.stock, ...(one.variants ?? []).map((part) => part.stock)]]));
 const store = deviceStore<Record<string, Mark>>("saytstudio-nusxa-v1", {});
 
 function sum(text: string) {
@@ -27,7 +28,7 @@ const sumsOf = ({ sections, style, products, promos }: Part) => ({ all: sum(plai
 export const newToken = () => [...crypto.getRandomValues(new Uint8Array(24))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 export const seenAt = (token: string) => store.read()[token.slice(0, 12)]?.at;
 export function markCopy(token: string, at: string, part: Part) {
-  store.write({ ...store.read(), [token.slice(0, 12)]: { at: Date.parse(at), ...sumsOf(part) } });
+  store.write({ ...store.read(), [token.slice(0, 12)]: { at: Date.parse(at), ...sumsOf(part), counts: countsOf(part.products) } });
 }
 export function moveMark(from: string, to: string) {
   const { [from.slice(0, 12)]: mark, ...rest } = store.read();
@@ -45,18 +46,28 @@ export function driftOf(app: AppState): "new" | "same" | "stock" | "edited" {
 
 /** True when the other device only counted goods since this one last looked. */
 export const onlyCounted = (token: string, part: Part) => store.read()[token.slice(0, 12)]?.core === sumsOf(part).core;
-/** The owner's edits here with the counts from the server. */
-export function withCounts(mine: Product[], server: Product[]) {
+/** The owner's edits here with the counts from the server. What he added or took away by hand here since the last meeting is added on top, so an order that came meanwhile is not lost. */
+export function withCounts(token: string, mine: Product[], server: Product[]) {
+  const base = store.read()[token.slice(0, 12)]?.counts ?? {};
   return mine.map((product) => {
     const other = server.find((one) => one.id === product.id);
     if (!other) return product;
     const active = product.autoOut ? other.active : product.active;
     // Kassadan kelgan tovarning narxi ham kassadagidek qoladi.
     const cost = product.ext ? { price: other.price, salePrice: other.salePrice } : null;
-    if (!product.variants) return other.variants ? product : { ...product, ...cost, stock: other.stock, active };
-    const variants = product.variants.map((one) => ({ ...one, stock: other.variants?.find((old) => old.size === one.size && old.color === one.color)?.stock ?? one.stock }));
+    const old = base[product.id];
+    const added = (index: number, now: number) => (product.ext || old?.length !== 1 + (product.variants?.length ?? 0) ? 0 : now - old[index]);
+    if (!product.variants) return other.variants ? product : { ...product, ...cost, stock: Math.max(0, other.stock + added(0, product.stock)), active };
+    const variants = product.variants.map((one, index) => { const part = other.variants?.find((item) => item.size === one.size && item.color === one.color); return part ? { ...one, stock: Math.max(0, part.stock + added(index + 1, one.stock)) } : one; });
     return { ...product, ...cost, variants, stock: variants.reduce((total, one) => total + one.stock, 0), active };
   });
+}
+
+/** Remembers the site as it is now; the answer tells later whether only counts have changed since. */
+export function sameCore(app: AppState) {
+  const token = app.token.slice(0, 12);
+  const core = store.read()[token]?.core;
+  return () => store.read()[token]?.core === core;
 }
 
 export type OwnerCopy = ServerSite & { updated_at: string };

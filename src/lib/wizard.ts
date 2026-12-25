@@ -31,6 +31,8 @@ export type Item = {
   confidence?: "high" | "medium" | "low";
   /** Perfume: the bottle's volume and the prices of poured volumes. */
   volume?: string;
+  /** How many pieces the shop has; asked only in shops that count them. */
+  count?: number;
   portions?: { name: string; price: number }[];
 };
 
@@ -549,7 +551,7 @@ export function buildPack(wiz: Wiz): Pack {
   const aziz = concept.design === "atir-c6" && wiz.answers.tayyor !== "yoq";
   const catalog = catalogOf(wiz).filter((item) => !aziz || !item.id?.startsWith("namuna-"));
   const own: Product[] = catalog.map((item, index) => ({
-    id: item.id || `p-${index + 1}`, name: item.name, sku: `P-${String(index + 1).padStart(3, "0")}`, category: item.category || "Asosiy", price: item.price ?? Math.max(0, ...(item.portions ?? []).map((one) => one.price)), ...(item.from && item.price ? { from: true } : {}), stock: 10, active: true,
+    id: item.id || `p-${index + 1}`, name: item.name, sku: `P-${String(index + 1).padStart(3, "0")}`, category: item.category || "Asosiy", price: item.price ?? Math.max(0, ...(item.portions ?? []).map((one) => one.price)), ...(item.from && item.price ? { from: true } : {}), stock: item.count ?? 10, active: true,
     image: item.image || samplePhoto(item.name, wiz.niche, index) || "", description: "", colors: [],
     sizes: item.volume ? [item.volume] : item.category === "Aksessuarlar" ? [] : pickedOf(wiz, "olcham"),
     ...(item.volume ? { volume: item.volume } : {}),

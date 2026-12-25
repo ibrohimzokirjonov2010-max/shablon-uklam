@@ -19,7 +19,7 @@ import { SAMPLE } from "@/lib/sample";
 type One = { kind: LinkKind; name: string; mark: string; tone: string; job: string; what: (one: string) => string };
 const ALL: One[] = [
   { kind: "hamyon", name: "HamyonAPI", mark: "H", tone: "#0E7A4B", job: "To'lov", what: () => "Mijoz saytda karta orqali to'laydi, pul o'zingizning kartangizga tushadi" },
-  { kind: "billz", name: "BILLZ", mark: "B", tone: "#1F2A44", job: "Kassa", what: () => "Kassadagi tovar, narx va son saytga o'zi ko'chadi" },
+  { kind: "billz", name: "BILLZ", mark: "B", tone: "#1F2A44", job: "Kassa", what: () => "Tovar, narx va son kassa bilan saytda bir xil turadi" },
   { kind: "amocrm", name: "amoCRM", mark: "a", tone: "#1267B1", job: "CRM", what: (one) => `Har bir yangi ${one} bitim bo'lib tushadi` },
   { kind: "bitrix", name: "Bitrix24", mark: "24", tone: "#0B7FA5", job: "CRM", what: (one) => `Har bir yangi ${one} bitim bo'lib tushadi` },
 ];
@@ -251,7 +251,7 @@ function Window({ one, tie, site, call, take, accent, done, close }: { one: One;
           {end.skipped.empty ? <li>{count(end.skipped.empty)} ta tovar omborda yo&apos;q, shuning uchun qo&apos;shilmadi.</li> : null}
           {end.skipped.price ? <li>{count(end.skipped.price)} ta tovarning mos narxi yo&apos;q, qo&apos;shilmadi.</li> : null}
           {end.skipped.more ? <li>{count(end.skipped.more)} ta tovar sig&apos;madi: hozircha 1 500 tagacha.</li> : null}
-          <li>Narx va son har 10 daqiqada yangilanadi. Saytdan sotilganini BILLZ kassasida o&apos;zingiz urasiz.</li>
+          <li>Do&apos;konda sotilsa, saytda ham kamayadi. Saytda sotilsa, BILLZ&apos;da otlojka chiqadi: topshirganda kassir shu chekni yopadi.</li>
         </ul> : null}
         <div className="mt-5 grid gap-2.5">{one.kind === "billz" ? <button type="button" onClick={() => router.push(["Yozilish", "Ariza"].includes(words.one) ? "/kabinet/menyu" : "/kabinet/mahsulotlar")} className={cn(main, "h-[54px] text-[17px]")}>Tovarlarni ko&apos;rish<ArrowRight className="size-5" /></button> : null}<button type="button" onClick={close} className={cn(one.kind === "billz" ? softBtn : main, "h-[54px] text-[17px]")}>Tayyor</button></div>
       </>
@@ -262,7 +262,7 @@ function Window({ one, tie, site, call, take, accent, done, close }: { one: One;
       <>
         <div className="mb-5 flex items-center gap-3.5"><Mark one={one} size={46} /><div className="min-w-0 leading-snug"><b className="block truncate text-[18px]">{now.title || one.name}</b><span className={cn("text-[15.5px]", soft)}>{one.kind === "billz" ? `${count(now.info.count ?? 0)} ta tovar topildi` : one.kind === "hamyon" ? (now.info.card ? `Karta **** ${now.info.card}` : "Kalit to'g'ri") : "Akkaunt topildi"}</span></div></div>
         {one.kind === "billz" && (now.info.shops?.length ?? 0) > 1 ? <label className="mb-5 block"><span className="mb-1.5 block text-[16px] font-bold">Qaysi filial saytda sotadi?</span><select name="filial" value={shop} onChange={(event) => setShop(event.target.value)} className={field}><option value="">Hammasi</option>{now.info.shops!.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}</select></label> : null}
-        {one.kind === "billz" ? <Moves yes={["Tovarning nomi, rasmi, bo'limi, o'lchami va rangi", "Narxi va ombordagi soni, keyin ham o'zi yangilanadi"]} no={["BILLZ'dagi mijozlar, savdo tarixi va xarajatlar", "BILLZ'ning o'zida hech narsa o'zgarmaydi"]} />
+        {one.kind === "billz" ? <Moves yes={["Tovarning nomi, rasmi, bo'limi, o'lchami va rangi", "Narxi va ombordagi soni, keyin ham o'zi yangilanadi", `BILLZ'ga: saytdagi har bir ${item} otlojka bo'lib yoziladi va soni kamayadi. Unda mijoz ismi va telefoni ham bo'ladi`]} no={["BILLZ'dagi mijozlar, savdo tarixi va xarajatlar"]} />
           : one.kind === "hamyon" ? <Moves yes={["HamyonAPI'ga: to'lov summasi va raqami", "Bizga: pul tushgani haqida javob"]} no={["Mijozning ismi, telefoni va manzili", "Pul biz orqali o'tmaydi, to'g'ri kartangizga tushadi"]} />
             : <Moves yes={[`${one.name}ga: mijozning ismi, telefoni va manzili`, "Nima tanlagani, summasi va izohi"]} no={[`${one.name}dagi mijoz va bitimlaringizni o'qimaymiz`, "Boshqa hech narsa o'zgarmaydi"]} />}
         {one.kind === "hamyon" ? <p className="mt-4 rounded-[12px] bg-[#FFF3CF] px-4 py-3 text-[15.5px] leading-snug text-[#4A3200]">Kalitingiz bizda shifrlangan holda turadi. HamyonAPI qoidasida kalitni boshqaga bermaslik yozilgan, shuning uchun avval ularning yordam xizmatidan ruxsat so&apos;rang.</p> : null}
@@ -282,7 +282,7 @@ function Window({ one, tie, site, call, take, accent, done, close }: { one: One;
   } else {
     body = (
       <form onSubmit={check} noValidate>
-        {one.kind === "billz" ? <Steps list={["BILLZ sozlamalarida \"Kompaniya\", keyin \"Integratsiya kalitlari\"ni oching.", "Yangi kalit yarating, nomiga Sayt Studio deb yozing.", "Kalitni nusxalab, pastga qo'ying."]} />
+        {one.kind === "billz" ? <Steps list={["BILLZ sozlamalarida \"Kompaniya\", keyin \"Integratsiya kalitlari\"ni oching.", "Yangi kalit yarating, nomiga Sayt Studio deb yozing. Savdo va otlojkaga ham ruxsat bering.", "Kalitni nusxalab, pastga qo'ying."]} />
           : one.kind === "bitrix" ? <Steps list={["Bitrix24'da \"Приложения\", keyin \"Разработчикам\", keyin \"Другое\"ni oching.", "\"Входящий вебхук\"ni tanlang, huquqlardan faqat CRM'ni belgilab saqlang.", "Chiqqan havolani nusxalab, pastga qo'ying."]} />
             : <Steps list={[<><Away href="https://hamyon-api.uz/login">hamyon-api.uz</Away> ga kirib, kartangizni ulang. Oyiga 10 ta to&apos;lov bepul, ko&apos;pi 15 000 so&apos;m, uni o&apos;zingiz to&apos;laysiz.</>, <>Do&apos;kon qo&apos;shing. Prepare va Complete manziliga shuni qo&apos;ying:<button type="button" onClick={copy} className="mt-2 flex min-h-[48px] w-full items-center gap-3 rounded-[12px] bg-[#F1F2F7] px-3.5 py-2 text-left"><span className="min-w-0 flex-1 break-all text-[14.5px] leading-snug">{address}</span><Copy aria-label="Nusxalash" className="size-5 shrink-0 text-[var(--cn)]" /></button></>, "U bergan do'kon ID va kalitni pastga yozing."]} />}
         <div className="mt-5 grid gap-2.5">

@@ -28,7 +28,7 @@ const PARTS: [string, string[]][] = [
   ]],
   ["Boshqa dasturni ulaganingizda", [
     "HamyonAPI, BILLZ, amoCRM yoki Bitrix24'ni faqat o'zingiz ulaysiz va oldin qaysi ma'lumot o'tishini ko'rib, rozilik berasiz. Bergan kalitingiz bazada shifrlangan holda turadi, uzganingizda o'chiriladi.",
-    "BILLZ'dan tovar, narx va son olinadi. amoCRM va Bitrix24'ga mijozning ismi, telefoni, manzili va buyurtmasi yuboriladi. HamyonAPI'ga to'lov summasi va raqami yuboriladi.",
+    "BILLZ'dan tovar, narx va son olinadi, saytdagi buyurtma esa unga otlojka bo'lib yoziladi: raqami, tovarlari, mijozning ismi va telefoni bilan. amoCRM va Bitrix24'ga mijozning ismi, telefoni, manzili va buyurtmasi yuboriladi. HamyonAPI'ga to'lov summasi va raqami yuboriladi.",
     "Mijoz karta orqali to'lasa, pul to'g'ri do'kon egasining kartasiga tushadi. Mijozning karta raqamini so'ramaymiz va ko'rmaymiz.",
   ]],
   ["Yordamga yozganingizda", [

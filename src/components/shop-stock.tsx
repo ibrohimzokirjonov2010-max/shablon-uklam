@@ -71,9 +71,9 @@ export function ShopStock() {
             </>
           ) : goods.length ? <Empty icon={Warehouse} title={level === "kam+" || level === "kam" ? "Kam qolgan mahsulot yo'q" : "Hech narsa topilmadi"} text="Boshqa holat yoki bo'limni tanlang." /> : <Empty icon={Warehouse} title="Ombor bo'sh" text="Avval mahsulot qo'shing, keyin sonini shu yerda yuritasiz." />}
         </Card>
-        <Card className="p-5 max-xl:hidden"><Title side={kept.moves.length > 7 ? <button type="button" onClick={() => setPast(true)} className="min-h-11 text-[15px] font-bold text-[#5A0BCB] hover:underline">Hammasi</button> : null}>Ombor tarixi</Title>{kept.moves.length ? <Moves list={kept.moves.slice(0, 7)} /> : <p className={cn("mt-3 text-[15.5px] leading-snug", muted)}>Kirim va chiqimlar shu yerda yoziladi. Buyurtma tasdiqlansa, mahsulot ombordan o&apos;zi ayriladi.</p>}</Card>
+        <Card className="p-5 max-xl:hidden"><Title side={app.moves.length > 7 ? <button type="button" onClick={() => setPast(true)} className="min-h-11 text-[15px] font-bold text-[#5A0BCB] hover:underline">Hammasi</button> : null}>Ombor tarixi</Title>{app.moves.length ? <Moves list={app.moves.slice(0, 7)} /> : <p className={cn("mt-3 text-[15.5px] leading-snug", muted)}>Kirim va chiqimlar shu yerda yoziladi. Buyurtma kelsa, mahsulot ombordan o&apos;zi ayriladi.</p>}</Card>
       </div>
-      {past ? <Sheet title="Ombor tarixi" close={() => setPast(false)}>{kept.moves.length ? <Moves list={kept.moves.slice(0, 100)} /> : <p className={cn("py-6 text-[16px]", muted)}>Hali kirim-chiqim bo&apos;lmagan.</p>}</Sheet> : null}
+      {past ? <Sheet title="Ombor tarixi" close={() => setPast(false)}>{app.moves.length ? <Moves list={app.moves.slice(0, 100)} /> : <p className={cn("py-6 text-[16px]", muted)}>Hali kirim-chiqim bo&apos;lmagan.</p>}</Sheet> : null}
       {act ? <Change key={act.row?.key} app={app} sign={act.sign} row={act.row} close={() => setAct(null)} /> : null}
     </>
   );

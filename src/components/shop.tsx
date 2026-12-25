@@ -12,9 +12,10 @@ import { money } from "@/lib/format";
 import { lineKey, needsChoice, portionPrice, priceOf, unitPrices, type Choice, colorsOf, sizesOf } from "@/lib/goods";
 import { cleanPhone, phoneField, showPhone } from "@/lib/phone";
 import { PayByCard, type CardPay } from "./card-pay";
+import { leftOf, soldOut } from "@/lib/stock";
 import { cn } from "@/lib/cn";
 
-export type ShopSite = { sections: Section[]; style: SiteStyle; products: Product[]; /** True when the site has promo codes. */ promo?: boolean; /** True when the shop takes card payments through HamyonAPI. */ card?: boolean };
+export type ShopSite = { /** Tells whether the shop counts its goods. */ niche?: string; sections: Section[]; style: SiteStyle; products: Product[]; /** True when the site has promo codes. */ promo?: boolean; /** True when the shop takes card payments through HamyonAPI. */ card?: boolean };
 type Send = { customer: string; phone: string; address?: string; note?: string; call?: boolean; pickup?: boolean; zone?: string; payment?: PaymentMethod; card?: boolean; promo?: Promo | null; when?: When };
 type Check = { promo: Promo } | { problem: string };
 type Result = { ok: true; number: string; local: boolean; /** Null when the payment could not be opened. */ pay?: CardPay | null } | { ok: false; text: string };
@@ -88,7 +89,13 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
   const deal = bannerDeal(site.style.deals);
   const total = lines.reduce((sum, { price, qty }) => sum + price * qty, 0);
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
-  const change = (key: string, by: number) => setCart((old) => old.map((item) => (lineKey(item) === key ? { ...item, qty: Math.min(99, item.qty + by) } : item)).filter((item) => item.qty > 0));
+  const left = (id: string, choice: Choice) => { const product = site.products.find((one) => one.id === id); return product && !local ? leftOf(site, product, choice) : Infinity; };
+  const over = (count: number) => toast("info", `Omborda ${count} ta bor`);
+  const change = (key: string, by: number) => {
+    const line = cart.find((item) => lineKey(item) === key);
+    if (line && by > 0 && line.qty + by > left(line.id, line)) { over(left(line.id, line)); return; }
+    setCart((old) => old.map((item) => (lineKey(item) === key ? { ...item, qty: Math.min(99, item.qty + by) } : item)).filter((item) => item.qty > 0));
+  };
 
   /** A trial site checks the code against the owner's list in this browser. */
   const checkLocal = (raw: string, phone: string): Check => {
@@ -151,6 +158,7 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
       return { ok: true, number: String(answer?.number ?? ""), local: false, pay: answer?.pay };
     }
     if (answer?.error === "items") return { ok: false, text: "Mahsulotlar yangilangan. Sahifani yangilab, qayta tanlang." };
+    if (answer?.error === "stock") return { ok: false, text: String(answer.text) };
     if (answer?.error === "time") return { ok: false, text: `${String(answer.text)}. Boshqasini tanlang.` };
     if (answer?.error === "promo") return { ok: false, text: String(answer.text) };
     if (answer?.error === "min" || answer?.error === "zone") return { ok: false, text: "Yetkazish shartlari o'zgargan. Sahifani yangilab, qayta urinib ko'ring." };
@@ -169,6 +177,9 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
   const put = (product: Product, choice: Choice = {}, qty = 1) => {
     const line = { id: product.id, ...choice };
     const key = lineKey(line);
+    const can = left(product.id, choice);
+    if (can <= 0) { toast("info", `${product.name} tugagan`); return; }
+    if ((cart.find((item) => lineKey(item) === key)?.qty ?? 0) + qty > can) { over(can); return; }
     setCart((old) =>
       old.some((item) => lineKey(item) === key)
         ? old.map((item) => (lineKey(item) === key ? { ...item, qty: service ? 1 : Math.min(99, item.qty + qty) } : item))
@@ -178,7 +189,8 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
     else toast("success", `${product.name} savatga qo'shildi`);
   };
   const call = `tel:${site.sections.find((section) => section.type === "contact")?.data.phone ?? ""}`.replace(/[^\d+tel:]/g, "");
-  const add = (product: Product) => (product.offline ? go(call) : needsChoice(product) && !service ? setDish(product) : put(product));
+  const gone = useMemo(() => (local ? [] : site.products.filter((one) => one.active && soldOut(site, one)).map((one) => CSS.escape(one.id))), [site, local]);
+  const add = (product: Product) => (!local && soldOut(site, product) ? toast("info", `${product.name} tugagan`) : product.offline ? go(call) : needsChoice(product) && !service ? setDish(product) : put(product));
   const pick = (title: string) => {
     setCategory(title);
     go("", "Katalog");
@@ -187,13 +199,14 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
   return (
     <Ctx.Provider value={{ category, pick, count, service, add, put, openCart: () => setOpen(true), go, send }}>
       {deal ? <p className="px-4 py-2.5 text-center text-[15px] font-semibold leading-snug" style={{ background: site.style.primary, color: readable(site.style.primary) }}>{deal.title}: {deal.category ? `${deal.category.toLowerCase()} uchun` : "hamma mahsulotga"} −{deal.percent}%, {deal.to.slice(0, 5)} gacha</p> : null}
+      {gone.length ? <style>{`${gone.map((id) => `[data-pid="${id}"][data-cat],[data-good="${id}"]`).join(",")}{position:relative;opacity:.6}${gone.map((id) => `[data-pid="${id}"][data-cat]::after,[data-good="${id}"]::after`).join(",")}{content:"Tugagan";position:absolute;z-index:3;left:8px;top:8px;border-radius:8px;background:#14161f;color:#fff;font:600 13px/1 inherit;padding:7px 10px}`}</style> : null}
       {children}
       {count && !open && site.style.design !== "atir-c6" ? (
         <button type="button" onClick={() => setOpen(true)} className="fixed bottom-4 left-1/2 z-40 flex h-[54px] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full px-6 text-[16px] font-semibold shadow-[0_12px_34px_rgba(10,20,60,.3)]" style={{ background: site.style.primary, color: readable(site.style.primary) }}>
           <ShoppingCart className="size-5" /> {service ? "Yozilish" : "Savat"} ({count}) {total ? <span>{money(total, site.style.currency)}</span> : null}
         </button>
       ) : null}
-      {dish ? <DishSheet product={dish} style={site.style} onClose={() => setDish(null)} onAdd={(choice, qty) => { put(dish, choice, qty); setDish(null); }} /> : null}
+      {dish ? <DishSheet left={(choice) => left(dish.id, choice)} product={dish} style={site.style} onClose={() => setDish(null)} onAdd={(choice, qty) => { put(dish, choice, qty); setDish(null); }} /> : null}
       {open ? <Cart card={!local && Boolean(site.card)} style={site.style} rules={rules} promos={local ? promos.some((one) => one.active) : Boolean(site.promo)} check={check} service={service} book={book} lines={lines} total={total} change={change} send={send} onClose={() => setOpen(false)} /> : null}
     </Ctx.Provider>
   );
@@ -328,7 +341,7 @@ function Cart({ card, style, rules, promos, check, service, book, lines, total, 
 }
 
 /** Portion, extras and the number of pieces of one dish. */
-function DishSheet({ product, style, onClose, onAdd }: { product: Product; style: SiteStyle; onClose: () => void; onAdd: (choice: Choice, qty: number) => void }) {
+function DishSheet({ left, product, style, onClose, onAdd }: { left: (choice: Choice) => number; product: Product; style: SiteStyle; onClose: () => void; onAdd: (choice: Choice, qty: number) => void }) {
   const [portion, setPortion] = useState(product.portions?.[0]?.name);
   const [extras, setExtras] = useState<string[]>([]);
   const [color, setColor] = useState("");
@@ -338,6 +351,7 @@ function DishSheet({ product, style, onClose, onAdd }: { product: Product; style
   const [photo, setPhoto] = useState(0);
   const cost = priceOf(product, { portion, extras, color });
   const wait = colors.length > 0 && !color;
+  const can = left({ portion, color: color || undefined });
   const units = unitPrices(product);
   const mark = { borderColor: style.primary, background: `color-mix(in srgb, ${style.primary} 8%, white)` };
   return (
@@ -374,8 +388,8 @@ function DishSheet({ product, style, onClose, onAdd }: { product: Product; style
           </div>
         </div>
         <footer className="flex items-center gap-3 border-t border-[#e6eaf2] p-4">
-          <span className="flex items-center rounded-full border border-[#dbe1ec]"><button type="button" aria-label="Kamaytirish" onClick={() => setQty(Math.max(1, qty - 1))} className="grid size-11 place-items-center"><Minus className="size-4" /></button><b className="min-w-6 text-center">{qty}</b><button type="button" aria-label="Ko'paytirish" onClick={() => setQty(Math.min(99, qty + 1))} className="grid size-11 place-items-center"><Plus className="size-4" /></button></span>
-          <button type="button" data-dish-add disabled={!cost || wait} onClick={() => onAdd({ portion, extras, color: color || undefined }, qty)} className="flex h-[52px] min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] px-3 text-[16px] font-semibold" style={{ background: style.primary, color: readable(style.primary) }}>{cost && wait ? "Rangni tanlang" : cost ? <>Savatga {cost.price ? money(cost.price * qty, style.currency) : ""}</> : sizesOf(product).length ? "O'lchamni tanlang" : "Savatga"}</button>
+          <span className="flex items-center rounded-full border border-[#dbe1ec]"><button type="button" aria-label="Kamaytirish" onClick={() => setQty(Math.max(1, qty - 1))} className="grid size-11 place-items-center"><Minus className="size-4" /></button><b className="min-w-6 text-center">{qty}</b><button type="button" aria-label="Ko'paytirish" disabled={qty >= can} onClick={() => setQty(Math.min(99, qty + 1))} className="grid size-11 place-items-center"><Plus className="size-4" /></button></span>
+          <button type="button" data-dish-add disabled={!cost || wait || can <= 0} onClick={() => onAdd({ portion, extras, color: color || undefined }, Math.min(qty, can))} className="flex h-[52px] min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] px-3 text-[16px] font-semibold" style={{ background: style.primary, color: readable(style.primary) }}>{cost && wait ? "Rangni tanlang" : can <= 0 ? "Bu tugagan" : cost ? <>Savatga {cost.price ? money(cost.price * qty, style.currency) : ""}</> : sizesOf(product).length ? "O'lchamni tanlang" : "Savatga"}</button>
         </footer>
       </section>
     </div>

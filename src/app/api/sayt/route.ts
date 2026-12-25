@@ -76,7 +76,10 @@ export async function POST(request: Request) {
       // Hisobi orqali kirgan, lekin eski tokeni yo'q qurilma: eski token o'z kuchida qoladi.
       const sameToken = sameHash(mine.edit_hash, edit_hash);
       const { edit_token_enc, ...rest } = row as typeof row & { edit_token_enc?: string };
-      await db(`ss_sites?id=eq.${mine.id}&select=id`, { method: "PATCH", body: sameToken ? { ...rest, ...(edit_token_enc ? { edit_token_enc } : {}) } : rest });
+      // Shu lahzada buyurtma kelib, ombor soni o'zgargan bo'lsa, u ustidan yozilmaydi.
+      const same = typeof body?.seen === "number" ? `&updated_at=eq.${encodeURIComponent(mine.updated_at)}` : "";
+      const done = await db(`ss_sites?id=eq.${mine.id}${same}&select=id`, { method: "PATCH", body: sameToken ? { ...rest, ...(edit_token_enc ? { edit_token_enc } : {}) } : rest });
+      if (!done.length) return fail("newer", 412);
       await event(mine.id, false);
     }
     else {

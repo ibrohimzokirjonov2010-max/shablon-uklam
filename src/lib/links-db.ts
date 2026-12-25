@@ -1,10 +1,11 @@
-import { billzChanges, billzLogin, LinkError, type BillzSecret } from "@/lib/billz";
+import { billzChanges, billzFree, billzHold, billzLogin, LinkError, type BillzSecret, type Held } from "@/lib/billz";
 import { amoSend, amoToken, bitrixSend, type AmoSecret, type BitrixSecret, type CrmOrder } from "@/lib/crm";
 import { db, DbError } from "@/lib/db";
 import { cancelPayment, openPayment, paymentStatus, type HamyonShop } from "@/lib/hamyon";
-import { followTill, type LinkInfo, type LinkKind } from "@/lib/links";
+import type { LinkInfo, LinkKind } from "@/lib/links";
 import { openToken, sealToken } from "@/lib/session";
-import type { Product, SiteStyle } from "@/lib/data/types";
+import { changeGoods, type SiteData } from "@/lib/stock-db";
+import type { Taken } from "@/lib/data/types";
 
 /** Server only: the life of a connection in the database. Keys lie sealed and are opened only here. */
 export type Row = { id: string; site_id: string; kind: LinkKind; secret: string; state: "kutilmoqda" | "ulangan" | "xato"; title: string; problem: string; info: LinkInfo; agreed_at: string | null; synced_at: string | null; created_at: string };
@@ -22,7 +23,9 @@ export async function putLink(site: string, kind: LinkKind, body: Record<string,
   return (await db<Row>("ss_links?select=*", { method: "POST", body: { site_id: site, kind, ...fields } }))[0];
 }
 
-export const WHY: Record<LinkError["why"], string> = { key: "Kalit ishlamayapti. Uni o'sha dasturda tekshirib, qayta ulang.", busy: "Dastur hozir band. Birozdan keyin o'zi qayta urinadi.", down: "Dastur javob bermadi. Birozdan keyin o'zi qayta urinadi." };
+/** The key reads goods but may not sell. */
+export const RIGHTS = "Saytdagi sotuv BILLZ'da kamaymayapti: kalitga sotuv huquqi berilmagan. BILLZ'da kalit sozlamasidan savdo va otlojkaga ruxsat bering.";
+export const WHY: Record<LinkError["why"], string> = { rights: RIGHTS, short: "Kassada tovar yetmadi.", key: "Kalit ishlamayapti. Uni o'sha dasturda tekshirib, qayta ulang.", busy: "Dastur hozir band. Birozdan keyin o'zi qayta urinadi.", down: "Dastur javob bermadi. Birozdan keyin o'zi qayta urinadi." };
 /** A dead key stops the connection and is told to the owner; a passing trouble is only written down. */
 export async function troubled(row: Row, error: unknown) {
   const why = error instanceof LinkError ? error.why : "down";
@@ -38,34 +41,97 @@ export async function billzAccess(row: Row) {
   return next.access!;
 }
 
-type SiteRow = { id: string; updated_at: string; data: { products: Product[]; style?: SiteStyle } };
-const EVERY = 10 * 60_000;
-/** Brings new prices and counts from the till, at most once in ten minutes. Called when the site or the panel is opened. */
-export async function followBillz(site: string) {
+const EVERY = 2 * 60_000;
+type Sold = { id: string; number: number; customer: string; phone: string; status: string; taken: Taken[] | null };
+const live = (one: Sold) => one.status !== "bekor" && one.status !== "yakunlangan";
+/** Orders with goods of the till, and which of them already lie there as a receipt on hold. */
+async function tillOrders(row: Row) {
+  const from = encodeURIComponent(row.agreed_at ?? row.created_at);
+  const [orders, sent] = await Promise.all([
+    db<Sold>(`ss_orders?site_id=eq.${row.site_id}&created_at=gte.${from}&taken=not.is.null&order=created_at.desc&limit=300&select=id,number,customer,phone,status,taken`),
+    db<{ order_id: string; ext_id: string | null; at: string }>(`ss_sent?site_id=eq.${row.site_id}&kind=eq.billz&order=at.desc&limit=1000&select=order_id,ext_id,at`),
+  ]);
+  return { orders: orders.filter((one) => one.taken?.some((part) => part.ext)), sent: new Map(sent.map((one) => [one.order_id, one])) };
+}
+/** Pieces sold on the site that the till has not put aside yet; its own count is shown without them. */
+export async function heldOf(row: Row): Promise<Held> {
+  const held: Held = new Map();
+  const { orders, sent } = await tillOrders(row);
+  for (const order of orders) if (live(order) && !sent.get(order.id)?.ext_id) for (const one of order.taken!) if (one.ext) held.set(one.ext, (held.get(one.ext) ?? 0) + one.qty);
+  return held;
+}
+
+/** Brings new prices and counts from the till, at most once in `every`. Called when the site or the panel is opened and before an order. */
+export async function followBillz(site: string, every = EVERY) {
   const row = await linkOf(site, "billz").catch(() => undefined);
-  if (!row || row.state !== "ulangan" || Date.now() - Date.parse(row.synced_at ?? row.created_at) < EVERY) return;
+  if (!row || row.state !== "ulangan" || Date.now() - Date.parse(row.synced_at ?? row.created_at) < every) return;
   const start = new Date();
   // Bir vaqtda ochilgan ikki sahifa bitta ishni ikki marta qilmaydi.
   const mine = await db<Row>(`ss_links?id=eq.${row.id}&synced_at=${row.synced_at ? `eq.${encodeURIComponent(row.synced_at)}` : "is.null"}&select=id`, { method: "PATCH", body: { synced_at: start.toISOString() } });
   if (!mine.length) return;
   try {
-    const [head] = await db<SiteRow>(`ss_sites?id=eq.${site}&select=id,data`);
+    const [head] = await db<{ data: SiteData }>(`ss_sites?id=eq.${site}&select=data`);
     if (!head) return;
+    const before = await heldOf(row);
     const since = new Date(Date.parse(row.info.since ?? row.created_at) - 60_000);
-    const fresh = await billzChanges(await billzAccess(row), row.info.shop ?? "", head.data.style?.currency === "usd" ? "usd" : "uzs", since);
-    const byExt = new Map(fresh.map((one) => [one.ext, one]));
-    if (byExt.size) {
-      for (let at = 0; at < 3; at += 1) {
-        const [now] = await db<SiteRow>(`ss_sites?id=eq.${site}&select=id,updated_at,data`);
-        if (!now) return;
-        const products = now.data.products.map((one) => { const match = one.ext ? byExt.get(one.ext) : undefined; return match ? followTill(one, match) : one; });
-        if (JSON.stringify(products) === JSON.stringify(now.data.products)) break;
-        // Egasi shu paytda saqlagan bo'lsa, uning nusxasi ustiga yozilmaydi: qayta o'qiladi.
-        const done = await db(`ss_sites?id=eq.${site}&updated_at=eq.${encodeURIComponent(now.updated_at)}&select=id`, { method: "PATCH", body: { data: { ...now.data, products }, updated_at: new Date().toISOString() } });
-        if (done.length) break;
+    const change = await billzChanges(await billzAccess(row), row.info.shop ?? "", head.data.style?.currency === "usd" ? "usd" : "uzs", since, head.data.products);
+    if (change) {
+      // O'qish paytida kelgan yoki kassaga yozilib ulgurgan buyurtma ham hisobda qoladi: ortiqcha sotgandan ko'ra kam ko'rsatgan yaxshi.
+      const held = await heldOf(row);
+      for (const [ext, qty] of before) held.set(ext, Math.max(qty, held.get(ext) ?? 0));
+      const done = await changeGoods(site, (data) => { const next = change(data.products, held); return JSON.stringify(next) === JSON.stringify(data.products) ? null : next; });
+      if (!done) throw new LinkError("busy");
+    }
+    // Sotuv huquqi haqidagi ogohlantirish shu yerda o'chib ketmaydi.
+    await patchLink(row.id, { ...(row.problem === RIGHTS ? {} : { problem: "" }), info: { ...row.info, since: start.toISOString() } });
+  } catch (error) {
+    await troubled(row, error);
+  }
+}
+
+/** Keeps the till in step with the site: new orders are put aside there, cancelled ones are let go. What failed is tried again next time. */
+export async function holdInBillz(site: string) {
+  const row = await linkOf(site, "billz").catch(() => undefined);
+  if (!row || row.state !== "ulangan") return;
+  let problem = "";
+  const wrong = (error: unknown, order: Sold) => {
+    console.error("billz cheki:", order.number, error instanceof Error ? error.message : error);
+    const why = error instanceof LinkError ? error.why : "down";
+    problem ||= why === "rights" ? RIGHTS : why === "short" ? `№${order.number} uchun BILLZ'da tovar yetmadi. Kassadagi sonni tekshiring.` : `№${order.number} BILLZ'ga hali yozilmadi. O'zi qayta urinadi.`;
+    return why;
+  };
+  try {
+    const { orders, sent } = await tillOrders(row);
+    const old = Date.now() - 10 * 60_000;
+    const gone = orders.filter((one) => one.status === "bekor" && sent.get(one.id)?.ext_id);
+    const fresh = orders.filter((one) => live(one) && (!sent.has(one.id) || (!sent.get(one.id)!.ext_id && Date.parse(sent.get(one.id)!.at) < old))).reverse().slice(0, 15);
+    if (!gone.length && !fresh.length) { if (row.problem.startsWith("№")) await patchLink(row.id, { problem: "" }); return; }
+    const access = await billzAccess(row);
+    const shops = row.info.shop ? [row.info.shop] : (row.info.shops ?? []).map((one) => one.id).slice(0, 8);
+    for (const order of gone) {
+      // Kim birinchi o'chirsa, o'sha bo'shatadi.
+      const mine = await db<{ ext_id: string }>(`ss_sent?order_id=eq.${order.id}&kind=eq.billz&ext_id=not.is.null&select=ext_id`, { method: "DELETE" });
+      if (!mine[0]) continue;
+      try { await billzFree(access, mine[0].ext_id); } catch (error) {
+        wrong(error, order);
+        await db("ss_sent?select=order_id", { method: "POST", body: { order_id: order.id, kind: "billz", site_id: site, ext_id: mine[0].ext_id } }).catch(() => null);
       }
     }
-    await patchLink(row.id, { problem: "", info: { ...row.info, since: start.toISOString() } });
+    for (const order of fresh) {
+      if (sent.has(order.id)) await db(`ss_sent?order_id=eq.${order.id}&kind=eq.billz&ext_id=is.null&select=order_id`, { method: "DELETE" });
+      try { await db("ss_sent?select=order_id", { method: "POST", body: { order_id: order.id, kind: "billz", site_id: site } }); }
+      catch (error) { if (error instanceof DbError && error.code === "23505") continue; throw error; }
+      const goods = new Map<string, number>();
+      for (const one of order.taken!) if (one.ext) goods.set(one.ext, (goods.get(one.ext) ?? 0) + one.qty);
+      try {
+        const ext = await billzHold(access, shops, [...goods].map(([ext, qty]) => ({ ext, qty })), `Sayt buyurtmasi №${order.number}, ${order.customer}, ${order.phone}`);
+        await db(`ss_sent?order_id=eq.${order.id}&kind=eq.billz&select=order_id`, { method: "PATCH", body: { ext_id: ext } });
+      } catch (error) {
+        await db(`ss_sent?order_id=eq.${order.id}&kind=eq.billz&select=order_id`, { method: "DELETE" });
+        if (wrong(error, order) === "rights") break;
+      }
+    }
+    if (problem !== row.problem) await patchLink(row.id, { problem });
   } catch (error) {
     await troubled(row, error);
   }

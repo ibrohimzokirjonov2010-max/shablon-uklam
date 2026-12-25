@@ -1,6 +1,8 @@
 import { after } from "next/server";
 import { addEvents } from "@/lib/events";
-import { hamyonShop, openOrderPay, sendOrders, settleOpenPays } from "@/lib/links-db";
+import { followBillz, hamyonShop, holdInBillz, openOrderPay, sendOrders, settleOpenPays } from "@/lib/links-db";
+import { putBack, takeOut, type Want } from "@/lib/stock";
+import { changeGoods } from "@/lib/stock-db";
 import { db, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrigin, tooMany } from "@/lib/db";
 import { bookingOf, hoursIn, lengthOf, tashkent, timeProblem, whenOf } from "@/lib/booking";
 import { takenOn } from "@/lib/booking-db";
@@ -10,12 +12,13 @@ import { priceOf } from "@/lib/goods";
 import { checkPromo } from "@/lib/promo-db";
 import { cleanPhone } from "@/lib/phone";
 import { ownerOf, type Owned } from "@/lib/session";
-import type { PaymentMethod, Product, Promo, SiteStyle } from "@/lib/data/types";
+import type { PaymentMethod, Product, Promo, SiteStyle, Taken } from "@/lib/data/types";
 
 /** Orders: a visitor sends one, the owner reads them and changes the status with the site's secret token. */
 
 type Site = { id: string; edit_hash: string; data: { products: Product[]; promos?: Promo[]; style?: SiteStyle; sections?: { type: string; data: Record<string, unknown> }[] } };
 type Row = { id: string; number: number };
+export const maxDuration = 120;
 const fixed = (product: Product | undefined) => Boolean(product && !product.from && !product.hidePrice);
 const STATUSES = new Set(["yangi", "jarayonda", "tayyor", "yolda", "yakunlangan", "bekor"]);
 const line = (value: unknown, limit: number) => (typeof value === "string" ? value.trim().slice(0, limit) : "");
@@ -73,14 +76,30 @@ export async function POST(request: Request) {
       if (text) return Response.json({ error: "time", text }, { status: 409 });
       if (rules.auto) status = "jarayonda";
     }
+    // Tovar buyurtma kelgan zahoti ombordan ayriladi. Kassadan kelgan bo'lsa, avval kassadagi soni so'raladi.
+    const wants: Want[] = wanted.map((item) => ({ id: String(item?.id), qty: Math.min(99, Math.max(1, Math.floor(Number(item?.qty)) || 1)), portion: line(item?.portion, 80) || undefined, color: line(item?.color, 40) || undefined }));
+    if (wants.some((want) => stock.find((one) => one.id === want.id)?.ext)) await Promise.race([followBillz(site.id, 15_000), new Promise((done) => setTimeout(done, 6000))]);
+    let taken: Taken[] = [];
+    let short = "";
+    const counted = wants.length ? await changeGoods(site.id, (data) => {
+      const result = takeOut({ niche: data.niche, sections: (data.sections ?? []) as Parameters<typeof takeOut>[0]["sections"] }, data.products, wants);
+      short = "short" in result ? result.short : "";
+      taken = "short" in result ? [] : result.taken;
+      return "short" in result || !taken.length ? null : result.products;
+    }) : true;
+    if (!counted) return fail("db", 502);
+    if (short) return Response.json({ error: "stock", text: short }, { status: 409 });
     const [row] = await db<Row>("ss_orders?select=id,number", {
       method: "POST",
-      body: { site_id: site.id, customer, phone, address, payment, note, status, items, total },
+      body: { site_id: site.id, customer, phone, address, payment, note, status, items, total, ...(taken.length ? { taken } : {}) },
+    }).catch(async (error) => {
+      if (taken.length) await changeGoods(site.id, (data) => putBack(data.products, taken, 1)).catch(() => null);
+      throw error;
     });
     await addEvents([{ site_id: site.id, kind: "buyurtma", text: `№${row.number}` }]);
     const pay = card ? await openOrderPay(site.id, { ...row, total }) : null;
     const { origin } = new URL(request.url);
-    after(() => sendOrders(site.id, origin));
+    after(() => Promise.all([sendOrders(site.id, origin), holdInBillz(site.id)]));
     return Response.json({ ok: true, number: String(row.number), total, ...(card ? { pay } : {}) });
   } catch (error) {
     return dbFail(error);
@@ -102,7 +121,7 @@ export async function GET(request: Request) {
     const site = await ownSite(new URL(request.url).searchParams.get("slug"), request.headers.get("x-sayt-token"), ownerOf(request));
     if (!site) return fail("owner", 403);
     after(() => settleOpenPays(site.id));
-    const orders = await db(`ss_orders?site_id=eq.${site.id}&order=created_at.desc&limit=500&select=id,number,customer,phone,address,note,items,total,payment,status,created_at,paid_at`);
+    const orders = await db(`ss_orders?site_id=eq.${site.id}&order=created_at.desc&limit=500&select=id,number,customer,phone,address,note,items,total,payment,status,created_at,paid_at,taken`);
     return Response.json({ orders });
   } catch (error) {
     return dbFail(error);
@@ -117,7 +136,14 @@ export async function PATCH(request: Request) {
   try {
     const site = await ownSite(body.slug, request.headers.get("x-sayt-token"), ownerOf(request));
     if (!site) return fail("owner", 403);
-    const done = await db<Row>(`ss_orders?id=eq.${body.id}&site_id=eq.${site.id}&select=id,number`, { method: "PATCH", body: { status: body.status } });
+    const [old] = await db<{ status: string; taken: Taken[] | null }>(`ss_orders?id=eq.${body.id}&site_id=eq.${site.id}&select=status,taken`);
+    if (!old) return fail("none", 404);
+    if (old.status === body.status) return Response.json({ ok: true });
+    // Eski holati bilan solishtirib yoziladi: ikki qurilma birga bossa ham, tovar omborga bir marta qaytadi.
+    const done = await db<Row>(`ss_orders?id=eq.${body.id}&site_id=eq.${site.id}&status=eq.${old.status}&select=id,number`, { method: "PATCH", body: { status: body.status } });
+    const sign = body.status === "bekor" ? 1 : old.status === "bekor" ? -1 : 0;
+    if (done.length && sign && old.taken?.length) await changeGoods(site.id, (data) => putBack(data.products, old.taken!, sign));
+    if (done.length) after(() => holdInBillz(site.id));
     if (done.length) await addEvents([{ site_id: site.id, kind: "holat", text: `№${done[0].number}: ${body.status}` }]);
     return done.length ? Response.json({ ok: true }) : fail("none", 404);
   } catch (error) {

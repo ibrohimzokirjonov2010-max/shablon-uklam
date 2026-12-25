@@ -1,4 +1,6 @@
 import { ownerOf, sealToken } from "@/lib/session";
+import { after } from "next/server";
+import { followBillz } from "@/lib/links-db";
 import { db, dbFail, dbOn, fail, goodToken, hashOf, sameOrigin, tooMany } from "@/lib/db";
 
 /**
@@ -14,8 +16,9 @@ export async function GET(request: Request) {
   if (!goodToken(token)) return fail("input", 400);
   const brief = new URL(request.url).searchParams.get("faqat") === "vaqt";
   try {
-    const [row] = await byToken(token, brief ? "slug,updated_at" : "slug,name,data,updated_at");
+    const [row] = await byToken(token, brief ? "id,slug,updated_at" : "slug,name,data,updated_at");
     if (!row) return tooMany(request, "ega", 60) ? fail("limit", 429) : fail("owner", 403);
+    if (brief) after(() => followBillz(row.id));
     return Response.json(row, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return dbFail(error);
