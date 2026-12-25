@@ -48,6 +48,8 @@ export async function POST(request: Request) {
   try {
     const site = await siteOf(request);
     if (!site) return fail("owner", 403);
+    // Domen puli faqat so'ralgan yoki olingan domen uchun olinadi.
+    if (item.startsWith("domen-") && !(await db(`ss_domains?site_id=eq.${site.id}&kind=eq.${item.slice(6)}&state=in.(tolov,ulandi)&select=id&limit=1`)).length) return fail("input", 400);
     const sum = priceOf(item, site.plan);
     if (!sum) return fail("paid", 409);
     // Bitta sayt uchun bitta ochiq to'lov: eskisi yopiladi. Pul shu orada tushgan bo'lsa, u hisobga olinadi.

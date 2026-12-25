@@ -3,14 +3,16 @@
 import { useMemo } from "react";
 import { isDish } from "@/lib/checkout";
 import { useApp } from "@/lib/data/store";
+import { MAIN_HOST, SITES_ROOT } from "@/lib/shop-host";
 import type { NicheId, Order, OrderStatus } from "@/lib/data/types";
 
-export const SITE_HOST = process.env.NEXT_PUBLIC_SITE_HOST || "sayt-studio.vercel.app";
-export const addressOf = (slug: string) => `${SITE_HOST}/s/${slug}`;
+export const SITE_HOST = MAIN_HOST;
+/** The free address every shop has. */
+export const addressOf = (slug: string) => (SITES_ROOT ? `${slug}.${SITES_ROOT}` : `${SITE_HOST}/s/${slug}`);
 
 /** Name and contacts of the open site, taken from its own sections. */
 export function useSite() {
-  const { own, sections, slug, sites, activeSiteId, style } = useApp();
+  const { own, sections, slug, sites, activeSiteId, style, domain, domainStatus } = useApp();
   return useMemo(() => {
     const header = sections.find((section) => section.type === "header")?.data ?? {};
     const hero = sections.find((section) => section.type === "hero")?.data ?? {};
@@ -24,10 +26,10 @@ export function useSite() {
       phone: text(contact.phone) || text(header.phone),
       telegram: text(contact.telegram), instagram: text(contact.instagram), address: text(contact.address), hours: text(contact.hours),
       service: sections.some((section) => section.type === "products" && section.data.cardStyle === "service"),
-      link: own ? addressOf(slug) : `${slug || "moda-uz"}.saytstudio.uz`,
+      link: own ? (domain && domainStatus === "ok" ? domain : addressOf(slug)) : `${slug || "moda-uz"}.saytstudio.uz`,
       initials: name.split(/\s+/).slice(0, 2).map((word) => word[0]?.toUpperCase() ?? "").join(""),
     };
-  }, [own, sections, slug, sites, activeSiteId, style]);
+  }, [own, sections, slug, sites, activeSiteId, style, domain, domainStatus]);
 }
 
 const two = (value: number) => String(value).padStart(2, "0");

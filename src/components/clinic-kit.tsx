@@ -3,7 +3,7 @@
 import { createContext, isValidElement, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CircleHelp, MonitorSmartphone, ArrowLeft, Bell, CalendarDays, ChevronDown, ChevronRight, Globe, House, Layers, MoreHorizontal, Plus, Search, Settings, Sparkles, Stethoscope, User, UserPlus, Users, X, type LucideIcon, Plug } from "lucide-react";
+import { CircleHelp, MonitorSmartphone, ArrowLeft, Bell, CalendarDays, ChevronDown, ChevronRight, Globe, House, Layers, MoreHorizontal, Plus, Search, Settings, Sparkles, Stethoscope, User, UserPlus, Users, X, type LucideIcon, Plug, Link2 } from "lucide-react";
 import { Logo } from "./logo";
 import { useApp } from "@/lib/data/store";
 import { money } from "@/lib/format";
@@ -185,6 +185,7 @@ const MENU: { href: string; label: string; icon: Glyph; phone?: Glyph; also?: st
   { href: "/kabinet/menyu", label: "Xizmatlar", icon: Layers, phone: Tooth },
   { href: "/kabinet/sayt", label: "Saytdagi bo'limlar", icon: Globe },
   { href: "/kabinet/connector", label: "Connector", icon: Plug },
+  { href: "/kabinet/domen", label: "Domen", icon: Link2 },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
   { href: "/ilova", label: "Ilova", icon: MonitorSmartphone },
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
@@ -296,7 +297,7 @@ function DoctorBadge({ data }: { data: ClinicData }) {
 
 /** The fifth tab on a phone: the rest of the panel. */
 function MoreSheet({ close }: { close: () => void }) {
-  const items: [string, string, Glyph][] = [["/kabinet/sayt", "Saytdagi bo'limlar", Globe], ["/kabinet/connector", "Connector", Plug], ["/kabinet/sozlamalar", "Sozlamalar", Settings], ["/kabinet/sozlamalar?bolim=shifokor", "Shifokor profili", User], ["/kabinet/mijozlar?yangi=1", "Yangi bemor qo'shish", UserPlus], ["/kabinet/saytlar", "Saytlarim", Globe], ["/ilova", "Ilovani o'rnatish", MonitorSmartphone], ["/kabinet/yordam", "Yordam", CircleHelp]];
+  const items: [string, string, Glyph][] = [["/kabinet/sayt", "Saytdagi bo'limlar", Globe], ["/kabinet/connector", "Connector", Plug], ["/kabinet/domen", "Domen", Link2], ["/kabinet/sozlamalar", "Sozlamalar", Settings], ["/kabinet/sozlamalar?bolim=shifokor", "Shifokor profili", User], ["/kabinet/mijozlar?yangi=1", "Yangi bemor qo'shish", UserPlus], ["/kabinet/saytlar", "Saytlarim", Globe], ["/ilova", "Ilovani o'rnatish", MonitorSmartphone], ["/kabinet/yordam", "Yordam", CircleHelp]];
   return (
     <div className="fixed inset-0 z-[56] flex items-end bg-[#0f1a33]/40 md:hidden" onClick={close}>
       <nav aria-label="Yana" onClick={(event) => event.stopPropagation()} className="w-full rounded-t-[22px] bg-white px-[14px] pb-[calc(18px+env(safe-area-inset-bottom))] pt-[10px]">
