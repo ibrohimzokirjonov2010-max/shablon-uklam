@@ -10,7 +10,7 @@ import { useWords } from "@/lib/own";
 import { isTrial } from "@/lib/data/types";
 import type { AppState, Order, OrderItem, OrderStatus, PaymentMethod, Taken } from "@/lib/data/types";
 
-export type PublishResult = { state: "online" | "local"; token: string } | { state: "band" | "big" | "error" | "newer" };
+export type PublishResult = { state: "online" | "local"; token: string } | { state: "pay"; wait: string } | { state: "band" | "big" | "error" | "newer" };
 
 /** Puts the open site on the server. "local" means the database is not connected yet. */
 export async function publishSite(app: AppState, slug: string, name: string, force = false): Promise<PublishResult> {
@@ -20,11 +20,12 @@ export async function publishSite(app: AppState, slug: string, name: string, for
     const response = await fetch("/api/sayt", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug, oldSlug: app.online ? app.slug : undefined, token, name, seen: force || !app.token ? undefined : seenAt(app.token), data: { sections: app.sections, style: app.style, products: app.products, promos: app.promos, niche: site?.niche, template: site?.template } }),
+      body: JSON.stringify({ slug, oldSlug: app.online || app.token ? app.slug : undefined, token, name, seen: force || !app.token ? undefined : seenAt(app.token), data: { sections: app.sections, style: app.style, products: app.products, promos: app.promos, niche: site?.niche, template: site?.template } }),
     });
     if (response.ok) {
-      const { at } = (await response.json()) as { at: string };
+      const { at, pay } = (await response.json()) as { at: string; pay?: boolean };
       markCopy(token, at, app);
+      if (pay) return { state: "pay", wait: token };
       return { state: "online", token };
     }
     if (response.status === 412) return { state: "newer" };

@@ -1,7 +1,9 @@
 "use client";
 
 import { CardBrands } from "./brand";
-import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { createPortal } from "react-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Copy, CreditCard, LoaderCircle, X } from "lucide-react";
 import { PANEL, PLANS, som } from "@/lib/format";
 import { useApp } from "@/lib/data/store";
@@ -10,7 +12,7 @@ import { itemName, priceOf, type PayItem, type PayState } from "@/lib/pay-items"
 import type { PlanId } from "@/lib/data/types";
 import { cn } from "@/lib/cn";
 
-type Open = { id: string; number: number; item: PayItem; amount: number; card: string; expire: number };
+export type Open = { id: string; number: number; item: PayItem; amount: number; card: string; expire: number };
 const box = "mt-4 rounded-[22px] bg-white p-5 shadow-[0_3px_16px_rgba(30,50,120,.07)] sm:p-6";
 const main = "inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[14px] bg-[#5A16C9] px-6 text-[17px] font-bold text-white hover:brightness-110 disabled:opacity-60";
 const soft = "text-[#4A5170]";
@@ -48,7 +50,7 @@ export function PayPanel() {
   const panel: PayItem = yearly ? "panel-yil" : "panel-oy";
   return (
     <>
-      {!online || !token ? <p className="mt-4 rounded-[18px] bg-[#FFF3CF] px-5 py-4 text-[17px] font-medium leading-[1.45] text-[#4A3200]">Avval saytingizni internetga chiqaring. Shundan keyin shu yerdan to&apos;laysiz.</p> : null}
+      {!online || !token ? <p className="mt-4 rounded-[18px] bg-[#FFF3CF] px-5 py-4 text-[17px] font-medium leading-[1.45] text-[#4A3200]">Sayt puli internetga chiqarishdan oldin to&apos;lanadi. <Link href="/boshlash/tolov" className="font-bold underline underline-offset-4">To&apos;lovga o&apos;tish</Link></p> : null}
       <section className={box}>
         <h2 className="text-[21px] font-extrabold tracking-[-0.03em]">Sayt</h2>
         {plan ? <p className="mt-2 flex items-center gap-2 text-[17px] font-semibold text-[#12652F]"><Check className="size-5" strokeWidth={3} />&quot;{plan.name}&quot; sayti to&apos;langan</p> : <p className={cn("mt-1 text-[16.5px]", soft)}>Bir marta to&apos;laysiz.</p>}
@@ -83,7 +85,7 @@ export function PayPanel() {
 }
 
 /** The card, the exact sum and the clock. It closes itself when the money has come. */
-function PayWindow({ pay, token, again, close }: { pay: Open; token: string; again: () => void; close: () => void }) {
+export function PayWindow({ pay, token, again, close, next }: { pay: Open; token: string; again: () => void; close: () => void; /** In the start flow: when the money has come, the owner is taken to the next step. */ next?: () => void }) {
   const { toast } = useApp();
   const [status, setStatus] = useState<{ id: string; now: "pending" | "paid" | "cancel" }>({ id: pay.id, now: "pending" });
   const [time, setTime] = useState(() => Date.now());
@@ -98,13 +100,21 @@ function PayWindow({ pay, token, again, close }: { pay: Open; token: string; aga
     document.addEventListener("visibilitychange", look);
     return () => { alive = false; window.clearInterval(clock); window.clearInterval(timer); document.removeEventListener("visibilitychange", look); };
   }, [pay.id, token, now]);
+  const go = useRef(next);
+  useEffect(() => { go.current = next; });
+  useEffect(() => {
+    if (now !== "paid" || !go.current) return;
+    const timer = window.setTimeout(() => go.current?.(), 2200);
+    return () => window.clearTimeout(timer);
+  }, [now]);
   const copy = (text: string, said: string) => void navigator.clipboard?.writeText(text).then(() => toast("success", said), () => toast("error", "Nusxalab bo'lmadi"));
   const leave = () => {
     if (now === "pending") void fetch("/api/tolov", { method: "DELETE", headers: { "Content-Type": "application/json", "x-sayt-token": token }, body: JSON.stringify({ id: pay.id }) }).catch(() => null).then(close);
     else close();
   };
   const row = "flex min-h-[68px] w-full items-center justify-between gap-3 rounded-[16px] bg-[#F4F1FB] px-4 py-2.5 text-left";
-  return (
+  // Drawn over the whole page: a moving step around it would hold it inside.
+  return createPortal(
     <div role="dialog" aria-modal="true" aria-labelledby="tolov-nomi" className="fixed inset-0 z-[70] grid items-end bg-[#120A2B]/60 sm:place-items-center sm:p-5">
       <div className="max-h-[94dvh] w-full overflow-y-auto rounded-t-[26px] bg-white p-5 pb-[calc(20px+env(safe-area-inset-bottom))] text-[#141833] sm:max-w-[460px] sm:rounded-[26px] sm:p-7">
         <div className="flex items-start justify-between gap-3"><h2 id="tolov-nomi" className="text-[24px] font-extrabold leading-tight tracking-[-0.035em]">{now === "paid" ? "To'lov qabul qilindi" : now === "cancel" ? "To'lov topilmadi" : "Kartaga o'tkazing"}</h2><button type="button" aria-label="Yopish" onClick={leave} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#F4F1FB]"><X className="size-5" /></button></div>
@@ -121,11 +131,12 @@ function PayWindow({ pay, token, again, close }: { pay: Open; token: string; aga
             <p className={cn("mt-2 text-[15.5px] leading-[1.4]", soft)}>Payme, Click yoki bank ilovangizdan o&apos;tkazing va shu oynaga qayting. Pul tushsa, oyna o&apos;zi yangilanadi.</p>
           </>
         ) : now === "paid" ? (
-          <><div className="mt-5 flex items-center gap-4 rounded-[16px] bg-[#DDF5E4] px-4 py-4 text-[#0F4F25]"><span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#1B9A4B] text-white"><Check className="size-7" strokeWidth={3} /></span><span className="text-[17px] leading-snug"><b className="block">{som(pay.amount)}</b>{itemName(pay.item)}</span></div><button type="button" onClick={close} className={cn(main, "mt-5 w-full")}>Tayyor</button></>
+          <><div className="mt-5 flex items-center gap-4 rounded-[16px] bg-[#DDF5E4] px-4 py-4 text-[#0F4F25]"><span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#1B9A4B] text-white"><Check className="size-7" strokeWidth={3} /></span><span className="text-[17px] leading-snug"><b className="block">{som(pay.amount)}</b>{itemName(pay.item)}</span></div><button type="button" onClick={next ?? close} className={cn(main, "mt-5 w-full")}>{next ? "Saytni internetga chiqarish" : "Tayyor"}</button></>
         ) : (
           <><p className="mt-3 text-[17px] leading-[1.45]">Belgilangan vaqtda kartaga bu summa tushmadi. O&apos;tkazmagan bo&apos;lsangiz, qayta oching.</p><p className={cn("mt-3 text-[16.5px] leading-[1.45]", soft)}>Pul yechilgan bo&apos;lsa, qayta to&apos;lamang. Bizga №{pay.number} raqamini va chekni yuboring, o&apos;zimiz belgilaymiz.</p><div className="mt-5 grid gap-2.5"><button type="button" onClick={again} className={cn(main, "w-full")}>Yangi to&apos;lov ochish</button><a href={TEAM.telegramUrl} target="_blank" rel="noopener" className="flex min-h-[52px] items-center justify-center rounded-[14px] border-2 border-[#DCD3EE] text-[17px] font-bold">Chekni Telegramga yuborish</a></div></>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -1,14 +1,14 @@
 "use client";
 
 import { CardBrands } from "./brand";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight, Bell, Briefcase, CalendarDays, Check, ChevronDown, ChevronUp, ClipboardList, Copy, Crown, ExternalLink, Globe, LayoutGrid, LoaderCircle, Maximize2, Minus, Monitor, Palette, Pencil, Plus, Redo2,
   Rocket, Save, SendHorizontal, ShieldCheck, ShoppingBag, Smartphone, Sparkles, Tablet, Undo2, Zap, ImageIcon,
 } from "lucide-react";
-import { Brand, BrowserBar, MiniSite, PhoneStep, UserChip, W, mainBtn, softBtn } from "./wizard-ui";
+import { Brand, BrowserBar, MiniSite, PhoneStep, ScrollPad, UserChip, W, mainBtn, softBtn } from "./wizard-ui";
 import { BookingTimes, whenWords, type Book, type When } from "./booking-times";
 import { bookingOf, hoursIn, lengthOf, whenLine, whenOf, type Taken } from "@/lib/booking";
 import { useApp } from "@/lib/data/store";
@@ -17,6 +17,8 @@ import { publishSite, useOrderStatus } from "@/lib/online";
 import { PANEL, PLANS, som } from "@/lib/format";
 import { cleanPhone } from "@/lib/phone";
 import { PAY_LATER, usePayOn } from "@/lib/pay-on";
+import { priceOf, type PayState } from "@/lib/pay-items";
+import { PayWindow, type Open } from "./pay-panel";
 import { cn } from "@/lib/cn";
 import { askStudio } from "@/lib/wizard-ai";
 import { applyOps, ruleEdit, snapshotOf, type Proposal, type Site } from "@/lib/editor-ops";
@@ -57,6 +59,8 @@ function useMade() {
 }
 
 function Frame({ slug, mode, stamp }: { slug: string; mode: "desktop" | "tablet" | "phone"; stamp: number }) {
+  const page = useRef<HTMLDivElement>(null);
+  const [loaded, setLoaded] = useState("");
   const host = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(0);
   useEffect(() => {
@@ -67,15 +71,15 @@ function Frame({ slug, mode, stamp }: { slug: string; mode: "desktop" | "tablet"
     return () => watch.disconnect();
   }, []);
   const width = mode === "desktop" ? 1280 : mode === "tablet" ? 820 : 390;
-  const shown = Math.min(room, mode === "desktop" ? room : mode === "tablet" ? 560 : 330);
+  const shown = mode === "desktop" ? room : Math.min(room - 14, mode === "tablet" ? 560 : 330);
   const scale = shown / width;
-  const height = mode === "phone" ? 640 : 600;
+  const height = mode === "phone" ? 640 : Math.min(600, Math.max(380, room * 0.9));
   return (
-    <div ref={host}>
+    <div className="flex items-center gap-2 sm:gap-3"><div ref={host} className="min-w-0 flex-1">
       <div className={cn("mx-auto overflow-hidden bg-white", mode === "phone" && "rounded-[30px] border-[7px] border-[#1C1830]", mode === "tablet" && "rounded-[18px] border-[6px] border-[#1C1830]")} style={{ width: mode === "desktop" ? undefined : shown + (mode === "phone" ? 14 : 12), height }}>
-        {room ? <iframe key={`${stamp}-${mode}`} title="Sayt" src={`/s/${slug}`} style={{ width, height: height / scale, transform: `scale(${scale})`, transformOrigin: "0 0", border: 0 }} /> : null}
+        {room ? <iframe key={`${stamp}-${mode}`} title="Sayt" onLoad={(event) => { page.current = (event.currentTarget.contentDocument?.scrollingElement as HTMLDivElement | null) ?? null; setLoaded(`${stamp}-${mode}`); }} src={`/s/${slug}`} style={{ width, height: height / scale, transform: `scale(${scale})`, transformOrigin: "0 0", border: 0 }} /> : null}
       </div>
-    </div>
+    </div><ScrollPad of={page} watch={loaded} /></div>
   );
 }
 
@@ -95,36 +99,36 @@ export function SiteReady() {
   const { wiz, app, ready } = useMade();
   const router = useRouter();
   const narrow = useSyncExternalStore((fn) => { window.addEventListener("resize", fn); return () => window.removeEventListener("resize", fn); }, () => window.innerWidth < 1024, () => false);
-  const [picked, setMode] = useState<"desktop" | "tablet" | "phone" | null>(null);
+  const [picked, setMode] = useState<"desktop" | "phone" | null>(null);
   const mode = picked ?? (narrow ? "phone" : "desktop");
   if (!ready) return <Waiting />;
   const address = addressOf(app.slug);
   return (
-    <AfterShell title="Tayyor sayt" back="/boshlash?savol=tekshirish" progress={100}>
+    <AfterShell title="Saytingiz tayyor!" sub="Telefon va kompyuterda ko'ring" back="/boshlash?savol=tekshirish" progress={75}>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <section className="order-2 rounded-[26px] border bg-white p-3 shadow-[0_14px_40px_rgba(70,30,150,.07)] sm:p-4 lg:order-1" style={{ borderColor: W.line }}>
-          <div className="mb-3 flex items-center gap-3 rounded-[16px] bg-[#F3EEFB] px-3 py-2">
+        <section className="rounded-[26px] border bg-white p-3 shadow-[0_14px_40px_rgba(70,30,150,.07)] sm:p-4" style={{ borderColor: W.line }}>
+          <div className="mb-3 flex items-center gap-2 rounded-[16px] bg-[#F3EEFB] px-3 py-2 max-sm:justify-center sm:gap-3">
             <span className="flex gap-1.5 max-sm:hidden">{["#FF5F57", "#FEBC2E", "#28C840"].map((color) => <span key={color} className="size-3 rounded-full" style={{ background: color }} />)}</span>
-            <span className="min-w-0 flex-1 truncate rounded-full bg-white px-4 py-1.5 text-[15px] font-bold">{address}</span>
-            {([["desktop", Monitor], ["tablet", Tablet], ["phone", Smartphone]] as const).map(([value, Icon]) => <button key={value} type="button" aria-label={value} onClick={() => setMode(value)} className={cn("grid size-9 place-items-center rounded-[10px]", mode === value ? "bg-[#E6D7FF] text-[#6A22E0]" : "text-[#8A84AD]")}><Icon className="size-5" /></button>)}
+            <span className="min-w-0 flex-1 truncate rounded-full bg-white px-4 py-1.5 text-[15px] font-bold max-sm:hidden">{address}</span>
+            {([["desktop", Monitor, "Kompyuter"], ["phone", Smartphone, "Telefon"]] as const).map(([value, Icon, label]) => <button key={value} type="button" aria-label={label} aria-pressed={mode === value} onClick={() => setMode(value)} className={cn("flex h-10 shrink-0 items-center gap-2 rounded-full px-3 text-[15px] font-bold sm:px-4", mode === value ? "bg-[#18123F] text-white" : "bg-white text-[#18123F]")}><Icon className="size-[18px]" />{label}</button>)}
             <a href={`/s/${app.slug}`} target="_blank" rel="noreferrer" aria-label="To'liq ekranda ochish" className="grid size-9 place-items-center rounded-[10px] text-[#8A84AD] hover:text-[#6A22E0]"><Maximize2 className="size-5" /></a>
           </div>
           <Frame slug={app.slug} mode={mode} stamp={0} />
         </section>
-        <aside className="order-1 rounded-[26px] border bg-white p-5 text-center shadow-[0_14px_40px_rgba(70,30,150,.06)] sm:p-7 lg:order-2" style={{ borderColor: W.line }}>
+        <aside className="rounded-[26px] border bg-white p-5 text-center shadow-[0_14px_40px_rgba(70,30,150,.06)] sm:p-7" style={{ borderColor: W.line }}>
           <span className="mx-auto hidden size-[86px] place-items-center rounded-full bg-[#16A34A] text-white lg:grid shadow-[0_10px_26px_rgba(22,163,74,.3)]"><Check className="size-12" strokeWidth={3} /></span>
-          <h1 className="text-[34px] font-black lg:mt-4 tracking-[-0.05em]">Saytingiz tayyor!</h1>
-          <p className="mt-2 text-[17px] font-semibold leading-snug" style={{ color: W.muted }}>{wiz.name} sayti tayyor. Endi mijoz bo&apos;lib sinab ko&apos;rasiz, keyin internetga chiqarasiz.</p>
+          <h1 className="text-[34px] font-black tracking-[-0.05em] max-lg:sr-only lg:mt-4">Saytingiz tayyor!</h1>
+          <p className="max-lg:hidden mt-2 text-[17px] font-semibold leading-snug" style={{ color: W.muted }}>{wiz.name} sayti tayyor. Telefon va kompyuterda ko&apos;ring, yoqsa, internetga chiqaring.</p>
           <div className="max-lg:hidden">
           <div className="my-5 h-px bg-[#EEE6FA]" />
           <div className="mb-2 flex items-center gap-2 text-left text-[16px] font-extrabold"><Globe className="size-5" style={{ color: W.muted }} />Sizning manzilingiz</div>
           <CopyBox text={address} />
           <p className="mt-2 text-left text-[13px] font-semibold" style={{ color: W.muted }}>Internetga chiqarmaguningizcha sayt faqat sizga ko&apos;rinadi.</p>
           </div>
-          <div className="mt-5 space-y-3">
-            <button type="button" onClick={() => router.push("/boshlash/sinov")} className={cn(mainBtn, "h-[60px] w-full text-[19px]")}><ClipboardList className="size-6" /> {trial.title} <ArrowRight className="size-5" /></button>
-            <button type="button" onClick={() => router.push("/boshlash/ai-editor")} className={cn(softBtn, "h-[58px] w-full text-[19px]")}><Pencil className="size-5" /> AI bilan tahrirlash</button>
-            <button type="button" onClick={() => router.push("/boshlash/tarif")} className="inline-flex items-center gap-2 text-[16px] font-bold" style={{ color: W.primary }}><Crown className="size-5" /> Sayt turini tanlash</button>
+          <div className="space-y-3 lg:mt-5">
+            <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:border-t max-lg:border-[#E4D8F8] max-lg:bg-white/95 max-lg:px-4 max-lg:pb-[calc(12px+env(safe-area-inset-bottom))] max-lg:pt-3"><button type="button" onClick={() => router.push("/boshlash/tarif")} className={cn(mainBtn, "h-[60px] w-full text-[19px]")}><Rocket className="size-6" /> Internetga chiqarish <ArrowRight className="size-5" /></button></div>
+            <button type="button" onClick={() => router.push("/boshlash/sinov")} className={cn(softBtn, "h-[58px] w-full text-[18px]")}><ClipboardList className="size-5" /> {trial.title}</button>
+            <button type="button" onClick={() => router.push("/boshlash/ai-editor")} className="mx-auto inline-flex min-h-11 items-center gap-2 text-[17px] font-bold" style={{ color: W.primary }}><Pencil className="size-5" /> AI bilan tahrirlash</button>
           </div>
         </aside>
       </div>
@@ -417,9 +421,9 @@ export function Plans() {
   const router = useRouter();
   const [chosen, setChosen] = useState<PlanId>(wiz.plan ?? (app.account.plan === "start" ? "biznes" : app.account.plan));
   const [open, setOpen] = useState<PlanId | null>(null);
-  const go = () => { app.setPlan(chosen); patchWizard({ plan: chosen }); app.toast("success", `${PLANS.find((plan) => plan.id === chosen)?.name} turi tanlandi`); router.push("/boshlash/nashr"); };
+  const go = () => { app.setPlan(chosen); patchWizard({ plan: chosen }); router.push("/boshlash/tolov"); };
   return (
-    <AfterShell title="Sayt turi" sub="O'zingizga mosini tanlang" back="/boshlash/sinov" progress={85}>
+    <AfterShell title="Sayt turi" sub="O'zingizga mosini tanlang" back="/boshlash/sayt-tayyor" progress={82}>
       <div className="mb-6 hidden text-center lg:block"><h1 className="text-[44px] font-black tracking-[-0.05em]">Saytingiz nima qilishi kerak?</h1><p className="text-[19px] font-semibold" style={{ color: W.muted }}>Sayt uchun bir marta, boshqaruv paneli uchun oyma-oy to&apos;lanadi.</p></div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
         {PLANS.map((plan) => {
@@ -456,6 +460,105 @@ export function Plans() {
   );
 }
 
+/* ------------------------------------------------------------ To'lov */
+
+/** The site on both devices, scrolled by hand or with the buttons beside it. */
+export function BothViews({ site, address, height = 480 }: { site: Site; address: string; height?: number }) {
+  const roll = useRef<HTMLDivElement>(null);
+  const [phone, setPhone] = useState(false);
+  return (
+    <div>
+      <div className="mb-3 mr-14 flex justify-end gap-2">{([[false, Monitor, "Kompyuter"], [true, Smartphone, "Telefon"]] as const).map(([value, Icon, label]) => <button key={label} type="button" aria-pressed={phone === value} onClick={() => setPhone(value)} className={cn("inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-bold", phone === value ? "bg-[#18123F] text-white" : "bg-white")}><Icon className="size-4" />{label}</button>)}</div>
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1"><div className={cn("overflow-hidden bg-white shadow-[0_24px_60px_rgba(60,25,140,.16)]", phone ? "mx-auto w-full max-w-[300px] rounded-[36px] border-[8px] border-[#1E1B2E]" : "rounded-[18px]")}>{phone ? null : <BrowserBar address={address} />}<MiniSite key={phone ? "p" : "d"} site={site} width={phone ? 390 : 1280} height={height} scroll={roll} /></div></div>
+        <ScrollPad of={roll} watch={phone ? "p" : "d"} />
+      </div>
+    </div>
+  );
+}
+
+/** The site is ready and seen; now it is paid for, and only then it opens to everybody. While card payments are not connected, the step says so and lets the owner go on for free. */
+export function Payment() {
+  const app = useApp();
+  const wiz = useWizard();
+  const router = useRouter();
+  const [state, setState] = useState<PayState | "off" | "bad" | null>(null);
+  const [open, setOpen] = useState<Open | null>(null);
+  const [busy, setBusy] = useState(false);
+  const site = app.sites.find((one) => one.id === app.activeSiteId);
+  const name = site?.name || wiz.name || "Sayt";
+  const plan = PLANS.find((one) => one.id === (wiz.plan ?? app.account.plan)) ?? PLANS[1];
+  const after = wiz.created?.siteId === app.activeSiteId ? "/boshlash/nashr" : "/studio/chop-etish";
+  const token = app.token;
+  useEffect(() => { if (app.own) return; const timer = window.setTimeout(() => { if (!localStorage.getItem("saytstudio-mening-saytim")) router.replace("/boshlash"); }, 900); return () => window.clearTimeout(timer); }, [app.own, router]);
+  const load = useCallback(async () => {
+    const response = await fetch("/api/tolov", { headers: token ? { "x-sayt-token": token } : {} }).catch(() => null);
+    // The key of a site that has not reached the server yet is not an owner's key there.
+    if (response?.status === 403) { const plain = (await fetch("/api/tolov").then((one) => (one.ok ? one.json() : null)).catch(() => null)) as PayState | null; setState(plain ? (plain.on ? plain : "off") : "bad"); return; }
+    const answer = response?.ok ? ((await response.json()) as PayState) : null;
+    setState(answer ? (answer.on ? answer : "off") : "bad");
+  }, [token]);
+  useEffect(() => { const timer = window.setTimeout(() => void load(), 0); return () => window.clearTimeout(timer); }, [load]);
+  if (!app.own || !site) return <Waiting />;
+  const paid = typeof state === "object" && state !== null && (Boolean(state.plan) || app.online);
+  const sum = priceOf(`sayt-${plan.id}`, null);
+
+  /** The site goes to the server closed, so that the payment belongs to it. */
+  async function put(): Promise<string | null> {
+    if (app.token && typeof state === "object" && state?.until) return app.token;
+    const base = app.slug.slice(0, 34).replace(/-+$/, "") || "sayt";
+    for (const slug of [app.slug, `${base}-uz`, `${base}-2`, `${base}-${Date.now().toString(36).slice(-4)}`]) {
+      const result = await publishSite(app, slug, name);
+      if (result.state === "band") continue;
+      if (result.state === "pay") { app.hold(slug, result.wait); return result.wait; }
+      if (result.state === "online") { app.publish(slug, { online: true, token: result.token }); router.push(after); return null; }
+      app.toast("error", result.state === "big" ? "Rasmlar juda katta: bir nechtasini kichraytiring" : "Ulanib bo'lmadi. Internetni tekshirib qayta bosing");
+      return null;
+    }
+    app.toast("error", "Manzil band. Orqaga qaytib, nomini o'zgartiring");
+    return null;
+  }
+  async function pay() {
+    setBusy(true);
+    const key = await put();
+    if (key) {
+      const response = await fetch("/api/tolov", { method: "POST", headers: { "Content-Type": "application/json", "x-sayt-token": key }, body: JSON.stringify({ item: `sayt-${plan.id}` }) }).catch(() => null);
+      if (response?.ok) setOpen((await response.json()) as Open);
+      else if (response?.status === 409) { app.toast("success", "Bu to'lov qabul qilingan"); router.push(after); }
+      else app.toast("error", response?.status === 429 ? "Juda ko'p urinish. Birozdan keyin qayta bosing" : "To'lov ochilmadi. Bir ozdan keyin qayta bosing");
+    }
+    setBusy(false);
+  }
+  const line = "flex items-baseline justify-between gap-4 border-b border-[#EEE6FA] py-3.5 text-[17px] font-semibold";
+  return (
+    <AfterShell title="To'lov" sub="Keyin sayt internetga chiqadi" back="/boshlash/tarif" progress={90}>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-10">
+        <section data-tolov className="rounded-[26px] bg-white p-5 shadow-[0_14px_40px_rgba(70,30,150,.08)] sm:p-7">
+          <h1 className="text-balance text-[30px] font-black leading-[1.06] tracking-[-0.05em] sm:text-[38px]">{app.online ? "Saytingiz internetda" : paid ? "To'lov qabul qilingan" : "Saytni ochish uchun to'lov"}</h1>
+          <div className="mt-4">
+            <p className={line}><span>{name}</span><span className="max-sm:hidden" style={{ color: W.muted }}>{addressOf(app.slug)}</span></p>
+            <p className={line}><span>&quot;{plan.name}&quot; sayti, bir marta</span><b className="shrink-0 tabular-nums">{som(sum)}</b></p>
+            {plan.panel ? <p className={line}><span>Boshqaruv paneli, birinchi oy</span><b className="shrink-0 text-[#12652F]">sovg&apos;a</b></p> : null}
+            <p className="flex items-baseline justify-between gap-4 pt-4 text-[19px] font-extrabold"><span>{state === "off" ? "Hozir to'laysiz" : "Jami"}</span><b className="shrink-0 text-[30px] font-black tabular-nums tracking-[-0.04em]">{state === "off" || paid ? "0 so'm" : som(sum)}</b></p>
+          </div>
+          {!paid ? <Link href="/boshlash/tarif" className="mt-1 inline-flex min-h-11 items-center text-[16px] font-bold" style={{ color: W.primary }}>Boshqa turini tanlash</Link> : null}
+          {state === null ? <div className="mt-4 flex h-[60px] items-center justify-center rounded-[16px] bg-[#F3EEFB]"><LoaderCircle className="size-6 ss-spin" style={{ color: W.primary }} /></div>
+            : state === "bad" ? <div role="alert" className="mt-4"><p className="text-[17px] font-semibold">To&apos;lov oynasi ochilmadi. Internetni tekshiring.</p><button type="button" onClick={() => { setState(null); void load(); }} className={cn(mainBtn, "mt-3 h-[60px] w-full text-[19px]")}>Qayta urinish</button></div>
+            : state === "off" ? <><p className="mt-4 rounded-[16px] bg-[#DDF5E4] px-4 py-3.5 text-[16.5px] font-semibold leading-snug text-[#0F4F25]">Karta orqali to&apos;lov hali yoqilmagan, shuning uchun saytingiz hozir bepul ochiladi.</p><button type="button" data-keyingi onClick={() => router.push(after)} className={cn(mainBtn, "mt-4 h-[60px] w-full text-[20px]")}>Bepul davom etish <ArrowRight className="size-5" /></button></>
+            : paid ? <button type="button" data-keyingi onClick={() => router.push(after)} className={cn(mainBtn, "mt-5 h-[60px] w-full text-[20px]")}><Rocket className="size-6" /> Internetga chiqarish</button>
+            : <>
+                <button type="button" data-tolash disabled={busy} onClick={() => void pay()} className={cn(mainBtn, "mt-4 h-[60px] w-full text-[20px]")}>{busy ? <LoaderCircle className="size-6 ss-spin" /> : <ShieldCheck className="size-6" />} {som(sum)} to&apos;lash</button>
+                <CardBrands height={20} className="mt-4 justify-center" />
+                <ol className="mt-5 space-y-3 text-[16.5px] font-semibold leading-snug">{["Karta raqami va aniq summa chiqadi", "Payme, Click yoki bank ilovangizdan o'tkazasiz", "Pul tushishi bilan keyingi qadam o'zi ochiladi"].map((text, index) => <li key={text} className="flex items-center gap-3"><span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[#F0E6FF] text-[15px] font-extrabold" style={{ color: W.deep }}>{index + 1}</span>{text}</li>)}</ol>
+              </>}
+        </section>
+        <BothViews site={{ sections: app.sections, style: app.style, products: app.products }} address={addressOf(app.slug)} />
+      </div>
+      {open ? <PayWindow pay={open} token={app.token} again={() => { setOpen(null); void pay(); }} close={() => { setOpen(null); void load(); }} next={() => router.push(after)} /> : null}
+    </AfterShell>
+  );
+}
+
 /* ------------------------------------------------------------ Nashr */
 
 const PAPERS = ["#FFC93C", "#8A3BF2", "#FFFFFF", "#FF7A59", "#6FE09A"];
@@ -474,7 +577,7 @@ export function Publish() {
   const [party, setParty] = useState(false);
   const value = typed ?? app.slug;
   const slug = value.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/^-+/, "").slice(0, 40);
-  const own = app.online && slug === app.slug;
+  const own = (app.online || Boolean(app.token)) && slug === app.slug;
   useEffect(() => {
     if (slug.length < 3 || own) return;
     const timer = window.setTimeout(() => {
@@ -493,6 +596,7 @@ export function Publish() {
     if (result.state === "band") { setRemote({ slug, state: "taken" }); app.toast("error", "Bu manzil band, boshqasini yozing"); return; }
     if (result.state === "big") { app.toast("error", "Rasmlar juda katta: bir nechtasini kichraytiring"); return; }
     if (result.state === "newer") { app.toast("error", "Boshqa qurilmada yangiroq nusxa bor. Boshqaruv panelini oching va qaysi biri qolishini tanlang"); return; }
+    if (result.state === "pay") { app.hold(slug, result.wait); router.push("/boshlash/tolov"); return; }
     if (!("token" in result)) { app.toast("error", "Chiqarilmadi. Internetni tekshirib qayta bosing"); return; }
     app.publish(slug, { online: result.state === "online", token: result.token });
     patchWizard({ created: wiz.created ? { ...wiz.created, slug } : wiz.created });
@@ -502,7 +606,7 @@ export function Publish() {
   }
   const address = addressOf(slug || app.slug);
   return (
-    <AfterShell title="Internetga chiqarish" back="/boshlash/tarif" progress={done ? 100 : 92}>
+    <AfterShell title="Internetga chiqarish" back="/boshlash/tolov" progress={done ? 100 : 95}>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <section className={cn("rounded-[26px] border bg-white p-4 sm:p-6", done && "order-last lg:order-none")} style={{ borderColor: W.line }}>
           <div className="mb-4 flex items-center gap-4"><span className="grid size-[64px] shrink-0 place-items-center rounded-[18px] bg-[#F0E6FF]" style={{ color: W.primary }}><Rocket className="size-8" /></span><div><h1 className="text-[26px] font-black leading-tight tracking-[-0.045em] sm:text-[32px]">{done ? "Manzil va qayta chiqarish" : "Saytingizni internetga chiqaring"}</h1><p className="text-[16px] font-semibold" style={{ color: W.muted }}>{done ? "O'zgartirish kiritsangiz, shu yerdan yangilaysiz." : "Bitta tugma: shundan keyin havolani mijozlarga yuborasiz."}</p></div></div>
@@ -526,7 +630,7 @@ export function Publish() {
           <p className="mt-3 text-[13.5px] font-semibold" style={{ color: W.muted }}>O&apos;z domeningizni (masalan, pablito.uz) &quot;Tayyor&quot; turida ulab beramiz. saytstudio.uz kabi qisqa manzillar platforma domeni ulangach beriladi.</p>
         </section>
         <section className="flex flex-col gap-4">
-          <div className="order-2 overflow-hidden rounded-[22px] border bg-white" style={{ borderColor: W.line }}><BrowserBar address={address} /><MiniSite site={{ sections: app.sections, style: app.style, products: app.products }} height={300} /></div>
+          <div className="order-2"><BothViews site={{ sections: app.sections, style: app.style, products: app.products }} address={address} height={360} /></div>
           {done ? (
             <div className="relative order-1 rounded-[26px] bg-[#0F6B35] p-5 text-white sm:p-7">
               {party && app.online ? <Confetti /> : null}

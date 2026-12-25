@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     }
     await db(`ss_login_codes?id=eq.${row.id}&select=id`, { method: "PATCH", body: { used: true } });
     await db("ss_owners?on_conflict=phone&select=phone", { method: "POST", body: { phone, last_login: new Date().toISOString() }, upsert: true });
-    const sites = await db<Site>(`ss_sites?owner_phone=eq.${encodeURIComponent(phone)}&order=updated_at.desc&select=slug,name,data,edit_token_enc,updated_at`);
+    const sites = await db<Site>(`ss_sites?owner_phone=eq.${encodeURIComponent(phone)}&published=is.true&order=updated_at.desc&select=slug,name,data,edit_token_enc,updated_at`);
     const list = sites.map((site) => ({ slug: site.slug, name: site.name, data: site.data, token: openToken(site.edit_token_enc) }));
     return Response.json({ ok: true, phone, sites: list }, { headers: { "Set-Cookie": sessionCookie(phone) } });
   } catch (error) {

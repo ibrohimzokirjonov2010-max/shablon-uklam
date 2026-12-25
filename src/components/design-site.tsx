@@ -112,6 +112,9 @@ export function DesignSite({ design, site, live, onText }: { design: string; sit
         list.style.flexWrap = "wrap";
         cards.forEach((one) => { one.style.flex = "1 1 140px"; });
       }
+      // one or two goods keep the size of a card: a picture as wide as the page would hide the site behind it
+      const basis = cards.length && cards.length < 4 && list.closest(".dz-d") ? parseFloat(getComputedStyle(cards[0]).flexBasis) : 0;
+      if (basis > 120 && getComputedStyle(cards[0]).flexBasis.endsWith("px") && cards[0].offsetWidth > basis * 1.5) { cards.forEach((one) => { one.style.maxWidth = `${Math.round(basis * 1.5)}px`; }); return; }
       const width = cards[0]?.offsetWidth ?? 0;
       if (width && cards.some((one) => one.offsetWidth > width * 1.15)) cards.forEach((one) => { one.style.maxWidth = `${width}px`; });
     });

@@ -558,6 +558,8 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     const type = (input.getAttribute("type") ?? "text").toLowerCase();
     if (type === "radio" || type === "checkbox") input.setAttribute("tabindex", "-1");
   });
+  // A side menu left without a single link is an empty white pill.
+  root.querySelectorAll("nav").forEach((nav) => { if (!nav.closest("header,footer") && !(nav.textContent ?? "").trim() && !nav.querySelector("svg,img,input,button")) drop(nav); });
   return root.innerHTML;
 }
 

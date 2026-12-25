@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     // Shu brauzerda hisobsiz ochilgan saytlar endi egasining hisobiga o'tadi; birovniki bo'lgani tegilmaydi.
     const tokens = (Array.isArray(body?.tokens) ? body.tokens : []).filter(goodToken).slice(0, 20);
     for (const token of tokens) await db(`ss_sites?edit_hash=eq.${hashOf(token)}&owner_google=is.null&owner_phone=is.null&select=id`, { method: "PATCH", body: { owner_google: user.sub, edit_token_enc: sealToken(token) } });
-    const sites = await db<Site>(`ss_sites?owner_google=eq.${user.sub}&order=updated_at.desc&select=id,slug,name,data,edit_token_enc`);
+    const sites = await db<Site>(`ss_sites?owner_google=eq.${user.sub}&published=is.true&order=updated_at.desc&select=id,slug,name,data,edit_token_enc`);
     const list = [];
     for (const site of sites) {
       let token = openToken(site.edit_token_enc);

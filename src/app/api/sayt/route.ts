@@ -1,12 +1,13 @@
 import { after } from "next/server";
 import { followBillz, hamyonShop } from "@/lib/links-db";
+import { hamyonOn } from "@/lib/hamyon";
 import { ownerOf, sealToken, type Owned } from "@/lib/session";
 import { addEvents } from "@/lib/events";
 import { db, DbError, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrigin, tooMany } from "@/lib/db";
 
 /** Publishes a site and gives it to visitors. The owner is whoever holds the secret token made at the first publish. */
 
-type Row = Owned & { id: string; slug: string; name: string; edit_hash: string; data: unknown; updated_at: string };
+type Row = Owned & { id: string; slug: string; name: string; edit_hash: string; data: unknown; updated_at: string; published: boolean; plan: string | null };
 const NICHES = new Set(["kiyim", "atir", "kafe", "klinika", "salon", "boshqa"]);
 type Body = { slug?: unknown; oldSlug?: unknown; token?: unknown; name?: unknown; seen?: unknown; data?: { sections?: unknown; style?: unknown; products?: unknown; promos?: unknown; niche?: unknown; template?: unknown } };
 const LIMIT = 4_000_000;
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
   const niche = typeof data.niche === "string" && NICHES.has(data.niche) ? data.niche : undefined;
   const template = typeof data.template === "string" ? data.template.slice(0, 80) : undefined;
   const row = {
-    slug, name, published: true, updated_at: new Date().toISOString(),
+    slug, name, updated_at: new Date().toISOString(),
     data: { sections: data.sections, style: data.style, products: data.products, promos: Array.isArray(data.promos) ? data.promos.slice(0, 200) : [], niche, template },
     ...(owner.phone ? { owner_phone: owner.phone } : {}),
     ...(owner.google ? { owner_google: owner.google } : {}),
@@ -64,12 +65,15 @@ export async function POST(request: Request) {
       const [site] = await db<{ person_id: string | null }>(`ss_sites?id=eq.${id}&select=person_id`).catch(() => []);
       await addEvents([{ person_id: site?.person_id, site_id: id, kind: first ? "chiqdi" : "yangiladi", text: name }]);
     };
-    const found = await db<Row>(`ss_sites?slug=in.(${[slug, old].filter(Boolean).join(",")})&select=id,slug,edit_hash,owner_phone,owner_google,updated_at`);
+    const found = await db<Row>(`ss_sites?slug=in.(${[slug, old].filter(Boolean).join(",")})&select=id,slug,edit_hash,owner_phone,owner_google,updated_at,published,plan`);
     // Saytni tokeni bor brauzer yoki saytga bog'langan egasi o'zgartira oladi; boshqa egasining saytiga yozib bo'lmaydi.
     const allowed = (item: Row) => sameHash(item.edit_hash, edit_hash) || owner.owns(item);
     const taken = found.find((item) => item.slug === slug);
     if (taken && (!allowed(taken) || owner.foreign(taken))) return fail("band", 409);
     const mine = taken ?? found.find(allowed);
+    // To'lov yoqilgan bo'lsa, yangi sayt to'langandan keyin ochiladi: ungacha u serverda yopiq turadi. Avval chiqqan saytlarga tegilmaydi.
+    const pay = hamyonOn && !mine?.published && !mine?.plan;
+    const published = !pay;
     if (mine) {
       // Boshqa qurilmadan yangiroq nusxa chiqarilgan bo'lsa, u indamay o'chib ketmaydi.
       if (typeof body?.seen === "number" && Date.parse(mine.updated_at) !== body.seen) return fail("newer", 412);
@@ -78,15 +82,15 @@ export async function POST(request: Request) {
       const { edit_token_enc, ...rest } = row as typeof row & { edit_token_enc?: string };
       // Shu lahzada buyurtma kelib, ombor soni o'zgargan bo'lsa, u ustidan yozilmaydi.
       const same = typeof body?.seen === "number" ? `&updated_at=eq.${encodeURIComponent(mine.updated_at)}` : "";
-      const done = await db(`ss_sites?id=eq.${mine.id}${same}&select=id`, { method: "PATCH", body: sameToken ? { ...rest, ...(edit_token_enc ? { edit_token_enc } : {}) } : rest });
+      const done = await db(`ss_sites?id=eq.${mine.id}${same}&select=id`, { method: "PATCH", body: sameToken ? { ...rest, published, ...(edit_token_enc ? { edit_token_enc } : {}) } : { ...rest, published } });
       if (!done.length) return fail("newer", 412);
-      await event(mine.id, false);
+      if (published) await event(mine.id, !mine.published);
     }
     else {
-      const [made] = await db<{ id: string }>("ss_sites?select=id", { method: "POST", body: { ...row, edit_hash } });
-      await event(made.id, true);
+      const [made] = await db<{ id: string }>("ss_sites?select=id", { method: "POST", body: { ...row, published, edit_hash } });
+      if (published) await event(made.id, true);
     }
-    return Response.json({ ok: true, slug, at: row.updated_at });
+    return Response.json({ ok: true, slug, at: row.updated_at, pay });
   } catch (error) {
     if (error instanceof DbError && error.code === "23505") return fail("band", 409);
     return dbFail(error);
