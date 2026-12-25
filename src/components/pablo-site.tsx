@@ -252,12 +252,66 @@ export function PabloSite({ site, live, editing }: { site: Site; live?: boolean;
         </Dialog>
       ) : null}
       {live && !editing ? (
-        <nav className="pb-dock" aria-label="Menyu">
-          <i style={{ transform: `translateX(${{ home: 0, buyurtmalar: 200, profil: 300 }[view]}%)` }} />
-          {([["Asosiy", House, () => go("home"), view === "home"], ["Savat", ShoppingCart, () => shop?.openCart(), false], ["Buyurtmalar", ReceiptText, () => go("buyurtmalar"), view === "buyurtmalar"], ["Profil", UserRound, () => go("profil"), view === "profil"]] as [string, LucideIcon, () => void, boolean][]).map(([label, Icon, run, on]) => <button key={label} type="button" aria-current={on ? "page" : undefined} onClick={run}><Icon className="ic" />{label}{label === "Savat" && shop?.count ? <b>{shop.count}</b> : null}</button>)}
-        </nav>
+        <Dock at={{ home: 0, buyurtmalar: 2, profil: 3 }[view]} items={[["Asosiy", House, () => go("home")], ["Savat", ShoppingCart, () => shop?.openCart(), shop?.count], ["Buyurtmalar", ReceiptText, () => go("buyurtmalar")], ["Profil", UserRound, () => go("profil")]]} />
       ) : null}
     </div>
+  );
+}
+
+/** The glass menu at the foot of the phone page: tapped, or slid along with a finger. */
+function Dock({ at, items }: { at: number; items: [label: string, icon: LucideIcon, run: () => void, badge?: number][] }) {
+  const nav = useRef<HTMLElement>(null);
+  const start = useRef<number | null>(null);
+  const moved = useRef(false);
+  const [drag, setDrag] = useState<number | null>(null);
+  const [lens, setLens] = useState<{ src: string; w: number; h: number } | null>(null);
+  const place = (x: number) => { const box = nav.current!.getBoundingClientRect(); return Math.min(items.length - 1, Math.max(0, (x - box.left - 4) / ((box.width - 8) / items.length) - 0.5)); };
+  const end = (event: React.PointerEvent) => {
+    if (start.current === null) return;
+    start.current = null;
+    setDrag(null);
+    if (moved.current && event.type === "pointerup") items[Math.round(place(event.clientX))][2]();
+  };
+  // The edge bends what lies behind it where the browser can do that (Chromium); elsewhere the glass is only blurred.
+  useEffect(() => {
+    const brands = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands;
+    if (!brands?.some((one) => one.brand === "Chromium")) return;
+    const build = () => {
+      const w = nav.current?.offsetWidth ?? 0, h = nav.current?.offsetHeight ?? 0;
+      const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
+      const pen = w && h ? canvas.getContext("2d") : null;
+      if (!pen) return;
+      const map = pen.createImageData(w, h), radius = h / 2;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const dx = x - Math.min(w - radius, Math.max(radius, x)), dy = y - radius, far = Math.hypot(dx, dy) || 1;
+        const bend = Math.min(1, Math.max(0, 1 - (radius - far) / 18)) ** 2;
+        map.data.set([128 - (dx / far) * bend * 127, 128 - (dy / far) * bend * 127, 128, 255], (y * w + x) * 4);
+      }
+      pen.putImageData(map, 0, 0);
+      setLens({ src: canvas.toDataURL(), w, h });
+    };
+    build();
+    window.addEventListener("resize", build);
+    return () => window.removeEventListener("resize", build);
+  }, []);
+  return (
+    <>
+      {lens ? <svg width="0" height="0" aria-hidden style={{ position: "absolute" }}><filter id="pb-lens" x="0" y="0" width={lens.w} height={lens.h} filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB"><feImage href={lens.src} width={lens.w} height={lens.h} result="m" /><feDisplacementMap in="SourceGraphic" in2="m" scale="44" xChannelSelector="R" yChannelSelector="G" /></filter></svg> : null}
+      <nav
+        ref={nav} aria-label="Menyu" className={cn("pb-dock", lens && "bend", drag !== null && "drag")}
+        onPointerDown={(event) => { start.current = event.clientX; moved.current = false; }}
+        onPointerMove={(event) => {
+          if (start.current === null) return;
+          if (!moved.current && Math.abs(event.clientX - start.current) > 8) { moved.current = true; event.currentTarget.setPointerCapture(event.pointerId); }
+          if (moved.current) setDrag(place(event.clientX));
+        }}
+        onPointerUp={end} onPointerCancel={end}
+        onClickCapture={(event) => { if (moved.current) { event.stopPropagation(); moved.current = false; } }}
+      >
+        <i style={{ transform: `translateX(${(drag ?? at) * 100}%)` }} />
+        {items.map(([label, Icon, run, badge], index) => <button key={label} type="button" aria-current={index === (drag === null ? at : Math.round(drag)) ? "page" : undefined} onClick={run}><Icon className="ic" />{label}{badge ? <b>{badge}</b> : null}</button>)}
+      </nav>
+    </>
   );
 }
 

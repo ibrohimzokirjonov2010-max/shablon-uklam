@@ -150,8 +150,11 @@ export const PABLO_CSS = `
 .pb-dlg .pd .pic.no>img{width:auto;height:60%}
 .pb-dlg .txt{padding:8px 20px 0}.pb-dlg .buy{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.pb-dlg .pd h2{font-size:22px}
 .pb-dlg form{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-.pb-dock{${FONT};position:fixed;z-index:30;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;height:64px;padding:4px;display:grid;grid-template-columns:repeat(4,1fr);border-radius:32px;background:rgb(255 255 255/.62);-webkit-backdrop-filter:blur(14px) saturate(190%);backdrop-filter:blur(14px) saturate(190%);box-shadow:0 10px 30px rgb(0 0 0/.16),0 1px 3px rgb(0 0 0/.1),inset 0 0 0 .5px #fff,inset 0 -6px 12px -8px rgb(0 0 0/.14)}
-.pb-dock i{position:absolute;z-index:0;inset:4px auto 4px 4px;width:calc((100% - 8px) / 4);border-radius:28px;background:rgb(0 0 0/.075);transition:transform .45s cubic-bezier(.3,1.35,.5,1)}
+.pb-dock{${FONT};position:fixed;z-index:30;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;height:64px;padding:4px;display:grid;grid-template-columns:repeat(4,1fr);border-radius:32px;isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px rgb(0 0 0/.16),0 1px 3px rgb(0 0 0/.1)}
+.pb-dock::before{content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;background:rgb(255 255 255/.5);-webkit-backdrop-filter:blur(14px) saturate(190%);backdrop-filter:blur(14px) saturate(190%);box-shadow:inset 0 0 0 .5px rgb(255 255 255/.7),inset 1.5px 1.5px 1px -1px #fff,inset -1.5px -1.5px 1px -1px rgb(255 255 255/.9),inset 0 -6px 12px -8px rgb(0 0 0/.14)}
+.pb-dock.bend::before{backdrop-filter:url(#pb-lens) blur(5px) saturate(190%)}
+.pb-dock i{position:absolute;z-index:-1;inset:4px auto 4px 4px;width:calc((100% - 8px) / 4);border-radius:28px;background:rgb(0 0 0/.075);transition:transform .45s cubic-bezier(.3,1.35,.5,1),scale .25s,background .25s,box-shadow .25s}
+.pb-dock.drag i{transition:scale .25s,background .25s,box-shadow .25s;scale:1.08 1.16;background:rgb(255 255 255/.35);box-shadow:inset 0 0 0 .5px #fff,inset 2px 2px 2px -1px #fff,0 6px 16px rgb(0 0 0/.16)}
 .pb-dock button{position:relative;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:28px;color:#1a1a1c;font:600 11.5px/1 Geologica,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pb-dock button[aria-current]{color:var(--accent)}
 .pb-dock .ic{width:24px;height:24px;stroke-width:1.8}
@@ -159,5 +162,6 @@ export const PABLO_CSS = `
 }
 @media (max-width:767px){body:has(.pb-dock) .ss-toasts{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}}
 @media (max-width:359px){.pb-dock button{font-size:10px}}
+@media (prefers-reduced-transparency:reduce){.pb-dock::before{background:#fff}}
 @media (prefers-reduced-motion:reduce){.pb *,.pb-dlg,.pb-dock *{animation:none!important;transition:none!important}}
 `;
