@@ -1,6 +1,7 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { ClassicEditor } from "@/components/studio-classic";
 import { MediaScreen } from "@/components/studio-media";
 import { ProductForm, ProductsScreen } from "@/components/studio-products";
@@ -9,7 +10,7 @@ import { StudioWorkspace } from "@/components/studio-workspace";
 import { AccountScreen, BillingScreen, StatesScreen } from "@/components/studio-account";
 import { DomainCard, DomainScreen, HelpScreen, PreviewScreen, PublishScreen } from "@/components/studio-publish";
 import { PanelBilling } from "@/components/pricing";
-import { Mine, OwnAccount, OwnAnalytics, OwnDomain, OwnSettings } from "@/components/studio-own";
+import { Mine, OwnAccount, OwnAnalytics, OwnSettings } from "@/components/studio-own";
 import { AnalyticsScreen, CustomersScreen, OrdersScreen } from "@/components/studio-sales";
 
 const workspace = new Set([
@@ -26,6 +27,13 @@ const workspace = new Set([
   "footer",
 ]);
 
+/** The address has its own page in the panel. */
+function ToDomains() {
+  const router = useRouter();
+  useEffect(() => { router.replace("/kabinet/domen"); }, [router]);
+  return null;
+}
+
 export default function StudioPage() {
   const params = useParams<{ slug?: string[] }>();
   const slug = params.slug?.[0];
@@ -39,7 +47,7 @@ export default function StudioPage() {
   if (slug === "korish") return <PreviewScreen />;
   if (slug === "yordam") return <HelpScreen />;
   if (slug === "chop-etish") return <PublishScreen />;
-  if (slug === "domen") return <Mine own={<OwnDomain />} sample={<DomainScreen />} />;
+  if (slug === "domen") return <Mine own={<ToDomains />} sample={<DomainScreen />} />;
   if (slug === "buyurtmalar") return <OrdersScreen />;
   if (slug === "mijozlar") return <CustomersScreen />;
   if (slug === "statistika") return <Mine own={<OwnAnalytics />} sample={<AnalyticsScreen />} />;

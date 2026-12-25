@@ -68,7 +68,7 @@ export function AtirSites() {
                     {menu === site.id ? (
                       <div className="absolute bottom-[54px] right-0 z-20 w-[210px] rounded-[14px] border border-[#f0e8f6] bg-white p-[6px] text-[15px] shadow-[0_16px_40px_rgba(60,20,90,.16)]">
                         <button type="button" onClick={() => go(site.id, "/kabinet/buyurtmalar")} className="block w-full rounded-[9px] px-3 py-2 text-left hover:bg-[#f8f2fc]">Buyurtmalarni ochish</button>
-                        <button type="button" onClick={() => go(site.id, "/studio/domen")} className="block w-full rounded-[9px] px-3 py-2 text-left hover:bg-[#f8f2fc]">Domen ulash</button>
+                        <button type="button" onClick={() => go(site.id, "/kabinet/domen")} className="block w-full rounded-[9px] px-3 py-2 text-left hover:bg-[#f8f2fc]">Domen ulash</button>
                         <button type="button" onClick={() => { setMenu(""); void copy(link); }} className="block w-full rounded-[9px] px-3 py-2 text-left hover:bg-[#f8f2fc]">Manzildan nusxa olish</button>
                         {site.status === "draft" ? <button type="button" onClick={() => { setMenu(""); if (!window.confirm(`"${site.name}" qoralamasi o'chirilsinmi? Uni qaytarib bo'lmaydi.`)) return; deleteSite(site.id); toast("success", "Qoralama o'chirildi"); }} className="block w-full rounded-[9px] px-3 py-2 text-left text-[#d3203f] hover:bg-[#fff3f5]">O&apos;chirish</button> : null}
                       </div>
@@ -114,7 +114,7 @@ function SitePage({ id, preview, open }: { id: string; preview: string; open: (i
         <button type="button" onClick={() => open(id, "/kabinet/buyurtmalar")} className={row}><ShoppingCart className="size-[21px] text-[#7a2a9b]" /><span className="flex-1">Buyurtmalar</span><span>{content.orders.length} ta</span><ChevronRight /></button>
         <button type="button" onClick={() => open(id, "/kabinet/mahsulotlar")} className={row}><Package className="size-[21px] text-[#7a2a9b]" /><span className="flex-1">Mahsulotlar</span><span>{content.products.length} ta</span><ChevronRight /></button>
         <button type="button" onClick={() => open(id, "/kabinet/mijozlar")} className={row}><Users className="size-[21px] text-[#7a2a9b]" /><span className="flex-1">Tushum</span><span>{somText(money)}</span><ChevronRight /></button>
-        <button type="button" onClick={() => open(id, "/studio/domen")} className={row}><Globe className="size-[21px] text-[#7a2a9b]" /><span className="flex-1">Domen</span><span className={cn("rounded-full px-[10px] py-[2px] text-[13.5px]", tone)}>{site.domain || "ulanmagan"}</span><ChevronRight /></button>
+        <button type="button" onClick={() => open(id, "/kabinet/domen")} className={row}><Globe className="size-[21px] text-[#7a2a9b]" /><span className="flex-1">Domen</span><span className={cn("rounded-full px-[10px] py-[2px] text-[13.5px]", tone)}>{site.domain || "ulanmagan"}</span><ChevronRight /></button>
       </Card>
       <div className={cn("flex gap-[10px]", stickyPhone)}><button type="button" onClick={() => open(id, "/studio")} className={cn(mainBtn, "h-[54px] flex-1 text-[18px]")}><Pencil className="size-[20px]" />Tahrirlash</button><a href={`/s/${site.slug}`} target="_blank" rel="noreferrer" aria-label="Saytni ochish" className={cn(softBtn, "size-[54px] px-0")}><ExternalLink className="size-[22px]" /></a></div>
     </div>

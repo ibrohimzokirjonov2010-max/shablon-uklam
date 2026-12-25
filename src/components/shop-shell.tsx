@@ -4,7 +4,7 @@ import { LogoMark, Wordmark } from "./logo";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BarChart3, Bell, Boxes, Check, ChevronDown, ChevronRight, CircleHelp, MonitorSmartphone, Crown, Ellipsis, ExternalLink, FolderOpen, Home, LayoutGrid, Palette, Plus, Search, Settings, ShoppingCart, Smartphone, Tag, Users, Warehouse, type LucideIcon, Plug } from "lucide-react";
+import { BarChart3, Bell, Boxes, Check, ChevronDown, ChevronRight, CircleHelp, MonitorSmartphone, Crown, Ellipsis, ExternalLink, FolderOpen, Home, LayoutGrid, Palette, Plus, Search, Settings, ShoppingCart, Smartphone, Tag, Users, Warehouse, type LucideIcon, Plug, Link2 } from "lucide-react";
 import { GlassTabs } from "./glass-tabs";
 import { Face, Photo, Sheet, box, card, muted } from "./shop-kit";
 import { cn } from "@/lib/cn";
@@ -32,6 +32,7 @@ function useMenu(): { href: string; label: string; icon: LucideIcon; count?: num
     ...(words.service ? [] : [{ href: "/kabinet/aksiyalar", label: "Aksiyalar", icon: Tag }]),
     { href: "/kabinet/analitika", label: "Statistika", icon: BarChart3 },
     { href: "/kabinet/connector", label: "Connector", icon: Plug },
+  { href: "/kabinet/domen", label: "Domen", icon: Link2 },
     { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
   ];
 }
@@ -170,7 +171,7 @@ function Frame({ children, foot }: { children: ReactNode; foot?: ReactNode }) {
         <nav aria-label="Bo'limlar" className="side-scroll mt-4 flex-1 space-y-1 overflow-y-auto">
           {menu.map((item) => {
             const on = isOn(item.href, path);
-            return <Link key={item.href} href={item.href} title={item.label} aria-current={on ? "page" : undefined} className={cn("relative flex h-[46px] items-center gap-3.5 rounded-[12px] px-3.5 text-[16px] font-semibold tracking-[-0.01em] md:max-lg:justify-center md:max-lg:px-0", on ? "bg-[#6A11E8] text-white" : "hover:bg-[#F0E7FF]")}><item.icon className="size-[23px] shrink-0" strokeWidth={1.9} /><span className="flex-1 truncate md:max-lg:sr-only">{item.label}</span>{item.count ? <span className={cn("rounded-full px-2 py-0.5 text-[13.5px] font-extrabold tabular-nums md:max-lg:absolute md:max-lg:right-1 md:max-lg:top-0.5", on ? "bg-white text-[#5A0BCB]" : "bg-[#6A11E8] text-white")}>{item.count}</span> : null}</Link>;
+            return <Link key={item.href} href={item.href} title={item.label} aria-current={on ? "page" : undefined} className={cn("relative flex h-[46px] items-center gap-3.5 [@media(max-height:920px)]:h-[39px] rounded-[12px] px-3.5 text-[16px] font-semibold tracking-[-0.01em] md:max-lg:justify-center md:max-lg:px-0", on ? "bg-[#6A11E8] text-white" : "hover:bg-[#F0E7FF]")}><item.icon className="size-[23px] shrink-0" strokeWidth={1.9} /><span className="flex-1 truncate md:max-lg:sr-only">{item.label}</span>{item.count ? <span className={cn("rounded-full px-2 py-0.5 text-[13.5px] font-extrabold tabular-nums md:max-lg:absolute md:max-lg:right-1 md:max-lg:top-0.5", on ? "bg-white text-[#5A0BCB]" : "bg-[#6A11E8] text-white")}>{item.count}</span> : null}</Link>;
           })}
         </nav>
         <Link href="/ilova" title="Ilova" className="mt-1 flex h-[44px] items-center gap-3.5 rounded-[12px] px-3.5 text-[15.5px] font-semibold hover:bg-[#F0E7FF] md:max-lg:justify-center md:max-lg:px-0"><MonitorSmartphone className="size-[22px]" strokeWidth={1.9} /><span className="md:max-lg:sr-only">Ilova</span></Link>

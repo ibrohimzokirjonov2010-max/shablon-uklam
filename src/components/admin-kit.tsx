@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, Home, Layers, CreditCard, MessageSquareMore, ShoppingCart, Users, type LucideIcon } from "lucide-react";
+import { Activity, Home, Layers, CreditCard, Globe, MessageSquareMore, ShoppingCart, Users, type LucideIcon } from "lucide-react";
 import { Logo } from "./logo";
 import { cn } from "@/lib/cn";
 
@@ -13,6 +13,7 @@ const NAV: [string, string, LucideIcon][] = [
   ["/admin/saytlar", "Saytlar", Layers],
   ["/admin/buyurtmalar", "Buyurtmalar", ShoppingCart],
   ["/admin/tolovlar", "To'lovlar", CreditCard],
+  ["/admin/domenlar", "Domenlar", Globe],
   ["/admin/harakatlar", "Amallar", Activity],
   ["/admin/murojaatlar", "Savollar", MessageSquareMore],
 ];

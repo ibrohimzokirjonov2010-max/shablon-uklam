@@ -4,7 +4,7 @@ import { useAtir, useClinic, useFood, useSalon, useShopPanel } from "@/lib/famil
 import { createContext, Suspense, useContext, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Boxes, ChevronDown, CircleHelp, Home, Layers, Settings, ShoppingCart, Users, Plug } from "lucide-react";
+import { BarChart3, Boxes, ChevronDown, CircleHelp, Home, Layers, Settings, ShoppingCart, Users, Plug, Link2 } from "lucide-react";
 import { Logo } from "./logo";
 import { cn } from "@/lib/cn";
 import { NotesSync } from "./notes-sync";
@@ -31,6 +31,7 @@ const items = [
   { href: "/kabinet/analitika", label: "Analitika", icon: BarChart3 },
   { href: "/kabinet/tarif", label: "Tarif", icon: Layers },
   { href: "/kabinet/connector", label: "Connector", icon: Plug },
+  { href: "/kabinet/domen", label: "Domen", icon: Link2 },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];

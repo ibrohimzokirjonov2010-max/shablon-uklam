@@ -20,6 +20,7 @@ const FILES = {
   "clinic-site": () => import("./clinic-site"),
   "clinic-visits": () => import("./clinic-visits"),
   "connectors": () => import("./connectors"),
+  "domains": () => import("./domains"),
   "food-admin": () => import("./food-admin"),
   "food-categories": () => import("./food-categories"),
   "food-guests": () => import("./food-guests"),

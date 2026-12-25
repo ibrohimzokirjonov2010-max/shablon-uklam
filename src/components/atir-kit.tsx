@@ -8,7 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowUp, Bell, Check, ChevronDown, CircleHelp, MonitorSmartphone, Home, LayoutGrid, Megaphone, Settings, ShoppingCart, Sparkles, Users, X, BarChart3, Layers, type LucideIcon,
   Plus,
-  Plug,
+  Plug, Link2,
 } from "lucide-react";
 import { AppLayer, useApp, type Store } from "@/lib/data/store";
 import { useOrderStatus } from "@/lib/online";
@@ -205,6 +205,7 @@ export const MENU: { href: string; label: string; icon: LucideIcon; also?: strin
   { href: "/kabinet/aksiyalar", label: "Marketing", icon: Megaphone },
   { href: "/kabinet/tarif", label: "Tarif", icon: Layers },
   { href: "/kabinet/connector", label: "Connector", icon: Plug },
+  { href: "/kabinet/domen", label: "Domen", icon: Link2 },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
   { href: "/ilova", label: "Ilova", icon: MonitorSmartphone },
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
@@ -292,7 +293,7 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
       <aside aria-label="Bo'limlar" className="sticky top-0 hidden h-[calc(100vh/var(--base-ui))] w-[266px] shrink-0 flex-col overflow-hidden border-r border-[#f0e8f6] bg-[linear-gradient(180deg,#fdfbfe,#f9f4fc)] px-[12px] pt-[16px] md:flex">
         <Link href="/" className="flex items-center gap-[10px] px-[10px] pb-[16px]"><LogoMark size={40} /><Wordmark className="text-[24px]" /></Link>
         <SiteSwitch />
-        <nav className="relative z-10 space-y-[6px]">
+        <nav className="side-scroll relative z-10 min-h-0 space-y-[6px] overflow-y-auto">
           {MENU.map((item) => {
             const Icon = item.icon;
             const on = isOn(pathname, item);

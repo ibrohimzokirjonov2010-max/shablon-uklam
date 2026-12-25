@@ -13,6 +13,7 @@ import { BookingTimes, whenWords, type Book, type When } from "./booking-times";
 import { bookingOf, hoursIn, lengthOf, whenLine, whenOf, type Taken } from "@/lib/booking";
 import { useApp } from "@/lib/data/store";
 import { addressOf, useWords } from "@/lib/own";
+import { SITES_ROOT } from "@/lib/shop-host";
 import { publishSite, useOrderStatus } from "@/lib/online";
 import { PANEL, PLANS, som } from "@/lib/format";
 import { cleanPhone } from "@/lib/phone";
@@ -613,8 +614,9 @@ export function Publish() {
           <div className="mb-2 text-[18px] font-extrabold">Sayt manzilini tanlang</div>
           <div className="flex flex-wrap items-stretch gap-2">
             <div className="flex min-w-0 flex-1 overflow-hidden rounded-[14px] border-2" style={{ borderColor: state === "taken" || state === "short" ? "#E5484D" : "#E4D8F8" }}>
-              <span className="flex items-center bg-[#F4EFFC] px-3 text-[14px] font-bold max-sm:hidden" style={{ color: W.muted }}>{addressOf("")}</span>
+              {SITES_ROOT ? null : <span className="flex items-center bg-[#F4EFFC] px-3 text-[14px] font-bold max-sm:hidden" style={{ color: W.muted }}>{addressOf("")}</span>}
               <input value={value} onChange={(event) => setValue(event.target.value)} aria-label="Sayt manzili" className="min-w-0 flex-1 px-3 py-3 text-[19px] font-extrabold outline-none" />
+              {SITES_ROOT ? <span className="flex items-center bg-[#F4EFFC] px-3 text-[14px] font-bold" style={{ color: W.muted }}>.{SITES_ROOT}</span> : null}
             </div>
             <span className={cn("inline-flex items-center gap-2 rounded-[14px] px-4 text-[16px] font-extrabold", state === "free" ? "bg-[#E6F7EC] text-[#15803D]" : state === "checking" || state === "idle" ? "bg-[#F3EEFB] text-[#8A84AD]" : state === "off" ? "bg-[#FFF5DE] text-[#A86400]" : "bg-[#FFEDEC] text-[#C2412D]")}>{state === "checking" ? <LoaderCircle className="size-5 ss-spin" /> : state === "free" ? <Check className="size-5" strokeWidth={3} /> : null}{{ idle: "...", checking: "Tekshirilmoqda", free: own ? "Sizniki" : "Bo'sh", taken: "Band", short: "Juda qisqa", off: "Tekshirib bo'lmadi" }[state]}</span>
           </div>
@@ -627,7 +629,7 @@ export function Publish() {
             {checks.map((check) => <div key={check.label} className="flex items-start gap-2 py-0.5 text-[14.5px] font-bold"><span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-white", check.ok ? "bg-[#16A34A]" : "bg-[#E8A317]")}>{check.ok ? <Check className="size-3.5" strokeWidth={3} /> : "!"}</span>{check.label}</div>)}
             </div>
           </details>
-          <p className="mt-3 text-[13.5px] font-semibold" style={{ color: W.muted }}>O&apos;z domeningizni (masalan, pablito.uz) &quot;Tayyor&quot; turida ulab beramiz. saytstudio.uz kabi qisqa manzillar platforma domeni ulangach beriladi.</p>
+          <p className="mt-3 text-[15px] font-semibold" style={{ color: W.muted }}>Sayt chiqqach, <b style={{ color: W.ink }}>nomingiz.uz</b> kabi o&apos;z domeningizni paneldagi &quot;Domen&quot; bo&apos;limida ulaysiz.</p>
         </section>
         <section className="flex flex-col gap-4">
           <div className="order-2"><BothViews site={{ sections: app.sections, style: app.style, products: app.products }} address={address} height={360} /></div>

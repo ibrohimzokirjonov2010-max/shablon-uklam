@@ -1,5 +1,6 @@
 "use client";
 
+import { isShopHost } from "@/lib/shop-host";
 import { AppStoreProvider, useApp } from "@/lib/data/store";
 import { X } from "lucide-react";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
@@ -36,7 +37,7 @@ function LateTrack() {
   const path = usePathname();
   const [go, setGo] = useState(false);
   useEffect(() => { const timer = window.setTimeout(() => setGo(true), 1500); return () => window.clearTimeout(timer); }, []);
-  return go && !path.startsWith("/s/") ? <Track /> : null;
+  return go && !path.startsWith("/s/") && !isShopHost(window.location.host) ? <Track /> : null;
 }
 
 /** Lets the browser install the site as an app and shows a clear page when there is no internet. */

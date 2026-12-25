@@ -106,7 +106,7 @@ export function AtirSettings() {
           <section className={cn(box, show("domen"))}>
             <Title icon={Globe} title="Domen holati" sub="Sizning saytingiz internetda qanday manzilda ishlaydi." />
             <div className="mt-[14px] flex items-center gap-[14px] rounded-[16px] border border-[#f0e8f6] px-[16px] py-[12px] shadow-[0_4px_14px_rgba(90,40,130,.05)]"><Link2 className="size-[26px] text-[#7a2a9b]" /><b className="min-w-0 flex-1 truncate text-[22px] font-bold tracking-[-0.02em] max-md:text-[16px]">{link}</b>{store.online ? <Pill tone="green" className="h-[36px] px-[14px] text-[16px]"><Check className="size-[17px]" />Ulangan</Pill> : <Pill tone="orange" className="h-[36px] px-[14px] text-[15px]">Chop etilmagan</Pill>}<a href={`/s/${site.slug}`} target="_blank" rel="noreferrer" aria-label="Saytni ochish" className={cn(softBtn, "size-[44px] px-0")}><ExternalLink className="size-[20px]" /></a></div>
-            {!store.domain ? <Link href="/studio/domen" className="mt-[10px] inline-flex items-center gap-1 text-[15px] font-semibold text-[#6b2190]">O&apos;z domeningizni ulash (masalan, nafisparfum.uz) <ArrowRight className="size-[16px]" /></Link> : null}
+            {!store.domain ? <Link href="/kabinet/domen" className="mt-[10px] inline-flex items-center gap-1 text-[15px] font-semibold text-[#6b2190]">O&apos;z domeningizni ulash (masalan, nafisparfum.uz) <ArrowRight className="size-[16px]" /></Link> : null}
           </section>
           <section className={cn(box, show("integratsiya"))}>
             <Title icon={Layers} title="Integratsiyalar" sub="To'lov, buyurtma va kommunikatsiya xizmatlarini ulang." />

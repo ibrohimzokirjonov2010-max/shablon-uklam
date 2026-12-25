@@ -43,12 +43,12 @@ export const PLANS = [
   {
     id: "biznes" as const, name: "Onlayn", once: 599_000, panel: true, popular: true, goods: "300 tagacha mahsulot yoki xizmat",
     text: "Vizitkadagi hammasi, ustiga mijoz saytning o'zidan buyurtma beradi yoki qabulga yoziladi.",
-    list: ["300 tagacha mahsulot yoki xizmat", "Savat va buyurtma yoki kun va soatga yozilish", "O'lcham, hajm va porsiya tanlash", "Yetkazib berish va olib ketish"],
+    list: ["300 tagacha mahsulot yoki xizmat", "Savat va buyurtma yoki kun va soatga yozilish", "O'lcham, hajm va porsiya tanlash", "Yetkazib berish va olib ketish", "O'z .uz domeningiz, 1 yil sovg'a"],
   },
   {
     id: "pro" as const, name: "Tayyor", once: 1_190_000, panel: true, popular: false, goods: "Cheksiz mahsulot yoki xizmat",
     text: "Onlayndagi hammasi, ustiga saytni siz uchun biz to'ldirib beramiz.",
-    list: ["Cheksiz mahsulot yoki xizmat", "100 tagacha mahsulotni biz kiritamiz", "O'z domeningizni biz ulab beramiz", "Panelni ishlatishni o'rgatamiz"],
+    list: ["Cheksiz mahsulot yoki xizmat", "100 tagacha mahsulotni biz kiritamiz", "O'z .uz domeningiz, 1 yil sovg'a", "Panelni ishlatishni o'rgatamiz"],
   },
 ];
 

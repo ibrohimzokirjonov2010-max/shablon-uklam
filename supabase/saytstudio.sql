@@ -277,3 +277,47 @@ create table if not exists public.ss_devices (
 alter table public.ss_devices enable row level security;
 revoke all on public.ss_devices from anon, authenticated;
 grant select, insert, update, delete on public.ss_devices to service_role;
+
+-- Domenlar: bitta satr = bitta domen. Egasi o'z domenini ulaydi yoki bizdan .uz / .com oladi.
+create table if not exists public.ss_domains (
+  id uuid primary key default gen_random_uuid(),
+  site_id uuid not null references public.ss_sites (id) on delete cascade,
+  name text not null unique check (name ~ '^[a-z0-9.-]{4,100}$'),
+  kind text not null check (kind in ('oz', 'uz', 'com')),
+  state text not null check (state in ('tolov', 'olinmoqda', 'band', 'kutilmoqda', 'ulandi')),
+  gift boolean not null default false,
+  attached boolean not null default false,
+  proof jsonb,
+  until timestamptz,
+  created_at timestamptz not null default now(),
+  checked_at timestamptz
+);
+create index if not exists ss_domains_site on public.ss_domains (site_id);
+-- Bitta saytga .uz domeni faqat bir marta sovg'a qilinadi.
+create unique index if not exists ss_domains_gift on public.ss_domains (site_id) where gift;
+alter table public.ss_domains enable row level security;
+revoke all on public.ss_domains from anon, authenticated;
+grant select, insert, update, delete on public.ss_domains to service_role;
+alter table public.ss_payments drop constraint if exists ss_payments_item_check;
+alter table public.ss_payments add constraint ss_payments_item_check check (item in ('sayt-start', 'sayt-biznes', 'sayt-pro', 'panel-oy', 'panel-yil', 'domen-uz', 'domen-com'));
+
+create or replace function public.ss_pay(p_id uuid, p_hand boolean default false) returns setof public.ss_payments
+language plpgsql security invoker set search_path = '' as $$
+declare pay public.ss_payments;
+begin
+  update public.ss_payments set status = 'paid', paid_at = now(), by_hand = p_hand where id = p_id and status <> 'paid' returning * into pay;
+  if not found then return; end if;
+  if pay.item like 'sayt-%' then
+    update public.ss_sites set plan = substr(pay.item, 6) where id = pay.site_id;
+  elsif pay.item like 'domen-%' then
+    -- Yangi domen navbatga o'tadi, olingan domenning muddati bir yilga uzayadi.
+    update public.ss_domains set state = case state when 'tolov' then 'olinmoqda' else state end, until = case when until is null then null else greatest(until, now()) + interval '1 year' end
+      where id = (select d.id from public.ss_domains d where d.site_id = pay.site_id and d.kind = substr(pay.item, 7) order by (d.state = 'tolov') desc, d.until asc nulls last limit 1);
+  else
+    -- Panelning birinchi oyi sovg'a: muddat sayt ochilgandan bir oy keyin boshlanadi.
+    update public.ss_sites set panel_until = greatest(coalesce(panel_until, created_at + interval '1 month'), now()) + case pay.item when 'panel-yil' then interval '12 months' else interval '1 month' end where id = pay.site_id;
+  end if;
+  return next pay;
+end $$;
+revoke all on function public.ss_pay(uuid, boolean) from public, anon, authenticated;
+grant execute on function public.ss_pay(uuid, boolean) to service_role;

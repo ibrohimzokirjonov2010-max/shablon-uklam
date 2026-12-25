@@ -84,29 +84,13 @@ export function OwnSettings() {
       <section className={cn(card, "flex flex-wrap items-center gap-4 p-5")}>
         <Globe className="size-6 text-primary" />
         <div className="min-w-0 flex-1"><div className="text-[15px] font-semibold">Sayt manzili</div><div className="truncate text-[15px] text-body">{site.link}</div></div>
-        <Link href="/studio/domen" className={side}>O&apos;z domenim bor</Link>
+        <Link href="/kabinet/domen" className={side}>O&apos;z domenim bor</Link>
       </section>
     </Frame>
   );
 }
 
 /* ------------------------------------------------------------- pages */
-
-/* ------------------------------------------------------------ domain */
-
-export function OwnDomain() {
-  const { toast } = useApp();
-  const site = useSite();
-  return (
-    <Frame icon={Globe} title="Sayt manzili va domen" text="Saytingiz hozir bepul manzilda ishlaydi.">
-      <section className={cn(card, "flex flex-wrap items-center gap-4 p-5")}>
-        <Link2 className="size-6 text-primary" /><span className="min-w-0 flex-1 truncate text-[17px] font-semibold">{site.link}</span>
-        <button type="button" onClick={() => { void navigator.clipboard.writeText(`https://${site.link}`); toast("success", "Manzil nusxalandi"); }} className={side}><Copy className="size-[18px]" /> Nusxa olish</button>
-      </section>
-      <section className={cn(card, "p-5 text-[15px] leading-relaxed text-body")}><b className="block text-[16px] text-ink">O&apos;z domeningizni ulash</b>Domenni avtomatik ulash hali yoqilmagan. Domeningiz bo&apos;lsa, uni Sayt Studio jamoasi qo&apos;lda ulab beradi.</section>
-    </Frame>
-  );
-}
 
 /* --------------------------------------------------------- analytics */
 

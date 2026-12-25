@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CircleHelp, MonitorSmartphone,
   ArrowRight, BarChart3, Bell, Cake, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronDown, ChevronRight, CircleCheck, Clock, Coins, Crown, Flower2, Home, Hourglass, LayoutGrid, Menu, MoreHorizontal, Pencil, Phone, Plus, Scissors, Send, Settings, Sparkles, Tag, Trash2, Users, X, Zap, type LucideIcon,
-  Plug,
+  Plug, Link2,
 } from "lucide-react";
 import { Donut } from "./charts";
 import { Change } from "./food-admin";
@@ -36,6 +36,7 @@ const menu: { href: string; label: string; icon: LucideIcon; badge?: boolean }[]
   { href: "/kabinet/analitika", label: "Analitika", icon: BarChart3 },
   { href: "/kabinet/aksiyalar", label: "Marketing", icon: Send },
   { href: "/kabinet/connector", label: "Connector", icon: Plug },
+  { href: "/kabinet/domen", label: "Domen", icon: Link2 },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
   { href: "/ilova", label: "Ilova", icon: MonitorSmartphone },
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
@@ -74,7 +75,7 @@ export function SalonShell({ children, foot }: { children: React.ReactNode; foot
           <span className="min-w-0 flex-1 leading-[1.3]"><b className="block truncate text-[16.5px] font-semibold tracking-[-0.02em]">{site.name}</b><span className="text-[13.5px] text-[#555a7c]">Go&apos;zallik saloni</span></span>
           <ChevronDown className="mr-1 size-[18px]" />
         </Link>
-        <nav aria-label="Bo'limlar" className="shrink-0 space-y-[2px]">
+        <nav aria-label="Bo'limlar" className="side-scroll space-y-[2px] max-md:shrink-0 md:min-h-0 md:overflow-y-auto">
           {menu.map(({ href, label, icon: Icon, badge }) => {
             const on = at(href);
             return (
