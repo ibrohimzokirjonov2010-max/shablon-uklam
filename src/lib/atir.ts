@@ -61,7 +61,7 @@ export const goodsOf = (order: Order) => order.items.filter((item) => item.price
 /** Paid by card online, paid at the door, or still waiting. */
 export function payState(order: Order, card?: OrderCard): ["paid" | "cash" | "wait" | "back", string] {
   if (order.status === "bekor") return ["back", order.payment === "naqd" ? "Bekor" : "Qaytarildi"];
-  if (card?.paid) return ["paid", order.payment === "naqd" ? "Qabul qilindi" : "To'langan"];
+  if (card?.paid || order.paidAt) return ["paid", order.payment === "naqd" ? "Qabul qilindi" : "To'langan"];
   if (order.payment === "naqd" || order.payment === "karta") return order.status === "yakunlangan" ? ["cash", "Qabul qilindi"] : ["wait", "Yetkazishda"];
   return ["wait", "Kutilmoqda"];
 }

@@ -142,6 +142,8 @@ export type Product = {
   tags?: string[];
   badge?: string;
   draft?: boolean;
+  /** Came from a connected till, e.g. "billz:<id>": its price and count follow that till. */
+  ext?: string;
 };
 
 /** One size and colour of a product with its own count. */
@@ -165,6 +167,8 @@ export type Order = {
   note?: string;
   /** ISO time, only on real orders. */
   at?: string;
+  /** ISO time the money came to the shop's card through HamyonAPI. */
+  paidAt?: string;
 };
 
 /** The owner's own trial made before opening the site: it lives in this browser only and is dropped after a day. */

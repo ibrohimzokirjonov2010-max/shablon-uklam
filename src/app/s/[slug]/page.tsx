@@ -38,8 +38,18 @@ export default function PublicSite() {
     return () => { alive = false; };
   }, [ready, local, params.slug]);
 
+  // Egasi o'z saytini shu brauzerda ochsa ham, karta to'lovi mijozdagidek ko'rinadi.
+  const [pays, setPays] = useState(false);
+  const mine = Boolean(own && content?.online);
+  useEffect(() => {
+    if (!ready || !mine) return;
+    let alive = true;
+    fetch(`/api/sayt?slug=${encodeURIComponent(params.slug)}&faqat=karta`).then((response) => (response.ok ? response.json() : null)).catch(() => null).then((answer) => { if (alive) setPays(Boolean(answer?.card)); });
+    return () => { alive = false; };
+  }, [ready, mine, params.slug]);
+
   const found = remote?.slug === params.slug ? remote : null;
-  const raw: ShopSite | null = content ? { sections: content.sections, style: content.style, products: content.products, promo: content.promos.some((one) => one.active) } : found?.state === "ok" ? found.site : null;
+  const raw: ShopSite | null = content ? { sections: content.sections, style: content.style, products: content.products, promo: content.promos.some((one) => one.active), card: mine && pays } : found?.state === "ok" ? found.site : null;
   const site = raw && withPrices(raw);
   const name = card?.name ?? (found?.state === "ok" ? found.name : "");
   useEffect(() => { if (name) document.title = name; }, [name]);

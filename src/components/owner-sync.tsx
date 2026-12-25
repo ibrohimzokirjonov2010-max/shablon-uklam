@@ -66,8 +66,8 @@ export function OwnerSync() {
       if (drift === "new") { markCopy(mine.token, updated_at, mine); return; }
       if (Date.parse(updated_at) !== seenAt(mine.token)) {
         if (drift === "edited") { if ((await meet()) === "ask") setAsk(true); }
-        else if (drift === "stock") setAsk(true);
-        else if (await take()) now.current.app.toast("info", "Boshqa qurilmadagi o'zgarishlar olindi");
+        else if (drift === "stock" && !mine.products.some((one) => one.ext)) setAsk(true);
+        else if (await take()) now.current.app.toast("info", mine.products.some((one) => one.ext) ? "Yangi narx va sonlar olindi" : "Boshqa qurilmadagi o'zgarishlar olindi");
       } else if (drift === "stock") {
         const result = await publishSite(mine, mine.slug, name);
         if (result.state === "online") changedStore.write({ ...changedStore.read(), [mine.activeSiteId]: false });

@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { addEvents } from "@/lib/events";
+import { hamyonShop, openOrderPay, sendOrders, settleOpenPays } from "@/lib/links-db";
 import { db, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrigin, tooMany } from "@/lib/db";
 import { bookingOf, hoursIn, lengthOf, tashkent, timeProblem, whenOf } from "@/lib/booking";
 import { takenOn } from "@/lib/booking-db";
@@ -14,6 +16,7 @@ import type { PaymentMethod, Product, Promo, SiteStyle } from "@/lib/data/types"
 
 type Site = { id: string; edit_hash: string; data: { products: Product[]; promos?: Promo[]; style?: SiteStyle; sections?: { type: string; data: Record<string, unknown> }[] } };
 type Row = { id: string; number: number };
+const fixed = (product: Product | undefined) => Boolean(product && !product.from && !product.hidePrice);
 const STATUSES = new Set(["yangi", "jarayonda", "tayyor", "yolda", "yakunlangan", "bekor"]);
 const line = (value: unknown, limit: number) => (typeof value === "string" ? value.trim().slice(0, limit) : "");
 
@@ -44,7 +47,9 @@ export async function POST(request: Request) {
     const goods = items.reduce((sum, item) => sum + item.price * item.qty, 0);
     const pickup = !rules.delivery || (rules.pickup && body?.pickup === true);
     const zone = line(body?.zone, 80);
-    const payment: PaymentMethod = PAYS.find((one) => one === body?.payment && rules.pay.includes(one)) ?? rules.pay[0] ?? "naqd";
+    // Do'kon HamyonAPI'ni ulagan bo'lsa, narxi aniq buyurtma karta orqali hozir to'lanadi.
+    const card = body?.card === true && site.data.style?.currency !== "usd" && wanted.length > 0 && wanted.every((item) => fixed(stock.find((one) => one.id === item?.id))) && Boolean(await hamyonShop(site.id).catch(() => null));
+    const payment: PaymentMethod = card ? "karta" : PAYS.find((one) => one === body?.payment && rules.pay.includes(one)) ?? rules.pay[0] ?? "naqd";
     let address = line(body?.address, 200);
     let total = 0;
     if (!items.length) items.push({ id: "call", name: "Qayta qo'ng'iroq so'rovi", qty: 1, price: 0, meta: "" });
@@ -68,12 +73,15 @@ export async function POST(request: Request) {
       if (text) return Response.json({ error: "time", text }, { status: 409 });
       if (rules.auto) status = "jarayonda";
     }
-    const [row] = await db<Row>("ss_orders?select=number", {
+    const [row] = await db<Row>("ss_orders?select=id,number", {
       method: "POST",
       body: { site_id: site.id, customer, phone, address, payment, note, status, items, total },
     });
     await addEvents([{ site_id: site.id, kind: "buyurtma", text: `№${row.number}` }]);
-    return Response.json({ ok: true, number: String(row.number), total });
+    const pay = card ? await openOrderPay(site.id, { ...row, total }) : null;
+    const { origin } = new URL(request.url);
+    after(() => sendOrders(site.id, origin));
+    return Response.json({ ok: true, number: String(row.number), total, ...(card ? { pay } : {}) });
   } catch (error) {
     return dbFail(error);
   }
@@ -93,7 +101,8 @@ export async function GET(request: Request) {
   try {
     const site = await ownSite(new URL(request.url).searchParams.get("slug"), request.headers.get("x-sayt-token"), ownerOf(request));
     if (!site) return fail("owner", 403);
-    const orders = await db(`ss_orders?site_id=eq.${site.id}&order=created_at.desc&limit=500&select=id,number,customer,phone,address,note,items,total,payment,status,created_at`);
+    after(() => settleOpenPays(site.id));
+    const orders = await db(`ss_orders?site_id=eq.${site.id}&order=created_at.desc&limit=500&select=id,number,customer,phone,address,note,items,total,payment,status,created_at,paid_at`);
     return Response.json({ orders });
   } catch (error) {
     return dbFail(error);

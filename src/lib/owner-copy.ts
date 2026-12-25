@@ -21,7 +21,7 @@ function sum(text: string) {
 const plain = (value: unknown) => JSON.stringify(value, (_, one) => (one && typeof one === "object" && !Array.isArray(one) ? Object.fromEntries(Object.entries(one).sort(([a], [b]) => (a < b ? -1 : 1))) : one));
 export const digest = (value: unknown) => sum(plain(value) ?? "");
 /** Counting goods moves only these; everything else is the owner's own edit. */
-const bare = (product: Product) => ({ ...product, stock: 0, active: product.autoOut ? true : product.active, variants: product.variants?.map((one) => ({ ...one, stock: 0 })) });
+const bare = (product: Product) => ({ ...product, ...(product.ext ? { price: 0, salePrice: undefined } : null), stock: 0, active: product.autoOut ? true : product.active, variants: product.variants?.map((one) => ({ ...one, stock: 0 })) });
 const sumsOf = ({ sections, style, products, promos }: Part) => ({ all: sum(plain([sections, style, products, promos])), core: sum(plain([sections, style, products.map(bare), promos])) });
 
 export const newToken = () => [...crypto.getRandomValues(new Uint8Array(24))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -51,9 +51,11 @@ export function withCounts(mine: Product[], server: Product[]) {
     const other = server.find((one) => one.id === product.id);
     if (!other) return product;
     const active = product.autoOut ? other.active : product.active;
-    if (!product.variants) return other.variants ? product : { ...product, stock: other.stock, active };
+    // Kassadan kelgan tovarning narxi ham kassadagidek qoladi.
+    const cost = product.ext ? { price: other.price, salePrice: other.salePrice } : null;
+    if (!product.variants) return other.variants ? product : { ...product, ...cost, stock: other.stock, active };
     const variants = product.variants.map((one) => ({ ...one, stock: other.variants?.find((old) => old.size === one.size && old.color === one.color)?.stock ?? one.stock }));
-    return { ...product, variants, stock: variants.reduce((total, one) => total + one.stock, 0), active };
+    return { ...product, ...cost, variants, stock: variants.reduce((total, one) => total + one.stock, 0), active };
   });
 }
 

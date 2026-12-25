@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CircleHelp,
   ArrowRight, BarChart3, Bell, Cake, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronDown, ChevronRight, CircleCheck, Clock, Coins, Crown, Flower2, Home, Hourglass, LayoutGrid, Menu, MoreHorizontal, Pencil, Phone, Plus, Scissors, Send, Settings, Sparkles, Tag, Trash2, Users, X, Zap, type LucideIcon,
+  Plug,
 } from "lucide-react";
 import { Donut } from "./charts";
 import { Change } from "./food-admin";
@@ -39,6 +40,7 @@ const menu: { href: string; label: string; icon: LucideIcon; badge?: boolean }[]
   { href: "/kabinet/menyu", label: "Xizmatlar", icon: LayoutGrid },
   { href: "/kabinet/analitika", label: "Analitika", icon: BarChart3 },
   { href: "/kabinet/aksiyalar", label: "Marketing", icon: Send },
+  { href: "/kabinet/connector", label: "Connector", icon: Plug },
   { href: "/kabinet/sozlamalar", label: "Sozlamalar", icon: Settings },
   { href: "/kabinet/yordam", label: "Yordam", icon: CircleHelp },
 ];

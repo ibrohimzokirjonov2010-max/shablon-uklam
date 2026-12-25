@@ -57,7 +57,7 @@ function List({ app, start }: { app: ShopData; start: boolean }) {
   const rows = shown.slice((at - 1) * SIZE, at * SIZE);
   const reset = <T,>(set: (value: T) => void) => (value: T) => { set(value); setPage(1); };
   const cards: OrderStatus[] = words.service ? ["yangi", "jarayonda", "yolda", "yakunlangan"] : ["yangi", "jarayonda", "yolda", "yakunlangan"];
-  const save = () => downloadTable(`${words.list.toLowerCase()}.csv`, [["Raqam", "Sana", "Mijoz", "Telefon", "Tarkibi", "Manzil", "To'lov", "To'langan", "Holat", "Summa"], ...shown.map((order) => [order.number, whenText(order.at), order.customer, order.phone, order.items.map((item) => `${item.name}${item.meta ? ` (${item.meta})` : ""} x ${item.qty}`).join(", "), order.address, PAY[order.payment], kept.paid[order.id] ? "Ha" : "Yo'q", words.status[order.status], order.total])]);
+  const save = () => downloadTable(`${words.list.toLowerCase()}.csv`, [["Raqam", "Sana", "Mijoz", "Telefon", "Tarkibi", "Manzil", "To'lov", "To'langan", "Holat", "Summa"], ...shown.map((order) => [order.number, whenText(order.at), order.customer, order.phone, order.items.map((item) => `${item.name}${item.meta ? ` (${item.meta})` : ""} x ${item.qty}`).join(", "), order.address, PAY[order.payment], (kept.paid[order.id] || order.paidAt) ? "Ha" : "Yo'q", words.status[order.status], order.total])]);
   const open = (order: Order) => router.push(`/kabinet/buyurtmalar?id=${order.id}`);
   return (
     <>
@@ -80,7 +80,7 @@ function List({ app, start }: { app: ShopData; start: boolean }) {
                   <td><span className="flex items-center gap-3"><Face name={order.customer} size={42} /><span className="min-w-0 leading-tight"><b className="block max-w-[170px] truncate">{order.customer}</b><span className={cn("whitespace-nowrap text-[14px] tabular-nums", muted)}>{order.phone}</span></span></span></td>
                   <td><span className="flex items-center gap-3"><Photo src={photoOf(app, order)} size={46} /><span className="min-w-0 leading-tight"><b className="block max-w-[190px] truncate font-semibold">{isCall(order) ? "Qayta qo'ng'iroq" : first?.name}</b><span className={cn("block max-w-[190px] truncate text-[14px]", muted)}>{isCall(order) ? "Mijoz kutmoqda" : [first?.meta, more > 0 ? `yana ${more} ta` : `${first?.qty ?? 1} dona`].filter(Boolean).join(", ")}</span></span></span></td>
                   <td className="whitespace-nowrap font-bold tabular-nums">{order.total ? money(order.total, style.currency) : "—"}</td>
-                  <td>{order.total ? <span className="flex items-center gap-2.5"><PayLogo id={order.payment} size={26} /><span className="leading-tight"><span className="block text-[15px]">{PAY[order.payment]}</span><span className={cn("text-[14px] font-bold", kept.paid[order.id] ? "text-[#0B6A1C]" : "text-[#8A4B00]")}>{kept.paid[order.id] ? "To'langan" : "Kutilmoqda"}</span></span></span> : "—"}</td>
+                  <td>{order.total ? <span className="flex items-center gap-2.5"><PayLogo id={order.payment} size={26} /><span className="leading-tight"><span className="block text-[15px]">{PAY[order.payment]}</span><span className={cn("text-[14px] font-bold", (kept.paid[order.id] || order.paidAt) ? "text-[#0B6A1C]" : "text-[#8A4B00]")}>{(kept.paid[order.id] || order.paidAt) ? "To'langan" : "Kutilmoqda"}</span></span></span> : "—"}</td>
                   <td><Pill tone={STATUS_TONE[order.status]}>{words.status[order.status]}</Pill></td>
                   <td className="!pr-5 text-right">{next ? <button type="button" onClick={(event) => { event.stopPropagation(); void app.move(order, next[0]); }} className={cn(order.status === "yangi" ? mainBtn : lineBtn, "h-11 px-4 text-[15px]")}>{next[1]}</button> : null}</td>
                 </tr>); })}</tbody>
@@ -89,7 +89,7 @@ function List({ app, start }: { app: ShopData; start: boolean }) {
               <li key={order.id} className={cn(card, "p-3")}>
                 <button type="button" onClick={() => open(order)} className="flex w-full items-start gap-3 text-left">
                   <Photo src={photoOf(app, order)} size={66} />
-                  <span className="min-w-0 flex-1 leading-tight"><span className="flex items-center justify-between gap-2"><b className="text-[15.5px] tabular-nums">№{order.number}</b><Pill tone={STATUS_TONE[order.status]}>{words.status[order.status]}</Pill></span><b className="mt-0.5 block truncate text-[17px] font-bold">{order.customer}</b><span className="mt-1 flex items-center justify-between gap-2"><b className="flex items-center gap-1.5 whitespace-nowrap text-[16.5px] tabular-nums tracking-[-0.02em]">{order.total ? money(order.total, style.currency) : isCall(order) ? "Qo'ng'iroq kutyapti" : ""}{kept.paid[order.id] ? <CircleCheck aria-label="To'langan" className="size-[18px] text-[#13892B]" /> : null}</b><span className={cn("whitespace-nowrap text-[14px]", muted)}>{whenText(order.at) || order.time}</span></span></span>
+                  <span className="min-w-0 flex-1 leading-tight"><span className="flex items-center justify-between gap-2"><b className="text-[15.5px] tabular-nums">№{order.number}</b><Pill tone={STATUS_TONE[order.status]}>{words.status[order.status]}</Pill></span><b className="mt-0.5 block truncate text-[17px] font-bold">{order.customer}</b><span className="mt-1 flex items-center justify-between gap-2"><b className="flex items-center gap-1.5 whitespace-nowrap text-[16.5px] tabular-nums tracking-[-0.02em]">{order.total ? money(order.total, style.currency) : isCall(order) ? "Qo'ng'iroq kutyapti" : ""}{(kept.paid[order.id] || order.paidAt) ? <CircleCheck aria-label="To'langan" className="size-[18px] text-[#13892B]" /> : null}</b><span className={cn("whitespace-nowrap text-[14px]", muted)}>{whenText(order.at) || order.time}</span></span></span>
                 </button>
                 <div className="mt-3 flex gap-2"><a href={tel(order.phone)} aria-label={`${order.customer}ga qo'ng'iroq`} className={cn(softBtn, "h-12 text-[15.5px]", next ? "w-14" : "flex-1")}><Phone className="size-5 text-[#0B6A1C]" />{next ? null : order.phone}</a>{next ? <button type="button" onClick={() => void app.move(order, next[0])} className={cn(order.status === "yangi" ? mainBtn : lineBtn, "h-12 flex-1 text-[16px]")}>{next[1]}</button> : null}</div>
               </li>); })}</ul>
@@ -127,7 +127,7 @@ function Detail({ app, order }: { app: ShopData; order: Order }) {
   const goods = dishesOf(order);
   const extra = order.items.filter((item) => !isDish(item));
   const client = clients.find((one) => one.id === (cleanPhone(order.phone) || order.phone));
-  const paid = kept.paid[order.id];
+  const paid = (kept.paid[order.id] || order.paidAt);
   const at = FLOW.indexOf(order.status === "tayyor" ? "jarayonda" : order.status);
   const stepAt = (status: OrderStatus) => (status === "yangi" ? order.at : kept.steps[order.id]?.find((step) => step.status === status)?.at);
   const change = async (status: OrderStatus) => { if (status === "bekor") { setStop(true); return; } await app.move(order, status); setWant(words.next[status]?.[0] ?? status); };

@@ -35,7 +35,7 @@ export async function publishSite(app: AppState, slug: string, name: string, for
   }
 }
 
-type Row = { id: string; number: number; customer: string; phone: string; address: string; note: string; items: (OrderItem & { id: string })[]; total: number; payment: PaymentMethod; status: OrderStatus; created_at: string };
+type Row = { id: string; number: number; customer: string; phone: string; address: string; note: string; items: (OrderItem & { id: string })[]; total: number; payment: PaymentMethod; status: OrderStatus; created_at: string; paid_at?: string | null };
 
 /** Asks for the orders at once, e.g. after the owner typed one in. */
 const RELOAD = "saytstudio-buyurtmalar";
@@ -55,7 +55,7 @@ export function OrderSync() {
       const { orders: rows } = (await response.json()) as { orders: Row[] };
       if (!alive) return;
       const list: Order[] = rows.map((row) => ({
-        id: row.id, number: String(row.number), customer: row.customer, phone: showPhone(row.phone), address: row.address, note: row.note, total: Number(row.total), payment: row.payment, status: row.status, time: "", at: row.created_at,
+        id: row.id, number: String(row.number), customer: row.customer, phone: showPhone(row.phone), address: row.address, note: [row.note, row.paid_at ? "Karta orqali to'langan." : ""].filter(Boolean).join(" "), paidAt: row.paid_at ?? undefined, total: Number(row.total), payment: row.payment, status: row.status, time: "", at: row.created_at,
         items: row.items.map((item) => ({ name: item.name, qty: item.qty, price: item.price, meta: item.meta ?? "", image: products.find((product) => product.id === item.id)?.image ?? "" })),
       }));
       const fresh = list.filter((order) => order.status === "yangi" && !orders.some((old) => old.id === order.id)).length;
@@ -66,6 +66,8 @@ export function OrderSync() {
         if (alerts.sound) ring();
         if (alerts.browser && "Notification" in window && Notification.permission === "granted") new Notification(`Yangi ${words.one.toLowerCase()}`, { body: text });
       }
+      const paid = list.find((order) => order.paidAt && orders.some((old) => old.id === order.id && !old.paidAt));
+      if (paid) toast("success", `№${paid.number} karta orqali to'landi`);
       setOrders(activeSiteId, list);
     };
     void load();

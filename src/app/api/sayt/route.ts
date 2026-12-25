@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { followBillz, hamyonShop } from "@/lib/links-db";
 import { ownerOf, sealToken, type Owned } from "@/lib/session";
 import { addEvents } from "@/lib/events";
 import { db, DbError, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrigin, tooMany } from "@/lib/db";
@@ -15,12 +17,15 @@ export async function GET(request: Request) {
   if (!goodSlug(slug)) return fail("input", 400);
   if (!dbOn) return fail("off", 503);
   try {
-    const [row] = await db<Row>(`ss_sites?slug=eq.${slug}&published=is.true&select=name,data`);
+    const [row] = await db<Row>(`ss_sites?slug=eq.${slug}&published=is.true&select=id,name,data`);
     if (!row) return fail("none", 404);
+    if (new URL(request.url).searchParams.get("faqat") === "karta") return Response.json({ card: (row.data as { style?: { currency?: string } }).style?.currency !== "usd" && Boolean(await hamyonShop(row.id)) });
     // Promokodlar mehmonga yuborilmaydi: faqat bitta kod /api/promo orqali tekshiriladi.
     const { promos, template: _template, ...data } = row.data as Record<string, unknown>;
     void _template;
-    return Response.json({ name: row.name, data: { ...data, promo: Array.isArray(promos) && promos.some((one) => one?.active) } });
+    after(() => followBillz(row.id));
+    const card = (data.style as { currency?: string } | undefined)?.currency !== "usd" && Boolean(await hamyonShop(row.id).catch(() => null));
+    return Response.json({ name: row.name, data: { ...data, card, promo: Array.isArray(promos) && promos.some((one) => one?.active) } });
   } catch (error) {
     return dbFail(error);
   }
