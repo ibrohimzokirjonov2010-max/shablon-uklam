@@ -14,6 +14,7 @@ import { lineKey, needsChoice, portionPrice, priceOf, unitPrices, type Choice, c
 import { cleanPhone, phoneField, showPhone } from "@/lib/phone";
 import { PayByCard, type CardPay } from "./card-pay";
 import { leftOf, soldOut } from "@/lib/stock";
+import { clientStore, NO_CLIENT, patchClient } from "@/lib/xaridor";
 import { cn } from "@/lib/cn";
 
 export type ShopSite = { /** Tells whether the shop counts its goods. */ niche?: string; sections: Section[]; style: SiteStyle; products: Product[]; /** True when the site has promo codes. */ promo?: boolean; /** True when the shop takes card payments through HamyonAPI. */ card?: boolean };
@@ -21,7 +22,8 @@ type Send = { customer: string; phone: string; address?: string; note?: string; 
 type Check = { promo: Promo } | { problem: string };
 type Result = { ok: true; number: string; local: boolean; /** Null when the payment could not be opened. */ pay?: CardPay | null } | { ok: false; text: string };
 type Line = { key: string; product: Product; qty: number; price: number; meta: string };
-type Shop = { category: string; pick: (category: string) => void; count: number; service: boolean; add: (product: Product) => void; /** Puts a choice made on the page itself straight into the basket. */ put: (product: Product, choice?: Choice, qty?: number) => void; openCart: () => void; go: (href: string, label?: string) => void; send: (form: Send) => Promise<Result> };
+type Shop = { category: string; pick: (category: string) => void; count: number; service: boolean; add: (product: Product) => void; /** Puts a choice made on the page itself straight into the basket. */ put: (product: Product, choice?: Choice, qty?: number) => void; openCart: () => void; go: (href: string, label?: string) => void; send: (form: Send) => Promise<Result>;
+  /** For designs that show the basket on the page itself. */ slug: string; lines: Line[]; total: number; change: (key: string, by: number) => void; /** Puts an earlier order into the basket and opens it. */ refill: (items: ({ id: string; qty: number } & Choice)[]) => void; say: (text: string) => void };
 
 const Ctx = createContext<Shop | null>(null);
 /** The live shop; null in the editor and in previews, where nothing is sold. */
@@ -69,6 +71,10 @@ const places: [RegExp, Section["type"][]][] = [
 
 /** The site with today's discounts already counted in. */
 export const withPrices = (site: ShopSite): ShopSite => (site.style.deals?.length ? { ...site, products: withDeals(site.products, site.style.deals) } : site);
+
+/** Designs with their own basket button, and the one that keeps the visitor's details and orders on this device. */
+const OWN_BUTTON = ["atir-c6", "fastfood-c6"];
+const KEEPS = "fastfood-c6";
 
 export function ShopProvider({ site, slug, local, children }: { site: ShopSite; slug: string; local: boolean; children: ReactNode }) {
   const { addOrder, newId, toast, promos, orders } = useApp();
@@ -126,6 +132,19 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
   const book: Book | null = service && site.style.booking?.on ? { rules: bookingOf(site.style, hours), taken } : null;
 
   const send = async (form: Send): Promise<Result> => {
+    const sent = lines;
+    const result = await sendOrder(form);
+    if (result.ok && !form.call && site.style.design === KEEPS) {
+      const picks = cart;
+      const order = {
+        number: result.number, at: new Date().toISOString(), pickup: Boolean(form.pickup), total: billOf(rules, total, Boolean(form.pickup), form.promo, form.zone).total,
+        items: sent.map(({ key, product, qty, price, meta }) => ({ ...picks.find((item) => lineKey(item) === key), id: product.id, name: product.name, meta, qty, price })),
+      };
+      patchClient(slug, { name: form.customer.trim(), phone: showPhone(cleanPhone(form.phone) ?? "") || form.phone, pickup: Boolean(form.pickup), ...(form.pickup ? {} : { address: form.address?.trim() ?? "" }), orders: [order, ...(clientStore.read()[slug]?.orders ?? [])].slice(0, 20) });
+    }
+    return result;
+  };
+  const sendOrder = async (form: Send): Promise<Result> => {
     const phone = cleanPhone(form.phone);
     if (!form.customer.trim()) return { ok: false, text: "Ismingizni yozing" };
     if (!phone) return { ok: false, text: "Telefonni to'liq yozing: +998 90 123 45 67" };
@@ -192,35 +211,46 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
   const call = `tel:${site.sections.find((section) => section.type === "contact")?.data.phone ?? ""}`.replace(/[^\d+tel:]/g, "");
   const gone = useMemo(() => (local ? [] : site.products.filter((one) => one.active && soldOut(site, one)).map((one) => CSS.escape(one.id))), [site, local]);
   const add = (product: Product) => (!local && soldOut(site, product) ? toast("info", `${product.name} tugagan`) : product.offline ? go(call) : needsChoice(product) && !service ? setDish(product) : put(product));
+  const refill = (items: ({ id: string; qty: number } & Choice)[]) => {
+    const kept = items.flatMap(({ id, qty, portion, extras, color }) => {
+      const product = site.products.find((one) => one.id === id && one.active);
+      const choice = { ...(portion ? { portion } : {}), ...(extras?.length ? { extras } : {}), ...(color ? { color } : {}) };
+      const can = product && priceOf(product, choice) ? Math.min(qty, left(id, choice)) : 0;
+      return can > 0 ? [{ id, qty: can, ...choice }] : [];
+    });
+    if (!kept.length) { toast("info", "Bu taomlar hozir menyuda yo'q"); return; }
+    setCart(kept);
+    setOpen(true);
+  };
   const pick = (title: string) => {
     setCategory(title);
     go("", "Katalog");
   };
 
   return (
-    <Ctx.Provider value={{ category, pick, count, service, add, put, openCart: () => setOpen(true), go, send }}>
+    <Ctx.Provider value={{ category, pick, count, service, add, put, openCart: () => setOpen(true), go, send, slug, lines, total, change, refill, say: (text) => toast("success", text) }}>
       {deal ? <p className="px-4 py-2.5 text-center text-[15px] font-semibold leading-snug" style={{ background: site.style.primary, color: readable(site.style.primary) }}>{deal.title}: {deal.category ? `${deal.category.toLowerCase()} uchun` : "hamma mahsulotga"} −{deal.percent}%, {deal.to.slice(0, 5)} gacha</p> : null}
       {gone.length ? <style>{`${gone.map((id) => `[data-pid="${id}"][data-cat],[data-good="${id}"]`).join(",")}{position:relative;opacity:.6}${gone.map((id) => `[data-pid="${id}"][data-cat]::after,[data-good="${id}"]::after`).join(",")}{content:"Tugagan";position:absolute;z-index:3;left:8px;top:8px;border-radius:8px;background:#14161f;color:#fff;font:600 13px/1 inherit;padding:7px 10px}`}</style> : null}
       {children}
-      {count && !open && site.style.design !== "atir-c6" ? (
+      {count && !open && !OWN_BUTTON.includes(site.style.design ?? "") ? (
         <button type="button" onClick={() => setOpen(true)} className="fixed bottom-4 left-1/2 z-40 flex h-[54px] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full px-6 text-[16px] font-semibold shadow-[0_12px_34px_rgba(10,20,60,.3)]" style={{ background: site.style.primary, color: readable(site.style.primary) }}>
           <ShoppingCart className="size-5" /> {service ? "Yozilish" : "Savat"} ({count}) {total ? <span>{money(total, site.style.currency)}</span> : null}
         </button>
       ) : null}
       {dish ? <DishSheet left={(choice) => left(dish.id, choice)} product={dish} style={site.style} onClose={() => setDish(null)} onAdd={(choice, qty) => { put(dish, choice, qty); setDish(null); }} /> : null}
-      {open ? <Cart card={!local && Boolean(site.card)} style={site.style} rules={rules} promos={local ? promos.some((one) => one.active) : Boolean(site.promo)} check={check} service={service} book={book} lines={lines} total={total} change={change} send={send} onClose={() => setOpen(false)} /> : null}
+      {open ? <Cart client={site.style.design === KEEPS ? clientStore.read()[slug] ?? NO_CLIENT : NO_CLIENT} card={!local && Boolean(site.card)} style={site.style} rules={rules} promos={local ? promos.some((one) => one.active) : Boolean(site.promo)} check={check} service={service} book={book} lines={lines} total={total} change={change} send={send} onClose={() => setOpen(false)} /> : null}
     </Ctx.Provider>
   );
 }
 
 const input = "h-[48px] w-full rounded-[12px] border border-[#cfd6e4] bg-white px-4 text-[16px] text-[#14161f] outline-none focus:border-[#14161f]";
 
-function Cart({ card, style, rules, promos, check, service, book, lines, total, change: setQty, send, onClose }: { card: boolean; style: SiteStyle; rules: Checkout; promos: boolean; check: (code: string, phone: string) => Promise<Check>; service: boolean; book: Book | null; lines: Line[]; total: number; change: (key: string, by: number) => void; send: Shop["send"]; onClose: () => void }) {
-  const [form, setForm] = useState({ customer: "", phone: "", address: "", note: "" });
+function Cart({ client, card, style, rules, promos, check, service, book, lines, total, change: setQty, send, onClose }: { /** What the visitor left here before. */ client: { name: string; phone: string; address: string; pickup?: boolean }; card: boolean; style: SiteStyle; rules: Checkout; promos: boolean; check: (code: string, phone: string) => Promise<Check>; service: boolean; book: Book | null; lines: Line[]; total: number; change: (key: string, by: number) => void; send: Shop["send"]; onClose: () => void }) {
+  const [form, setForm] = useState({ customer: client.name, phone: client.phone, address: client.address, note: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ number: string; local: boolean; pay?: CardPay | null } | null>(null);
-  const [pickup, setPickup] = useState(!rules.delivery && !service);
+  const [pickup, setPickup] = useState(!service && (!rules.delivery || (rules.pickup && Boolean(client.pickup))));
   const [zone, setZone] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>(rules.pay[0] ?? "naqd");
   // Narxi aniq bo'lgan buyurtmani hozir karta orqali to'lash mumkin.

@@ -1,4 +1,6 @@
 import { AZIZ_LEAD, AZIZ_PHOTO, AZIZ_TITLE, azizGoods } from "./aziz";
+import { PABLO_CATS, PABLO_LEAD, PABLO_PHOTO, pabloGoods } from "./pablo";
+import { plainRules } from "./checkout";
 import { photos, templates } from "./data/seed";
 import type { NicheId, Product, Section, SiteStyle } from "./data/types";
 
@@ -29,6 +31,8 @@ type Spec = {
   contact: { button: string; title: string; text: string; hours: string };
   footer: string;
   social: string;
+  /** Contacts of the real business, shown only on the template's own page: a site made from it never gets them. */
+  demo?: { phone: string; address: string };
 };
 
 const art = (name: string) => `/design/art/${name}.svg`;
@@ -251,6 +255,14 @@ const SPECS: Record<string, Spec> = {
     hero: { ...scent.hero, eyebrow: "Atir do'koni", title: AZIZ_TITLE, text: AZIZ_LEAD, image: AZIZ_PHOTO(1388) },
     contact: { ...scent.contact, hours: "Har kuni, 09:00 – 22:00" },
   },
+  pablo: {
+    ...cafe, name: "Pablo", social: "pablo", foot: "#FFFFFF", demo: { phone: "+998 33 009 44 44", address: "Istiqbol mahallasi, Olmazor tumani, Toshkent" },
+    look: { primary: "#FF9F1C", heroColor: "#FFF2E0", page: "#FFFFFF", font: "Montserrat", radius: 20, design: "fastfood-c6", checkout: { ...plainRules, pickup: true, hours: [["10:00", "02:00"], ["10:00", "02:00"], ["10:00", "02:00"]] } },
+    hero: { ...cafe.hero, eyebrow: "Fast food", title: "BBQ, klab sendvich, shaurma va fast food", text: PABLO_LEAD, button: "Buyurtma berish", second: "Menyu", image: PABLO_PHOTO("e00101a2") },
+    categories: Object.entries(PABLO_CATS),
+    contact: { ...cafe.contact, hours: "Har kuni, 10:00 – 02:00" },
+    footer: "BBQ qanotlar, sendvich, shaurma va ichimliklar.",
+  },
   umumiy: {
     ...clinic, niche: "boshqa", name: "Yangi sayt", logo: "logo-umumiy", social: "biznes", foot: "#0B1D3F",
     look: { primary: "#0060FF", heroColor: "#DCE8FF", page: "#FFFFFF", font: "Inter", radius: 12 },
@@ -281,21 +293,22 @@ export const templateOf = (niche?: NicheId | null) => templates.find((item) => i
 
 export const templateColor = (id: string) => SPECS[id]?.look.primary ?? "#0060FF";
 
-export function buildTemplate(id: string, info: TemplateInfo = {}): TemplatePack {
+export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
   const spec = SPECS[id] ?? SPECS.umumiy;
+  const info: TemplateInfo = given ?? spec.demo ?? {};
   const name = info.name?.trim() || spec.name;
   const phone = info.phone?.trim() || "+998 90 123 45 67";
   const address = info.address?.trim() || "Toshkent shahri";
   const handle = (info.social?.trim() || spec.social).replace(/^https?:\/\/[^/]+\//, "").replace(/^@/, "");
   const about = info.about?.trim();
   const list = spec.goods.list;
-  const products: Product[] = id === "azizparfums" ? azizGoods() : list.map(([title, category, price, image, description, sizes], index) => ({
+  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : list.map(([title, category, price, image, description, sizes], index) => ({
     id: `${id}-${index + 1}`, name: title, sku: `${spec.niche.slice(0, 2).toUpperCase()}-${String(index + 1).padStart(3, "0")}`, category, price, stock: 10, active: true, image, description, sizes: sizes ?? [], colors: [],
   }));
   const section = (type: Section["type"], label: string, data: Section["data"]): Section => ({ id: type, type, label, hidden: false, data });
   const pages = ["/", "/katalog", "/biz-haqimizda", "/aloqa"];
   const sections: (Section | null)[] = [
-    section("header", "Sarlavha (menyu)", { logoText: name, logoImage: info.logo || art(spec.logo), logoSize: 120, items: spec.menu, button: spec.hero.button, buttonLink: "/aloqa", showPhone: true, showCart: spec.cart, showLang: true, phone, theme: spec.dark ? "dark" : "light" }),
+    section("header", "Sarlavha (menyu)", { logoText: name, logoImage: info.logo || (id === "pablo" && !given ? PABLO_PHOTO("logo") : art(spec.logo)), logoSize: 120, items: spec.menu, button: spec.hero.button, buttonLink: "/aloqa", showPhone: true, showCart: spec.cart, showLang: true, phone, theme: spec.dark ? "dark" : "light" }),
     section("hero", "Asosiy qism (Hero)", { eyebrow: spec.hero.eyebrow, title: spec.hero.title, text: about || spec.hero.text, button: spec.hero.button, buttonLink: "/katalog", button2: spec.hero.second ?? "", image: spec.hero.image, imagePosition: spec.hero.position ?? "center", imageName: "hero.jpg", imageRight: true }),
     spec.categories ? section("categories", "Kategoriyalar", { title: "Kategoriyalar", items: JSON.stringify(spec.categories.map(([title, image]) => ({ title, image }))) }) : null,
     section("products", spec.goods.card === "service" ? "Xizmatlar" : "Mahsulotlar", { title: spec.goods.title, text: spec.goods.text, source: "all", category: list[0][1], count: list.length, sort: "new", showCatalog: list.length > 6, showPrice: true, columns: spec.goods.columns, cardStyle: spec.goods.card, action: spec.goods.action }),
