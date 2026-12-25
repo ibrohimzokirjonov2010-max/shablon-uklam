@@ -53,26 +53,26 @@ export function InstallPage() {
 
 const KEY = "ss-ilova-keyin";
 /** One quiet offer on the panel; closed once, it stays away for a month. */
-export function InstallHint() {
+export function InstallHint({ hold }: { hold?: boolean }) {
   const state = useInstall();
   const { own, online } = useApp();
   const [show, setShow] = useState(false);
   useEffect(() => {
-    if (!own || !online || (state !== "ready" && state !== "ios")) return;
+    if (hold || !own || !online || (state !== "ready" && state !== "ios")) return;
     let later = 0;
     try { later = Number(localStorage.getItem(KEY)) || 0; } catch { /* xotira yopiq */ }
     if (Date.now() < later) return;
     const timer = window.setTimeout(() => setShow(true), 4000);
     return () => window.clearTimeout(timer);
-  }, [own, online, state]);
+  }, [own, online, state, hold]);
   const close = () => { setShow(false); try { localStorage.setItem(KEY, String(Date.now() + 30 * 86_400_000)); } catch { /* xotira yopiq */ } };
-  if (!show || (state !== "ready" && state !== "ios")) return null;
+  if (hold || !show || (state !== "ready" && state !== "ios")) return null;
   return (
     <aside aria-label="Ilovani o'rnatish" data-ilova-taklif className="fixed inset-x-3 bottom-[calc(96px+env(safe-area-inset-bottom))] z-[45] rounded-[22px] border border-[#E3DAF5] bg-white p-4 text-[#18123F] shadow-[0_20px_50px_rgba(30,10,90,.24)] md:inset-x-auto md:bottom-6 md:right-6 md:w-[380px]">
       <div className="flex items-start gap-3.5">
         <LogoMark size={52} />
         <div className="min-w-0 flex-1 pr-8"><b className="block text-[18px] font-extrabold leading-tight tracking-[-0.03em]">Panelni ilova qilib qo&apos;ying</b>
-          {state === "ios" ? <p className="mt-1.5 text-[15.5px] font-medium leading-[1.5]" style={soft}>Safari&apos;da <Share aria-label="Ulashish" className="mx-0.5 inline size-[18px] -translate-y-0.5" /> ni, keyin <span className="whitespace-nowrap"><Plus aria-hidden className="mr-0.5 inline size-[16px] -translate-y-px" />Bosh ekranga qo&apos;shish</span>ni bosing.</p> : <p className="mt-1 text-[15.5px] font-medium leading-snug" style={soft}>Bosh ekrandan bir bosishda ochiladi.</p>}
+          {state === "ios" ? <p className="mt-1.5 text-[15.5px] font-medium leading-[1.5]" style={soft}>Safari&apos;da <Share aria-label="Ulashish" className="mx-0.5 inline size-[18px] -translate-y-0.5" /> ni, keyin <span className="whitespace-nowrap"><Plus aria-hidden className="mr-0.5 inline size-[16px] -translate-y-px" />Bosh ekranga qo&apos;shish</span>ni bosing. Shunda buyurtma kelsa, telefoningizga xabar boradi.</p> : <p className="mt-1 text-[15.5px] font-medium leading-snug" style={soft}>Bosh ekrandan bir bosishda ochiladi.</p>}
         </div>
       </div>
       <button type="button" onClick={close} aria-label="Yopish" className="absolute right-2 top-2 grid size-11 place-items-center rounded-full text-[#4E4682] hover:bg-[#F3ECFF]"><X className="size-5" /></button>

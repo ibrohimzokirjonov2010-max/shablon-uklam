@@ -1,5 +1,6 @@
 "use client";
 
+import { usePush } from "./push";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Bell, BriefcaseBusiness, Building2, Camera, CalendarDays, Check, ChevronDown, ChevronRight, Clock, Coffee, Crown, FileText, Layers, Mail, MapPin, Palette, Pencil, Phone, Plus, Settings, Star, User, UserCheck, Volume2, X, type LucideIcon } from "lucide-react";
@@ -106,12 +107,7 @@ export function ClinicSettings() {
     setError("");
     toast("success", online ? "Saqlandi. Saytda ko'rinishi uchun «Saytga chiqarish» ni bosing" : "Saqlandi");
   };
-  const browser = async (on: boolean) => {
-    if (!on) { alertStore.write({ ...alerts, browser: false }); return; }
-    if (!("Notification" in window)) { toast("error", "Bu brauzer xabar ko'rsata olmaydi"); return; }
-    if ((await Notification.requestPermission()) !== "granted") { toast("error", "Brauzer ruxsat bermadi. Manzil yonidagi qulfdan yoqing"); return; }
-    alertStore.write({ ...alerts, browser: true });
-  };
+  const push = usePush();
   const icon = (Icon: LucideIcon) => <Icon className="size-[21px] shrink-0 text-[#2c3350]" strokeWidth={1.8} />;
 
   const workDays = (
@@ -145,7 +141,7 @@ export function ClinicSettings() {
   const alertRows = (
     <>
       <Row>{icon(Volume2)}<span className="min-w-0 flex-1">Ovozli signal<span className="block text-[12.5px] text-muted">shu qurilmada, yangi yozilishda</span></span><Toggle on={alerts.sound} set={(sound) => alertStore.write({ ...alerts, sound })} name="Ovozli signal" /></Row>
-      <Row>{icon(Bell)}<span className="min-w-0 flex-1">Brauzer xabari</span><Toggle on={alerts.browser} set={browser} name="Brauzer xabari" /></Row>
+      <Row>{icon(Bell)}<span className="min-w-0 flex-1">Telefonga xabar<span className="block text-[12.5px] text-muted">panel yopiq bo&apos;lsa ham keladi</span></span><Toggle on={push.on} set={push.set} name="Telefonga xabar" /></Row>
     </>
   );
   const look = (

@@ -1,5 +1,7 @@
 "use client";
 
+import { BellRing } from "lucide-react";
+import { usePush } from "./push";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -41,6 +43,7 @@ export function AtirSettings() {
   const rules = rulesOf(store.style);
   const [form, setForm] = useState(() => ({ name: site.name, phone: site.phone || "+998 ", hours: site.hours || app.data.settings.hours, address: site.address, about: text(about?.data.text).slice(0, 300), logo: text(header?.data.logoImage) }));
   const [ride, setRide] = useState(() => ({ delivery: rules.delivery, pickup: rules.pickup, price: rules.price, min: rules.min, free: rules.free, zones: rules.zones.join(", ") }));
+  const push = usePush();
   const [setup, setSetup] = useState<"click" | "payme" | "bot" | null>(null);
   const [bot, setBot] = useState(app.data.settings.bot);
   const change = (patch: Partial<typeof form>) => setForm((now) => ({ ...now, ...patch }));
@@ -108,6 +111,7 @@ export function AtirSettings() {
           <section className={cn(box, show("integratsiya"))}>
             <Title icon={Layers} title="Integratsiyalar" sub="To'lov, buyurtma va kommunikatsiya xizmatlarini ulang." />
             <div className="mt-[14px] space-y-[12px]">
+              <div className="flex items-center gap-[14px] rounded-[16px] border border-[#f0e8f6] px-[14px] py-[12px] shadow-[0_4px_14px_rgba(90,40,130,.05)]"><span className="grid size-[42px] shrink-0 place-items-center rounded-[11px] bg-[#6b2190] text-white"><BellRing className="size-[22px]" /></span><div className="min-w-0 flex-1"><b className="block text-[20px] font-bold">Telefonga xabar</b><span className="text-[14.5px] text-[#4f4860]">Buyurtma kelsa, panel yopiq bo&apos;lsa ham keladi.</span></div><Switch purple on={push.on} set={push.set} name="Telefonga xabar" /></div>
               {(["click", "payme"] as const).map((id) => (
                 <div key={id} className="flex items-center gap-[14px] rounded-[16px] border border-[#f0e8f6] px-[14px] py-[12px] shadow-[0_4px_14px_rgba(90,40,130,.05)]"><PayLogo id={id} size={42} /><div className="min-w-0 flex-1"><b className="block text-[20px] font-bold">{id === "click" ? "Click" : "Payme"}</b><span className="text-[14.5px] text-[#4f4860]">Onlayn to&apos;lovlarni qabul qilish.</span></div>{pays.includes(id) ? <Pill tone="green" className="h-[36px] px-[12px] text-[15.5px]"><Check className="size-[16px]" />Ulangan</Pill> : null}<button type="button" onClick={() => setSetup(id)} className={cn(softBtn, "h-[42px] px-[14px] text-[15px] font-medium")}><Settings className="size-[18px]" />{pays.includes(id) ? "Sozlash" : "Ulash"}</button></div>
               ))}
