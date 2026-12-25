@@ -2,9 +2,9 @@
 
 import { useFood } from "@/lib/family";
 import Link from "next/link";
-import { later } from "@/lib/later";
+import { later } from "@/components/parts";
 
-const FoodMoney = later(() => import("@/components/food-money").then((part) => part.FoodMoney));
+const FoodMoney = later("food-money", "FoodMoney");
 
 export default function Page() {
   if (useFood()) return <FoodMoney />;

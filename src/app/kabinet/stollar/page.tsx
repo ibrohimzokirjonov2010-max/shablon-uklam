@@ -1,10 +1,10 @@
 "use client";
 
 import { useFood } from "@/lib/family";
-import { later } from "@/lib/later";
+import { later } from "@/components/parts";
 
-const FoodTables = later(() => import("@/components/food-team").then((part) => part.FoodTables));
-const OrdersScreen = later(() => import("@/components/studio-sales").then((part) => part.OrdersScreen));
+const FoodTables = later("food-team", "FoodTables");
+const OrdersScreen = later("studio-sales", "OrdersScreen");
 
 export default function Page() {
   return useFood() ? <FoodTables /> : <OrdersScreen />;

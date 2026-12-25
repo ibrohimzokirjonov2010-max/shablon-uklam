@@ -9,12 +9,12 @@ import { useApp } from "@/lib/data/store";
 import type { Promo } from "@/lib/data/types";
 import { som } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { later } from "@/lib/later";
+import { later } from "@/components/parts";
 
-const AtirMarketing = later(() => import("@/components/atir-marketing").then((part) => part.AtirMarketing));
-const FoodMarketing = later(() => import("@/components/food-marketing").then((part) => part.FoodMarketing));
-const SalonMarketing = later(() => import("@/components/salon-marketing").then((part) => part.SalonMarketing));
-const ShopDeals = later(() => import("@/components/shop-deals").then((part) => part.ShopDeals));
+const AtirMarketing = later("atir-marketing", "AtirMarketing");
+const FoodMarketing = later("food-marketing", "FoodMarketing");
+const SalonMarketing = later("salon-marketing", "SalonMarketing");
+const ShopDeals = later("shop-deals", "ShopDeals");
 
 const year = { from: "01.12.2026", to: "31.12.2026", active: true };
 const showcase: Promo[] = [

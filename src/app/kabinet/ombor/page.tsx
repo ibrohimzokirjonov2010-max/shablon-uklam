@@ -2,9 +2,9 @@
 
 import { useShopPanel } from "@/lib/family";
 import Link from "next/link";
-import { later } from "@/lib/later";
+import { later } from "@/components/parts";
 
-const ShopStock = later(() => import("@/components/shop-stock").then((part) => part.ShopStock));
+const ShopStock = later("shop-stock", "ShopStock");
 
 export default function Page() {
   if (useShopPanel()) return <ShopStock />;

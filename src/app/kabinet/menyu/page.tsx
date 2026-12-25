@@ -1,13 +1,13 @@
 "use client";
 
 import { useAtir, useClinic, useFood, useSalon } from "@/lib/family";
-import { later } from "@/lib/later";
+import { later } from "@/components/parts";
 
-const ClinicServices = later(() => import("@/components/clinic-services").then((part) => part.ClinicServices));
-const SalonServices = later(() => import("@/components/salon-services").then((part) => part.SalonServices));
-const FoodMenu = later(() => import("@/components/food-menu").then((part) => part.FoodMenu));
-const ProductsScreen = later(() => import("@/components/studio-products").then((part) => part.ProductsScreen));
-const AtirGoods = later(() => import("@/components/atir-goods").then((part) => part.AtirGoods));
+const ClinicServices = later("clinic-services", "ClinicServices");
+const SalonServices = later("salon-services", "SalonServices");
+const FoodMenu = later("food-menu", "FoodMenu");
+const ProductsScreen = later("studio-products", "ProductsScreen");
+const AtirGoods = later("atir-goods", "AtirGoods");
 
 function Other() {
   const [food, salon] = [useFood(), useSalon()];

@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
+import { preload } from "react-dom";
+import { goodSlug } from "@/lib/db";
 import { shopFace } from "@/lib/shop-face";
 
 /** A customer's site carries its own name and logo in the tab, on the phone's home screen and in shared links. */
@@ -22,6 +25,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 // Do'kon sahifasining tepasi binafsha emas, oq.
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return children;
+/** The shop's goods are asked for together with the page's own files, not after them. */
+async function Early({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  if (goodSlug(slug)) preload(`/api/sayt?slug=${encodeURIComponent(slug)}`, { as: "fetch", crossOrigin: "anonymous" });
+  return null;
+}
+
+export default function Layout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string }> }) {
+  return <><Suspense><Early params={params} /></Suspense>{children}</>;
 }

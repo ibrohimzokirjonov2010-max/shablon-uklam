@@ -5,29 +5,34 @@ import "./globals.css";
 import { CATCH } from "@/lib/install-catch";
 import { Providers } from "@/components/providers";
 
+// Faqat asosiy shriftning lotin qismi oldindan yuklanadi. Kirill va boshqa shriftlar sahifada kerak bo'lgandagina keladi.
 const inter = Inter({
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin"],
   variable: "--font-inter",
 });
 
 const montserrat = Montserrat({
   subsets: ["latin", "cyrillic"],
   variable: "--font-montserrat",
+  preload: false,
 });
 
 const playfair = Playfair_Display({
   subsets: ["latin", "cyrillic"],
   variable: "--font-playfair",
+  preload: false,
 });
 
 const manrope = Manrope({
   subsets: ["latin", "cyrillic"],
   variable: "--font-manrope",
+  preload: false,
 });
 
 const roboto = Roboto({
   subsets: ["latin", "latin-ext", "cyrillic"],
   variable: "--font-roboto",
+  preload: false,
 });
 
 const title = "Sayt Studio: biznesingizga sayt va buyurtmalar paneli";

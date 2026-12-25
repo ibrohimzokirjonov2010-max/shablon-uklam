@@ -11,17 +11,17 @@ import { NotesSync } from "./notes-sync";
 import { OrderSync } from "@/lib/online";
 import { useWords } from "@/lib/own";
 import { useApp } from "@/lib/data/store";
-import { later } from "@/lib/later";
+import { later } from "./parts";
 import { warm } from "./warm";
 
-const FoodShell = later(() => import("./food-admin").then((part) => part.FoodShell));
-const ChangedBar = later(() => import("./food-kit").then((part) => part.ChangedBar));
-const OwnerSync = later(() => import("./owner-sync").then((part) => part.OwnerSync));
-const SalonShell = later(() => import("./salon-admin").then((part) => part.SalonShell));
-const ClinicShell = later(() => import("./clinic-kit").then((part) => part.ClinicShell));
-const VisitForm = later(() => import("./clinic-visits").then((part) => part.VisitForm));
-const AtirShell = later(() => import("./atir-kit").then((part) => part.AtirShell));
-const ShopShell = later(() => import("./shop-shell").then((part) => part.ShopShell));
+const FoodShell = later("food-admin", "FoodShell");
+const ChangedBar = later("food-kit", "ChangedBar");
+const OwnerSync = later("owner-sync", "OwnerSync");
+const SalonShell = later("salon-admin", "SalonShell");
+const ClinicShell = later("clinic-kit", "ClinicShell");
+const VisitForm = later("clinic-visits", "VisitForm");
+const AtirShell = later("atir-kit", "AtirShell");
+const ShopShell = later("shop-shell", "ShopShell");
 
 const items = [
   { href: "/kabinet", label: "Saytlarim", icon: Home },

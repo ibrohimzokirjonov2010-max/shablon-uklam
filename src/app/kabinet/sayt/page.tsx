@@ -2,11 +2,11 @@
 
 import { useClinic, useFood, useSalon } from "@/lib/family";
 import Link from "next/link";
-import { later } from "@/lib/later";
+import { later } from "@/components/parts";
 
-const ClinicSitePeople = later(() => import("@/components/clinic-site").then((part) => part.ClinicSitePeople));
-const FoodSite = later(() => import("@/components/food-site").then((part) => part.FoodSite));
-const SalonSettings = later(() => import("@/components/salon-settings").then((part) => part.SalonSettings));
+const ClinicSitePeople = later("clinic-site", "ClinicSitePeople");
+const FoodSite = later("food-site", "FoodSite");
+const SalonSettings = later("salon-settings", "SalonSettings");
 
 export default function Page() {
   const [food, salon, clinic] = [useFood(), useSalon(), useClinic()];

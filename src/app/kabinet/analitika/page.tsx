@@ -2,14 +2,14 @@
 
 import { useAtir, useFood, useSalon, useShopPanel } from "@/lib/family";
 import { Mine } from "@/components/studio-own";
-import { later } from "@/lib/later";
+import { later } from "@/components/parts";
 
-const SalonStats = later(() => import("@/components/salon-stats").then((part) => part.SalonStats));
-const FoodStats = later(() => import("@/components/food-stats").then((part) => part.FoodStats));
-const OwnAnalytics = later(() => import("@/components/studio-own").then((part) => part.OwnAnalytics));
-const AnalyticsScreen = later(() => import("@/components/studio-sales").then((part) => part.AnalyticsScreen));
-const ShopStats = later(() => import("@/components/shop-stats").then((part) => part.ShopStats));
-const AtirStats = later(() => import("@/components/atir-stats").then((part) => part.AtirStats));
+const SalonStats = later("salon-stats", "SalonStats");
+const FoodStats = later("food-stats", "FoodStats");
+const OwnAnalytics = later("studio-own", "OwnAnalytics");
+const AnalyticsScreen = later("studio-sales", "AnalyticsScreen");
+const ShopStats = later("shop-stats", "ShopStats");
+const AtirStats = later("atir-stats", "AtirStats");
 
 export default function Page() {
   const [food, salon, atir, shop] = [useFood(), useSalon(), useAtir(), useShopPanel()];

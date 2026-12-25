@@ -1,11 +1,11 @@
 "use client";
 
 import { useClinic, useSalon } from "@/lib/family";
-import { later } from "@/lib/later";
+import { later } from "@/components/parts";
 
-const ClinicVisits = later(() => import("@/components/clinic-visits").then((part) => part.ClinicVisits));
-const SalonCalendar = later(() => import("@/components/salon-calendar").then((part) => part.SalonCalendar));
-const OrdersScreen = later(() => import("@/components/studio-sales").then((part) => part.OrdersScreen));
+const ClinicVisits = later("clinic-visits", "ClinicVisits");
+const SalonCalendar = later("salon-calendar", "SalonCalendar");
+const OrdersScreen = later("studio-sales", "OrdersScreen");
 
 function Other() {
   return useSalon() ? <SalonCalendar /> : <OrdersScreen />;

@@ -2,15 +2,15 @@
 
 import { useAtir, useClinic, useFood, useSalon, useShopPanel } from "@/lib/family";
 import { Mine } from "@/components/studio-own";
-import { later } from "@/lib/later";
+import { later } from "@/components/parts";
 
-const ClinicSettings = later(() => import("@/components/clinic-settings").then((part) => part.ClinicSettings));
-const FoodSettings = later(() => import("@/components/food-settings").then((part) => part.FoodSettings));
-const SalonSettings = later(() => import("@/components/salon-settings").then((part) => part.SalonSettings));
-const OwnAccount = later(() => import("@/components/studio-own").then((part) => part.OwnAccount));
-const AccountScreen = later(() => import("@/components/studio-account").then((part) => part.AccountScreen));
-const ShopSettings = later(() => import("@/components/shop-settings").then((part) => part.ShopSettings));
-const AtirSettings = later(() => import("@/components/atir-account").then((part) => part.AtirSettings));
+const ClinicSettings = later("clinic-settings", "ClinicSettings");
+const FoodSettings = later("food-settings", "FoodSettings");
+const SalonSettings = later("salon-settings", "SalonSettings");
+const OwnAccount = later("studio-own", "OwnAccount");
+const AccountScreen = later("studio-account", "AccountScreen");
+const ShopSettings = later("shop-settings", "ShopSettings");
+const AtirSettings = later("atir-account", "AtirSettings");
 
 function Other() {
   const [food, salon, shop] = [useFood(), useSalon(), useShopPanel()];
