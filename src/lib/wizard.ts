@@ -475,14 +475,14 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   krossovka: {
-    texts: ["Oq-qora: klassik poyabzal do'koni, razmerlar jadvali bilan.", "Ko'cha uslubi: yangi drop'lar va navbat.", "Qora fon: kolleksion juftliklar, asl nusxa kafolati.", "Oq fon, faqat juftliklar: sodda katalog.", "Quvnoq ranglar: bolalar poyabzali do'koni.", "Alibi Store ko'rinishi: aylanadigan 3D krossovka, razmerli katalog va suvsimon menyu."],
+    texts: ["Oq-qora: klassik poyabzal do'koni, razmerlar jadvali bilan.", "Ko'cha uslubi: yangi drop'lar va navbat.", "Qora fon: kolleksion juftliklar, asl nusxa kafolati.", "Oq fon, faqat juftliklar: sodda katalog.", "Quvnoq ranglar: bolalar poyabzali do'koni.", "Qadam: aylanadigan 3D krossovka, razmerli katalog va suvsimon menyu."],
     plans: [
       { hero: "/design/media/oyoq-kiyim.jpg", look: ["#111111", "#F2F2F2", "#FFFFFF", "Montserrat", 10, "solid"], cards: "rich", columns: 4, own: true },
       { hero: "/design/p/sneakers.jpg", look: ["#2563EB", "#EEF4FF", "#FFFFFF", "Manrope", 18, "pill"], cards: "shadow", columns: 4, own: true },
       { hero: "/design/p/sneakers.jpg", look: ["#C9A227", "#0F0F0F", "#F8F6F1", "Playfair", 4, "solid"], cards: "rich", columns: 3 },
       { hero: "/design/st/shoes.jpg", look: ["#1F2937", "#F7F7F7", "#FFFFFF", "Inter", 6, "outline"], cards: "border", columns: 4, own: true },
       { hero: "/design/media/oyoq-kiyim.jpg", look: ["#65A30D", "#0F172A", "#F7FEE7", "Montserrat", 20, "pill"], cards: "shadow", columns: 4 },
-      { hero: "/alibi/3d/poster.webp", look: ["#111113", "#EAEAEC", "#EAEAEC", "Inter", 14, "pill"], cards: "rich", columns: 4, header: "light", name: "Alibi", points: ["3D krossovka bosh sahifada", "Razmer, rang va brend bo'yicha katalog", "Telefonda ilovadek"] },
+      { hero: "/alibi/3d/poster.webp", look: ["#111113", "#EAEAEC", "#EAEAEC", "Inter", 14, "pill"], cards: "rich", columns: 4, header: "light", name: "Qadam", points: ["3D krossovka bosh sahifada", "Razmer, rang va brend bo'yicha katalog", "Telefonda ilovadek"] },
     ],
   },
   boshqa: {

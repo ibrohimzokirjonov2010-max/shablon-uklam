@@ -304,8 +304,8 @@ const SPECS: Record<string, Spec> = {
     footer: "Soch, vizaj, tirnoq va qosh.",
   },
   alibi: {
-    ...wear, name: "Alibi Store", social: "krossovka", foot: "#111113",
-    demo: { phone: "+998 97 450 33 85", address: "Darxon, Asaka ko'chasi 35", telegram: "alibistoreadmin", instagram: "alibistore.new", salon: JSON.stringify(ALIBI_FACTS) },
+    ...wear, name: "Qadam Sport", social: "krossovka", foot: "#111113",
+    demo: { phone: "+998 90 123 45 67", address: "Chilonzor, 9-kvartal", telegram: "", instagram: "", salon: JSON.stringify(ALIBI_FACTS) },
     look: { primary: "#111113", heroColor: "#EAEAEC", page: "#EAEAEC", font: "Inter", radius: 14, buttonStyle: "pill", design: "krossovka-c6" },
     hero: { ...wear.hero, eyebrow: "Krossovkalar", title: ALIBI_ASK, text: ALIBI_LEAD, image: SAMPLE_SHOE.poster },
     contact: { ...wear.contact, hours: "Har kuni, 10:00 – 20:30" },
@@ -352,7 +352,7 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
   const about = info.about?.trim();
   const telegram = demo ? demo.telegram : handle, instagram = demo ? demo.instagram : handle;
   const list = spec.goods.list;
-  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "denta" ? dentaGoods(!given) : id === "sadaf" ? sadafGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Alibi")]) : list.map(([title, category, price, image, description, sizes], index) => ({
+  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "denta" ? dentaGoods(!given) : id === "sadaf" ? sadafGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Qadam")]) : list.map(([title, category, price, image, description, sizes], index) => ({
     id: `${id}-${index + 1}`, name: title, sku: `${spec.niche.slice(0, 2).toUpperCase()}-${String(index + 1).padStart(3, "0")}`, category, price, stock: 10, active: true, image, description, sizes: sizes ?? [], colors: [],
   }));
   const section = (type: Section["type"], label: string, data: Section["data"]): Section => ({ id: type, type, label, hidden: false, data });

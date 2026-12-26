@@ -17,7 +17,8 @@ import { SITES_ROOT } from "@/lib/shop-host";
 import { publishSite, useOrderStatus } from "@/lib/online";
 import { PANEL, PLANS, som } from "@/lib/format";
 import { cleanPhone } from "@/lib/phone";
-import { PAY_LATER, usePayOn } from "@/lib/pay-on";
+import { TeamContact } from "./marketing";
+import { PAY_BY_TEAM, PAY_LATER, usePayOn } from "@/lib/pay-on";
 import { priceOf, type PayState } from "@/lib/pay-items";
 import { PayWindow, type Open } from "./pay-panel";
 import { cn } from "@/lib/cn";
@@ -453,7 +454,7 @@ export function Plans() {
         <span className="text-[18px] font-extrabold">To&apos;lov usuli:</span>
         <CardBrands height={22} />
       </div>
-      <p className="mx-auto mt-3 max-w-[720px] text-center text-[14.5px] font-semibold" style={{ color: W.muted }}>{payOn ? PAY_LATER : "Hozir hammasi bepul: onlayn to'lov hali ulanmagan. Siz faqat turini belgilaysiz, narxlar to'lov ulangandan keyin ishlaydi."}</p>
+      <p className="mx-auto mt-3 max-w-[720px] text-center text-[14.5px] font-semibold" style={{ color: W.muted }}>{payOn ? PAY_LATER : PAY_BY_TEAM}</p>
       <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-4 py-3 backdrop-blur lg:sticky lg:mt-4 lg:flex lg:justify-center lg:border-0 lg:bg-transparent lg:px-0 lg:py-3 lg:backdrop-blur-none" style={{ borderColor: W.line }}>
         <button type="button" onClick={go} className={cn(mainBtn, "h-[60px] w-full text-[20px] lg:w-[420px]")}>Davom etish <ArrowRight className="size-5" /></button>
       </div>
@@ -540,12 +541,12 @@ export function Payment() {
             <p className={line}><span>{name}</span><span className="max-sm:hidden" style={{ color: W.muted }}>{addressOf(app.slug)}</span></p>
             <p className={line}><span>&quot;{plan.name}&quot; sayti, bir marta</span><b className="shrink-0 tabular-nums">{som(sum)}</b></p>
             {plan.panel ? <p className={line}><span>Boshqaruv paneli, birinchi oy</span><b className="shrink-0 text-[#12652F]">sovg&apos;a</b></p> : null}
-            <p className="flex items-baseline justify-between gap-4 pt-4 text-[19px] font-extrabold"><span>{state === "off" ? "Hozir to'laysiz" : "Jami"}</span><b className="shrink-0 text-[30px] dsp font-black tabular-nums tracking-[-0.04em]">{state === "off" || paid ? "0 so'm" : som(sum)}</b></p>
+            <p className="flex items-baseline justify-between gap-4 pt-4 text-[19px] font-extrabold"><span>Jami</span><b className="shrink-0 text-[30px] dsp font-black tabular-nums tracking-[-0.04em]">{paid ? "0 so'm" : som(sum)}</b></p>
           </div>
           {!paid ? <Link href="/boshlash/tarif" className="mt-1 inline-flex min-h-11 items-center text-[16px] font-bold" style={{ color: W.primary }}>Boshqa turini tanlash</Link> : null}
           {state === null ? <div className="mt-4 flex h-[60px] items-center justify-center rounded-[16px] bg-[#F3F6F5]"><LoaderCircle className="size-6 ss-spin" style={{ color: W.primary }} /></div>
             : state === "bad" ? <div role="alert" className="mt-4"><p className="text-[17px] font-semibold">To&apos;lov oynasi ochilmadi. Internetni tekshiring.</p><button type="button" onClick={() => { setState(null); void load(); }} className={cn(mainBtn, "mt-3 h-[60px] w-full text-[19px]")}>Qayta urinish</button></div>
-            : state === "off" ? <><p className="mt-4 rounded-[16px] bg-[#DDF5E4] px-4 py-3.5 text-[16.5px] font-semibold leading-snug text-[#0F4F25]">Karta orqali to&apos;lov hali yoqilmagan, shuning uchun saytingiz hozir bepul ochiladi.</p><button type="button" data-keyingi onClick={() => router.push(after)} className={cn(mainBtn, "mt-4 h-[60px] w-full text-[20px]")}>Bepul davom etish <ArrowRight className="size-5" /></button></>
+            : state === "off" ? <><p className="mt-4 rounded-[16px] bg-[#DDF5E4] px-4 py-3.5 text-[16.5px] font-semibold leading-snug text-[#0F4F25]">Karta orqali to&apos;lov hali yoqilmagan. To&apos;lovni jamoamiz bilan kelishasiz.</p><TeamContact className="mt-3" /><button type="button" data-keyingi onClick={() => router.push(after)} className={cn(mainBtn, "mt-4 h-[60px] w-full text-[20px]")}>Davom etish <ArrowRight className="size-5" /></button></>
             : paid ? <button type="button" data-keyingi onClick={() => router.push(after)} className={cn(mainBtn, "mt-5 h-[60px] w-full text-[20px]")}><Rocket className="size-6" /> Internetga chiqarish</button>
             : <>
                 <button type="button" data-tolash disabled={busy} onClick={() => void pay()} className={cn(mainBtn, "mt-4 h-[60px] w-full text-[20px]")}>{busy ? <LoaderCircle className="size-6 ss-spin" /> : <ShieldCheck className="size-6" />} {som(sum)} to&apos;lash</button>

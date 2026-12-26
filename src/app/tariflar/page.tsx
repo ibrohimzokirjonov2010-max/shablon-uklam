@@ -8,7 +8,7 @@ import { PLANS, som } from "@/lib/format";
 import { useApp } from "@/lib/data/store";
 import type { PlanId } from "@/lib/data/types";
 import { patchWizard } from "@/lib/wizard";
-import { PAY_LATER, usePayOn } from "@/lib/pay-on";
+import { PAY_BY_TEAM, PAY_LATER, usePayOn } from "@/lib/pay-on";
 import { cn } from "@/lib/cn";
 
 const ROWS: [string, (string | boolean)[]][] = [
@@ -31,7 +31,7 @@ const FAQ: [string, string][] = [
   ["Panelsiz ishlatsam bo'ladimi?", "Ha. Vizitka turida panel kerak emas, oylik to'lov ham yo'q. Mijoz sizga qo'ng'iroq qiladi."],
   ["Oylik to'lovni to'xtatsam nima bo'ladi?", "Sayt ochiq qoladi, mijoz narxlarni ko'radi va qo'ng'iroq qiladi. Saytdan buyurtma olish, mijozlar ro'yxati va hisobot to'xtab turadi."],
   ["Domen narxi kiradimi?", "Yo'q. Domenni o'z nomingizga alohida sotib olasiz, biz saytingizga ulab beramiz. Domensiz ham saytingizning o'z havolasi bo'ladi."],
-  ["Hozir pul to'laymanmi?", "Yo'q. Onlayn to'lov hali ulanmagan, shuning uchun hammasi bepul. Narxlar to'lov ulangandan keyin ishlaydi."],
+  ["Hozir pul to'laymanmi?", PAY_BY_TEAM],
 ];
 
 export default function PricingPage() {

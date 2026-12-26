@@ -18,5 +18,8 @@ export const usePayOn = () => useSyncExternalStore(subscribe, () => on, () => fa
 
 export const PAY_LATER = "Boshlash bepul. To'lovni saytingiz tayyor bo'lgach, internetga chiqarishdan oldin HUMO yoki UZCARD karta bilan qilasiz.";
 
+/** While paying by card is off: the price holds, the money is agreed with the team. */
+export const PAY_BY_TEAM = "Yasab ko'rish bepul. Saytni internetga chiqarishdan oldin to'laysiz. Karta orqali to'lov hali yoqilmagan, hozircha jamoamiz bilan kelishasiz.";
+
 /** The label above the "Tarif" link of the panels. */
-export const usePlanLabel = (): [string, string] => (usePayOn() ? ["Tarif", "To'lash va muddat"] : ["Hozir bepul", "Narxlarni ko'rish"]);
+export const usePlanLabel = (): [string, string] => (usePayOn() ? ["Tarif", "To'lash va muddat"] : ["Tarif", "Narxlarni ko'rish"]);

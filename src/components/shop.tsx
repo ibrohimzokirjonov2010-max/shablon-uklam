@@ -79,7 +79,7 @@ export const withPrices = (site: ShopSite): ShopSite => (site.style.deals?.lengt
 const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6", "fastfood-c7", "stomatologiya-c6", "stomatologiya-c7"];
 const KEEPS = ["fastfood-c6", "fastfood-c7"];
 
-export function ShopProvider({ site, slug, local, children }: { site: ShopSite; slug: string; local: boolean; children: ReactNode }) {
+export function ShopProvider({ site, slug, local, demo, children }: { site: ShopSite; slug: string; local: boolean; /** A template being looked at: the basket works, but an order is kept nowhere. */ demo?: boolean; children: ReactNode }) {
   const { addOrder, newId, toast, promos, orders } = useApp();
   const rules = rulesOf(site.style);
   const [cart, setCart] = useState<({ id: string; qty: number } & Choice)[]>([]);
@@ -139,7 +139,7 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
   const send = async (form: Send): Promise<Result> => {
     const sent = lines;
     const result = await sendOrder(form);
-    if (result.ok && !form.call && KEEPS.includes(site.style.design ?? "")) {
+    if (result.ok && !demo && !form.call && KEEPS.includes(site.style.design ?? "")) {
       const picks = cart;
       const order = {
         number: result.number, at: new Date().toISOString(), pickup: Boolean(form.pickup), total: billOf(rules, total, Boolean(form.pickup), form.promo, form.zone).total,
@@ -159,6 +159,7 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
     if (local) {
       const wrong = form.when && book ? timeProblem(book.rules, await taken(form.when.date), { ...form.when, minutes: lengthOf(picks.map((line) => line.product)), ...tashkent(), who: form.doctor?.id, team: site.style.people?.doctors.length }) : "";
       if (wrong) return { ok: false, text: `${wrong}. Boshqasini tanlang.` };
+      if (demo) { if (!form.call && !only) setCart([]); return { ok: true, number: trialNumber(), local: true }; }
       // Baza hali ulanmagan: buyurtma faqat shu brauzerdagi kabinetga tushadi.
       const found = form.promo && !form.call ? checkLocal(form.promo.code, phone) : null;
       if (found && "problem" in found) return { ok: false, text: found.problem };
@@ -246,14 +247,14 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
         </button>
       ) : null}
       {dish ? <DishSheet left={(choice) => left(dish.id, choice)} product={dish} style={site.style} onClose={() => setDish(null)} onAdd={(choice, qty) => { put(dish, choice, qty); setDish(null); }} /> : null}
-      {open ? <Cart client={KEEPS.includes(site.style.design ?? "") ? clientStore.read()[slug] ?? NO_CLIENT : NO_CLIENT} card={!local && Boolean(site.card)} style={site.style} rules={rules} promos={local ? promos.some((one) => one.active) : Boolean(site.promo)} check={check} service={service} book={book} lines={lines} total={total} change={change} send={send} onClose={() => setOpen(false)} /> : null}
+      {open ? <Cart client={KEEPS.includes(site.style.design ?? "") ? clientStore.read()[slug] ?? NO_CLIENT : NO_CLIENT} card={!local && Boolean(site.card)} style={site.style} rules={rules} promos={local ? promos.some((one) => one.active) : Boolean(site.promo)} check={check} service={service} demo={demo} book={book} lines={lines} total={total} change={change} send={send} onClose={() => setOpen(false)} /> : null}
     </Ctx.Provider>
   );
 }
 
 const input = "h-[48px] w-full rounded-[12px] border border-[#cfd6e4] bg-white px-4 text-[16px] text-[#14161f] outline-none focus:border-[#14161f]";
 
-function Cart({ client, card, style, rules, promos, check, service, book, lines, total, change: setQty, send, onClose }: { /** What the visitor left here before. */ client: { name: string; phone: string; address: string; pickup?: boolean }; card: boolean; style: SiteStyle; rules: Checkout; promos: boolean; check: (code: string, phone: string) => Promise<Check>; service: boolean; book: Book | null; lines: Line[]; total: number; change: (key: string, by: number) => void; send: Shop["send"]; onClose: () => void }) {
+function Cart({ client, card, style, rules, promos, check, service, demo, book, lines, total, change: setQty, send, onClose }: { /** What the visitor left here before. */ client: { name: string; phone: string; address: string; pickup?: boolean }; card: boolean; style: SiteStyle; rules: Checkout; promos: boolean; check: (code: string, phone: string) => Promise<Check>; service: boolean; demo?: boolean; book: Book | null; lines: Line[]; total: number; change: (key: string, by: number) => void; send: Shop["send"]; onClose: () => void }) {
   const [form, setForm] = useState({ customer: client.name, phone: client.phone, address: client.address, note: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -315,7 +316,7 @@ function Cart({ client, card, style, rules, promos, check, service, book, lines,
             <p className="mt-4 text-[20px] font-bold">{book ? "Yozildingiz," : service ? "Arizangiz" : "Buyurtmangiz"} №{done.number}</p>
             {book && when.time ? <p className="mt-2 text-[18px] font-semibold">{whenWords(when)}</p> : null}
             <p className="mt-2 text-[16px] leading-relaxed text-[#4a5468]">
-              {done.pay === null ? "Karta orqali to'lov hozir ochilmadi, buyurtmangiz esa qabul qilindi. " : ""}{done.local ? "Bu sinov: u faqat shu brauzerdagi kabinetda ko'rinadi. Boshqalardan kelishi uchun baza ulanishi kerak." : book?.rules.auto ? "Sizni shu vaqtda kutamiz." : `Tez orada ${showPhone(cleanPhone(form.phone))} raqamiga qo'ng'iroq qilamiz.`}
+              {done.pay === null ? "Karta orqali to'lov hozir ochilmadi, buyurtmangiz esa qabul qilindi. " : ""}{demo ? "Bu namuna: buyurtma hech kimga yuborilmadi. O'z saytingizda u panelingizga tushadi." : done.local ? "Bu sinov: u faqat shu brauzerdagi kabinetda ko'rinadi. Boshqalardan kelishi uchun baza ulanishi kerak." : book?.rules.auto ? "Sizni shu vaqtda kutamiz." : `Tez orada ${showPhone(cleanPhone(form.phone))} raqamiga qo'ng'iroq qilamiz.`}
             </p>
             <button type="button" onClick={onClose} className="mt-6 h-[50px] w-full rounded-[13px] text-[17px] font-semibold" style={main}>Yopish</button>
           </div>

@@ -14,7 +14,7 @@ import type { PlanId } from "@/lib/data/types";
 import { Pricing } from "./pricing";
 import { TeamContact } from "./marketing";
 import { BLANK, conceptsFor, NICHES, patchWizard, slugOf, wizardNow, type WizNiche } from "@/lib/wizard";
-import { PAY_LATER, usePayOn } from "@/lib/pay-on";
+import { PAY_BY_TEAM, PAY_LATER, usePayOn } from "@/lib/pay-on";
 import { cn } from "@/lib/cn";
 
 /**
@@ -97,7 +97,7 @@ const LINKS: [BrandId, string, string][] = [["hamyon", "HamyonAPI", "Mijoz saytd
 const FAQ: [string, string][] = [
   ["Instagramim bor. Sayt nega kerak?", "Instagram odamni qiziqtiradi, lekin har kimga narx va bo'sh vaqtni alohida yozasiz. Saytda bular ko'rinib turadi, buyurtma esa bitta ro'yxatga tushadi. Havolasini Instagram profilingizga qo'yasiz."],
   ["Kompyuterim yo'q. Telefondan qila olamanmi?", "Ha. Sayt yaratish ham, buyurtmalarni boshqarish ham telefonda ishlaydi."],
-  ["Hozir pul to'laymanmi?", "Yo'q. Onlayn to'lov hali ulanmagan, shuning uchun sayt ham, panel ham hozir bepul, karta so'ralmaydi. Yuqoridagi narxlar to'lov ulangandan keyin ishlaydi."],
+  ["Hozir pul to'laymanmi?", PAY_BY_TEAM],
   ["Nega sayt bir marta, panel har oy?", "Sayt bir marta quriladi, shuning uchun bir marta to'laysiz. Panel esa har kuni ishlaydi: buyurtmalarni qabul qiladi, mijozlaringizni saqlaydi, server va yordam shu narx ichida."],
   ["Oylik to'lovni to'xtatsam, sayt o'chadimi?", "Yo'q. Sayt ochiq qoladi: mijoz narxlarni ko'radi va qo'ng'iroq qiladi. Saytdan buyurtma olish, mijozlar ro'yxati va hisobot to'xtab turadi. To'lovni davom ettirsangiz, yana ishlaydi."],
   ["Keyin o'zgartira olamanmi?", "Ha. Matn, rasm, rang, narx va mahsulotlarni istalgan payt o'zgartirasiz. \"Saytga chiqarish\" tugmasini bossangiz, mijozlar yangisini ko'radi."],
@@ -168,7 +168,7 @@ export function Landing() {
                 </div>
               </fieldset>
               <button type="submit" className={cn(cta, "mt-5 w-full bg-[#14201A] text-white")}>{typed ? "Shu saytni davom ettirish" : "Saytimni boshlash"}</button>
-              <p className="mt-3 text-[15.5px] font-semibold">Hozir bepul. Karta so&apos;ralmaydi.</p>
+              <p className="mt-3 text-[15.5px] font-semibold">Yasab ko&apos;rish bepul. Internetga chiqarishdan oldin to&apos;laysiz.</p>
             </form>
           </div>
 
@@ -304,7 +304,7 @@ export function Landing() {
       <section className="bg-[#FFC93C] py-14 text-[#14201A] sm:py-24">
         <div className={cn(wrap, "flex flex-col items-start gap-8 lg:flex-row lg:items-end lg:justify-between")}>
           <h2 className="dsp max-w-[820px] text-balance break-words text-[50px] font-black leading-[0.96] sm:text-[88px]">{typed ? `${typed} sayti sizni kutyapti` : "Biznesingizni internetga bugun chiqaring"}</h2>
-          <div className="w-full shrink-0 lg:w-auto"><button type="button" onClick={() => start()} className={cn(cta, "w-full bg-[#14201A] text-white lg:w-auto lg:px-12")}>{typed ? "Shu saytni davom ettirish" : "Saytimni boshlash"}</button><p className="mt-3 text-[16px] font-semibold ">Hozir bepul. Karta so&apos;ralmaydi.</p></div>
+          <div className="w-full shrink-0 lg:w-auto"><button type="button" onClick={() => start()} className={cn(cta, "w-full bg-[#14201A] text-white lg:w-auto lg:px-12")}>{typed ? "Shu saytni davom ettirish" : "Saytimni boshlash"}</button><p className="mt-3 text-[16px] font-semibold ">Yasab ko&apos;rish bepul. Internetga chiqarishdan oldin to&apos;laysiz.</p></div>
         </div>
       </section>
     </div>

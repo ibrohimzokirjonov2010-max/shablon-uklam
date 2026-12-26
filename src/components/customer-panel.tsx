@@ -115,7 +115,7 @@ export function CustomerPanel() {
           </section>
           <div className="hidden items-center gap-5 rounded-[22px] border bg-white p-5 lg:flex" style={{ borderColor: W.line }}>
             <span className="grid size-[56px] place-items-center rounded-[16px] bg-[#F3F8F6]" style={{ color: W.primary }}><Crown className="size-7" /></span>
-            <div className="flex-1"><div className="text-[19px] font-extrabold">Saytingiz turi: <span className="rounded-full bg-[#EFF4F2] px-3 py-0.5" style={{ color: W.primary }}>{plan.name}</span></div><div className="text-[14.5px] font-semibold" style={{ color: W.muted }}>{plan.goods}. Hozir bepul, onlayn to&apos;lov ulangach, to&apos;lov shu yerda ko&apos;rinadi.</div></div>
+            <div className="flex-1"><div className="text-[19px] font-extrabold">Saytingiz turi: <span className="rounded-full bg-[#EFF4F2] px-3 py-0.5" style={{ color: W.primary }}>{plan.name}</span></div><div className="text-[14.5px] font-semibold" style={{ color: W.muted }}>{plan.goods}. Karta orqali to&apos;lov yoqilgach, shu yerda ko&apos;rinadi.</div></div>
             <Link href="/boshlash/tarif" className={cn(softBtn, "h-[50px] px-6 text-[16px]")}>Turini almashtirish</Link>
           </div>
         </main>
