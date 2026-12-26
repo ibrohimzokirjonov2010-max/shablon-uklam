@@ -86,7 +86,7 @@ export function Auth({ register, google: id }: { register: boolean; google: stri
     setWays((old) => (old ? { ...old, me: null } : old));
   }
 
-  const edge = (at: string) => (bad?.at === at ? "border-[#C62828]" : "border-[#CFC6E3]");
+  const edge = (at: string) => (bad?.at === at ? "border-[#C62828]" : "border-[#D0D9D5]");
   const said = (at: string) => (bad?.at === at ? <span id={`${at}-xato`} role="alert" className="mt-1.5 block text-[15px] font-medium text-[#B3261E]">{bad.text}</span> : null);
   const link = "font-bold underline-offset-4 hover:underline";
   // Without SMS a number alone can't open the panel on a new device.
@@ -95,13 +95,13 @@ export function Auth({ register, google: id }: { register: boolean; google: stri
   return (
     <AuthFrame side={register ? "site" : "panel"}>
       {me ? null : <AuthTabs register={register} />}
-      <h1 className="text-[28px] font-extrabold leading-[1.12] tracking-[-0.035em] sm:text-[34px]">{me ? "Xush kelibsiz" : register ? "Hisob oching" : "Hisobingizga kiring"}</h1>
+      <h1 className="text-[28px] dsp font-black leading-[1.12] tracking-[-0.035em] sm:text-[34px]">{me ? "Xush kelibsiz" : register ? "Hisob oching" : "Hisobingizga kiring"}</h1>
       <p className="mt-2 text-[16.5px] leading-snug" style={{ color: W.muted }}>{me ? "Siz allaqachon kirgansiz." : register ? typed ? `"${typed}" sayti bir necha savoldan keyin tayyor.` : "Bir necha savol, keyin saytingiz tayyor." : "Saytlaringiz va buyurtmalaringiz shu yerda."}</p>
 
       {me ? (
         <div className="mt-6">
-          <div className="flex items-center gap-3.5 rounded-[14px] border-[1.5px] border-[#E2D9F2] p-4">
-            <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-[#EDE2FF] text-[20px] font-extrabold" style={{ color: W.deep }}>{(me.name || me.email)[0].toUpperCase()}</span>
+          <div className="flex items-center gap-3.5 rounded-[14px] border-[1.5px] border-[#E2E9E6] p-4">
+            <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-[#EDF4F1] text-[20px] font-extrabold" style={{ color: W.deep }}>{(me.name || me.email)[0].toUpperCase()}</span>
             <span className="min-w-0 leading-snug"><b className="block truncate text-[17px] font-bold">{me.name || me.email}</b><span className="block truncate text-[15.5px]" style={{ color: W.muted }}>{me.email}</span></span>
           </div>
           <button type="button" onClick={() => goOn(0)} className={cn(mainBtn, "mt-4 h-[54px] w-full  text-[17px]")}>Davom etish <ArrowRight className="size-5" /></button>
@@ -140,7 +140,7 @@ export function Auth({ register, google: id }: { register: boolean; google: stri
           ) : here ? (
             <button type="button" onClick={() => goOn(0)} className={cn(secondBtn, "h-[54px] w-full mt-6 px-4 text-[17px]")}><Store className="size-[22px] shrink-0" /><span className="truncate">{here} panelini ochish</span></button>
           ) : null}
-          {google && (phoneForm || here) ? <div className="my-5 flex items-center gap-4 text-[15px]" style={{ color: W.muted }}><span className="h-px flex-1 bg-[#E2D9F2]" />yoki<span className="h-px flex-1 bg-[#E2D9F2]" /></div> : null}
+          {google && (phoneForm || here) ? <div className="my-5 flex items-center gap-4 text-[15px]" style={{ color: W.muted }}><span className="h-px flex-1 bg-[#E2E9E6]" />yoki<span className="h-px flex-1 bg-[#E2E9E6]" /></div> : null}
           {google ? (
             <div className={phoneForm || here ? "" : "mt-6"}>
               {ways?.app ? <OpenOutside /> : (
@@ -152,7 +152,7 @@ export function Auth({ register, google: id }: { register: boolean; google: stri
             </div>
           ) : null}
           {phoneForm || here ? null : (
-            <details className="group mt-6 rounded-[14px] border-[1.5px] border-[#E2D9F2]" open={!google || undefined}>
+            <details className="group mt-6 rounded-[14px] border-[1.5px] border-[#E2E9E6]" open={!google || undefined}>
               <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-4 text-[16px] font-semibold [&::-webkit-details-marker]:hidden">Telefon raqam bilan ochganmisiz?<ChevronDown className="size-5 shrink-0 transition group-open:rotate-180" /></summary>
               <p className="px-4 pb-4 text-[15.5px] leading-relaxed" style={{ color: W.muted }}>Panelingiz ochiq turgan qurilmada Sozlamalar bo&apos;limini, keyin Hisobimni oching. U yerdagi kodni shu telefon bilan skanerlang.</p>
             </details>

@@ -52,16 +52,16 @@ const PARTS: [string, string[]][] = [
 export default function PrivacyPage() {
   return (
     <MarketingShell>
-      <article className="mx-auto w-full max-w-[760px] px-5 py-12 text-[#18123F] sm:py-20">
-        <h1 className="text-[38px] font-black leading-[1.08] tracking-[-0.045em] sm:text-[54px]">Maxfiylik siyosati</h1>
-        <p className="mt-4 text-[18px] font-medium leading-relaxed text-[#5F5890]">Sayt Studio qaysi ma&apos;lumotni oladi va u bilan nima qiladi. Yangilangan sana: 2026-yil 25-dekabr.</p>
+      <article className="mx-auto w-full max-w-[760px] px-5 py-12 text-[#14201A] sm:py-20">
+        <h1 className="text-[38px] dsp font-black leading-[1.08] tracking-[-0.045em] sm:text-[54px]">Maxfiylik siyosati</h1>
+        <p className="mt-4 text-[18px] font-medium leading-relaxed text-[#6C7C75]">Sayt Studio qaysi ma&apos;lumotni oladi va u bilan nima qiladi. Yangilangan sana: 2026-yil 25-dekabr.</p>
         {PARTS.map(([title, lines]) => (
           <section key={title} className="mt-10">
             <h2 className="text-[24px] font-extrabold tracking-[-0.03em]">{title}</h2>
-            {lines.map((line) => <p key={line} className="mt-3 text-[17.5px] leading-[1.65] text-[#342C63]">{line}</p>)}
+            {lines.map((line) => <p key={line} className="mt-3 text-[17.5px] leading-[1.65] text-[#404F48]">{line}</p>)}
           </section>
         ))}
-        <p className="mt-4 text-[17.5px] leading-[1.65]">Telefon: <a className="font-bold text-[#5B16D6] underline" href={TEAM.tel}>{TEAM.phone}</a>. Telegram: <a className="font-bold text-[#5B16D6] underline" href={TEAM.telegramUrl} target="_blank" rel="noreferrer">{TEAM.telegram}</a>.</p>
+        <p className="mt-4 text-[17.5px] leading-[1.65]">Telefon: <a className="font-bold text-[#084830] underline" href={TEAM.tel}>{TEAM.phone}</a>. Telegram: <a className="font-bold text-[#084830] underline" href={TEAM.telegramUrl} target="_blank" rel="noreferrer">{TEAM.telegram}</a>.</p>
       </article>
     </MarketingShell>
   );

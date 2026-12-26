@@ -42,8 +42,8 @@ export function AuthBack() {
   const home = register ? "/royxatdan-otish" : "/kirish";
   return (
     <AuthFrame side={register ? "site" : "panel"}>
-      <span className="relative grid size-[72px] place-items-center rounded-full bg-[#F6F1FE]"><GoogleMark size={30} />{problem ? null : <span aria-hidden className="absolute inset-0 rounded-full border-[3px] border-[#E2D3FB] border-t-[#7B2CF0] ss-spin" />}</span>
-      <h1 className="mt-6 text-[30px] font-extrabold leading-[1.12] tracking-[-0.035em] sm:text-[34px]">{problem ? "Kirib bo'lmadi" : "Hisobingiz ochilmoqda"}</h1>
+      <span className="relative grid size-[72px] place-items-center rounded-full bg-[#EEF1EE]"><GoogleMark size={30} />{problem ? null : <span aria-hidden className="absolute inset-0 rounded-full border-[3px] border-[#C9D8D0] border-t-[#0B5A3C] ss-spin" />}</span>
+      <h1 className="mt-6 dsp text-[34px] font-black leading-[1.12] tracking-[-0.035em] sm:text-[34px]">{problem ? "Kirib bo'lmadi" : "Hisobingiz ochilmoqda"}</h1>
       <p role={problem ? "alert" : "status"} className="mt-2.5 text-[17px] leading-snug" style={{ color: W.muted }}>{problem || "Bir necha soniya kuting."}</p>
       {problem ? <><Link href={home} className={cn(mainBtn, "mt-8 h-[54px] w-full text-[17px]")}>Qayta urinish</Link><Link href="/yordam" className={cn(secondBtn, "mt-3 h-[54px] w-full text-[17px]")}>Yordam olish</Link></> : null}
     </AuthFrame>

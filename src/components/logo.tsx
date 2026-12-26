@@ -7,7 +7,7 @@ const WORD = "M146.4 115.2C145.5 114.9 145.6 114.1 147.2 109.6C148 107.7 149.3 1
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <svg viewBox="0 0 1024 1024" width={size} height={size} className={cn("shrink-0", className)} style={{ width: size, height: size }} aria-hidden>
-      <rect width="1024" height="1024" rx="245" fill="#5312CC" />
+      <rect width="1024" height="1024" rx="245" fill="#0B5A3C" />
       <path fill="#fff" d="M333 192H569.6A32 32 0 0 1 601.6 224V339.2A32 32 0 0 1 569.6 371.2H224A32 32 0 0 1 192 339.2V333A141 141 0 0 1 333 192ZM224 422.4H691A141 141 0 0 1 832 563.4V569.6A32 32 0 0 1 800 601.6H333A141 141 0 0 1 192 460.6V454.4A32 32 0 0 1 224 422.4ZM224 652.8H800A32 32 0 0 1 832 684.8V691A141 141 0 0 1 691 832H224A32 32 0 0 1 192 800V684.8A32 32 0 0 1 224 652.8Z" />
       <rect x="652.8" y="192" width="179.2" height="179.2" rx="45" fill="#FFC93C" />
     </svg>
@@ -26,7 +26,7 @@ export function Logo({ size = 32, wordmark = true, className, tone = "dark", com
   return (
     <span className={cn("inline-flex items-center gap-2.5 align-middle", className)}>
       <LogoMark size={size} />
-      {wordmark ? <Wordmark className={cn(compact ? "text-[16px]" : "text-[18px]", tone === "light" ? "text-white" : "text-[#160E3A]")} /> : null}
+      {wordmark ? <Wordmark className={cn(compact ? "text-[16px]" : "text-[18px]", tone === "light" ? "text-white" : "text-[#14201A]")} /> : null}
     </span>
   );
 }
