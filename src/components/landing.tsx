@@ -73,6 +73,14 @@ const PRICES: Record<WizNiche, number[]> = {
   kiyim: [240_000, 180_000, 420_000, 210_000], krossovka: [420_000, 380_000, 560_000, 340_000], soat: [650_000, 480_000, 1_200_000, 390_000], boshqa: [120_000, 280_000, 90_000, 160_000],
 };
 
+/** The customer's way through a shoe shop, photographed from the product itself (the "Alibi" design, sample name and goods). */
+const WAY: [file: string, title: string, text: string][] = [
+  ["dokon", "Do'koningizni ochadi", "Havola Instagram profilingizda turadi."],
+  ["mahsulot", "Krossovkani ko'radi", "Rasmi, narxi va 3D ko'rinishi bitta sahifada."],
+  ["razmer", "Razmerini tanlaydi", "Qaysi razmer qolganini sizdan so'ramaydi."],
+  ["savat", "Buyurtma beradi", "Ismi, telefoni va manzilini o'zi yozadi."],
+];
+
 const STEPS: [string, string][] = [
   ["Yo'nalishingiz", "Sakkiztadan bittasini bosasiz. Savollar va panel shunga moslashadi."],
   ["Nomi va ish tartibi", "Biznesingiz nomi, ish vaqti, o'lcham yoki yozilish usuli."],
@@ -206,6 +214,21 @@ export function Landing() {
               </div></div>
             </div>
           </div>
+          {niche === "krossovka" ? (
+            <div className="mt-14 sm:mt-24">
+              <h3 className="dsp max-w-[760px] text-balance text-[31px] font-black leading-[1.05] sm:text-[42px]">Mijoz telefonida shunday buyurtma beradi</h3>
+              <ol className="-mx-5 mt-7 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-8 sm:mt-10 sm:gap-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:px-0" tabIndex={0} aria-label="Buyurtma berish qadamlari">
+                {WAY.map(([file, title, text], index) => (
+                  <li key={file} className="w-[248px] shrink-0 snap-center lg:w-auto">
+                    <div className="overflow-hidden rounded-[36px] border-[8px] border-[#14201A] bg-white"><img src={`/design/krossovka/${file}.webp`} width={780} height={1580} alt={`${index + 1}-ekran: ${title.toLowerCase()}`} loading="lazy" className="block h-auto w-full" /></div>
+                    <h4 className="mt-5 text-[20px] font-extrabold leading-tight">{title}</h4>
+                    <p className="mt-1.5 text-[16.5px] font-medium leading-[1.4]" style={{ color: "#5C6C65" }}>{text}</p>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-6 text-[14px] font-medium" style={{ color: "#6C7C75" }}>Do&apos;kon nomi, narxlar va mijoz ma&apos;lumoti namuna. 3D model: Shopify, CC BY 4.0.</p>
+            </div>
+          ) : null}
         </div>
       </section>
 
