@@ -1,5 +1,6 @@
 import { AZIZ_LEAD, AZIZ_PHOTO, AZIZ_TITLE, azizGoods } from "./aziz";
 import { DENTA_FACTS, DENTA_LEAD, DENTA_PEOPLE, DENTA_TITLE, dentaGoods } from "./denta";
+import { SADAF_FAQ, SADAF_LEAD, SADAF_PEOPLE, SADAF_TITLE, sadafGoods } from "./sadaf";
 import { BURGER_ASK, BURGER_FACTS, BURGER_LEAD, BURGER_PHOTO, burgerGoods } from "./burger";
 import { ALIBI_ASK, ALIBI_FACTS, ALIBI_LEAD, alibi3d, alibiGoods, SAMPLE_SHOE } from "./alibi";
 import { BEAUTY_FACTS, BEAUTY_LEAD, BEAUTY_PHOTO, BEAUTY_TITLE, beautyGoods, PLAIN_ROOMS, ROOMS } from "./beauty";
@@ -275,6 +276,15 @@ const SPECS: Record<string, Spec> = {
     contact: { ...clinic.contact, hours: "Har kuni, 10:00 – 20:00" },
     footer: "Davolash, tish oqartirish, breket va implant.",
   },
+  sadaf: {
+    ...clinic, name: "Sadaf Dental", logo: "logo-sadaf", social: "sadaf_dental", foot: "#FFB5BF",
+    demo: { phone: "+998 90 123 45 67", address: "Toshkent shahri, Namuna ko'chasi, 1-uy", telegram: "", instagram: "" },
+    look: { primary: "#C9184A", heroColor: "#FFB5BF", page: "#FFFFFF", font: "Manrope", radius: 28, buttonStyle: "pill", design: "stomatologiya-c7", booking: { on: true, ahead: 14, step: 60, seats: 1, auto: false, set: false, week: [] } },
+    hero: { eyebrow: "Stomatologiya", title: SADAF_TITLE, text: SADAF_LEAD, button: "Qabulga yozilish", second: "Xizmatlar", image: "/sadaf/xarita.svg", position: "center" },
+    faq: SADAF_FAQ,
+    contact: { ...clinic.contact, hours: "Du–Sha, 9:00 – 18:00" },
+    footer: "Ko'rik, davolash, implant va breket.",
+  },
   burger505: {
     ...cafe, name: "505 Burger", social: "burger", foot: "#FFFFFF",
     demo: { phone: "+998 99 849 44 24", address: "Toshkent, Katta Xirmontepa ko'chasi", telegram: "burger505_25kv", instagram: "", salon: JSON.stringify(BURGER_FACTS) },
@@ -342,7 +352,7 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
   const about = info.about?.trim();
   const telegram = demo ? demo.telegram : handle, instagram = demo ? demo.instagram : handle;
   const list = spec.goods.list;
-  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "denta" ? dentaGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Alibi")]) : list.map(([title, category, price, image, description, sizes], index) => ({
+  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "denta" ? dentaGoods(!given) : id === "sadaf" ? sadafGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Alibi")]) : list.map(([title, category, price, image, description, sizes], index) => ({
     id: `${id}-${index + 1}`, name: title, sku: `${spec.niche.slice(0, 2).toUpperCase()}-${String(index + 1).padStart(3, "0")}`, category, price, stock: 10, active: true, image, description, sizes: sizes ?? [], colors: [],
   }));
   const section = (type: Section["type"], label: string, data: Section["data"]): Section => ({ id: type, type, label, hidden: false, data });
@@ -367,5 +377,5 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
       ]),
     }),
   ];
-  return { id, niche: spec.niche, sections: sections.filter((item): item is Section => Boolean(item)), style: { ...BASE, ...spec.look, ...(id === "denta" && !given ? { people: DENTA_PEOPLE } : {}), ...(spec.niche === "salon" ? { booking: { on: true, ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}) }, products };
+  return { id, niche: spec.niche, sections: sections.filter((item): item is Section => Boolean(item)), style: { ...BASE, ...spec.look, ...(!given && id === "denta" ? { people: DENTA_PEOPLE } : !given && id === "sadaf" ? { people: SADAF_PEOPLE } : {}), ...(spec.niche === "salon" ? { booking: { on: true, ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}) }, products };
 }
