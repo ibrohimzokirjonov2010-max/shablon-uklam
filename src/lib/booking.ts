@@ -56,21 +56,35 @@ export function whenOf(note: string) {
   return found ? { date: `${found[3]}-${found[2]}-${found[1]}`, time: found[4] } : null;
 }
 
+/** "Shifokor: Dr. Aziz; matn" follows the time when the visitor chose a doctor. */
+const DOCTOR = /^Shifokor: ([^;]{1,80});\s*/;
+export const doctorLine = (name: string) => `Shifokor: ${name.replace(/;/g, ",").trim()};`;
+export const doctorOf = <T extends { name: string }>(note: string, doctors: T[] | undefined): T | undefined => {
+  const name = DOCTOR.exec(note.replace(WHEN, ""))?.[1];
+  return name ? doctors?.find((one) => one.name.replace(/;/g, ",").trim() === name) : undefined;
+};
+
 type Length = { minutes?: number; gap?: number };
 /** How long the chosen services take together. */
 export const lengthOf = (list: (Length | undefined)[]) => list.reduce((sum, one) => sum + (one?.minutes || 60) + (one?.gap || 0), 0) || 60;
-/** Visits already standing on a day: start and length. */
-export type Taken = [string, number][];
+/** A break of the whole place, such as lunch. */
+export const ALL = "*";
+/** Visits already standing on a day: start, length and whose they are (the id of the doctor or master, when known). */
+export type Taken = [time: string, minutes: number, who?: string][];
 
-/** Why the time cannot be booked; "" when it can. */
-export function timeProblem(rules: Booking, taken: Taken, { date, time, minutes, today, at }: { date: string; time: string; minutes: number; today: string; at: number }) {
+/** Why the time cannot be booked; "" when it can. With `who` only that doctor's own visits count, and `team` is how many doctors there are. */
+export function timeProblem(rules: Booking, taken: Taken, { date, time, minutes, today, at, who, team = 1 }: { date: string; time: string; minutes: number; today: string; at: number; who?: string; team?: number }) {
   if (date < today || date > addDays(today, rules.ahead)) return "Bu kunga yozilib bo'lmaydi";
   const [from, to] = rules.week[weekday(date)];
   if (!from) return "Bu kuni ishlamaymiz";
   const start = mins(time);
   if (start < mins(from) || start + Math.min(minutes, mins(to) - mins(from)) > mins(to)) return "Bu vaqtda ishlamaymiz";
   if (date === today && start <= at) return "Bu vaqt o'tib ketdi";
-  const together = taken.filter(([other, length]) => mins(other) < start + minutes && start < mins(other) + length).length;
+  const same = taken.filter(([other, length]) => mins(other) < start + minutes && start < mins(other) + length);
+  if (same.some((one) => one[2] === ALL)) return "Bu vaqt band";
+  const together = same.length;
+  // Shifokori yozilmagan qabul ham kimdir birini band qiladi.
+  if (who) return same.some((one) => one[2] === who) || together >= Math.max(team, 1) ? "Bu vaqt band" : "";
   return together >= rules.seats ? "Bu vaqt band" : "";
 }
 

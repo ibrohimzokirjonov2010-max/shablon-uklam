@@ -5,7 +5,7 @@ import { orderNote, tell } from "@/lib/push";
 import { putBack, takeOut, type Want } from "@/lib/stock";
 import { changeGoods } from "@/lib/stock-db";
 import { db, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrigin, tooMany } from "@/lib/db";
-import { bookingOf, hoursIn, lengthOf, tashkent, timeProblem, whenOf } from "@/lib/booking";
+import { bookingOf, doctorOf, hoursIn, lengthOf, tashkent, timeProblem, whenOf } from "@/lib/booking";
 import { takenOn } from "@/lib/booking-db";
 import { billOf, giftsOf, PAYS, rulesOf } from "@/lib/checkout";
 import { withDeals } from "@/lib/deals";
@@ -74,7 +74,8 @@ export async function POST(request: Request) {
       const when = whenOf(note);
       const rules = bookingOf(site.data.style, hoursIn(site.data.sections ?? []));
       const minutes = lengthOf(wanted.map((item) => site.data.products.find((one) => one.id === item?.id)));
-      const text = when ? timeProblem(rules, await takenOn(site, when.date), { ...when, minutes, ...tashkent() }) : "Kun va vaqt tanlanmagan";
+      const doctors = site.data.style.people?.doctors ?? [];
+      const text = when ? timeProblem(rules, await takenOn(site, when.date), { ...when, minutes, ...tashkent(), who: doctorOf(note, doctors)?.id, team: doctors.length }) : "Kun va vaqt tanlanmagan";
       if (text) return Response.json({ error: "time", text }, { status: 409 });
       if (rules.auto) status = "jarayonda";
     }

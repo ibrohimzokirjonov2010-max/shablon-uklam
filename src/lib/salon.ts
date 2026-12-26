@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { clock, mins, WHEN } from "@/lib/booking";
+import { clock, doctorOf, mins, WHEN } from "@/lib/booking";
 import { useApp } from "@/lib/data/store";
 import { deviceStore, guestStore, type Guest } from "@/lib/device";
 import { useOrderStatus } from "@/lib/online";
@@ -49,14 +49,14 @@ export const priceNow = (product: Product) => product.salePrice || product.price
 export const nameOf = (visit: Visit) => visit.parts.map((part) => part.name).join(", ") || "Xizmat tanlanmagan";
 export const money = (list: Visit[]) => list.reduce((sum, visit) => sum + (visit.state === "keldi" ? visit.price : 0), 0);
 
-function fromOrder(order: Order, slot: Slot = {}, products: Product[]): Visit {
+function fromOrder(order: Order, slot: Slot = {}, products: Product[], doctors?: { id: string; name: string }[]): Visit {
   const found = WHEN.exec(order.note ?? "");
   const items = order.items.filter((item) => item.price > 0 || !/^Qayta qo'ng'iroq/.test(item.name));
   return {
     id: order.id, number: order.number, name: order.customer, phone: order.phone,
     date: slot.date ?? (found ? `${found[3]}-${found[2]}-${found[1]}` : ""), time: slot.time ?? found?.[4] ?? "",
     minutes: slot.minutes ?? (items.reduce((sum, item) => sum + minutesOf(products.find((one) => one.name === item.name)), 0) || 60),
-    master: slot.master ?? "", parts: (items.length ? items : order.items).map((item) => ({ name: item.name.replace(/ so'rovi$/, ""), price: item.price * item.qty })), price: slot.price ?? order.total,
+    master: slot.master ?? doctorOf(order.note ?? "", doctors)?.id ?? "", parts: (items.length ? items : order.items).map((item) => ({ name: item.name.replace(/ so'rovi$/, ""), price: item.price * item.qty })), price: slot.price ?? order.total,
     note: slot.note ?? (order.note ?? "").replace(WHEN, ""), source: "Sayt", remind: slot.remind ?? ["telegram"], reminded: slot.reminded, made: order.at ?? "",
     state: order.status === "bekor" ? (slot.missed ? "kelmadi" : "bekor") : order.status === "yolda" || order.status === "yakunlangan" ? "keldi" : "kutilmoqda",
     fresh: order.status === "yangi",
@@ -65,7 +65,8 @@ function fromOrder(order: Order, slot: Slot = {}, products: Product[]): Visit {
 
 /** Everything the salon screens need, from the site, the device and the made-up month. */
 export function useSalonData() {
-  const { orders, products, newId } = useApp();
+  const { orders, products, newId, style } = useApp();
+  const doctors = style.people?.doctors;
   const shop = useShopId();
   const sample = useSample();
   const kept = salonStore.use()[shop];
@@ -74,9 +75,9 @@ export function useSalonData() {
   const [now] = useState(() => Date.now());
   const today = isoOf(new Date(now));
   const visits = useMemo(() => {
-    const online = sample ? [] : orders.map((order) => fromOrder(order, salon.slots[order.id], products));
+    const online = sample ? [] : orders.map((order) => fromOrder(order, salon.slots[order.id], products, doctors));
     return [...online, ...salon.visits].sort((a, b) => (b.date || "9").localeCompare(a.date || "9") || b.time.localeCompare(a.time));
-  }, [orders, products, salon, sample]);
+  }, [orders, products, salon, sample, doctors]);
   const write = (patch: Partial<Salon>) => salonStore.write({ ...salonStore.read(), [shop]: { ...EMPTY, ...salonStore.read()[shop], ...patch } });
   const read = () => ({ ...EMPTY, ...salonStore.read()[shop] });
 

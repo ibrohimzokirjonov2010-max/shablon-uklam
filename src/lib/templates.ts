@@ -1,4 +1,5 @@
 import { AZIZ_LEAD, AZIZ_PHOTO, AZIZ_TITLE, azizGoods } from "./aziz";
+import { DENTA_FACTS, DENTA_LEAD, DENTA_PEOPLE, DENTA_TITLE, dentaGoods } from "./denta";
 import { BURGER_ASK, BURGER_FACTS, BURGER_LEAD, BURGER_PHOTO, burgerGoods } from "./burger";
 import { ALIBI_ASK, ALIBI_FACTS, ALIBI_LEAD, alibi3d, alibiGoods, SAMPLE_SHOE } from "./alibi";
 import { BEAUTY_FACTS, BEAUTY_LEAD, BEAUTY_PHOTO, BEAUTY_TITLE, beautyGoods, PLAIN_ROOMS, ROOMS } from "./beauty";
@@ -266,6 +267,14 @@ const SPECS: Record<string, Spec> = {
     contact: { ...cafe.contact, hours: "Har kuni, 10:00 – 02:00" },
     footer: "BBQ qanotlar, sendvich, shaurma va ichimliklar.",
   },
+  denta: {
+    ...clinic, name: "Denta", logo: "logo-tish", social: "denta", foot: "#0F2E2F",
+    demo: { phone: "+998 90 024 04 20", address: "Toshkent, Qiyot dahasi, 51", telegram: "", instagram: "denta_stomatologiya", lead: "Denta stomatologiya klinikasi, Minor metrosi ro'parasida. Shifokor va bo'sh vaqtni o'zingiz tanlang, konsultatsiya bepul.", salon: JSON.stringify(DENTA_FACTS) },
+    look: { primary: "#0F2E2F", heroColor: "#0E1716", page: "#EAF0EF", font: "Manrope", radius: 22, buttonStyle: "pill", design: "stomatologiya-c6", booking: { on: true, ahead: 20, step: 30, seats: 1, auto: false, set: false, week: [] } },
+    hero: { eyebrow: "Stomatologiya", title: DENTA_TITLE, text: DENTA_LEAD, button: "Qabulga yozilish", second: "Xizmatlar", image: "/denta/hero.webp", position: "60% 30%" },
+    contact: { ...clinic.contact, hours: "Har kuni, 10:00 – 20:00" },
+    footer: "Davolash, tish oqartirish, breket va implant.",
+  },
   burger505: {
     ...cafe, name: "505 Burger", social: "burger", foot: "#FFFFFF",
     demo: { phone: "+998 99 849 44 24", address: "Toshkent, Katta Xirmontepa ko'chasi", telegram: "burger505_25kv", instagram: "", salon: JSON.stringify(BURGER_FACTS) },
@@ -333,7 +342,7 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
   const about = info.about?.trim();
   const telegram = demo ? demo.telegram : handle, instagram = demo ? demo.instagram : handle;
   const list = spec.goods.list;
-  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Alibi")]) : list.map(([title, category, price, image, description, sizes], index) => ({
+  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "denta" ? dentaGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Alibi")]) : list.map(([title, category, price, image, description, sizes], index) => ({
     id: `${id}-${index + 1}`, name: title, sku: `${spec.niche.slice(0, 2).toUpperCase()}-${String(index + 1).padStart(3, "0")}`, category, price, stock: 10, active: true, image, description, sizes: sizes ?? [], colors: [],
   }));
   const section = (type: Section["type"], label: string, data: Section["data"]): Section => ({ id: type, type, label, hidden: false, data });
@@ -358,5 +367,5 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
       ]),
     }),
   ];
-  return { id, niche: spec.niche, sections: sections.filter((item): item is Section => Boolean(item)), style: { ...BASE, ...spec.look, ...(spec.niche === "salon" ? { booking: { on: true, ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}) }, products };
+  return { id, niche: spec.niche, sections: sections.filter((item): item is Section => Boolean(item)), style: { ...BASE, ...spec.look, ...(id === "denta" && !given ? { people: DENTA_PEOPLE } : {}), ...(spec.niche === "salon" ? { booking: { on: true, ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}) }, products };
 }
