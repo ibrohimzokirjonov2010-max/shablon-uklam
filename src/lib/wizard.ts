@@ -2,6 +2,7 @@
 
 import { AZIZ_LEAD, azizGoods } from "@/lib/aziz";
 import { DENTA_LEAD, dentaGoods } from "@/lib/denta";
+import { SADAF_LEAD, sadafGoods } from "@/lib/sadaf";
 import { BURGER_LEAD, burgerGoods } from "@/lib/burger";
 import { ALIBI_LEAD, alibiGoods } from "@/lib/alibi";
 import { BEAUTY_LEAD, beautyGoods, PLAIN_ROOMS } from "@/lib/beauty";
@@ -420,7 +421,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   stomatologiya: {
-    texts: ["To'q ko'k va oltin: oilaviy klinika, narxnoma va bosh shifokor so'zi.", "Oq va firuza: qabulga yozilish oynasi bosh sahifaning o'zida.", "Qora va shampan rangi: premium klinika, katta surat bilan.", "Oq fon va raqamlangan bo'limlar: xizmat va narx jadvali.", "Iliq ranglar va kulgili tish: bolalar va oilalar uchun.", "Denta ko'rinishi: shifokor va bo'sh vaqtni bemorning o'zi tanlaydi, telefonda ilovadek."],
+    texts: ["To'q ko'k va oltin: oilaviy klinika, narxnoma va bosh shifokor so'zi.", "Oq va firuza: qabulga yozilish oynasi bosh sahifaning o'zida.", "Qora va shampan rangi: premium klinika, katta surat bilan.", "Oq fon va raqamlangan bo'limlar: xizmat va narx jadvali.", "Iliq ranglar va kulgili tish: bolalar va oilalar uchun.", "Denta ko'rinishi: shifokor va bo'sh vaqtni bemorning o'zi tanlaydi, telefonda ilovadek.", "Sadaf ko'rinishi: bemor og'riyotgan tishini xaritada bosadi, sayt mos xizmatni ko'rsatadi."],
     plans: [
       { hero: ART("hero-medcare.jpg"), look: ["#0E7490", "#E0F2F7", "#FFFFFF", "Manrope", 14, "solid"], columns: 3 },
       { hero: "/design/klinika.jpg", look: ["#2563EB", "#EEF4FF", "#FFFFFF", "Inter", 18, "pill"], columns: 2 },
@@ -428,6 +429,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
       { hero: "/design/klinika.jpg", look: ["#0F766E", "#F7FAF9", "#FFFFFF", "Inter", 10, "outline"], columns: 2 },
       { hero: ART("hero-medcare.jpg"), look: ["#06B6D4", "#082F49", "#F5FCFE", "Montserrat", 20, "pill"], columns: 3 },
       { hero: "/denta/hero.webp", look: ["#0F2E2F", "#0E1716", "#EAF0EF", "Manrope", 22, "pill"], columns: 3, name: "Denta", points: ["Shifokor va bo'sh vaqtni bemor tanlaydi", "Oldin va keyin rasmlari surgich bilan", "Telefonda ilovadek menyu"] },
+      { hero: "/sadaf/xarita.svg", look: ["#C9184A", "#FFB5BF", "#FFFFFF", "Manrope", 28, "pill"], columns: 4, name: "Sadaf", points: ["Tish xaritasi mos xizmatni topib beradi", "Shifokor, kun va bo'sh vaqt bitta oynada", "Oldin va keyin chizmasi surgich bilan"] },
     ],
   },
   kiyim: {
@@ -524,7 +526,7 @@ export function conceptsFor(niche: WizNiche | null): Concept[] {
 /* ------------------------------------------------- step 8: the site */
 
 /** Designs taken from a real shop and its goods. */
-export const READY: Record<string, { goods: () => Product[]; lead: string; /** Branded goods: added only when the owner says they sell them. */ ask?: boolean } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "fastfood-c7": { goods: () => burgerGoods(), lead: BURGER_LEAD }, "stomatologiya-c6": { goods: () => dentaGoods(), lead: DENTA_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD }, "krossovka-c6": { goods: alibiGoods, lead: ALIBI_LEAD, ask: true } };
+export const READY: Record<string, { goods: () => Product[]; lead: string; /** Branded goods: added only when the owner says they sell them. */ ask?: boolean } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "fastfood-c7": { goods: () => burgerGoods(), lead: BURGER_LEAD }, "stomatologiya-c6": { goods: () => dentaGoods(), lead: DENTA_LEAD }, "stomatologiya-c7": { goods: () => sadafGoods(), lead: SADAF_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD }, "krossovka-c6": { goods: alibiGoods, lead: ALIBI_LEAD, ask: true } };
 /** The chosen design brings its own goods and the owner has not left them out. */
 export const bringsGoods = (wiz: Wiz) => { const ready = READY[`${wiz.niche}-${wiz.concept}`]; return Boolean(ready) && (ready!.ask ? wiz.answers.tayyor === "ha" : wiz.answers.tayyor !== "yoq"); };
 
@@ -559,7 +561,7 @@ export function buildPack(wiz: Wiz): Pack {
   const telegram = handleOf(wiz.telegram);
   const instagram = handleOf(wiz.instagram);
   const concept = conceptsFor(wiz.niche).find((one) => one.id === wiz.concept) ?? conceptsFor(wiz.niche)[0];
-  const base = buildTemplate(concept.design === "salon-c6" ? "beautystudio" : concept.design === "stomatologiya-c6" ? "denta" : info.template, { name, about: wiz.about, phone, social: telegram || instagram, address: wiz.address, logo: wiz.logo });
+  const base = buildTemplate(concept.design === "salon-c6" ? "beautystudio" : concept.design === "stomatologiya-c6" ? "denta" : concept.design === "stomatologiya-c7" ? "sadaf" : info.template, { name, about: wiz.about, phone, social: telegram || instagram, address: wiz.address, logo: wiz.logo });
   const modules = modulesOf(wiz);
   const cart = wiz.features.includes("cart");
   const delivery = wiz.features.includes("delivery");

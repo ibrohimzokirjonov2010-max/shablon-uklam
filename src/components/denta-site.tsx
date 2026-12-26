@@ -29,22 +29,22 @@ const EXTRA: Record<string, Tab> = { natijalar: "home", sharhlar: "home" };
 const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 const WEEK = ["Du", "Se", "Chor", "Pay", "Ju", "Sha", "Yak"];
 const DAYS = ["dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba", "yakshanba"];
-const nice = (iso: string) => `${Number(iso.slice(8))}-${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
-const full = (iso: string) => `${nice(iso)}, ${DAYS[weekday(iso)]}`;
+export const nice = (iso: string) => `${Number(iso.slice(8))}-${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
+export const full = (iso: string) => `${nice(iso)}, ${DAYS[weekday(iso)]}`;
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const light = (hex: string) => {
+export const light = (hex: string) => {
   const value = /^#([0-9a-f]{6})$/i.exec(hex)?.[1] ?? "0f2e2f";
   const [red, green, blue] = [0, 2, 4].map((at) => parseInt(value.slice(at, at + 2), 16));
   return red * 0.299 + green * 0.587 + blue * 0.114;
 };
-const costOf = (product: Product) => (product.hidePrice ? 0 : product.salePrice && product.salePrice < product.price ? product.salePrice : product.price);
+export const costOf = (product: Product) => (product.hidePrice ? 0 : product.salePrice && product.salePrice < product.price ? product.salePrice : product.price);
 const onHash = (run: () => void) => { window.addEventListener("hashchange", run); window.addEventListener("popstate", run); return () => { window.removeEventListener("hashchange", run); window.removeEventListener("popstate", run); }; };
 const tabOf = (hash: string): Tab => { const id = hash.slice(1); return (Object.keys(ANCHOR) as Tab[]).find((one) => ANCHOR[one] === id) ?? EXTRA[id] ?? "home"; };
-const small = () => window.matchMedia("(max-width:760px)").matches;
+export const small = () => window.matchMedia("(max-width:760px)").matches;
 /** Doctors who do this service. */
-const doing = (doctors: Doctor[], service?: Product) => doctors.filter((one) => !service || !one.services?.length || one.services.includes(service.id));
+export const doing = (doctors: Doctor[], service?: Product) => doctors.filter((one) => !service || !one.services?.length || one.services.includes(service.id));
 
-function Tooth({ className, strokeWidth = 1.8 }: { className?: string; strokeWidth?: number }) {
+export function Tooth({ className, strokeWidth = 1.8 }: { className?: string; strokeWidth?: number }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden><path d="M12 5.5C10 3.8 5 3.2 4.3 7.8c-.5 3.5 1.2 5 1.7 7.7.4 2.3.8 5 2.3 5 2 0 1.500-5.500 3.700-5.500s1.700 5.500 3.700 5.500c1.500 0 1.900-2.700 2.300-5 .5-2.700 2.200-4.200 1.700-7.700C19 3.200 14 3.800 12 5.500z" /></svg>;
 }
 function Icon({ product }: { product: Product }) {
@@ -250,10 +250,10 @@ function Cases({ list }: { list: SitePeople["cases"] }) {
   );
 }
 
-type Book = NonNullable<NonNullable<ReturnType<typeof useShop>>["book"]>;
-type Clock = { today: string; at: number };
+export type Book = NonNullable<NonNullable<ReturnType<typeof useShop>>["book"]>;
+export type Clock = { today: string; at: number };
 /** Times of one day for a service; with several doctors the free one is found for each time. */
-function freeTimes(book: Book, clock: Clock, date: string, taken: Taken, service: Product, doctors: Doctor[], doctor?: string) {
+export function freeTimes(book: Book, clock: Clock, date: string, taken: Taken, service: Product, doctors: Doctor[], doctor?: string) {
   const minutes = lengthOf([service]), team = doctors.length;
   const can = doctors.length ? (doctor && doctor !== "any" ? doctors.filter((one) => one.id === doctor) : doing(doctors, service)) : [];
   return timesOf(book.rules, date).flatMap((time): { time: string; busy: boolean; who?: string }[] => {
@@ -291,6 +291,24 @@ function useSoonest(book: Book | null, services: Product[], doctors: Doctor[]) {
   return on ? soon : null;
 }
 
+/** The visit as a file for the calendar of the visitor's own phone. */
+export function visitFile({ name, place, number, service, date, time }: { name: string; place: string; number: string; service: Product; date: string; time: string }) {
+  const start = Date.parse(`${date}T00:00:00Z`) + (mins(time) - 300) * 60_000;
+  const stamp = (at: number) => new Date(at).toISOString().replace(/[-:]|\.\d+/g, "");
+  const plain = (text: string) => text.replace(/[\\;,]/g, "\\$&");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sayt Studio//UZ", "BEGIN:VEVENT", `UID:qabul-${number}@saytstudio`, `DTSTAMP:${stamp(start)}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(start + lengthOf([service]) * 60_000)}`, `SUMMARY:${plain(`${name}: ${service.name}`)}`, `LOCATION:${plain(place)}`, "BEGIN:VALARM", "TRIGGER:-PT2H", "ACTION:DISPLAY", `DESCRIPTION:${plain(name)}`, "END:VALARM", "END:VEVENT", "END:VCALENDAR"];
+  return `data:text/calendar;charset=utf-8,${encodeURIComponent(lines.join("\r\n"))}`;
+}
+
+export function PayWindow({ pay, number, color, close }: { pay: CardPay; number: string; color: string; close: () => void }) {
+  return (
+    <div className="fixed inset-0 z-[60] flex justify-end bg-[#0b1020]/50"><section role="dialog" aria-modal="true" aria-label="To'lov" className="flex h-full w-full max-w-[440px] flex-col bg-white text-[#14161f] shadow-2xl">
+      <header className="flex items-center justify-between border-b border-[#e6eaf2] px-5 py-4"><h2 className="text-[21px] font-bold">To&apos;lov</h2><button type="button" aria-label="Yopish" onClick={() => close()} className="grid size-10 place-items-center rounded-full hover:bg-slate-100"><X className="size-5" /></button></header>
+      <PayByCard first={pay} number={number} word="Yozilish" main={{ background: color, color: light(color) > 165 ? "#14161f" : "#fff" }} close={close} />
+    </section></div>
+  );
+}
+
 function Booking({ pick, stage, go, services, doctors, price, place, name, cash, color }: { pick: Pick; stage: Stage; go: (next: Pick, to?: Stage) => void; services: Product[]; doctors: Doctor[]; price: (one: Product) => ReactNode; place: string; name: string; cash: (sum: number) => string; color: string }) {
   const shop = useShop();
   const book = shop?.book ?? null;
@@ -323,23 +341,15 @@ function Booking({ pick, stage, go, services, doctors, price, place, name, cash,
   };
   const cost = pick.service && !pick.service.hidePrice ? pick.service.salePrice || pick.service.price : 0;
   const cardOk = Boolean(shop?.card && cost && !pick.service?.from);
-  const payWindow = pay ? (
-    <div className="fixed inset-0 z-[60] flex justify-end bg-[#0b1020]/50"><section role="dialog" aria-modal="true" aria-label="To'lov" className="flex h-full w-full max-w-[440px] flex-col bg-white text-[#14161f] shadow-2xl">
-      <header className="flex items-center justify-between border-b border-[#e6eaf2] px-5 py-4"><h2 className="text-[21px] font-bold">To&apos;lov</h2><button type="button" aria-label="Yopish" onClick={() => setPay(null)} className="grid size-10 place-items-center rounded-full hover:bg-slate-100"><X className="size-5" /></button></header>
-      <PayByCard first={pay.pay} number={pay.number} word="Yozilish" main={{ background: color, color: light(color) > 165 ? "#14161f" : "#fff" }} close={() => setPay(null)} />
-    </section></div>
-  ) : null;
+  const payWindow = pay ? <PayWindow pay={pay.pay} number={pay.number} color={color} close={() => setPay(null)} /> : null;
 
   if (stage === "done" && done) {
-    const start = pick.time ? Date.parse(`${pick.date}T00:00:00Z`) + (mins(pick.time) - 300) * 60_000 : 0;
-    const stamp = (time: number) => new Date(time).toISOString().replace(/[-:]|\.\d+/g, "");
-    const plain = (text: string) => text.replace(/[\\;,]/g, "\\$&");
-    const ics = start ? ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sayt Studio//UZ", "BEGIN:VEVENT", `UID:qabul-${done.number}@saytstudio`, `DTSTAMP:${stamp(start)}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(start + lengthOf([pick.service]) * 60_000)}`, `SUMMARY:${plain(`${name}: ${pick.service?.name ?? ""}`)}`, `LOCATION:${plain(place)}`, "BEGIN:VALARM", "TRIGGER:-PT2H", "ACTION:DISPLAY", `DESCRIPTION:${plain(name)}`, "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n") : "";
+    const link = pick.service && pick.time ? visitFile({ name, place, number: done.number, service: pick.service, date: pick.date!, time: pick.time }) : "";
     return (
       <>
         <div className="done"><span className="ok"><Check className="ic" /></span><h3>{pick.time ? `${nice(pick.date!)}, soat ${pick.time} da kutamiz` : "Arizangiz qabul qilindi"}</h3><p>№{done.number}. {pick.service?.name}{chosen ? `, shifokor ${chosen.name}` : ""}.{place ? ` ${place}.` : ""}</p>
           <p className="muted">{done.local ? "Bu sinov: u faqat shu brauzerdagi kabinetda ko'rinadi." : book?.rules.auto ? "Yozuvingiz tasdiqlandi." : `Tasdiqlash uchun ${showPhone(cleanPhone(form.phone) ?? "")} raqamiga qo'ng'iroq qilamiz.`}</p>
-          <div className="row">{ics ? <a className="btn dark" download="qabul.ics" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`}>Kalendarga qo&apos;shish</a> : null}<button type="button" className="btn ghost" onClick={() => { setDone(null); go({}, "service"); }}>Yana yozilish</button></div></div>
+          <div className="row">{link ? <a className="btn dark" download="qabul.ics" href={link}>Kalendarga qo&apos;shish</a> : null}<button type="button" className="btn ghost" onClick={() => { setDone(null); go({}, "service"); }}>Yana yozilish</button></div></div>
         {payWindow}
       </>
     );
@@ -418,7 +428,7 @@ function Times({ book, service, doctors, doctor, date: wished, error, choose }: 
 }
 
 /** The glass menu of a phone: the drop moves like a spring and can be dragged along. */
-function Dock({ items, at, go }: { items: [Tab, string, LucideIcon | typeof Tooth, boolean][]; at: number; go: (index: number) => void }) {
+export function Dock({ items, at, go }: { items: [string, string, LucideIcon | typeof Tooth, boolean][]; at: number; go: (index: number) => void }) {
   const bar = useRef<HTMLElement>(null);
   const drop = useRef<HTMLSpanElement>(null);
   const s = useRef({ x: 0, v: 0, to: 0, held: false, dragged: false, from: 0, frame: 0 });
