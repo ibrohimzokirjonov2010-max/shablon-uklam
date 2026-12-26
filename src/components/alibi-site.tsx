@@ -156,7 +156,7 @@ export function AlibiSite({ site, live: shipped, rich, onText }: { site: Site; l
           <main>
             {view.at === "home" ? (
               <>
-                <Hero alive={alive} rich={rich} url={star?.model ?? SAMPLE_SHOE.model} poster={star ? star.images?.[0] ?? star.image : SAMPLE_SHOE.poster} own={ownHero}
+                <Hero alive={alive} rich={rich} url={star?.model ?? SAMPLE_SHOE.model} poster={star && star.model !== SAMPLE_SHOE.model ? star.image : SAMPLE_SHOE.poster} own={ownHero}
                   title={editing ? say("k1", title) : title}
                   tag={star ? <button type="button" onClick={() => open("juftlik", star.id)}><b>{nameOf(star)}</b><span>{costOf(star) ? cash(costOf(star)) : "Narxini so'rang"}</span></button> : <span />}
                   steps={[

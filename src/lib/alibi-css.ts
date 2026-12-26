@@ -311,6 +311,7 @@ export const ALIBI_CSS = `
 .al-all>.filters{display:none}
 @container (max-width:820px){.al-all .al .filters,.al-all .al .scrim{display:none}.al-all .hero.calm .stage{height:520px}.al-all .hero.calm h1{font-size:15cqw;padding-top:20px}.al-all .backto{padding-inline:var(--pad)}.al-all .al:not(.live) .try{height:620px}.al-all .deskNav,.al-all .deskCart{display:none}}
 body:has(.al-all .live) .ss-toasts{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}
+@container (min-width:480px) and (max-width:820px){.al-all .hero h1,.al-all .hero.calm h1{font-size:9.7cqw}}
 @media (max-width:820px){.al-all>.filters{display:grid}}
 @media (max-width:359px){.al-all .tabs button{font-size:10px}}
 `;
