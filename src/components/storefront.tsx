@@ -67,6 +67,7 @@ import { SiteMark } from "./site-logo";
 import { AlibiSite } from "./alibi-site";
 import { AzizSite } from "./aziz-site";
 import { BurgerSite } from "./burger-site";
+import { DentaSite } from "./denta-site";
 import { BeautySite } from "./beauty-site";
 import { PabloSite } from "./pablo-site";
 import { DesignSite } from "./design-site";
@@ -138,6 +139,7 @@ export function Storefront({
   const currentId = selectedId === undefined ? selectedSectionId : selectedId;
   if (style.design === "atir-c6") return <AzizSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "krossovka-c6") return <AlibiSite site={{ sections, style, products }} live={live} rich={rich} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
+  if (style.design === "stomatologiya-c6") return <DentaSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "salon-c6") return <BeautySite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "fastfood-c7") return <BurgerSite site={{ sections, style, products }} live={live} editing={interactive && !site} />;
   if (style.design === "fastfood-c6") return <PabloSite site={{ sections, style, products }} live={live} editing={interactive && !site} />;

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Camera, Check, Globe, MessageSquareText, Plus, Sparkles, Trash2, UserRound } from "lucide-react";
 import { Card, Field, PageHead, input, mainBtn, softBtn } from "./clinic-kit";
+import { useTouch } from "./food-kit";
 import { useApp } from "@/lib/data/store";
 import { shrinkImage } from "@/lib/image";
 import { cn } from "@/lib/cn";
@@ -55,8 +56,10 @@ function Block({ icon: Icon, title, text, count, children, add, addText }: { ico
  * Only what the owner writes here goes to the site; an empty block stays hidden, so nothing is made up.
  */
 export function ClinicSitePeople() {
-  const { style, patchStyle, toast, online, published, slug } = useApp();
+  const { style, patchStyle, toast, online, published, slug, products } = useApp();
+  const services = products.filter((one) => one.active && one.kind !== "mahsulot");
   const [people, setPeople] = useState<SitePeople>(() => ({ ...EMPTY, ...style.people }));
+  const touch = useTouch();
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
   const change = (next: SitePeople) => { setPeople(next); setDirty(true); setError(""); };
@@ -73,9 +76,10 @@ export function ClinicSitePeople() {
     if (reviews.some((one) => !one.name || !one.text)) { setError("Har bir fikrga bemor ismi va matnini yozing yoki qatorni o'chiring"); return; }
     const next = { doctors, cases, reviews };
     patchStyle({ people: next });
+    touch();
     setPeople(next);
     setDirty(false);
-    toast("success", published || online ? "Saqlandi. Saytda ko'rinishi uchun saytni qayta chiqaring" : "Saqlandi");
+    toast("success", published || online ? "Saqlandi. Saytda ko'rinishi uchun «Saytga chiqarish» ni bosing" : "Saqlandi");
   }
 
   return (
@@ -93,6 +97,10 @@ export function ClinicSitePeople() {
               <Field label="Mutaxassisligi"><input value={one.job} onChange={(event) => doctor(one.id, { job: event.target.value.slice(0, 60) })} placeholder="Masalan: Ortoped-stomatolog" className={input} /></Field>
               <Field label="Tajribasi (yil)"><input inputMode="numeric" value={one.years} onChange={(event) => doctor(one.id, { years: event.target.value.replace(/\D/g, "").slice(0, 2) })} placeholder="Masalan: 8" className={input} /></Field>
               <div className="flex items-end justify-end"><Remove label={`${one.name || `${index + 1}-shifokor`}ni o'chirish`} run={() => change({ ...people, doctors: people.doctors.filter((item) => item.id !== one.id) })} /></div>
+              {services.length > 1 && people.doctors.length > 1 ? (
+                <div className="sm:col-span-2"><p className="mb-[7px] text-[14.5px] font-medium">Qaysi xizmatlarni qiladi? <span className="font-normal text-[#4a5272]">Belgilanmasa, hammasini</span></p>
+                  <div className="flex flex-wrap gap-[7px]">{services.map((item) => { const on = Boolean(one.services?.includes(item.id)); return <button key={item.id} type="button" aria-pressed={on} onClick={() => doctor(one.id, { services: on ? one.services!.filter((key) => key !== item.id) : [...(one.services ?? []), item.id] })} className={cn("min-h-[40px] rounded-[10px] border px-[12px] text-[14.5px]", on ? "border-[#0060FF] bg-[#e8f1ff] font-semibold text-[#0050d8]" : "border-[#e1e6f0]")}>{item.name}</button>; })}</div></div>
+              ) : null}
             </div>
           </div>
         ))}

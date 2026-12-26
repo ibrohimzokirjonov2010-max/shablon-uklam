@@ -68,7 +68,7 @@ export type SiteStyle = {
 
 /** Doctors, before/after photos and patient reviews: only what the owner typed or uploaded. */
 export type SitePeople = {
-  doctors: { id: string; name: string; job: string; years: string; photo: string }[];
+  doctors: { id: string; name: string; job: string; years: string; photo: string; /** Ids of the services this doctor does; empty = all. */ services?: string[] }[];
   cases: { id: string; title: string; before: string; after: string }[];
   reviews: { id: string; name: string; text: string; date: string }[];
 };

@@ -30,11 +30,11 @@ function useDay(data: ClinicData, iso: string) {
   return { open, close, list, timed, lunch };
 }
 
-/** Visits that stand at the same time on the same day. */
-function clash(visits: Visit[], visit: Pick<Visit, "id" | "date" | "time" | "minutes">) {
+/** Visits that stand at the same time on the same day; two different doctors do not disturb each other. */
+function clash(visits: Visit[], visit: Pick<Visit, "id" | "date" | "time" | "minutes"> & { master?: string }) {
   if (!visit.date || !visit.time) return undefined;
   const from = mins(visit.time);
-  return visits.find((one) => one.id !== visit.id && one.date === visit.date && one.time && (one.state === "kutilmoqda" || one.state === "keldi") && mins(one.time) < from + visit.minutes && from < mins(one.time) + one.minutes);
+  return visits.find((one) => one.id !== visit.id && one.date === visit.date && one.time && !(one.master && visit.master && one.master !== visit.master) && (one.state === "kutilmoqda" || one.state === "keldi") && mins(one.time) < from + visit.minutes && from < mins(one.time) + one.minutes);
 }
 
 /** Writes a new visit or changes one. Opens from the top bar, a patient card or an empty slot. */
@@ -46,8 +46,9 @@ export function VisitForm({ start, close }: { start: VisitStart; close: () => vo
   const [form, setForm] = useState({
     name: old?.name ?? start.name ?? "", phone: old?.phone ? showPhone(cleanPhone(old.phone) || old.phone) : start.phone ? showPhone(cleanPhone(start.phone) || start.phone) : "",
     date: old?.date || start.date || data.today, time: old?.time || start.time || "",
-    service: first?.id ?? (old?.parts[0]?.name ? "_" : ""), minutes: old?.minutes ?? data.settings.minutes, price: String(old?.price ?? ""), note: old?.note ?? "",
+    service: first?.id ?? (old?.parts[0]?.name ? "_" : ""), minutes: old?.minutes ?? data.settings.minutes, price: String(old?.price ?? ""), note: old?.note ?? "", doctor: old?.master ?? (style.people?.doctors.length === 1 ? style.people.doctors[0].id : ""),
   });
+  const doctors = style.people?.doctors ?? [];
   const [error, setError] = useState("");
   const [warned, setWarned] = useState("");
   const day = useDay(data, form.date || data.today);
@@ -67,7 +68,7 @@ export function VisitForm({ start, close }: { start: VisitStart; close: () => vo
     const parts = service ? [{ name: service.name, price: Number(form.price) || 0 }] : form.service === "_" && old ? old.parts : [];
     const visit: Visit = {
       ...(old ?? { id: data.newId("qabul"), master: "", state: "kutilmoqda" as VisitState, source: "Telefon" as const, remind: [], made: new Date().toISOString() }),
-      name: form.name.trim(), phone: showPhone(cleanPhone(form.phone)), date: form.date, time: form.time, minutes: Number(form.minutes) || 30,
+      name: form.name.trim(), phone: showPhone(cleanPhone(form.phone)), date: form.date, time: form.time, minutes: Number(form.minutes) || 30, master: form.doctor,
       parts, price: Number(form.price.replace(/\D/g, "")) || 0, note: form.note.trim(),
     };
     const other = clash(data.visits, visit);
@@ -93,7 +94,7 @@ export function VisitForm({ start, close }: { start: VisitStart; close: () => vo
           <Field label="Vaqt" must hint={day.open ? `· ish vaqti ${day.open} – ${day.close}` : "· dam olish kuni"}>
             <select value={form.time} onChange={(event) => set({ time: event.target.value })} className={input}>
               <option value="">Tanlang</option>
-              {TIMES.map((time) => { const taken = clash(data.visits, { id: old?.id ?? "", date: form.date, time, minutes: Number(form.minutes) || 30 }); return <option key={time} value={time}>{time}{taken ? " · band" : ""}</option>; })}
+              {TIMES.map((time) => { const taken = clash(data.visits, { id: old?.id ?? "", date: form.date, time, minutes: Number(form.minutes) || 30, master: form.doctor }); return <option key={time} value={time}>{time}{taken ? " · band" : ""}</option>; })}
             </select>
           </Field>
           <Field label="Xizmat">
@@ -103,6 +104,11 @@ export function VisitForm({ start, close }: { start: VisitStart; close: () => vo
               {data.services.filter((one) => one.active || one.id === form.service).map((one) => <option key={one.id} value={one.id}>{one.name}</option>)}
             </select>
           </Field>
+          {doctors.length ? (
+            <Field label="Shifokor" hint="· uning shu vaqti saytda band bo'ladi">
+              <select name="shifokor" value={form.doctor} onChange={(event) => set({ doctor: event.target.value })} className={input}><option value="">Tanlanmagan</option>{doctors.map((one) => <option key={one.id} value={one.id}>{one.name}</option>)}</select>
+            </Field>
+          ) : null}
           <div className="grid grid-cols-2 gap-[12px]">
             <Field label="Davomiylik"><select value={form.minutes} onChange={(event) => set({ minutes: Number(event.target.value) })} className={input}>{[...new Set([...LENGTHS, Number(form.minutes)])].sort((a, b) => a - b).map((one) => <option key={one} value={one}>{longTime(one)}</option>)}</select></Field>
             <Field label="Narx"><input inputMode="numeric" value={form.price ? Number(form.price.replace(/\D/g, "")).toLocaleString("ru-RU").replace(/\u00a0/g, " ") : ""} onChange={(event) => set({ price: event.target.value.replace(/\D/g, "") })} placeholder={style.currency === "usd" ? "$" : "so'm"} className={input} /></Field>
@@ -254,13 +260,15 @@ export function ClinicVisits() {
   const [opened, setOpened] = useState<string | null>(null);
   const [done, setDone] = useState<Visit | null>(null);
   const day = useDay(data, iso);
-  const seats = bookingOf(style, site.hours).seats;
+  const doctors = useMemo(() => style.people?.doctors ?? [], [style.people]);
+  const [who, setWho] = useState("");
+  const seats = who ? 1 : Math.max(bookingOf(style, site.hours).seats, doctors.length);
   const counts = useMemo(() => { const map = new Map<string, number>(); for (const visit of data.visits) if (visit.date && visit.state !== "bekor") map.set(visit.date, (map.get(visit.date) ?? 0) + 1); return map; }, [data.visits]);
   const count = (one: string) => counts.get(one) ?? 0;
   const pick = useCallback((next: string) => { setIso(next); setView("kun"); }, []);
   const acts: Acts = {
     open: (visit) => (wide() ? openVisit({ edit: visit }) : setOpened(visit.id)), confirm: (visit) => data.move(visit, "kutilmoqda"), done: setDone, doneWord: "Bajarildi",
-    price: (visit) => (visit.price ? cash(visit.price) : ""), more: (visit) => <VisitActions visit={visit} data={data} />,
+    price: (visit) => (visit.price ? cash(visit.price) : ""), more: (visit) => <VisitActions visit={visit} data={data} />, who: (visit) => doctors.find((one) => one.id === visit.master)?.name ?? "",
   };
   const days = { date: iso, today: data.today, set: pick, count };
   const move = (step: number) => setIso(view === "oy" ? isoOf(new Date(dateOf(iso).getFullYear(), dateOf(iso).getMonth() + step, 1)) : shift(iso, step * 7));
@@ -277,7 +285,7 @@ export function ClinicVisits() {
       {!data.visits.length && !data.sample ? <div className="mb-[18px] [&>*]:!mt-0"><SampleOffer text="Hali uchrashuv yo'q. Saytdan yozilganlar va siz kiritganlar shu yerda chiqadi. Panel to'lganda qanday ko'rinishini namuna bilan ko'ring." /></div> : null}
       {view === "kun" ? (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[20px] max-md:mt-[4px] xl:grid-cols-[minmax(0,1fr)_330px]">
-          <DaySheet {...days} tone={CLINIC} title="Uchrashuvlar" visits={day.list} all={data.visits} now={data.now} open={day.open} close={day.close} lunch={day.lunch} places={seats} placeWord="joy" add={openVisit} addWord="Uchrashuv qo'shish" acts={acts}
+          <DaySheet {...days} tone={CLINIC} title="Uchrashuvlar" visits={who ? day.list.filter((visit) => visit.master === who) : day.list} all={who ? data.visits.filter((visit) => visit.master === who) : data.visits} now={data.now} people={doctors.length > 1 ? doctors : []} who={who} setWho={setWho} open={day.open} close={day.close} lunch={day.lunch} places={seats} placeWord="joy" add={openVisit} addWord="Uchrashuv qo'shish" acts={acts}
             state={state} setState={setState} query={search.text || params.get("q") || ""} setQuery={search.go} placeholder="Bemor yoki xizmat bo'yicha qidirish" closed="Ish kunlarini Sozlamalarda o'zgartirasiz." />
           <DaySide {...days} tone={CLINIC} visits={day.list} all={data.visits} acts={acts} />
         </div>
@@ -304,7 +312,8 @@ function VisitScreen({ visit, data, close }: { visit: Visit; data: ClinicData; c
   const [done, setDone] = useState(false);
   const patient = data.patients.find((one) => one.phone === visit.phone);
   const age = patient ? ageOf(patient.birthday, data.today) : null;
-  const doctor = doctorName(data, true) || "Shifokor";
+  const { style } = useApp();
+  const doctor = style.people?.doctors.find((one) => one.id === visit.master)?.name || doctorName(data, true) || "Shifokor";
   const key = lookKey(visit);
   const row = (Icon: Glyph, label: string, value: React.ReactNode) => <div className="flex min-h-[48px] items-center gap-[12px] border-b border-[#f0f2f7] py-[6px] text-[15px] last:border-0"><Icon className="size-[21px] shrink-0 text-[#2c3350]" strokeWidth={1.8} /><span className="w-[34%] shrink-0 text-[#2c3350]">{label}</span><b className="min-w-0 flex-1 font-semibold">{value}</b></div>;
   const move = (state: VisitState) => { if (state === "keldi") { setDone(true); return; } data.move(visit, state); toast("success", state === "bekor" ? "Uchrashuv bekor qilindi" : state === "kelmadi" ? "Kelmadi deb belgilandi" : "Kutilmoqda deb belgilandi"); };

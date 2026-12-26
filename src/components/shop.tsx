@@ -6,7 +6,7 @@ import { ArrowRight, CheckCircle2, Minus, Plus, ShoppingCart, Trash2, X } from "
 import { billOf, giftsOf, cleanCode, codeOf, openAt, PAY, promoProblem, rateOf, rulesOf, todayNumber } from "@/lib/checkout";
 import { bannerDeal, withDeals } from "@/lib/deals";
 import { BookingTimes, whenWords, type Book, type When } from "./booking-times";
-import { bookingOf, hoursIn, lengthOf, tashkent, timeProblem, whenLine, whenOf } from "@/lib/booking";
+import { bookingOf, doctorLine, doctorOf, hoursIn, lengthOf, tashkent, timeProblem, whenLine, whenOf, type Taken } from "@/lib/booking";
 import { useApp } from "@/lib/data/store";
 import type { Checkout, PaymentMethod, Product, Promo, Section, SiteStyle } from "@/lib/data/types";
 import { money } from "@/lib/format";
@@ -18,7 +18,7 @@ import { clientStore, NO_CLIENT, patchClient } from "@/lib/xaridor";
 import { cn } from "@/lib/cn";
 
 export type ShopSite = { /** Tells whether the shop counts its goods. */ niche?: string; sections: Section[]; style: SiteStyle; products: Product[]; /** True when the site has promo codes. */ promo?: boolean; /** True when the shop takes card payments through HamyonAPI. */ card?: boolean };
-type Send = { customer: string; phone: string; address?: string; note?: string; call?: boolean; pickup?: boolean; zone?: string; payment?: PaymentMethod; card?: boolean; promo?: Promo | null; when?: When };
+type Send = { customer: string; phone: string; address?: string; note?: string; call?: boolean; pickup?: boolean; zone?: string; payment?: PaymentMethod; card?: boolean; promo?: Promo | null; when?: When; /** The doctor the visitor chose. */ doctor?: { id: string; name: string } };
 type Check = { promo: Promo } | { problem: string };
 type Result = { ok: true; number: string; local: boolean; /** Null when the payment could not be opened. */ pay?: CardPay | null } | { ok: false; text: string };
 type Line = { key: string; product: Product; qty: number; price: number; meta: string };
@@ -76,7 +76,7 @@ const places: [RegExp, Section["type"][]][] = [
 export const withPrices = (site: ShopSite): ShopSite => (site.style.deals?.length ? { ...site, products: withDeals(site.products, site.style.deals) } : site);
 
 /** Designs with their own basket button, and those that keep the visitor's details and orders on this device. */
-const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6", "fastfood-c7"];
+const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6", "fastfood-c7", "stomatologiya-c6"];
 const KEEPS = ["fastfood-c6", "fastfood-c7"];
 
 export function ShopProvider({ site, slug, local, children }: { site: ShopSite; slug: string; local: boolean; children: ReactNode }) {
@@ -128,9 +128,10 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
   const hours = hoursIn(site.sections);
   const taken = async (date: string) => {
     if (!local) return fetch(`/api/vaqt?slug=${slug}&kun=${date}`).then((response) => response.json()).then((answer) => (Array.isArray(answer?.taken) ? answer.taken : []), () => []);
-    return orders.flatMap((order): [string, number][] => {
+    return orders.flatMap((order): Taken => {
       const when = order.status === "bekor" ? null : whenOf(order.note ?? "");
-      return when?.date === date ? [[when.time, lengthOf(order.items.map((item) => site.products.find((one) => one.name === item.name)))]] : [];
+      const who = doctorOf(order.note ?? "", site.style.people?.doctors)?.id;
+      return when?.date === date ? [[when.time, lengthOf(order.items.map((item) => site.products.find((one) => one.name === item.name))), who]] : [];
     });
   };
   const book: Book | null = service && site.style.booking?.on ? { rules: bookingOf(site.style, hours), taken } : null;
@@ -154,9 +155,9 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
     const phone = cleanPhone(form.phone);
     if (!form.customer.trim()) return { ok: false, text: "Ismingizni yozing" };
     if (!phone) return { ok: false, text: "Telefonni to'liq yozing: +998 90 123 45 67" };
-    const note = [form.when ? whenLine(form.when.date, form.when.time) : "", form.note?.trim()].filter(Boolean).join(" ");
+    const note = [form.when ? whenLine(form.when.date, form.when.time) : "", form.doctor ? doctorLine(form.doctor.name) : "", form.note?.trim()].filter(Boolean).join(" ");
     if (local) {
-      const wrong = form.when && book ? timeProblem(book.rules, await taken(form.when.date), { ...form.when, minutes: lengthOf(picks.map((line) => line.product)), ...tashkent() }) : "";
+      const wrong = form.when && book ? timeProblem(book.rules, await taken(form.when.date), { ...form.when, minutes: lengthOf(picks.map((line) => line.product)), ...tashkent(), who: form.doctor?.id, team: site.style.people?.doctors.length }) : "";
       if (wrong) return { ok: false, text: `${wrong}. Boshqasini tanlang.` };
       // Baza hali ulanmagan: buyurtma faqat shu brauzerdagi kabinetga tushadi.
       const found = form.promo && !form.call ? checkLocal(form.promo.code, phone) : null;
