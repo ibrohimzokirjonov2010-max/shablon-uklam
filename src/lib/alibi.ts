@@ -85,9 +85,9 @@ export const hexOf = (color: string) => HEX.find(([test]) => test.test(color.rep
 /** Foot length in millimetres to an EU size; between two sizes the bigger one is taken. */
 export const sizeFromFoot = (mm: number) => Math.min(46, Math.max(36, Math.ceil((mm + 15) / 6.667 - 0.3)));
 
-/** Promises of the real shop, shown on the template's own page and never copied to an owner's site. */
+/** Sample promises, shown on the template's own page and never copied to an owner's site. */
 export type ShopFacts = { deliver: [title: string, text: string]; terms: string[]; place: string };
 export const ALIBI_FACTS: ShopFacts = {
   deliver: ["Bugun buyurtma, bugun eshigingizda", "Toshkent bo'ylab shu kunning o'zida. Viloyatlarga ham yuboramiz."],
-  terms: ["Toshkent bo'ylab shu kunning o'zida. Viloyatlarga ham yuboramiz.", "Yetkazish narxi manzilga qarab, menejer aytadi", "Razmer to'g'ri kelmasa, 3 ish kuni ichida almashtiramiz"], place: "Darxon",
+  terms: ["Toshkent bo'ylab shu kunning o'zida. Viloyatlarga ham yuboramiz.", "Yetkazish narxi manzilga qarab, menejer aytadi", "Razmer to'g'ri kelmasa, 3 ish kuni ichida almashtiramiz"], place: "Chilonzor",
 };

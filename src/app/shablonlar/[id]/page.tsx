@@ -6,10 +6,12 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, Monitor, Smartphone } from "lucide-react";
 import { MarketingShell } from "@/components/marketing";
 import { BLANK } from "@/components/onboarding";
+import { ShopProvider } from "@/components/shop";
 import { Storefront } from "@/components/storefront";
 import { templates } from "@/lib/data/seed";
 import { useApp } from "@/lib/data/store";
 import { buildTemplate } from "@/lib/templates";
+import { slugOf } from "@/lib/wizard";
 import { cn } from "@/lib/cn";
 
 const views = [{ id: "desk", label: "Kompyuter", icon: Monitor }, { id: "phone", label: "Telefon", icon: Smartphone }] as const;
@@ -37,8 +39,8 @@ export default function TemplatePage() {
             </div>
           </div>
           <div className={cn("overflow-hidden rounded-[8px] border border-[#CBD4CF] bg-white", view === "phone" && "mx-auto max-w-[390px]")}>
-            <div className="flex h-[34px] items-center gap-[7px] border-b border-line bg-[#EEF1EE] px-4"><span className="size-[10px] rounded-full bg-[#ff6159]" /><span className="size-[10px] rounded-full bg-[#ffbd2e]" /><span className="size-[10px] rounded-full bg-[#28c941]" /><span className="ml-3 truncate text-[12px] text-muted">{template.id}.saytstudio.uz</span></div>
-            <Storefront key={`${template.id}-${view}`} site={site} selectedId={null} rich />
+            <div className="flex h-[34px] items-center gap-[7px] border-b border-line bg-[#EEF1EE] px-4"><span className="size-[10px] rounded-full bg-[#ff6159]" /><span className="size-[10px] rounded-full bg-[#ffbd2e]" /><span className="size-[10px] rounded-full bg-[#28c941]" /><span className="ml-3 truncate text-[12px] text-muted">{slugOf(template.name)}.saytstudio.uz</span></div>
+            <ShopProvider key={`${template.id}-${view}`} site={site} slug={`namuna-${template.id}`} local demo><Storefront site={site} selectedId={null} rich /></ShopProvider>
           </div>
         </div>
         <aside className="border-t-2 border-[#14201A] pt-5 text-[#14201A] lg:sticky lg:top-[90px]">

@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 import { PANEL, PLANS, som } from "@/lib/format";
 import { useApp } from "@/lib/data/store";
 import type { PlanId } from "@/lib/data/types";
-import { PAY_LATER, usePayOn } from "@/lib/pay-on";
+import { PAY_BY_TEAM, PAY_LATER, usePayOn } from "@/lib/pay-on";
 import { PayPanel } from "./pay-panel";
 import { cn } from "@/lib/cn";
 
@@ -73,7 +73,7 @@ export function Pricing({ start }: { start: (plan: PlanId) => void }) {
             <p className={cn(line, soft)}>{!site.panel ? <span>Keyin oylik to&apos;lov yo&apos;q</span> : yearly ? <span>Oyiga {som(PANEL.yearly)} dan tushadi</span> : <><span>2-oydan boshlab</span><span className="whitespace-nowrap">{som(PANEL.monthly)} / oy</span></>}</p>
           </div>
           {site.panel && !yearly ? <p className={cn("mt-4 text-[15.5px] font-medium leading-[1.4]", soft)}>Yiliga bir marta to&apos;lasangiz, oyiga {som(PANEL.yearly)} dan tushadi: yilda {som((PANEL.monthly - PANEL.yearly) * 12)} tejaysiz.</p> : null}
-          <div className="mt-6 rounded-[8px] bg-[#DDF5E4] px-5 py-4 text-[#0F4F25]"><b className="block text-[21px] dsp font-black">Hozir: 0 so&apos;m</b><span className="text-[16px] font-medium leading-[1.4]">{payOn ? PAY_LATER : "Onlayn to'lov hali ulanmagan. Bu narxlar ulangandan keyin ishlaydi."}</span></div>
+          <div className="mt-6 rounded-[8px] bg-[#DDF5E4] px-5 py-4 text-[#0F4F25]"><b className="block text-[21px] dsp font-black">Yasab ko&apos;rish: 0 so&apos;m</b><span className="text-[16px] font-medium leading-[1.4]">{payOn ? PAY_LATER : PAY_BY_TEAM}</span></div>
           <button type="button" onClick={() => start(plan)} className="mt-4 min-h-[58px] w-full rounded-[8px] bg-[#FFC93C] px-6 text-[18px] font-extrabold text-[#14201A] hover:brightness-105">Bepul boshlash</button>
         </div></div>
       </aside>
@@ -91,9 +91,9 @@ export function PanelBilling() {
   return (
     <div className="mx-auto max-w-[820px] px-4 py-6 text-[#141833] sm:px-6">
       <h1 className="text-[30px] dsp font-black">Tarif</h1>
-      <section className="mt-4 rounded-[10px] bg-[#DDF5E4] p-5 text-[#0F4F25] sm:p-6"><b className="block text-[24px] dsp font-black">Hozir hammasi bepul</b><p className="mt-1 text-[17px] font-medium leading-[1.45]">Onlayn to&apos;lov hali ulanmagan. Sayt ham, boshqaruv paneli ham to&apos;lovsiz ishlaydi.</p></section>
+      <section className="mt-4 rounded-[10px] bg-[#DDF5E4] p-5 text-[#0F4F25] sm:p-6"><b className="block text-[24px] dsp font-black">Karta orqali to&apos;lov hali yoqilmagan</b><p className="mt-1 text-[17px] font-medium leading-[1.45]">To&apos;lovni hozircha jamoamiz bilan kelishasiz: qo&apos;ng&apos;iroq qiling yoki Telegramda yozing.</p></section>
       <section className="mt-4 rounded-[10px] bg-white p-5 shadow-[0_3px_16px_rgba(30,50,120,.07)] sm:p-6">
-        <h2 className="text-[20px] font-extrabold">To&apos;lov ulangandan keyingi narxlar</h2>
+        <h2 className="text-[20px] font-extrabold">Narxlar</h2>
         <div className={cn(row, "mt-1")}><span className="text-[17px]"><b>&quot;{site.name}&quot; sayti</b><span className="block text-[15.5px] text-[#4A5170]">Bir marta to&apos;lanadi</span></span><b className="text-[20px] tabular-nums">{som(site.once)}</b></div>
         {site.panel ? <div className={row}><span className="text-[17px]"><b>Boshqaruv paneli</b><span className="block text-[15.5px] text-[#4A5170]">Birinchi oyi sovg&apos;a. Yiliga bir marta to&apos;lansa, oyiga {som(PANEL.yearly)}</span></span><b className="text-[20px] tabular-nums">{som(PANEL.monthly)} / oy</b></div> : <p className="py-4 text-[16.5px] text-[#4A5170]">Bu tur uchun oylik to&apos;lov yo&apos;q. Saytdan buyurtma olmoqchi bo&apos;lsangiz, &quot;{PLANS[1].name}&quot; turiga o&apos;tasiz.</p>}
         <Link href="/tariflar" className="mt-5 inline-flex min-h-[50px] items-center rounded-[8px] bg-[#EFF5F2] px-6 text-[16.5px] font-bold text-[#1D7C50]">Narxlarni solishtirish</Link>

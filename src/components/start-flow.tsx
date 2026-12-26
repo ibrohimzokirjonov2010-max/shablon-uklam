@@ -433,7 +433,7 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
     : wiz.niche === "fastfood" ? { photo: PABLO_PHOTO("e00101a2"), title: `${PABLO_COUNT} ta tayyor taom`, text: "Rasmi, narxi va tarkibi bilan. Narxini o'zgartirish yoki o'chirish keyin panelda." }
     : wiz.niche === "salon" ? { photo: BEAUTY_PHOTO("ish-12"), title: `${BEAUTY_COUNT} ta tayyor xizmat`, text: "Soch, tirnoq, vizaj va qosh. Suratlari namuna: o'z ishlaringizni keyin panelda qo'yasiz." }
     : wiz.niche === "stomatologiya" ? { photo: "/design/art/tish-korik.svg", title: `${DENTA_COUNT} ta tayyor xizmat`, text: "Konsultatsiyadan implantgacha, davomiyligi bilan. Narxini panelda o'zingiz yozasiz." }
-    : wiz.niche === "krossovka" ? { photo: alibiGoods()[0].image, title: `Alibi Store katalogi: ${ALIBI_MODELS} model, ${ALIBI_COUNT} rang`, text: "Nike, Jordan, New Balance va boshqalar. Shu juftliklar o'zingizda bo'lsagina yoqing." } : null;
+    : wiz.niche === "krossovka" ? { photo: alibiGoods()[0].image, title: `Tayyor katalog: ${ALIBI_MODELS} model, ${ALIBI_COUNT} rang`, text: "Nike, Jordan, New Balance va boshqalar. Shu juftliklar o'zingizda bo'lsagina yoqing." } : null;
   const full = bringsGoods(wiz);
   return (
     <div>
