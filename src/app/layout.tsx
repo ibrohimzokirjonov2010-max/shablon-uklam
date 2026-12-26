@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "Sayt Studio", locale: "uz_UZ", title, description, images: [{ url: "/brand/share.png", width: 1200, height: 630, alt: "Sayt Studio" }] },
   twitter: { card: "summary_large_image", images: ["/brand/share.png"] },
 };
-export const viewport: Viewport = { themeColor: "#5312CC", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#0B5A3C", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

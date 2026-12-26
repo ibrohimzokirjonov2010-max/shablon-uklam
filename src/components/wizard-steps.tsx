@@ -27,13 +27,13 @@ export function ProductTiles({ wiz, title }: { wiz: Wiz; title?: string }) {
   const list = catalogOf(wiz).slice(0, 3);
   if (!list.length) return null;
   return (
-    <div className="rounded-[20px] bg-[#F4EEFF] p-4">
+    <div className="rounded-[20px] bg-[#F5F8F7] p-4">
       <div className="mb-3 flex items-center gap-2.5 text-[18px] font-extrabold tracking-[-0.03em]" style={{ color: W.ink }}><Store className="size-5" style={{ color: W.muted }} />{title ?? (nicheOf(wiz.niche).panel === "restaurant" ? "Asosiy mahsulotlar" : `Asosiy ${nicheOf(wiz.niche).word}`)}</div>
       <div className="grid grid-cols-3 gap-3">
         {list.map((item) => (
           <div key={item.id} className="flex flex-col items-center rounded-[16px] bg-white p-2.5 text-center shadow-sm">
-            {item.image ? <img src={item.image} alt="" className="h-[64px] w-full rounded-[10px] object-cover" /> : <span className="grid h-[64px] w-full place-items-center rounded-[10px] bg-[#F3ECFF] text-[26px] font-extrabold" style={{ color: W.primary }}>{item.name[0]}</span>}
-            <span className="mt-2 w-full truncate rounded-full bg-[#F6F2FD] px-2 py-1 text-[14.5px] font-bold" style={{ color: W.ink }}>{item.name}</span>
+            {item.image ? <img src={item.image} alt="" className="h-[64px] w-full rounded-[10px] object-cover" /> : <span className="grid h-[64px] w-full place-items-center rounded-[10px] bg-[#F3F8F6] text-[26px] font-extrabold" style={{ color: W.primary }}>{item.name[0]}</span>}
+            <span className="mt-2 w-full truncate rounded-full bg-[#F6F9F8] px-2 py-1 text-[14.5px] font-bold" style={{ color: W.ink }}>{item.name}</span>
           </div>
         ))}
       </div>
@@ -61,7 +61,7 @@ export function StepNiche() {
   const preview = (
     <>
       <div className="flex items-center gap-4">
-        <span className="grid size-[56px] place-items-center rounded-[16px] bg-[#F0E6FF]" style={{ color: W.primary }}><Eye className="size-7" /></span>
+        <span className="grid size-[56px] place-items-center rounded-[16px] bg-[#F0F5F3]" style={{ color: W.primary }}><Eye className="size-7" /></span>
         <div>
           <div className="text-[21px] font-extrabold tracking-[-0.035em]">Sizning saytingiz qanday ko&apos;rinadi?</div>
           <div className="text-[15.5px] font-semibold" style={{ color: W.muted }}>Tanlangan yo&apos;nalish bo&apos;yicha namuna. Sizniki o&apos;z ma&apos;lumotlaringiz bilan quriladi.</div>
@@ -73,13 +73,13 @@ export function StepNiche() {
             <img src={info.sample.image} alt={info.sample.name} className="aspect-[16/9.5] w-full object-cover object-top" />
             <span className="absolute left-3 top-3 rounded-full bg-black/65 px-3 py-1 text-[13px] font-bold text-white">Namuna</span>
           </div>
-          <div className="flex items-center gap-3 rounded-[16px] bg-[#F3ECFF] px-4 py-3">
+          <div className="flex items-center gap-3 rounded-[16px] bg-[#F3F8F6] px-4 py-3">
             <MapPin className="size-5 shrink-0" style={{ color: W.primary }} />
             <div className="min-w-0"><div className="text-[13.5px] font-bold" style={{ color: W.muted }}>Saytingiz manzili shunday bo&apos;ladi</div><div className="truncate text-[17px] font-extrabold" style={{ color: W.primary }}>{addressOf("biznes-nomi")}</div></div>
           </div>
-          <div className="rounded-[16px] border bg-white p-4" style={{ borderColor: "#EFE7FB" }}>
+          <div className="rounded-[16px] border bg-white p-4" style={{ borderColor: "#EEF4F1" }}>
             <div className="text-[16px] font-extrabold">Saytda bo&apos;ladigan {info.word} (namuna)</div>
-            <div className="mt-2.5 flex flex-wrap gap-2">{info.sample.chips.map((chip) => <span key={chip} className="rounded-full border bg-[#FBF9FF] px-3.5 py-1.5 text-[15px] font-bold" style={{ borderColor: W.line }}>{chip}</span>)}</div>
+            <div className="mt-2.5 flex flex-wrap gap-2">{info.sample.chips.map((chip) => <span key={chip} className="rounded-full border bg-[#FBFDFC] px-3.5 py-1.5 text-[15px] font-bold" style={{ borderColor: W.line }}>{chip}</span>)}</div>
           </div>
         </>
       ) : <div className="grid h-[300px] place-items-center rounded-[18px] border-2 border-dashed text-center text-[17px] font-semibold" style={{ borderColor: W.line, color: W.muted }}>Yo&apos;nalishni tanlang: namuna shu yerda chiqadi</div>}
@@ -100,8 +100,8 @@ export function StepNiche() {
             const Icon = NICHE_ICON[niche.id];
             const on = niche.id === wiz.niche && !wiz.created;
             return (
-              <button key={niche.id} type="button" onClick={() => pick(niche.id)} aria-pressed={on} className="relative flex items-center gap-3.5 rounded-[18px] border-2 bg-white p-3.5 text-left transition hover:border-[#D7C4F7] sm:p-4" style={{ borderColor: on ? "#9A5CF5" : "#EEE6FA", background: on ? "#FBF7FF" : undefined, boxShadow: on ? "0 10px 26px rgba(110,40,230,.12)" : undefined }}>
-                <span className="grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-[#F3ECFF] sm:size-[64px]" style={{ color: W.primary }}><Icon className="size-8" strokeWidth={1.8} /></span>
+              <button key={niche.id} type="button" onClick={() => pick(niche.id)} aria-pressed={on} className="relative flex items-center gap-3.5 rounded-[18px] border-2 bg-white p-3.5 text-left transition hover:border-[#D6E5DE] sm:p-4" style={{ borderColor: on ? "#97BAAA" : "#EDF3F0", background: on ? "#FAFCFB" : undefined, boxShadow: on ? "0 10px 26px rgba(29,124,80,.12)" : undefined }}>
+                <span className="grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-[#F3F8F6] sm:size-[64px]" style={{ color: W.primary }}><Icon className="size-8" strokeWidth={1.8} /></span>
                 <span className="min-w-0">
                   <span className="block text-[20px] font-extrabold tracking-[-0.035em]">{niche.title}</span>
                   <span className="mt-0.5 block text-[14.5px] font-semibold leading-snug" style={{ color: W.muted }}>{niche.text}</span>
@@ -125,11 +125,11 @@ function Field({ icon: Icon, label, value, onChange, hint, required, area, phone
   return (
     <label className="block">
       <span className="mb-1.5 flex items-baseline gap-2 text-[16px] font-extrabold" style={{ color: W.ink }}>{label}{required ? <span className="text-[#E5484D]">*</span> : <span className="text-[13.5px] font-semibold" style={{ color: W.muted }}>(ixtiyoriy)</span>}</span>
-      <span className={cn("flex gap-3 rounded-[14px] border-2 bg-white px-4 focus-within:border-[#A66BF7]", area ? "items-start py-3" : "h-[54px] items-center")} style={{ borderColor: error ? "#E5484D" : "#ECE4F8" }}>
+      <span className={cn("flex gap-3 rounded-[14px] border-2 bg-white px-4 focus-within:border-[#A1C1B2]", area ? "items-start py-3" : "h-[54px] items-center")} style={{ borderColor: error ? "#E5484D" : "#EBF1EE" }}>
         <Icon className={cn("size-5 shrink-0", area && "mt-0.5")} style={{ color: W.muted }} />
         {area
-          ? <textarea value={value} onChange={(event) => onChange(event.target.value)} rows={3} placeholder={placeholder} className="w-full resize-none bg-transparent text-[16.5px] font-semibold outline-none placeholder:font-medium placeholder:text-[#B2ABCF]" />
-          : <input value={value} onChange={(event) => onChange(event.target.value)} {...tel} onBlur={() => tel?.onBlur()} placeholder={placeholder} className="w-full min-w-0 bg-transparent text-[16.5px] font-semibold outline-none placeholder:font-medium placeholder:text-[#B2ABCF]" />}
+          ? <textarea value={value} onChange={(event) => onChange(event.target.value)} rows={3} placeholder={placeholder} className="w-full resize-none bg-transparent text-[16.5px] font-semibold outline-none placeholder:font-medium placeholder:text-[#B8C2BD]" />
+          : <input value={value} onChange={(event) => onChange(event.target.value)} {...tel} onBlur={() => tel?.onBlur()} placeholder={placeholder} className="w-full min-w-0 bg-transparent text-[16.5px] font-semibold outline-none placeholder:font-medium placeholder:text-[#B8C2BD]" />}
       </span>
       {error ? <span role="alert" className="mt-1 block text-[14px] font-semibold text-[#D93036]">{error}</span> : hint ? <span className="mt-1 block text-[13.5px] font-semibold" style={{ color: W.muted }}>{hint}</span> : null}
     </label>
@@ -147,11 +147,11 @@ function ProductInput({ wiz }: { wiz: Wiz }) {
   return (
     <div>
       <span className="mb-1.5 flex items-baseline gap-2 text-[16px] font-extrabold">Qaysi {info.word}ni sotasiz? <span className="text-[13.5px] font-semibold" style={{ color: W.muted }}>(ixtiyoriy)</span></span>
-      <div className="flex min-h-[54px] flex-wrap items-center gap-2 rounded-[14px] border-2 bg-white px-3 py-2 focus-within:border-[#A66BF7]" style={{ borderColor: "#ECE4F8" }}>
+      <div className="flex min-h-[54px] flex-wrap items-center gap-2 rounded-[14px] border-2 bg-white px-3 py-2 focus-within:border-[#A1C1B2]" style={{ borderColor: "#EBF1EE" }}>
         {wiz.products.map((name) => (
-          <span key={name} className="inline-flex items-center gap-1.5 rounded-full bg-[#F1E8FF] py-1 pl-3 pr-1.5 text-[15px] font-bold" style={{ color: W.primary }}>{name}<button type="button" aria-label={`${name}ni olib tashlash`} onClick={() => patchWizard({ products: wiz.products.filter((one) => one !== name), questions: null })} className="grid size-5 place-items-center rounded-full bg-white/70"><X className="size-3.5" /></button></span>
+          <span key={name} className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F6F4] py-1 pl-3 pr-1.5 text-[15px] font-bold" style={{ color: W.primary }}>{name}<button type="button" aria-label={`${name}ni olib tashlash`} onClick={() => patchWizard({ products: wiz.products.filter((one) => one !== name), questions: null })} className="grid size-5 place-items-center rounded-full bg-white/70"><X className="size-3.5" /></button></span>
         ))}
-        <input value={draft} onChange={(event) => { if (/[,;\n]$/.test(event.target.value)) add(event.target.value); else setDraft(event.target.value); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); add(draft); } }} onBlur={() => add(draft)} placeholder={wiz.products.length ? "Yana qo'shing..." : info.examples} className="min-w-[160px] flex-1 bg-transparent px-1 text-[16.5px] font-semibold outline-none placeholder:font-medium placeholder:text-[#B2ABCF]" />
+        <input value={draft} onChange={(event) => { if (/[,;\n]$/.test(event.target.value)) add(event.target.value); else setDraft(event.target.value); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); add(draft); } }} onBlur={() => add(draft)} placeholder={wiz.products.length ? "Yana qo'shing..." : info.examples} className="min-w-[160px] flex-1 bg-transparent px-1 text-[16.5px] font-semibold outline-none placeholder:font-medium placeholder:text-[#B8C2BD]" />
       </div>
       <span className="mt-1 block text-[13.5px] font-semibold" style={{ color: W.muted }}>Vergul yoki Enter bilan ajrating. Narxlarni keyin qo&apos;shasiz.</span>
     </div>
@@ -177,7 +177,7 @@ export function StepInfo() {
           <BizCard wiz={wiz} />
           <AsideTitle>Kiritilgan ma&apos;lumotlar</AsideTitle>
           <div className="space-y-2">{rows.map(([icon, label, value]) => <AsideRow key={label} icon={icon} label={value ? `${label}: ${value}` : label} right={value ? undefined : <span className="text-[13px] font-semibold" style={{ color: W.muted }}>Bo&apos;sh</span>} />)}</div>
-          <div className="flex gap-3 rounded-[16px] bg-[#F4EEFF] p-4 text-[14.5px] font-semibold leading-snug" style={{ color: "#4E4682" }}><Info className="size-5 shrink-0" />Bilmagan maydonlarni o&apos;tkazib yuboring. Saytga faqat siz yozgan ma&apos;lumot chiqadi: AI telefon, narx yoki manzilni o&apos;zidan qo&apos;shmaydi.</div>
+          <div className="flex gap-3 rounded-[16px] bg-[#F5F8F7] p-4 text-[14.5px] font-semibold leading-snug" style={{ color: "#5C6C65" }}><Info className="size-5 shrink-0" />Bilmagan maydonlarni o&apos;tkazib yuboring. Saytga faqat siz yozgan ma&apos;lumot chiqadi: AI telefon, narx yoki manzilni o&apos;zidan qo&apos;shmaydi.</div>
         </>
       )}>
         <StepHead icon={Store} title="Biznesingiz haqida" text="Oddiy savollar: bilganlaringizni yozing, qolganini keyin qo'shasiz." />
@@ -221,8 +221,8 @@ function rulesSummary(wiz: Wiz) {
 function Bubble({ children, time }: { children: React.ReactNode; time: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="grid size-[50px] shrink-0 place-items-center rounded-[16px] bg-[#EEF0FF] text-[#2B2D6E] sm:size-[58px]"><Bot className="size-7" /></span>
-      <div className="relative max-w-[640px] rounded-[18px] rounded-tl-[6px] border bg-[#F8F5FE] px-4 py-3 pr-14 text-[17px] font-bold leading-snug" style={{ borderColor: "#EEE6FA" }}>
+      <span className="grid size-[50px] shrink-0 place-items-center rounded-[16px] bg-[#EEF0FF] text-[#43564D] sm:size-[58px]"><Bot className="size-7" /></span>
+      <div className="relative max-w-[640px] rounded-[18px] rounded-tl-[6px] border bg-[#F8FBFA] px-4 py-3 pr-14 text-[17px] font-bold leading-snug" style={{ borderColor: "#EDF3F0" }}>
         {children}
         <span className="absolute bottom-2 right-3 text-[12.5px] font-semibold" style={{ color: W.muted }}>{time}</span>
       </div>
@@ -231,7 +231,7 @@ function Bubble({ children, time }: { children: React.ReactNode; time: string })
 }
 
 function Answer({ question, value, onChange, niche }: { question: Question; value: string | string[] | undefined; onChange: (value: string | string[]) => void; niche: WizNiche | null }) {
-  if (question.type === "text") return <input value={typeof value === "string" ? value : ""} onChange={(event) => onChange(event.target.value)} placeholder={question.hint} className="ml-[62px] h-[54px] w-[calc(100%-62px)] rounded-[14px] border-2 bg-white px-4 text-[16.5px] font-semibold outline-none focus:border-[#A66BF7] sm:ml-[70px] sm:w-[calc(100%-70px)]" style={{ borderColor: "#ECE4F8" }} />;
+  if (question.type === "text") return <input value={typeof value === "string" ? value : ""} onChange={(event) => onChange(event.target.value)} placeholder={question.hint} className="ml-[62px] h-[54px] w-[calc(100%-62px)] rounded-[14px] border-2 bg-white px-4 text-[16.5px] font-semibold outline-none focus:border-[#A1C1B2] sm:ml-[70px] sm:w-[calc(100%-70px)]" style={{ borderColor: "#EBF1EE" }} />;
   const many = question.type === "multi";
   const list = Array.isArray(value) ? value : [];
   return (
@@ -240,7 +240,7 @@ function Answer({ question, value, onChange, niche }: { question: Question; valu
         const on = many ? list.includes(option.key) : value === option.key;
         const food = many ? samplePhoto(option.key, niche, question.options.indexOf(option)) : undefined;
         return (
-          <button key={option.key} type="button" aria-pressed={on} onClick={() => onChange(many ? (on ? list.filter((one) => one !== option.key) : [...list, option.key]) : option.key)} className={cn("flex min-h-[58px] items-center gap-3 rounded-[15px] border-2 bg-white px-3.5 py-2 text-left text-[16.5px] font-extrabold leading-tight transition", many && "min-w-[140px] max-w-full")} style={{ borderColor: on ? "#A66BF7" : "#EEE6FA", background: on ? "#F8F2FF" : undefined, color: on ? W.primary : W.ink }}>
+          <button key={option.key} type="button" aria-pressed={on} onClick={() => onChange(many ? (on ? list.filter((one) => one !== option.key) : [...list, option.key]) : option.key)} className={cn("flex min-h-[58px] items-center gap-3 rounded-[15px] border-2 bg-white px-3.5 py-2 text-left text-[16.5px] font-extrabold leading-tight transition", many && "min-w-[140px] max-w-full")} style={{ borderColor: on ? "#A1C1B2" : "#EDF3F0", background: on ? "#F7FAF9" : undefined, color: on ? W.primary : W.ink }}>
             {food ? <img src={food} alt="" className="size-9 rounded-[9px] object-cover" /> : null}
             <span className="min-w-0 flex-1">{option.label}</span>
             {on ? <span className="grid size-7 shrink-0 place-items-center rounded-full text-white" style={{ background: W.primary }}><Check className="size-4" strokeWidth={3} /></span> : null}
@@ -294,21 +294,21 @@ export function StepQuestions() {
         <>
           <BizCard wiz={wiz} />
           {wiz.summary ? (
-            <div className="rounded-[18px] border bg-white p-4" style={{ borderColor: "#EFE7FB" }}>
+            <div className="rounded-[18px] border bg-white p-4" style={{ borderColor: "#EEF4F1" }}>
               <div className="mb-1.5 flex items-center gap-2 text-[15px] font-extrabold" style={{ color: W.primary }}><Sparkles className="size-4" />{wiz.summary.ai ? "AI biznesingizni shunday tushundi" : "Biznesingiz haqida"}</div>
-              <p className="text-[15.5px] font-semibold leading-snug" style={{ color: "#3F3870" }}>{wiz.summary.text}</p>
+              <p className="text-[15.5px] font-semibold leading-snug" style={{ color: "#4C5C55" }}>{wiz.summary.text}</p>
               {wiz.summary.ai ? <p className="mt-1.5 text-[12.5px] font-semibold" style={{ color: W.muted }}>AI yozgan xulosa. Noto&apos;g&apos;ri bo&apos;lsa, 2-qadamda tuzating.</p> : null}
             </div>
           ) : null}
           <AsideTitle>Sizning javoblaringiz</AsideTitle>
-          <div className="space-y-2">{questions.map((question) => <AsideRow key={question.field} label={question.field === "products" || question.field === "products_text" ? "Asosiy mahsulotlar" : question.text.replace(/\?$/, "")} right={label(question) ? <span className={cn("max-w-[55%] truncate rounded-full px-3 py-1 text-[14px] font-bold", label(question) === "Yo'q" ? "bg-[#FFF0EE] text-[#C2412D]" : question.type === "multi" || question.type === "text" ? "bg-[#F1E8FF] text-[#6A22E0]" : "bg-[#E4F7E9] text-[#15803D]")}>{label(question)}</span> : <span className="text-[13px] font-semibold" style={{ color: W.muted }}>Javob kutilmoqda</span>} />)}</div>
-          <div className="flex gap-3 rounded-[16px] bg-[#F4EEFF] p-4 text-[14.5px] font-semibold leading-snug" style={{ color: "#4E4682" }}><Info className="size-5 shrink-0" />Ushbu javoblar asosida {wiz.name || "saytingiz"} tuzilmasi va funksiyalari moslashtiriladi.</div>
+          <div className="space-y-2">{questions.map((question) => <AsideRow key={question.field} label={question.field === "products" || question.field === "products_text" ? "Asosiy mahsulotlar" : question.text.replace(/\?$/, "")} right={label(question) ? <span className={cn("max-w-[55%] truncate rounded-full px-3 py-1 text-[14px] font-bold", label(question) === "Yo'q" ? "bg-[#FFF0EE] text-[#C2412D]" : question.type === "multi" || question.type === "text" ? "bg-[#F1F6F4] text-[#0B5A3C]" : "bg-[#E4F7E9] text-[#15803D]")}>{label(question)}</span> : <span className="text-[13px] font-semibold" style={{ color: W.muted }}>Javob kutilmoqda</span>} />)}</div>
+          <div className="flex gap-3 rounded-[16px] bg-[#F5F8F7] p-4 text-[14.5px] font-semibold leading-snug" style={{ color: "#5C6C65" }}><Info className="size-5 shrink-0" />Ushbu javoblar asosida {wiz.name || "saytingiz"} tuzilmasi va funksiyalari moslashtiriladi.</div>
         </>
       )}>
         <StepHead icon={Sparkles} title="AI qo'shimcha savollari" text="Saytingizni yanada mos qilish uchun bir nechta savolga javob bering." />
         {busy ? (
-          <div className="flex items-center gap-4 rounded-[18px] bg-[#F6F1FF] p-5 text-[17px] font-bold" style={{ color: W.primary }}>
-            <span className="size-7 rounded-full border-[3px] border-[#C9A8FA] border-t-transparent ss-spin" />AI biznesingizni o&apos;rganyapti...
+          <div className="flex items-center gap-4 rounded-[18px] bg-[#F6FAF8] p-5 text-[17px] font-bold" style={{ color: W.primary }}>
+            <span className="size-7 rounded-full border-[3px] border-[#C8DAD2] border-t-transparent ss-spin" />AI biznesingizni o&apos;rganyapti...
           </div>
         ) : (
           <div className="space-y-4">
@@ -355,7 +355,7 @@ export function StepGoals() {
         </>
       )}>
         <StepHead icon={Target} title="Sayt maqsadini tanlang" text="Saytingiz nimalarga xizmat qilishini belgilang." />
-        <div className="mb-3 flex items-center gap-3 rounded-[14px] bg-[#F4EEFF] px-4 py-3 text-[16px] font-bold" style={{ color: "#4E4682" }}><Info className="size-5" />Bir nechtasini tanlashingiz mumkin.</div>
+        <div className="mb-3 flex items-center gap-3 rounded-[14px] bg-[#F5F8F7] px-4 py-3 text-[16px] font-bold" style={{ color: "#5C6C65" }}><Info className="size-5" />Bir nechtasini tanlashingiz mumkin.</div>
         <div className="space-y-3">{goals.map((goal) => <OptionRow key={goal.key} icon={goal.icon} title={goal.title} text={goal.text} on={wiz.goals.includes(goal.key)} onClick={() => toggle(goal.key)} />)}</div>
         <NavButtons back="/boshlash/savollar" disabled={!wiz.goals.length} note={!wiz.goals.length ? "Kamida bitta maqsad tanlang" : undefined} onNext={() => router.push("/boshlash/funksiyalar")} />
       </Split>

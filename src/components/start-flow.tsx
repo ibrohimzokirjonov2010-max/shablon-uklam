@@ -66,7 +66,7 @@ export function previewOf(wiz: Wiz) {
 }
 
 const TICK = <svg viewBox="0 0 24 24" className="size-full" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path className="sf-tick" pathLength={1} d="m5 12.500 4.500 4.500L19 7.500" /></svg>;
-const field = "h-[60px] w-full rounded-[16px] border-2 border-[#E4D8F8] bg-white px-5 text-[19px] font-semibold outline-none transition placeholder:font-medium placeholder:text-[#8A84AD] focus:border-[#8A3BF2] focus:shadow-[0_0_0_4px_#EFE4FF]";
+const field = "h-[60px] w-full rounded-[16px] border-2 border-[#E3EDE8] bg-white px-5 text-[19px] font-semibold outline-none transition placeholder:font-medium placeholder:text-[#939E99] focus:border-[#0B5A3C] focus:shadow-[0_0_0_4px_#EFF4F2]";
 const quick = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function StartFlow() {
@@ -84,7 +84,7 @@ export function StartFlow() {
   // The frame answers with one beat; the site inside stays where the owner has scrolled it.
   useEffect(() => {
     if (!beat || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    for (const box of [wideBox, smallBox]) box.current?.animate([{}, { transform: "scale(0.985)", boxShadow: "0 0 0 5px #cdaefa, 0 30px 70px rgba(60,25,140,.18)", offset: 0.4 }, {}], { duration: 600, easing: "ease-out" });
+    for (const box of [wideBox, smallBox]) box.current?.animate([{}, { transform: "scale(0.985)", boxShadow: "0 0 0 5px #C9DFD5, 0 30px 70px rgba(29,124,80,.18)", offset: 0.4 }, {}], { duration: 600, easing: "ease-out" });
   }, [beat]);
   const heading = useRef<HTMLHeadingElement>(null);
   const screens = screensFor(wiz);
@@ -176,9 +176,9 @@ export function StartFlow() {
       {picked === (props.mark ?? "ok") ? <span className="size-8">{TICK}</span> : <>{label} {props.icon ?? <ArrowRight className="size-5" />}</>}
     </button>
   );
-  const later = (label: string, save?: () => void) => <button type="button" onClick={() => answer("keyin", save)} className="mx-auto mt-3 flex h-[48px] items-center rounded-[12px] px-5 text-[17px] font-bold hover:bg-[#F1E8FF]" style={{ color: W.primary }}>{label}</button>;
+  const later = (label: string, save?: () => void) => <button type="button" onClick={() => answer("keyin", save)} className="mx-auto mt-3 flex h-[48px] items-center rounded-[12px] px-5 text-[17px] font-bold hover:bg-[#F1F6F4]" style={{ color: W.primary }}>{label}</button>;
   const tile = (id: string, on: boolean, body: ReactNode, onClick: () => void, className?: string) => (
-    <button key={id} type="button" aria-pressed={on} onClick={onClick} data-pick={picked ? (picked === id ? "yes" : "no") : ""} className={cn("sf-tile relative rounded-[20px] border-2 bg-white text-left", on && !picked ? "border-[#A66BF7] bg-[#FBF7FF]" : "border-[#EBE2F9]", className)}>
+    <button key={id} type="button" aria-pressed={on} onClick={onClick} data-pick={picked ? (picked === id ? "yes" : "no") : ""} className={cn("sf-tile relative rounded-[12px] border-2 bg-white text-left", on && !picked ? "border-[#A1C1B2] bg-[#FAFCFB]" : "border-[#EAF1EE]", className)}>
       {body}
       {picked === id ? <span className="sf-badge absolute -right-2 -top-2 grid size-[38px] place-items-center rounded-full bg-[#16A34A] p-2 text-white shadow-[0_6px_16px_rgba(22,163,74,.35)]">{TICK}</span> : null}
     </button>
@@ -209,9 +209,9 @@ export function StartFlow() {
     return (
       <div>
         <div className="flex flex-wrap gap-2.5">
-          {all.map((one) => <button key={one} type="button" aria-pressed={on.includes(one)} onClick={() => set(on.includes(one) ? on.filter((item) => item !== one) : [...on, one])} className={cn("sf-tile h-[58px] min-w-[62px] rounded-[16px] border-2 px-4 text-[19px] font-extrabold tracking-[-0.02em]", on.includes(one) ? "border-[#7B2CF0] bg-[#7B2CF0] text-white" : "border-[#E4D8F8] bg-white")}>{one}</button>)}
+          {all.map((one) => <button key={one} type="button" aria-pressed={on.includes(one)} onClick={() => set(on.includes(one) ? on.filter((item) => item !== one) : [...on, one])} className={cn("sf-tile h-[58px] min-w-[62px] rounded-[16px] border-2 px-4 text-[19px] font-extrabold tracking-[-0.02em]", on.includes(one) ? "border-[#0B5A3C] bg-[#0B5A3C] text-white" : "border-[#E3EDE8] bg-white")}>{one}</button>)}
         </div>
-        <button type="button" onClick={() => set(on.length === all.length ? [] : all)} className="mb-6 mt-3 h-[44px] rounded-[12px] px-3 text-[16px] font-bold hover:bg-[#F1E8FF]" style={{ color: W.primary }}>{on.length === all.length ? "Tanlovni tozalash" : "Hammasini tanlash"}</button>
+        <button type="button" onClick={() => set(on.length === all.length ? [] : all)} className="mb-6 mt-3 h-[44px] rounded-[12px] px-3 text-[16px] font-bold hover:bg-[#F1F6F4]" style={{ color: W.primary }}>{on.length === all.length ? "Tanlovni tozalash" : "Hammasini tanlash"}</button>
         {go("Davom etish", { disabled: !on.length, onClick: () => answer("ok") })}
         {later("Keyinroq tanlayman", () => patchWizard((old) => ({ answers: { ...old.answers, [screen]: [] } })))}
       </div>
@@ -246,8 +246,8 @@ export function StartFlow() {
     narx: () => <div className="grid gap-3">{RANGE.map(([id, name, text]) => tile(id, wiz.segment === id, <span className="block px-6 py-4"><b className="block text-[22px] font-extrabold tracking-[-0.03em]">{name}</b><span className="text-[16px] font-semibold" style={{ color: W.muted }}>{text}</span></span>, () => answer(id, () => patchWizard({ segment: id, concept: orderOf(wizardNow(), id).find((one) => conceptsFor(wizardNow().niche).some((concept) => concept.id === one)) ?? "c1" }))))}</div>,
     logo: () => (
       <div>
-        <label className="sf-tile relative flex min-h-[210px] cursor-pointer flex-col items-center justify-center rounded-[22px] border-2 border-dashed border-[#C9B3F2] bg-white p-5 text-center focus-within:border-[#8A3BF2] hover:bg-[#FBF7FF]">
-          {wiz.logo ? <img src={wiz.logo} alt="Logongiz" className="h-[110px] max-w-[220px] object-contain" /> : <span className="grid size-[76px] place-items-center rounded-[22px] bg-[#F0E6FF]" style={{ color: W.primary }}><Camera className="size-9" strokeWidth={1.8} /></span>}
+        <label className="sf-tile relative flex min-h-[210px] cursor-pointer flex-col items-center justify-center rounded-[22px] border-2 border-dashed border-[#CADBD3] bg-white p-5 text-center focus-within:border-[#0B5A3C] hover:bg-[#FAFCFB]">
+          {wiz.logo ? <img src={wiz.logo} alt="Logongiz" className="h-[110px] max-w-[220px] object-contain" /> : <span className="grid size-[76px] place-items-center rounded-[22px] bg-[#F0F5F3]" style={{ color: W.primary }}><Camera className="size-9" strokeWidth={1.8} /></span>}
           <b className="mt-3 text-[20px] font-extrabold tracking-[-0.03em]">{wiz.logo ? "Boshqa logo tanlash" : "Logoni yuklash"}</b>
           <span className="text-[15px] font-semibold" style={{ color: W.muted }}>PNG yoki JPG, 5 MB gacha</span>
           <input type="file" accept="image/*" className="sr-only" onChange={(event) => { void takeLogo(event.target.files?.[0]); event.target.value = ""; }} />
@@ -270,12 +270,12 @@ export function StartFlow() {
     ),
     dizayn: () => (
       <div>
-        <div key={wiz.concept} className="sf-swap mx-auto mb-4 w-[258px] overflow-hidden rounded-[30px] border-[6px] border-[#1E1B2E] lg:hidden">{packs[wiz.concept] ? <MiniSite site={packs[wiz.concept]} width={390} height={400} /> : null}</div>
+        <div key={wiz.concept} className="sf-swap mx-auto mb-4 w-[258px] overflow-hidden rounded-[30px] border-[6px] border-[#14201A] lg:hidden">{packs[wiz.concept] ? <MiniSite site={packs[wiz.concept]} width={390} height={400} /> : null}</div>
         <div className="mb-6 flex snap-x gap-3 overflow-x-auto px-1 py-1.5 lg:grid lg:grid-cols-3 lg:overflow-visible">
           {concepts.map((one, index) => {
             const on = one.id === wiz.concept;
             return (
-              <button key={one.id} type="button" aria-pressed={on} onClick={() => { patchWizard({ concept: one.id }); setBeat((old) => old + 1); }} className={cn("sf-tile w-[150px] shrink-0 snap-start rounded-[18px] border-2 bg-white p-2 text-left lg:w-auto", on ? "border-[#8A3BF2] shadow-[0_10px_26px_rgba(110,40,230,.16)]" : "border-[#EBE2F9]")}>
+              <button key={one.id} type="button" aria-pressed={on} onClick={() => { patchWizard({ concept: one.id }); setBeat((old) => old + 1); }} className={cn("sf-tile w-[150px] shrink-0 snap-start rounded-[18px] border-2 bg-white p-2 text-left lg:w-auto", on ? "border-[#0B5A3C] shadow-[0_10px_26px_rgba(29,124,80,.16)]" : "border-[#EAF1EE]")}>
                 <span className="relative block overflow-hidden rounded-[11px]"><MiniSite site={packs[one.id]} height={112} />{!index && wiz.segment ? <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[#E4F7E9] px-2.5 py-0.5 text-[13px] font-bold text-[#12703A] shadow">Sizga mos</span> : null}</span>
                 <span className="mt-2 flex items-center gap-2 px-1 text-[16px] font-extrabold tracking-[-0.02em]">{one.name}{on ? <span className="ml-auto grid size-6 place-items-center rounded-full p-1 text-white" style={{ background: W.primary }}>{TICK}</span> : null}</span>
               </button>
@@ -291,9 +291,9 @@ export function StartFlow() {
         <label className="block"><span className="mb-1.5 block text-[16px] font-extrabold">Telefon</span><input aria-label="Telefon" autoComplete="tel" {...phoneField(wiz.phone, (value) => { patchWizard({ phone: value }); setError(""); })} className={field} /></label>
         <label className="block"><span className="mb-1.5 block text-[16px] font-extrabold">Manzil <span className="font-semibold" style={{ color: W.muted }}>(ixtiyoriy)</span></span><input aria-label="Manzil" autoComplete="street-address" value={wiz.address} onChange={(event) => patchWizard({ address: event.target.value })} placeholder="Toshkent, Chilonzor" className={field} /></label>
         {info.panel === "shop" && !isService(wiz) ? (
-          <button type="button" role="switch" aria-checked={wiz.answers.delivery !== "yoq"} onClick={() => patchWizard((old) => ({ answers: { ...old.answers, delivery: old.answers.delivery === "yoq" ? "ha" : "yoq" } }))} className="flex h-[64px] items-center gap-4 rounded-[16px] border-2 border-[#E4D8F8] bg-white px-5 text-left text-[18px] font-extrabold">
+          <button type="button" role="switch" aria-checked={wiz.answers.delivery !== "yoq"} onClick={() => patchWizard((old) => ({ answers: { ...old.answers, delivery: old.answers.delivery === "yoq" ? "ha" : "yoq" } }))} className="flex h-[64px] items-center gap-4 rounded-[16px] border-2 border-[#E3EDE8] bg-white px-5 text-left text-[18px] font-extrabold">
             <Truck className="size-6" style={{ color: W.primary }} /><span className="flex-1">Yetkazib beramiz</span>
-            <span className={cn("relative h-[32px] w-[56px] rounded-full transition-colors duration-200", wiz.answers.delivery !== "yoq" ? "bg-[#7B2CF0]" : "bg-[#B9B0D3]")}><span className={cn("absolute left-1 top-1 size-6 rounded-full bg-white shadow transition-transform duration-200", wiz.answers.delivery !== "yoq" && "translate-x-6")} /></span>
+            <span className={cn("relative h-[32px] w-[56px] rounded-full transition-colors duration-200", wiz.answers.delivery !== "yoq" ? "bg-[#0B5A3C]" : "bg-[#BDC6C2]")}><span className={cn("absolute left-1 top-1 size-6 rounded-full bg-white shadow transition-transform duration-200", wiz.answers.delivery !== "yoq" && "translate-x-6")} /></span>
           </button>
         ) : null}
         <p className="mb-2 mt-1 text-[16px] font-semibold leading-relaxed" style={{ color: W.muted }}><b style={{ color: W.ink }}>{wiz.name}</b>, {info.short.toLowerCase()}. Dizayn: {concepts.find((one) => one.id === wiz.concept)?.name}. {cap(wordOf(wiz))}: {(bringsGoods(wiz) ? packs[wiz.concept]?.products.length : wiz.items.length) || "hali yo'q"}.</p>
@@ -308,22 +308,22 @@ export function StartFlow() {
   }, [at, account.name, account.phone]);
 
   return (
-    <div className="sf overflow-x-clip" style={{ background: W.page, color: W.ink }}>
+    <div className="sf brend overflow-x-clip" style={{ background: W.page, color: W.ink }}>
       <header className="flex items-center justify-between px-4 pt-4 sm:px-8"><Brand small /><Link href="/yordam" className="flex h-11 items-center px-2 text-[16px] font-bold">Yordam</Link></header>
       <div className="mx-auto grid max-w-[1360px] grid-cols-[minmax(0,1fr)] items-start gap-10 px-4 pb-14 pt-4 sm:px-8 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:gap-16 lg:pt-8">
         <main>
           <div className="mb-7 flex items-center gap-3 lg:mb-10">
-            <button type="button" aria-label="Orqaga" onClick={back} className="grid size-[46px] shrink-0 place-items-center rounded-[14px] bg-white shadow-[0_2px_10px_rgba(80,40,160,.1)] hover:bg-[#F3ECFF]"><ArrowLeft className="size-5" /></button>
+            <button type="button" aria-label="Orqaga" onClick={back} className="grid size-[46px] shrink-0 place-items-center rounded-[14px] bg-white shadow-[0_2px_10px_rgba(29,124,80,.1)] hover:bg-[#F3F8F6]"><ArrowLeft className="size-5" /></button>
             <div role="progressbar" aria-label="Qadam" aria-valuemin={1} aria-valuemax={6} aria-valuenow={step} aria-valuetext={`${step}/6, ${STEP_NAME[step - 1]}`} className="grid flex-1 grid-cols-6 gap-1.5">
               {STEP_NAME.map((name, index) => {
                 const part = index + 1 < step ? 1 : index + 1 > step ? 0 : (inStep.indexOf(at) + (picked ? 1 : 0.35)) / inStep.length;
-                return <span key={name} className="h-[8px] overflow-hidden rounded-full bg-[#E3D8F7]"><span className="block h-full origin-left rounded-full bg-[#7B2CF0] transition-transform duration-500 ease-out" style={{ transform: `scaleX(${Math.min(1, part)})` }} /></span>;
+                return <span key={name} className="h-[8px] overflow-hidden rounded-full bg-[#E3ECE8]"><span className="block h-full origin-left rounded-full bg-[#0B5A3C] transition-transform duration-500 ease-out" style={{ transform: `scaleX(${Math.min(1, part)})` }} /></span>;
               })}
             </div>
             <span className="whitespace-nowrap text-[16px] font-extrabold tabular-nums">{step}/6</span>
           </div>
           <div key={at} className={cn("sf-screen", move === "out" ? "sf-out" : move === "back" ? "sf-back" : "sf-in")}>
-            <h1 ref={heading} tabIndex={-1} className="text-[34px] font-extrabold leading-[1.06] tracking-[-0.045em] outline-none [text-wrap:balance] sm:text-[46px]">{HEAD[at][0]}</h1>
+            <h1 ref={heading} tabIndex={-1} className="text-[34px] dsp font-black leading-[1.06] tracking-[-0.045em] outline-none [text-wrap:balance] sm:text-[46px]">{HEAD[at][0]}</h1>
             <p className="mb-6 mt-2.5 text-[17px] font-semibold leading-snug sm:mb-8 sm:text-[19px]" style={{ color: W.muted }}>{HEAD[at][1]}</p>
             {error ? <p role="alert" className="mb-4 rounded-[13px] bg-[#FDECEE] px-4 py-3 text-[16px] font-semibold text-[#A01525]">{error}</p> : null}
             <div className="sf-body">{body[at]()}</div>
@@ -333,7 +333,7 @@ export function StartFlow() {
             <div className="mt-9 lg:hidden">
               <p className="mb-3 text-center text-[15px] font-semibold" style={{ color: W.muted }}>Saytingiz hozir shunday</p>
               <div className="flex items-center justify-center gap-3 pl-14">
-                <div ref={smallBox} className="w-[248px] shrink-0 overflow-hidden rounded-[32px] border-[7px] border-[#1E1B2E] bg-white shadow-[0_22px_50px_rgba(60,25,140,.2)]"><MiniSite site={preview} width={390} height={380} scroll={smallRoll} /></div>
+                <div ref={smallBox} className="w-[248px] shrink-0 overflow-hidden rounded-[32px] border-[7px] border-[#14201A] bg-white shadow-[0_22px_50px_rgba(29,124,80,.2)]"><MiniSite site={preview} width={390} height={380} scroll={smallRoll} /></div>
                 <ScrollPad of={smallRoll} />
               </div>
             </div>
@@ -341,11 +341,11 @@ export function StartFlow() {
         </main>
         <aside aria-label="Saytingiz ko'rinishi" className="sticky top-8 hidden lg:block">
           <div className="mb-3 mr-[60px] flex justify-end gap-2">
-            {([[false, Monitor, "Kompyuter"], [true, Smartphone, "Telefon"]] as const).map(([value, Icon, label]) => <button key={label} type="button" aria-pressed={phone === value} onClick={() => setPhone(value)} className={cn("inline-flex h-10 items-center gap-2 rounded-full px-4 text-[15px] font-bold", phone === value ? "bg-[#18123F] text-white" : "bg-white")}><Icon className="size-4" />{label}</button>)}
+            {([[false, Monitor, "Kompyuter"], [true, Smartphone, "Telefon"]] as const).map(([value, Icon, label]) => <button key={label} type="button" aria-pressed={phone === value} onClick={() => setPhone(value)} className={cn("inline-flex h-10 items-center gap-2 rounded-full px-4 text-[15px] font-bold", phone === value ? "bg-[#14201A] text-white" : "bg-white")}><Icon className="size-4" />{label}</button>)}
           </div>
           <div className="flex items-center gap-4">
             <div className="min-w-0 flex-1">
-              <div ref={wideBox} className={cn("overflow-hidden bg-white shadow-[0_30px_70px_rgba(60,25,140,.18)]", phone ? "mx-auto w-[318px] rounded-[38px] border-[8px] border-[#1E1B2E]" : "rounded-[18px]")}>
+              <div ref={wideBox} className={cn("overflow-hidden bg-white shadow-[0_30px_70px_rgba(29,124,80,.18)]", phone ? "mx-auto w-[318px] rounded-[38px] border-[8px] border-[#14201A]" : "rounded-[18px]")}>
                 {phone ? null : <BrowserBar address={addressOf(slugOf(wiz.name) || "sizning-nomingiz")} />}
                 {preview ? <MiniSite key={phone ? "p" : "d"} site={preview} width={phone ? 390 : 1280} height={phone ? 580 : 560} scroll={wideRoll} /> : <Bones phone={phone} />}
               </div>
@@ -361,7 +361,7 @@ export function StartFlow() {
 
 /** The empty page before the first answer. */
 function Bones({ phone }: { phone: boolean }) {
-  const bone = "rounded-[10px] bg-[#EEE7FB]";
+  const bone = "rounded-[10px] bg-[#EEF4F1]";
   return (
     <div className={cn("p-7", phone ? "h-[580px]" : "h-[560px]")}>
       <div className="flex items-center justify-between"><span className={cn(bone, "h-6 w-28")} /><span className={cn(bone, "h-6 w-40", phone && "w-8")} /></div>
@@ -385,7 +385,7 @@ function Hours({ wiz, next }: { wiz: Wiz; next: (line: string) => ReactNode }) {
   const select = cn(field, "appearance-none text-center text-[24px] font-extrabold tabular-nums");
   return (
     <div>
-      <div role="group" aria-label="Ish kunlari" className="grid grid-cols-3 gap-2.5">{DAY_SETS.map(([id, title]) => <button key={id} type="button" aria-pressed={days === id} onClick={() => setDays(id)} className={cn("sf-tile h-[58px] rounded-[16px] border-2 text-[17px] font-extrabold tracking-[-0.02em]", days === id ? "border-[#7B2CF0] bg-[#7B2CF0] text-white" : "border-[#E4D8F8] bg-white")}>{title}</button>)}</div>
+      <div role="group" aria-label="Ish kunlari" className="grid grid-cols-3 gap-2.5">{DAY_SETS.map(([id, title]) => <button key={id} type="button" aria-pressed={days === id} onClick={() => setDays(id)} className={cn("sf-tile h-[58px] rounded-[16px] border-2 text-[17px] font-extrabold tracking-[-0.02em]", days === id ? "border-[#0B5A3C] bg-[#0B5A3C] text-white" : "border-[#E3EDE8] bg-white")}>{title}</button>)}</div>
       <div className="mt-4 grid grid-cols-2 gap-2.5">
         <label className="text-[16px] font-extrabold">Ochilish<select value={from} onChange={(event) => { setFrom(event.target.value); if (to > "04:00" && to <= event.target.value) setTo(TIMES(wiz.niche, false).find((one) => one > event.target.value) ?? "23:30"); }} className={cn(select, "mt-1.5")}>{TIMES(wiz.niche, false).slice(0, -1).map((one) => <option key={one}>{one}</option>)}</select></label>
         <label className="text-[16px] font-extrabold">Yopilish<select value={to} onChange={(event) => setTo(event.target.value)} className={cn(select, "mt-1.5")}>{ends.map((one) => <option key={one}>{one}</option>)}</select></label>
@@ -438,45 +438,45 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
   return (
     <div>
       {stocked ? (
-        <label className="mb-4 flex cursor-pointer items-center gap-4 rounded-[20px] bg-white p-4 shadow-[0_10px_30px_rgba(70,30,150,.08)]">
+        <label className="mb-4 flex cursor-pointer items-center gap-4 rounded-[20px] bg-white p-4 shadow-[0_10px_30px_rgba(29,124,80,.08)]">
           <img src={stocked.photo} alt="" className="h-[72px] w-[60px] shrink-0 object-contain" />
           <span className="min-w-0 flex-1 leading-snug"><b className="block text-[18px] font-extrabold">{stocked.title}</b><span className="text-[15px] font-semibold" style={{ color: W.muted }}>{stocked.text}</span></span>
           <input type="checkbox" checked={full} onChange={(event) => { const on = event.target.checked; patchWizard((old) => ({ answers: { ...old.answers, tayyor: on ? "ha" : "yoq" } })); beat(); }} className="size-7 shrink-0" style={{ accentColor: W.primary }} />
         </label>
       ) : null}
-      <form onSubmit={(event) => { event.preventDefault(); add(); }} className="grid grid-cols-[104px_minmax(0,1fr)] gap-3 rounded-[22px] bg-white p-3.5 shadow-[0_10px_30px_rgba(70,30,150,.08)]">
-        <label className="row-span-2 grid cursor-pointer place-items-center overflow-hidden rounded-[15px] border-2 border-dashed border-[#C9B3F2] text-center text-[14.5px] font-bold focus-within:border-[#8A3BF2]" style={{ color: W.primary }}>
+      <form onSubmit={(event) => { event.preventDefault(); add(); }} className="grid grid-cols-[104px_minmax(0,1fr)] gap-3 rounded-[22px] bg-white p-3.5 shadow-[0_10px_30px_rgba(29,124,80,.08)]">
+        <label className="row-span-2 grid cursor-pointer place-items-center overflow-hidden rounded-[15px] border-2 border-dashed border-[#CADBD3] text-center text-[14.5px] font-bold focus-within:border-[#0B5A3C]" style={{ color: W.primary }}>
           {photo ? <img src={photo} alt="Tanlangan rasm" className="sf-pop size-full object-cover" /> : <span><Camera className="mx-auto mb-1 size-7" strokeWidth={1.8} />Rasm</span>}
           <input type="file" accept="image/*" className="sr-only" onChange={(event) => { void take(event.target.files?.[0]); event.target.value = ""; }} />
         </label>
         <input ref={nameBox} aria-label="Nomi" value={name} onChange={(event) => setName(event.target.value)} placeholder={nicheOf(wiz.niche).sample.chips[0]} className={cn(field, "h-[54px] px-4 text-[17px]")} />
-        <div className="relative"><input ref={priceBox} aria-label="Narxi, so'm" inputMode="numeric" value={price} onChange={(event) => { if (event.target.value.includes("$") && !usd) patchWizard({ currency: "usd" }); setPrice(digits(event.target.value)); }} placeholder={perfume ? "Flakon narxi" : "Narxi"} className={cn(field, "h-[54px] px-4 pr-[64px] text-[17px] tabular-nums")} /><button type="button" aria-label={usd ? "Narx dollarda. So'mga o'tkazish" : "Narx so'mda. Dollarga o'tkazish"} onClick={() => patchWizard({ currency: usd ? "uzs" : "usd" })} className="absolute right-1.5 top-[5px] h-[44px] min-w-[52px] rounded-[11px] px-2 text-[16px] font-bold hover:bg-[#F1E8FF]" style={{ color: W.primary }}>{usd ? "$" : "so'm"}</button></div>
+        <div className="relative"><input ref={priceBox} aria-label="Narxi, so'm" inputMode="numeric" value={price} onChange={(event) => { if (event.target.value.includes("$") && !usd) patchWizard({ currency: "usd" }); setPrice(digits(event.target.value)); }} placeholder={perfume ? "Flakon narxi" : "Narxi"} className={cn(field, "h-[54px] px-4 pr-[64px] text-[17px] tabular-nums")} /><button type="button" aria-label={usd ? "Narx dollarda. So'mga o'tkazish" : "Narx so'mda. Dollarga o'tkazish"} onClick={() => patchWizard({ currency: usd ? "uzs" : "usd" })} className="absolute right-1.5 top-[5px] h-[44px] min-w-[52px] rounded-[11px] px-2 text-[16px] font-bold hover:bg-[#F1F6F4]" style={{ color: W.primary }}>{usd ? "$" : "so'm"}</button></div>
         {isService(wiz) ? <label className="col-span-2 flex min-h-[44px] cursor-pointer items-center gap-3 px-1 text-[16px] font-semibold"><input type="checkbox" checked={from} onChange={(event) => setFrom(event.target.checked)} className="size-5" style={{ accentColor: W.primary }} />Boshlang&apos;ich narx (&quot;dan&quot; deb yoziladi)</label> : null}
         {perfume ? (
           <div className="col-span-2 grid gap-2.5">
-            <div role="group" aria-label="Flakon hajmi" className="flex items-center gap-2 text-[15px] font-bold"><span className="mr-auto" style={{ color: W.muted }}>Flakon</span>{["50 ml", "75 ml", "100 ml"].map((one) => <button key={one} type="button" aria-pressed={volume === one} onClick={() => setVolume(one)} className={cn("h-[44px] rounded-[12px] border-2 px-3", volume === one ? "border-[#7B2CF0] bg-[#F3ECFF]" : "border-[#E4D8F8]")}>{one}</button>)}</div>
+            <div role="group" aria-label="Flakon hajmi" className="flex items-center gap-2 text-[15px] font-bold"><span className="mr-auto" style={{ color: W.muted }}>Flakon</span>{["50 ml", "75 ml", "100 ml"].map((one) => <button key={one} type="button" aria-pressed={volume === one} onClick={() => setVolume(one)} className={cn("h-[44px] rounded-[12px] border-2 px-3", volume === one ? "border-[#0B5A3C] bg-[#F3F8F6]" : "border-[#E3EDE8]")}>{one}</button>)}</div>
             {pours ? <div className="grid grid-cols-3 gap-2">{POURS.map((one) => <label key={one} className="text-[14.5px] font-bold" style={{ color: W.muted }}>{one}, {usd ? "$" : "so'm"}<input aria-label={`${one} razliv narxi`} inputMode="numeric" value={poured[one] ?? ""} onChange={(event) => { const value = digits(event.target.value); setPoured((old) => ({ ...old, [one]: value })); }} className={cn(field, "mt-1 h-[50px] px-3 text-[16px] tabular-nums")} style={{ color: W.ink }} /></label>)}</div> : null}
           </div>
         ) : null}
         {counted ? <label className="col-span-2 flex items-center gap-3 px-1 text-[16px] font-bold"><span className="mr-auto">Omborda nechta bor?</span><input name="soni" inputMode="numeric" value={pieces} onChange={(event) => setPieces(event.target.value.replace(/\D/g, "").slice(0, 5))} className={cn(field, "h-[50px] !w-[112px] px-3 text-center text-[17px] tabular-nums")} /></label> : null}
-        <button type="submit" disabled={!name.trim()} className="col-span-2 flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-[#EFE4FF] text-[17px] font-extrabold transition-opacity disabled:opacity-55" style={{ color: W.deep }}><Plus className="size-5" />Saytga qo&apos;shish</button>
+        <button type="submit" disabled={!name.trim()} className="col-span-2 flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-[#EFF4F2] text-[17px] font-extrabold transition-opacity disabled:opacity-55" style={{ color: W.deep }}><Plus className="size-5" />Saytga qo&apos;shish</button>
       </form>
       {ready.length ? (
         <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] lg:flex-wrap" role="group" aria-label="Tayyor nomlar">
-          {ready.map(([title]) => <button key={title} type="button" onClick={() => { setName(title); priceBox.current?.focus(); }} className="h-[44px] shrink-0 rounded-full border-2 border-[#E4D8F8] bg-white px-4 text-[16px] font-bold hover:border-[#A66BF7]">{title}</button>)}
+          {ready.map(([title]) => <button key={title} type="button" onClick={() => { setName(title); priceBox.current?.focus(); }} className="h-[44px] shrink-0 rounded-full border-2 border-[#E3EDE8] bg-white px-4 text-[16px] font-bold hover:border-[#A1C1B2]">{title}</button>)}
         </div>
       ) : null}
       <ul className="my-5 grid gap-2.5">
         {wiz.items.map((item) => (
-          <li key={item.id} className="sf-pop flex items-center gap-3.5 rounded-[16px] bg-white p-2 pr-2.5 shadow-[0_2px_10px_rgba(80,40,160,.07)]">
-            {item.image ? <img src={item.image} alt="" className="size-[56px] rounded-[11px] object-cover" /> : <span className="grid size-[56px] place-items-center rounded-[11px] bg-[#F3ECFF] text-[22px] font-extrabold">{item.name[0]}</span>}
+          <li key={item.id} className="sf-pop flex items-center gap-3.5 rounded-[16px] bg-white p-2 pr-2.5 shadow-[0_2px_10px_rgba(29,124,80,.07)]">
+            {item.image ? <img src={item.image} alt="" className="size-[56px] rounded-[11px] object-cover" /> : <span className="grid size-[56px] place-items-center rounded-[11px] bg-[#F3F8F6] text-[22px] font-extrabold">{item.name[0]}</span>}
             <span className="min-w-0 flex-1"><b className="block truncate text-[17px] font-extrabold">{item.name}</b><span className="text-[15px] font-semibold" style={{ color: W.muted }}>{item.price ? `${money(item.price, wiz.currency)}${item.from ? " dan" : ""}` : item.portions?.length ? `${money(Math.min(...item.portions.map((one) => one.price)), wiz.currency)}dan` : "Narxini so'rang"}{item.portions?.length ? ", razliv" : ""}{item.count === undefined ? "" : `, ${item.count} ta`}{item.imageFrom === "namuna" ? ", rasm namuna" : ""}</span></span>
             <button type="button" aria-label={`${item.name}: olib tashlash`} onClick={() => patchWizard((old) => ({ items: old.items.filter((one) => one.id !== item.id) }))} className="grid size-11 place-items-center rounded-full text-[#A01525] hover:bg-[#FDECEE]"><Trash2 className="size-5" /></button>
           </li>
         ))}
       </ul>
       {next}
-      <Link href="/boshlash/kontent" className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-[12px] px-4 py-3 text-[16px] font-bold hover:bg-[#F1E8FF]" style={{ color: W.primary }}><FileSpreadsheet className="size-5" />Ro&apos;yxatni Excel yoki rasmdan yuklash</Link>
+      <Link href="/boshlash/kontent" className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-[12px] px-4 py-3 text-[16px] font-bold hover:bg-[#F1F6F4]" style={{ color: W.primary }}><FileSpreadsheet className="size-5" />Ro&apos;yxatni Excel yoki rasmdan yuklash</Link>
     </div>
   );
 }

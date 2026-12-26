@@ -17,7 +17,7 @@ export function SupportForm() {
   const [done, setDone] = useState<{ number: number; phone: string } | null>(null);
   const name = form.name ?? (mine ? account.name : "");
   const phone = form.phone ?? (mine ? account.phone : "");
-  const box = "w-full rounded-xl border border-line bg-white px-4 text-base text-ink outline-none focus:border-primary";
+  const box = "w-full rounded-[8px] border border-line bg-white px-4 text-base text-ink outline-none focus:border-primary";
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy) return;
@@ -32,24 +32,24 @@ export function SupportForm() {
     else setError(result.text);
   };
   return (
-    <section id="murojaat" className="mt-8 scroll-mt-24 rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-7">
+    <section id="murojaat" className="mt-8 scroll-mt-24 rounded-[10px] bg-[#EEF1EE] p-5 text-[#14201A] sm:p-7">
       {done ? (
         <div role="status" className="py-4 text-center">
           <CircleCheck className="mx-auto size-12 text-[#16a34a]" />
-          <h2 className="mt-3 text-xl font-bold text-ink">Murojaatingiz №{done.number} qabul qilindi</h2>
+          <h2 className="mt-3 dsp text-[29px] font-black leading-none">Murojaatingiz №{done.number} qabul qilindi</h2>
           <p className="mt-1 text-body">Javobni {done.phone} raqamiga beramiz.</p>
           <button type="button" onClick={() => { setDone(null); setForm({ text: "" }); }} className="mt-4 h-11 px-4 font-semibold text-primary">Yana yozish</button>
         </div>
       ) : (
         <form onSubmit={submit} onInput={() => setError("")} noValidate className="grid gap-3">
-          <h2 className="text-xl font-bold text-ink">Javob topmadingizmi? Bizga yozing</h2>
+          <h2 className="dsp text-[29px] font-black leading-none">Javob topmadingizmi? Bizga yozing</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <input aria-label="Ismingiz" autoComplete="name" placeholder="Ismingiz" value={name} onChange={(event) => setForm({ ...form, name: event.target.value })} className={`${box} h-12`} />
             <input aria-label="Telefon raqamingiz" autoComplete="tel" {...phoneField(phone, (value) => setForm((old) => ({ ...old, phone: value })))} className={`${box} h-12`} />
           </div>
           <textarea aria-label="Savolingiz" rows={4} maxLength={1000} placeholder="Savol yoki muammoni yozing" value={form.text} onChange={(event) => setForm({ ...form, text: event.target.value })} className={`${box} py-3`} />
           {error ? <p role="alert" className="font-medium text-[#b3142a]">{error}</p> : null}
-          <button type="submit" disabled={busy} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-base font-semibold text-white disabled:opacity-60 sm:w-fit"><Send className="size-5" />{busy ? "Yuborilmoqda..." : "Yuborish"}</button>
+          <button type="submit" disabled={busy} className="inline-flex h-12 items-center justify-center gap-2 rounded-[8px] bg-primary px-6 text-base font-semibold text-white disabled:opacity-60 sm:w-fit"><Send className="size-5" />{busy ? "Yuborilmoqda..." : "Yuborish"}</button>
         </form>
       )}
     </section>

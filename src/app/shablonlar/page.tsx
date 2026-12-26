@@ -4,9 +4,8 @@ import { Suspense, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, Eye, LayoutGrid, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { MarketingShell } from "@/components/marketing";
-import { NicheIcon } from "@/components/icons";
 import { templates } from "@/lib/data/seed";
 import { useApp } from "@/lib/data/store";
 import type { NicheId } from "@/lib/data/types";
@@ -22,6 +21,10 @@ const chips: { id: string; label: string; niche?: NicheId }[] = [
   { id: "Salon", label: "Salon", niche: "salon" },
 ];
 
+/** Drawn after real businesses: they come first and get the large pictures. */
+const REAL = ["burger505", "sadaf", "alibi", "azizparfums", "beautystudio", "denta", "pablo"];
+const place = (id: string) => (REAL.includes(id) ? REAL.indexOf(id) : REAL.length);
+
 function Gallery() {
   const params = useSearchParams();
   const router = useRouter();
@@ -29,7 +32,6 @@ function Gallery() {
   const initial = params.get("soha");
   const [chip, setChip] = useState(chips.find((item) => item.niche === initial)?.id ?? "hammasi");
   const [query, setQuery] = useState("");
-  const [hover, setHover] = useState("aromalux");
 
   const list = useMemo(
     () =>
@@ -37,81 +39,41 @@ function Gallery() {
         const byChip = chip === "hammasi" || template.niche.startsWith(chip);
         const byQuery = template.name.toLowerCase().includes(query.toLowerCase());
         return byChip && byQuery;
-      }),
+      }).sort((a, b) => place(a.id) - place(b.id)),
     [chip, query],
   );
 
   return (
     <MarketingShell>
-      <div className="mx-auto max-w-[1245px] px-5 pb-6 pt-4">
-        <div className="flex flex-col gap-3 px-2 md:flex-row md:items-center md:justify-between lg:px-8">
-          <div>
-            <h1 className="text-[38px] font-extrabold leading-tight text-ink">Shablonlar</h1>
-            <p className="text-[16px] text-muted">Biznesingizga mos tayyor sayt shablonlaridan birini tanlang.</p>
+      <div className="mx-auto max-w-[1240px] px-5 pb-20 pt-10 text-[#14201A] sm:px-8 sm:pb-28 sm:pt-16">
+        <h1 className="dsp text-[50px] font-black leading-[0.96] sm:text-[84px]">Shablonlar</h1>
+        <p className="mt-4 max-w-[560px] text-[18px] font-medium leading-[1.45] text-[#55635B]">Biznesingizga yaqinini oching va mijoz ko&apos;zi bilan qarang. Nomi, narxi va rasmlarini keyin o&apos;zingiznikiga almashtirasiz.</p>
+        <div className="mt-8 flex flex-col gap-4 border-b-2 border-[#14201A] pb-3 lg:flex-row lg:items-center lg:justify-between">
+          <div role="group" aria-label="Yo'nalish" className="-mx-5 flex gap-5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+            {chips.map((item) => <button key={item.id} type="button" aria-pressed={chip === item.id} onClick={() => setChip(item.id)} className={cn("h-11 shrink-0 whitespace-nowrap text-[17px] font-semibold", chip === item.id ? "text-[#14201A] underline decoration-[#FFC93C] decoration-4 underline-offset-[9px]" : "text-[#55635B] hover:text-[#14201A]")}>{item.label}</button>)}
           </div>
-          <label className="flex h-[42px] w-full items-center gap-3 rounded-[11px] border border-[#cfd9ea] bg-white px-4 focus-within:border-primary md:w-[305px]">
-            <Search className="size-[18px] text-ink" />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Shablon nomi bo'yicha qidirish..."
-              className="w-full bg-transparent text-[14px] text-ink outline-none placeholder:text-muted"
-            />
+          <label className="flex h-11 w-full items-center gap-2.5 rounded-[8px] bg-[#EEF1EE] px-4 focus-within:outline-2 focus-within:outline-[#0B5A3C] lg:w-[270px]">
+            <Search className="size-[18px] shrink-0" />
+            <input aria-label="Shablon qidirish" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nomi bo'yicha qidirish" className="w-full bg-transparent text-[16px] outline-none placeholder:text-[#55635B]" />
           </label>
         </div>
-        <div className="mt-4 flex flex-wrap gap-3 px-2 lg:px-8">
-          {chips.map((item) => {
-            const active = chip === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setChip(item.id)}
-                className={cn(
-                  "inline-flex h-[37px] items-center gap-2.5 rounded-[12px] px-5 text-[14px] font-semibold",
-                  active ? "bg-primary text-white" : "border border-line bg-white text-ink hover:bg-slate-50",
-                )}
-              >
-                {item.niche ? <NicheIcon id={item.niche} className="size-[18px]" /> : <LayoutGrid className="size-[18px]" />} {item.label}
-              </button>
-            );
-          })}
-        </div>
-        <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {list.map((template) => (
-            <article
-              key={template.id}
-              onMouseEnter={() => setHover(template.id)}
-              className={cn(
-                "grid grid-cols-[1fr_104px] gap-3.5 rounded-[16px] border bg-white p-3 transition",
-                hover === template.id ? "border-primary shadow-[0_10px_30px_rgba(0,96,255,0.14)]" : "border-line shadow-sm",
-              )}
-            >
-              <div className="relative aspect-[1.7] self-center overflow-hidden rounded-[10px] ring-1 ring-black/5">
-                <Image src={template.preview} alt={`${template.name} shabloni`} fill className="object-cover object-top" sizes="420px" />
-              </div>
-              <div className="flex min-w-0 flex-col justify-between py-1">
-                <div>
-                  <div className="truncate text-[15.5px] font-bold text-ink">{template.name}</div>
-                  <div className="mt-1.5 inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full bg-[#edf3ff] px-2 py-1 text-[11px] font-medium text-ink">
-                    <NicheIcon id={template.nicheId} className="size-4 shrink-0 text-primary" /> <span className="truncate">{template.niche}</span>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Link href={`/shablonlar/${template.id}`} className="flex h-[30px] items-center justify-center gap-2 rounded-[8px] border border-[#cfd9ea] bg-white text-[13px] font-semibold text-ink hover:bg-slate-50">
-                    <Eye className="size-4" /> Ko&apos;rish
-                  </Link>
-                  <button
-                    onClick={() => { patchOnboarding({ niche: template.nicheId, template: template.id, color: "shablon", ...BLANK }); router.push("/boshlash/malumot"); }}
-                    className="flex h-[30px] w-full items-center justify-center gap-2 rounded-[8px] bg-primary text-[13px] font-semibold text-white"
-                  >
-                    <Check className="size-4" /> Tanlash
-                  </button>
+        <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-6">
+          {list.map((template, index) => (
+            <article key={template.id} className={chip === "hammasi" && !query && index > 3 ? "lg:col-span-2" : "lg:col-span-3"}>
+              <Link href={`/shablonlar/${template.id}`} tabIndex={-1} aria-hidden className="group relative block aspect-[1.7] overflow-hidden rounded-[6px] bg-[#EEF1EE] ring-1 ring-[#14201A]/12">
+                <Image src={template.preview} alt="" fill className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.025]" sizes="(min-width: 1024px) 600px, 94vw" />
+              </Link>
+              <div className="mt-3.5 flex items-start justify-between gap-3">
+                <div className="min-w-0"><h2 className="dsp text-[27px] font-black leading-none">{template.name}</h2><p className="mt-1.5 text-[15.5px] text-[#55635B]">{template.niche}</p></div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Link href={`/shablonlar/${template.id}`} aria-label={`${template.name}: ko'rish`} className="flex h-11 items-center px-3 text-[16px] font-semibold underline decoration-2 underline-offset-4 hover:text-[#0B5A3C]">Ko&apos;rish</Link>
+                  <button type="button" aria-label={`${template.name}: tanlash`} onClick={() => { patchOnboarding({ niche: template.nicheId, template: template.id, color: "shablon", ...BLANK }); router.push("/boshlash/malumot"); }} className="h-11 rounded-[8px] bg-[#0B5A3C] px-4 text-[16px] font-semibold text-white hover:bg-[#084830]">Tanlash</button>
                 </div>
               </div>
             </article>
           ))}
         </div>
-        {list.length === 0 ? <p className="mt-10 text-center text-muted">Shablon topilmadi. Boshqa so&apos;z bilan qidiring.</p> : null}
+        {list.length === 0 ? <p className="mt-10 text-[18px]">Shablon topilmadi. Boshqa so&apos;z bilan qidiring.</p> : null}
       </div>
     </MarketingShell>
   );

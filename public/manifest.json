@@ -7,8 +7,8 @@
   "start_url": "/ilova/kir",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#5312CC",
-  "theme_color": "#5312CC",
+  "background_color": "#0B5A3C",
+  "theme_color": "#0B5A3C",
   "icons": [
     {
       "src": "/brand/icon-192.png",

@@ -16,15 +16,15 @@ import { cn } from "@/lib/cn";
 /** left %, top px, colour, turn, dot */
 const confetti: [number, number, string, number, boolean?][] = [
   [29.3, 49, "#16c274", 35], [38.3, 43, "#ffc928", 50], [41.4, 79, "#5c9dff", 45, true], [44.7, 25, "#22c7e8", 30, true],
-  [25.2, 102, "#2b8cf7", -30], [21, 97, "#ffc11a", 40, true], [28.8, 148, "#9a63f5", -50], [54.6, 25, "#22c7e8", 60, true],
-  [57.3, 79, "#16c274", 45, true], [60.4, 43, "#8a55f0", -35], [68.3, 46, "#16c274", -50], [75, 96, "#ffc928", -60],
+  [25.2, 102, "#2b8cf7", -30], [21, 97, "#ffc11a", 40, true], [28.8, 148, "#9BBDAD", -50], [54.6, 25, "#22c7e8", 60, true],
+  [57.3, 79, "#16c274", 45, true], [60.4, 43, "#90B5A4", -35], [68.3, 46, "#16c274", -50], [75, 96, "#ffc928", -60],
   [71.3, 114, "#2b8cf7", 45, true], [69.8, 154, "#2b8cf7", 35],
 ];
 
 const steps = [
   { href: "/kabinet/telegram", title: "Telegram bildirishnomani ulang", text: "Yangi buyurtmalar haqida darhol Telegramda xabar oling.", tone: "bg-[#c9e8fe]", icon: <span className="grid size-[46px] place-items-center rounded-[11px] bg-[linear-gradient(180deg,#35b1f5,#1596e6)] text-white"><TelegramIcon className="size-[27px]" /></span> },
   { href: "/studio/domen", title: "Domen ulang", text: "O'z domeningizni (masalan, biznesingiz.uz) ulab, brendingizni mustahkamlang.", tone: "bg-[#d3f9e4]", icon: <Globe className="size-[38px] text-[#0eb04d]" strokeWidth={1.8} /> },
-  { href: "/studio/mahsulot", title: "Mahsulot qo'shing", text: "Katalogingizni to'ldirib, savdoni boshlang.", tone: "bg-[#ddd0fb]", icon: <BagIcon className="size-[41px] text-[#5a24d6]" strokeWidth={2} /> },
+  { href: "/studio/mahsulot", title: "Mahsulot qo'shing", text: "Katalogingizni to'ldirib, savdoni boshlang.", tone: "bg-[#E0EBE6]", icon: <BagIcon className="size-[41px] text-[#1D7C50]" strokeWidth={2} /> },
 ];
 
 export default function PublishedPage() {
@@ -40,7 +40,7 @@ export default function PublishedPage() {
   };
   const quick: [string, React.ReactNode, () => void][] = [
     ["Telegram", <span key="t" className="grid size-[40px] place-items-center rounded-full bg-[#1f9be6] text-white"><TelegramIcon className="size-[24px]" /></span>, () => window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}`, "_blank", "noopener")],
-    ["Instagram", <span key="i" className="grid size-[40px] place-items-center rounded-[11px] bg-[linear-gradient(45deg,#ffb02e,#ee2a7b_50%,#6228d7)] text-white"><InstagramIcon className="size-[27px]" /></span>, () => { navigator.clipboard.writeText(url); toast("info", "Manzil nusxalandi — Instagram profilingizga qo'ying"); }],
+    ["Instagram", <span key="i" className="grid size-[40px] place-items-center rounded-[11px] bg-[linear-gradient(45deg,#ffb02e,#ee2a7b_50%,#1D7C50)] text-white"><InstagramIcon className="size-[27px]" /></span>, () => { navigator.clipboard.writeText(url); toast("info", "Manzil nusxalandi — Instagram profilingizga qo'ying"); }],
     ["WhatsApp", <span key="w" className="grid size-[40px] place-items-center rounded-full bg-[#1fc24c] text-white"><WhatsappIcon className="size-[28px]" /></span>, () => window.open(`https://wa.me/?text=${encodeURIComponent(url)}`, "_blank", "noopener")],
   ];
   return (
