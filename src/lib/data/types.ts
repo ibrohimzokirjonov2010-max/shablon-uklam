@@ -141,6 +141,8 @@ export type Product = {
   autoOut?: boolean;
   tags?: string[];
   badge?: string;
+  /** "2+1": two pieces bring a third one free. */
+  gift?: boolean;
   /** A 3D model (GLB) of a shoe: the pair can be turned and tried on. */
   model?: string;
   draft?: boolean;

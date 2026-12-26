@@ -1,4 +1,5 @@
 import { AZIZ_LEAD, AZIZ_PHOTO, AZIZ_TITLE, azizGoods } from "./aziz";
+import { BURGER_ASK, BURGER_FACTS, BURGER_LEAD, BURGER_PHOTO, burgerGoods } from "./burger";
 import { ALIBI_ASK, ALIBI_FACTS, ALIBI_LEAD, alibi3d, alibiGoods, SAMPLE_SHOE } from "./alibi";
 import { BEAUTY_FACTS, BEAUTY_LEAD, BEAUTY_PHOTO, BEAUTY_TITLE, beautyGoods, PLAIN_ROOMS, ROOMS } from "./beauty";
 import { PABLO_CATS, PABLO_LEAD, PABLO_PHOTO, pabloGoods } from "./pablo";
@@ -265,6 +266,15 @@ const SPECS: Record<string, Spec> = {
     contact: { ...cafe.contact, hours: "Har kuni, 10:00 – 02:00" },
     footer: "BBQ qanotlar, sendvich, shaurma va ichimliklar.",
   },
+  burger505: {
+    ...cafe, name: "505 Burger", social: "burger", foot: "#FFFFFF",
+    demo: { phone: "+998 99 849 44 24", address: "Toshkent, Katta Xirmontepa ko'chasi", telegram: "burger505_25kv", instagram: "", salon: JSON.stringify(BURGER_FACTS) },
+    look: { primary: "#E3261F", heroColor: "#2A0907", page: "#FFFFFF", font: "Montserrat", radius: 18, buttonStyle: "pill", design: "fastfood-c7", checkout: { ...plainRules, pickup: true, pay: ["naqd", "karta"], hours: [["11:00", "00:00"], ["11:00", "00:00"], ["11:00", "00:00"]] } },
+    hero: { ...cafe.hero, eyebrow: "Burgerlar", title: BURGER_ASK, text: BURGER_LEAD, button: "Buyurtma berish", second: "Menyu", image: BURGER_PHOTO("double-cheese") },
+    categories: [["Burgerlar", BURGER_PHOTO("burger-classic")], ["Hot doglar", BURGER_PHOTO("hotlet-mix")], ["Gazaklar", BURGER_PHOTO("fri")], ["Ichimliklar", BURGER_PHOTO("cola")], ["Souslar", BURGER_PHOTO("ketchup")]],
+    contact: { ...cafe.contact, hours: "Har kuni, 11:00 – 24:00" },
+    footer: "Burger, hot-dog, lavash, gazak va ichimliklar.",
+  },
   beautystudio: {
     ...beauty, name: "Beauty Studio 24", social: "salon", foot: "#1D2A24",
     demo: { phone: "+998 93 868 44 00", address: "Toshkent, Shayxontohur tumani, Labzak dahasi, 15", telegram: "Beautystudio24", instagram: "beautystudio24.uz", lead: "Soch, vizaj, tirnoq va qosh: hammasi Labzakdagi bitta salonda.", rooms: Object.keys(ROOMS), salon: JSON.stringify(BEAUTY_FACTS) },
@@ -323,13 +333,13 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
   const about = info.about?.trim();
   const telegram = demo ? demo.telegram : handle, instagram = demo ? demo.instagram : handle;
   const list = spec.goods.list;
-  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "beautystudio" ? beautyGoods(!given) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Alibi")]) : list.map(([title, category, price, image, description, sizes], index) => ({
+  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Alibi")]) : list.map(([title, category, price, image, description, sizes], index) => ({
     id: `${id}-${index + 1}`, name: title, sku: `${spec.niche.slice(0, 2).toUpperCase()}-${String(index + 1).padStart(3, "0")}`, category, price, stock: 10, active: true, image, description, sizes: sizes ?? [], colors: [],
   }));
   const section = (type: Section["type"], label: string, data: Section["data"]): Section => ({ id: type, type, label, hidden: false, data });
   const pages = ["/", "/katalog", "/biz-haqimizda", "/aloqa"];
   const sections: (Section | null)[] = [
-    section("header", "Sarlavha (menyu)", { logoText: name, logoImage: info.logo || (id === "pablo" && !given ? PABLO_PHOTO("logo") : art(spec.logo)), logoSize: 120, items: spec.menu, button: spec.hero.button, buttonLink: "/aloqa", showPhone: true, showCart: spec.cart, showLang: true, phone, theme: spec.dark ? "dark" : "light" }),
+    section("header", "Sarlavha (menyu)", { logoText: name, logoImage: info.logo || (id === "pablo" && !given ? PABLO_PHOTO("logo") : id === "burger505" && !given ? BURGER_PHOTO("logo") : art(spec.logo)), logoSize: 120, items: spec.menu, button: spec.hero.button, buttonLink: "/aloqa", showPhone: true, showCart: spec.cart, showLang: true, phone, theme: spec.dark ? "dark" : "light" }),
     section("hero", "Asosiy qism (Hero)", { eyebrow: spec.hero.eyebrow, title: spec.hero.title, text: about || demo?.lead || spec.hero.text, button: spec.hero.button, buttonLink: "/katalog", button2: spec.hero.second ?? "", image: spec.hero.image, imagePosition: spec.hero.position ?? "center", imageName: "hero.jpg", imageRight: true }),
     spec.categories ? section("categories", "Kategoriyalar", { title: "Kategoriyalar", items: JSON.stringify(spec.categories.map(([title, image]) => ({ title, image }))) }) : null,
     section("products", spec.goods.card === "service" ? "Xizmatlar" : "Mahsulotlar", { title: spec.goods.title, text: spec.goods.text, source: "all", category: list[0][1], count: list.length, sort: "new", showCatalog: list.length > 6, showPrice: true, columns: spec.goods.columns, cardStyle: spec.goods.card, action: spec.goods.action }),

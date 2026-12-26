@@ -11,8 +11,9 @@ export const rulesOf = (style: { checkout?: Checkout } | undefined): Checkout =>
 
 const FEE = "Yetkazib berish";
 const CODE = "Promokod: ";
-/** False for the delivery and promo-code lines of an order. */
-export const isDish = (item: Pick<OrderItem, "name">) => item.name !== FEE && !item.name.startsWith(CODE);
+const GIFT = "2+1 aksiya";
+/** False for the delivery, promo-code and offer lines of an order. */
+export const isDish = (item: Pick<OrderItem, "name">) => item.name !== FEE && item.name !== GIFT && !item.name.startsWith(CODE);
 export const dishesOf = (order: Order) => order.items.filter(isDish);
 export const codeOf = (order: Order) => order.items.find((item) => item.name.startsWith(CODE))?.name.slice(CODE.length) ?? "";
 export const codeLine = (code: string) => CODE + code;
@@ -32,6 +33,22 @@ export function promoProblem(promo: Promo | undefined, { goods, used, orders, to
   if (goods < promo.minOrder) return `Promokod ${som(promo.minOrder)} dan ishlaydi`;
   if (promo.newOnly && orders > 0) return "Promokod faqat birinchi buyurtma uchun";
   return "";
+}
+
+/**
+ * The 2+1 offer: two pieces of one dish bring a third one as a gift; pieces left without a pair are gathered in threes, the cheapest of three is free.
+ * `items` are the free pieces for the kitchen, `off` is what the threes take off the sum. The site and the server count with this same code.
+ */
+export function giftsOf(lines: { name: string; qty: number; price: number; meta: string; gift?: boolean }[]) {
+  const items: { name: string; qty: number; price: number; meta: string }[] = [], single: number[] = [];
+  for (const line of lines) {
+    if (!line.gift || !line.price) continue;
+    const free = Math.floor(line.qty / 2);
+    if (free) items.push({ name: line.name, qty: free, price: 0, meta: [line.meta, "2+1 sovg'a"].filter(Boolean).join(", ") });
+    if (line.qty % 2) single.push(line.price);
+  }
+  const off = single.sort((a, b) => b - a).reduce((sum, price, index) => (index % 3 === 2 ? sum + price : sum), 0);
+  return { items, off, extra: off ? [{ name: GIFT, qty: 1, price: -off, image: "", meta: "" }] : [] };
 }
 
 /** Delivery price and free limit of one zone. */

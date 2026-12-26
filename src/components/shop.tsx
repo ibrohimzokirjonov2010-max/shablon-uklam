@@ -3,7 +3,7 @@
 import { CardBrands, PayIcon } from "./brand";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { ArrowRight, CheckCircle2, Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
-import { billOf, cleanCode, codeOf, openAt, PAY, promoProblem, rateOf, rulesOf, todayNumber } from "@/lib/checkout";
+import { billOf, giftsOf, cleanCode, codeOf, openAt, PAY, promoProblem, rateOf, rulesOf, todayNumber } from "@/lib/checkout";
 import { bannerDeal, withDeals } from "@/lib/deals";
 import { BookingTimes, whenWords, type Book, type When } from "./booking-times";
 import { bookingOf, hoursIn, lengthOf, tashkent, timeProblem, whenLine, whenOf } from "@/lib/booking";
@@ -23,8 +23,10 @@ type Check = { promo: Promo } | { problem: string };
 type Result = { ok: true; number: string; local: boolean; /** Null when the payment could not be opened. */ pay?: CardPay | null } | { ok: false; text: string };
 type Line = { key: string; product: Product; qty: number; price: number; meta: string };
 type Shop = { category: string; pick: (category: string) => void; count: number; service: boolean; add: (product: Product) => void; /** Puts a choice made on the page itself straight into the basket. */ put: (product: Product, choice?: Choice, qty?: number) => void; openCart: () => void; go: (href: string, label?: string) => void; send: (form: Send) => Promise<Result>;
-  /** For designs that show the basket on the page itself. */ slug: string; lines: Line[]; total: number; change: (key: string, by: number) => void; /** Puts an earlier order into the basket and opens it. */ refill: (items: ({ id: string; qty: number } & Choice)[]) => void;
+  /** For designs that show the basket on the page itself; `free` counts the gifts of the 2+1 offer. */ slug: string; lines: Line[]; total: number; free: number; change: (key: string, by: number) => void; /** Puts an earlier order into the basket and opens it. */ refill: (items: ({ id: string; qty: number } & Choice)[]) => void;
   /** For designs with their own booking window: the salon's free times and a visit for one service, past the basket. */ book: Book | null; card: boolean; visit: (product: Product, form: Send) => Promise<Result>; say: (text: string) => void };
+
+const offered = ({ product, qty, price, meta }: Line) => ({ name: product.name, qty, price, meta, gift: product.gift });
 
 const Ctx = createContext<Shop | null>(null);
 /** The live shop; null in the editor and in previews, where nothing is sold. */
@@ -73,9 +75,9 @@ const places: [RegExp, Section["type"][]][] = [
 /** The site with today's discounts already counted in. */
 export const withPrices = (site: ShopSite): ShopSite => (site.style.deals?.length ? { ...site, products: withDeals(site.products, site.style.deals) } : site);
 
-/** Designs with their own basket button, and the one that keeps the visitor's details and orders on this device. */
-const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6"];
-const KEEPS = "fastfood-c6";
+/** Designs with their own basket button, and those that keep the visitor's details and orders on this device. */
+const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6", "fastfood-c7"];
+const KEEPS = ["fastfood-c6", "fastfood-c7"];
 
 export function ShopProvider({ site, slug, local, children }: { site: ShopSite; slug: string; local: boolean; children: ReactNode }) {
   const { addOrder, newId, toast, promos, orders } = useApp();
@@ -95,7 +97,8 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
     [cart, site.products],
   );
   const deal = bannerDeal(site.style.deals);
-  const total = lines.reduce((sum, { price, qty }) => sum + price * qty, 0);
+  const offer = giftsOf(lines.map(offered));
+  const total = lines.reduce((sum, { price, qty }) => sum + price * qty, 0) - offer.off;
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
   const left = (id: string, choice: Choice) => { const product = site.products.find((one) => one.id === id); return product && !local ? leftOf(site, product, choice) : Infinity; };
   const over = (count: number) => toast("info", `Omborda ${count} ta bor`);
@@ -135,7 +138,7 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
   const send = async (form: Send): Promise<Result> => {
     const sent = lines;
     const result = await sendOrder(form);
-    if (result.ok && !form.call && site.style.design === KEEPS) {
+    if (result.ok && !form.call && KEEPS.includes(site.style.design ?? "")) {
       const picks = cart;
       const order = {
         number: result.number, at: new Date().toISOString(), pickup: Boolean(form.pickup), total: billOf(rules, total, Boolean(form.pickup), form.promo, form.zone).total,
@@ -165,7 +168,7 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
         payment: form.payment ?? "naqd", status: form.when && book?.rules.auto ? "jarayonda" : "yangi", time: "", at: new Date().toISOString(), total: form.call ? 0 : service ? sum : bill.total,
         items: form.call
           ? [{ name: "Qayta qo'ng'iroq so'rovi", qty: 1, price: 0, image: "", meta: "" }]
-          : [...picks.map(({ product, qty, price, meta }) => ({ name: product.name, qty, price, image: product.image, meta })), ...(service ? [] : bill.extra)],
+          : [...picks.map(({ product, qty, price, meta }) => ({ name: product.name, qty, price, image: product.image, meta })), ...(service ? [] : [...offer.items.map((item) => ({ ...item, image: picks.find((line) => line.product.name === item.name)?.product.image ?? "" })), ...offer.extra, ...bill.extra])],
       });
       if (!form.call && !only) setCart([]);
       return { ok: true, number, local: true };
@@ -209,7 +212,8 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
         : [...old, { ...line, qty }],
     );
     if (service) setOpen(true);
-    else toast("success", `${product.name} savatga qo'shildi`);
+    // There the photo flies into the basket and the bar shows the sum.
+    else if (site.style.design !== "fastfood-c7") toast("success", `${product.name} savatga qo'shildi`);
   };
   const call = `tel:${site.sections.find((section) => section.type === "contact")?.data.phone ?? ""}`.replace(/[^\d+tel:]/g, "");
   const gone = useMemo(() => (local ? [] : site.products.filter((one) => one.active && soldOut(site, one)).map((one) => CSS.escape(one.id))), [site, local]);
@@ -231,7 +235,7 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
   };
 
   return (
-    <Ctx.Provider value={{ category, pick, count, service, add, put, openCart: () => setOpen(true), go, send, slug, lines, total, change, refill, book, card: !local && Boolean(site.card), visit: (product, form) => sendOrder(form, product), say: (text) => toast("success", text) }}>
+    <Ctx.Provider value={{ category, pick, count, service, add, put, openCart: () => setOpen(true), go, send, slug, lines, total, free: offer.items.reduce((sum, item) => sum + item.qty, 0), change, refill, book, card: !local && Boolean(site.card), visit: (product, form) => sendOrder(form, product), say: (text) => toast("success", text) }}>
       {deal ? <p className="px-4 py-2.5 text-center text-[15px] font-semibold leading-snug" style={{ background: site.style.primary, color: readable(site.style.primary) }}>{deal.title}: {deal.category ? `${deal.category.toLowerCase()} uchun` : "hamma mahsulotga"} −{deal.percent}%, {deal.to.slice(0, 5)} gacha</p> : null}
       {gone.length ? <style>{`${gone.map((id) => `[data-pid="${id}"][data-cat],[data-good="${id}"]`).join(",")}{position:relative;opacity:.6}${gone.map((id) => `[data-pid="${id}"][data-cat]::after,[data-good="${id}"]::after`).join(",")}{content:"Tugagan";position:absolute;z-index:3;left:8px;top:8px;border-radius:8px;background:#14161f;color:#fff;font:600 13px/1 inherit;padding:7px 10px}`}</style> : null}
       {children}
@@ -241,7 +245,7 @@ export function ShopProvider({ site, slug, local, children }: { site: ShopSite; 
         </button>
       ) : null}
       {dish ? <DishSheet left={(choice) => left(dish.id, choice)} product={dish} style={site.style} onClose={() => setDish(null)} onAdd={(choice, qty) => { put(dish, choice, qty); setDish(null); }} /> : null}
-      {open ? <Cart client={site.style.design === KEEPS ? clientStore.read()[slug] ?? NO_CLIENT : NO_CLIENT} card={!local && Boolean(site.card)} style={site.style} rules={rules} promos={local ? promos.some((one) => one.active) : Boolean(site.promo)} check={check} service={service} book={book} lines={lines} total={total} change={change} send={send} onClose={() => setOpen(false)} /> : null}
+      {open ? <Cart client={KEEPS.includes(site.style.design ?? "") ? clientStore.read()[slug] ?? NO_CLIENT : NO_CLIENT} card={!local && Boolean(site.card)} style={site.style} rules={rules} promos={local ? promos.some((one) => one.active) : Boolean(site.promo)} check={check} service={service} book={book} lines={lines} total={total} change={change} send={send} onClose={() => setOpen(false)} /> : null}
     </Ctx.Provider>
   );
 }
@@ -266,6 +270,7 @@ function Cart({ client, card, style, rules, promos, check, service, book, lines,
   const [code, setCode] = useState("");
   const [promo, setPromo] = useState<Promo | null>(null);
   const change = (key: string, by: number) => { setQty(key, by); setError(""); };
+  const offer = giftsOf(lines.map(offered));
   const bill = billOf(rules, total, pickup, promo, zone);
   const rate = rateOf(rules, zone);
   const short = !service && !pickup && total < rules.min ? rules.min - total : 0;
@@ -338,6 +343,7 @@ function Cart({ client, card, style, rules, promos, check, service, book, lines,
                     </li>
                   );
                 })}
+                {offer.items.map((item) => { const image = lines.find((line) => line.product.name === item.name)?.product.image; return <li key={`sovga-${item.name}-${item.meta}`} data-sovga className="flex items-center gap-3">{image ? <img src={image} alt="" className="size-[60px] shrink-0 rounded-[11px] bg-[#f1f2f4] object-cover" /> : null}<div className="min-w-0 flex-1"><div className="truncate text-[15.5px] font-semibold">{item.name}</div><div className="text-[14.5px] font-semibold text-[#0a6b35]">+{item.qty} sovg&apos;a</div></div><b className="text-[15px]">Bepul</b></li>; })}
               </ul>
               <div className="mt-5 space-y-3 border-t border-[#e6eaf2] pt-5">
                 {closed ? <p className="rounded-[11px] bg-[#fff3d9] px-4 py-2.5 text-[14.5px] text-[#7a4b00]">Hozir yopiqmiz. Buyurtmangiz ochilganda tayyorlanadi.</p> : null}
@@ -355,7 +361,7 @@ function Cart({ client, card, style, rules, promos, check, service, book, lines,
             </div>
             <footer className="border-t border-[#e6eaf2] px-5 pb-5 pt-4">
               {error ? <p role="alert" className="mb-3 rounded-[11px] bg-[#fdecee] px-4 py-2.5 text-[14.5px] font-medium text-[#a01525]">{error}</p> : null}
-              {!service && bill.extra.length ? <div className="mb-2 space-y-1 text-[14.5px] text-[#4a5468]">{[{ name: "Tanlanganlar", price: total, meta: "" }, ...bill.extra].map((item) => <div key={item.name} className="flex justify-between gap-3"><span>{item.name}</span><span className="whitespace-nowrap">{item.price ? money(item.price, style.currency) : item.meta}</span></div>)}</div> : null}
+              {!service && (bill.extra.length || offer.off) ? <div className="mb-2 space-y-1 text-[14.5px] text-[#4a5468]">{[{ name: "Tanlanganlar", price: total + offer.off, meta: "" }, ...offer.extra, ...bill.extra].map((item) => <div key={item.name} className="flex justify-between gap-3"><span>{item.name}</span><span className="whitespace-nowrap">{item.price ? money(item.price, style.currency) : item.meta}</span></div>)}</div> : null}
               {!service && !pickup && rate.free && rate.price && total < rate.free ? <p className="mb-2 text-[14px] text-[#4a5468]">{money(rate.free, style.currency)} dan yetkazish bepul.</p> : null}
               {total ? <div className="mb-3 flex items-baseline justify-between text-[16px]"><span className="text-[#4a5468]">{service ? "Boshlang'ich narx" : "Jami"}</span><b className="text-[20px]">{money(service ? total : bill.total, style.currency)}</b></div> : null}
               <button type="submit" disabled={busy} className="flex h-[54px] w-full items-center justify-center gap-3 rounded-[14px] text-[17.5px] font-semibold disabled:opacity-60" style={main}>{busy ? "Yuborilmoqda..." : service ? "Yozilish" : payNow ? "To'lovga o'tish" : "Buyurtma berish"} <ArrowRight className="size-5" /></button>
