@@ -64,6 +64,7 @@ import { money, type Currency } from "@/lib/format";
 import type { Category } from "@/lib/goods";
 import { useApp } from "@/lib/data/store";
 import { SiteMark } from "./site-logo";
+import { AlibiSite } from "./alibi-site";
 import { AzizSite } from "./aziz-site";
 import { BeautySite } from "./beauty-site";
 import { PabloSite } from "./pablo-site";
@@ -117,6 +118,7 @@ export function Storefront({
   focus,
   site,
   live,
+  rich,
 }: {
   interactive?: boolean;
   onSelect?: (id: string) => void;
@@ -126,12 +128,15 @@ export function Storefront({
   site?: { sections: Section[]; style: SiteStyle; products: Product[] };
   /** The visitor's page itself, not a preview. */
   live?: boolean;
+  /** A big preview on a page of its own: 3D may run in it. */
+  rich?: boolean;
 }) {
   const app = useApp();
   const { selectedSectionId } = app;
   const { sections, style, products } = site ?? app;
   const currentId = selectedId === undefined ? selectedSectionId : selectedId;
   if (style.design === "atir-c6") return <AzizSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
+  if (style.design === "krossovka-c6") return <AlibiSite site={{ sections, style, products }} live={live} rich={rich} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "salon-c6") return <BeautySite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "fastfood-c6") return <PabloSite site={{ sections, style, products }} live={live} editing={interactive && !site} />;
   if (style.design) return <DesignSite design={style.design} site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;

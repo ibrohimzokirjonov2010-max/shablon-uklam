@@ -74,7 +74,7 @@ const places: [RegExp, Section["type"][]][] = [
 export const withPrices = (site: ShopSite): ShopSite => (site.style.deals?.length ? { ...site, products: withDeals(site.products, site.style.deals) } : site);
 
 /** Designs with their own basket button, and the one that keeps the visitor's details and orders on this device. */
-const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6"];
+const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6"];
 const KEEPS = "fastfood-c6";
 
 export function ShopProvider({ site, slug, local, children }: { site: ShopSite; slug: string; local: boolean; children: ReactNode }) {
