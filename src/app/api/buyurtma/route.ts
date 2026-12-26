@@ -7,7 +7,7 @@ import { changeGoods } from "@/lib/stock-db";
 import { db, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash, sameOrigin, tooMany } from "@/lib/db";
 import { bookingOf, hoursIn, lengthOf, tashkent, timeProblem, whenOf } from "@/lib/booking";
 import { takenOn } from "@/lib/booking-db";
-import { billOf, PAYS, rulesOf } from "@/lib/checkout";
+import { billOf, giftsOf, PAYS, rulesOf } from "@/lib/checkout";
 import { withDeals } from "@/lib/deals";
 import { priceOf } from "@/lib/goods";
 import { checkPromo } from "@/lib/promo-db";
@@ -44,11 +44,12 @@ export async function POST(request: Request) {
       const qty = Math.min(99, Math.max(1, Math.floor(Number(item?.qty)) || 1));
       const choice = { portion: line(item?.portion, 80) || undefined, color: line(item?.color, 40) || undefined, extras: Array.isArray(item?.extras) ? item.extras.slice(0, 30).map((one) => line(one, 80)) : [] };
       const cost = product ? priceOf(product, choice) : null;
-      return product && cost ? [{ id: product.id, name: product.name, qty, price: cost.price as number, meta: cost.meta }] : [];
+      return product && cost ? [{ id: product.id, name: product.name, qty, price: cost.price as number, meta: cost.meta, gift: product.gift }] : [];
     });
     if (items.length !== wanted.length) return fail("items", 409);
     const rules = rulesOf(site.data.style);
-    const goods = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const offer = giftsOf(items);
+    const goods = items.reduce((sum, item) => sum + item.price * item.qty, 0) - offer.off;
     const pickup = !rules.delivery || (rules.pickup && body?.pickup === true);
     const zone = line(body?.zone, 80);
     // Do'kon HamyonAPI'ni ulagan bo'lsa, narxi aniq buyurtma karta orqali hozir to'lanadi.
@@ -56,14 +57,14 @@ export async function POST(request: Request) {
     const payment: PaymentMethod = card ? "karta" : PAYS.find((one) => one === body?.payment && rules.pay.includes(one)) ?? rules.pay[0] ?? "naqd";
     let address = line(body?.address, 200);
     let total = 0;
-    if (!items.length) items.push({ id: "call", name: "Qayta qo'ng'iroq so'rovi", qty: 1, price: 0, meta: "" });
+    if (!items.length) items.push({ id: "call", name: "Qayta qo'ng'iroq so'rovi", qty: 1, price: 0, meta: "", gift: undefined });
     else {
       if (!pickup && rules.zones.length && !rules.zones.includes(zone)) return fail("zone", 409);
       if (!pickup && goods < rules.min) return fail("min", 409);
       const found = body?.promo ? await checkPromo(site, body.promo, goods, phone) : null;
       if (found?.problem) return Response.json({ error: "promo", text: found.problem }, { status: 409 });
       const bill = billOf(rules, goods, pickup, found?.promo, zone);
-      items.push(...bill.extra.map(({ name, qty, price, meta }) => ({ id: "", name, qty, price, meta })));
+      items.push(...[...offer.items, ...offer.extra, ...bill.extra].map(({ name, qty, price, meta }) => ({ id: "", name, qty, price, meta, gift: undefined })));
       total = bill.total;
       address = pickup ? "" : [rules.zones.length ? zone : "", address].filter(Boolean).join(", ");
     }

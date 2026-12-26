@@ -463,6 +463,7 @@ function DishForm({ existing }: { existing?: Product }) {
             <Toggle on={draft.active} set={(active) => patch({ active })} title="Sotuvda ko'rsatish" />
             <Toggle on={Boolean(draft.featured)} set={(featured) => patch({ featured })} title="Tavsiya etilgan taom" text="Saytda birinchi bo'lib turadi" />
             <Toggle on={Boolean(draft.promo)} set={(promo) => patch({ promo })} title="Aksiya sifatida belgilash" text="Rasmida «Aksiya» belgisi chiqadi" />
+            <Toggle on={Boolean(draft.gift)} set={(gift) => patch({ gift: gift || undefined })} title="2+1 aksiya" text="2 ta olsa, 3-chisi sovg'a. Savatda o'zi hisoblanadi" />
           </Card>
         </div>
       </div>

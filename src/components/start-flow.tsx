@@ -20,6 +20,7 @@ import {
 } from "@/lib/wizard";
 import { AZIZ_PHOTO } from "@/lib/aziz";
 import { ALIBI_COUNT, ALIBI_MODELS, alibiGoods } from "@/lib/alibi";
+import { BURGER_COUNT, BURGER_PHOTO } from "@/lib/burger";
 import { BEAUTY_COUNT, BEAUTY_PHOTO } from "@/lib/beauty";
 import { PABLO_COUNT, PABLO_PHOTO } from "@/lib/pablo";
 import { askOf, choicesOf, DAY_SETS, departmentOf, hoursLine, hoursStart, nicheScreens, pickedOf, readyGoods, TIMES, type NicheScreen } from "@/lib/niche-questions";
@@ -39,7 +40,7 @@ const screensFor = (wiz: Wiz) => screensOf(wiz.niche).filter((one) => one !== "n
 
 const RANGE = [["hamyonbop", "Hamyonbop", "Arzon va ommabop"], ["orta", "O'rta", "Sifat va narx muvozanati"], ["premium", "Premium", "Qimmatbaho, tanlangan"]] as const;
 /** Which designs come first for the owner's price range. */
-const FIRST: Record<string, string[]> = { premium: ["c6", "c3", "c1"], orta: ["c6", "c1", "c2"], hamyonbop: ["c5", "c4", "c2"] };
+const FIRST: Record<string, string[]> = { premium: ["c6", "c3", "c1"], orta: ["c6", "c1", "c2"], hamyonbop: ["c7", "c5", "c4", "c2"] };
 /** Children's shops start from the bright design; a barber from the one without women's photos. */
 const orderOf = (wiz: Wiz, segment = wiz.segment) => [...(wiz.audience === "bola" ? ["c5"] : wiz.niche === "salon" && wiz.audience === "erkak" ? ["c2", "c4"] : []), ...(FIRST[segment] ?? [])];
 
@@ -424,7 +425,8 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
     try { setPhoto(await shrinkImage(file, 900, "image/jpeg")); } catch { fail("Bu rasm ochilmadi, boshqasini tanlang"); }
   };
   const digits = (value: string) => value.replace(/\D/g, "").slice(0, 9).replace(/\B(?=(\d{3})+$)/g, " ");
-  const stocked = wiz.concept !== "c6" ? null : perfume ? { photo: AZIZ_PHOTO(1388), title: "30 ta tayyor atir", text: "Rasmi, narxi va notalari bilan. Sizda yo'qlarini keyin panelda o'chirasiz." }
+  const stocked = wiz.niche === "fastfood" && wiz.concept === "c7" ? { photo: BURGER_PHOTO("burger-classic"), title: `${BURGER_COUNT} ta tayyor taom`, text: "Burger, hot-dog, lavash, gazak va ichimliklar. Narxini o'zgartirish yoki o'chirish keyin panelda." }
+    : wiz.concept !== "c6" ? null : perfume ? { photo: AZIZ_PHOTO(1388), title: "30 ta tayyor atir", text: "Rasmi, narxi va notalari bilan. Sizda yo'qlarini keyin panelda o'chirasiz." }
     : wiz.niche === "fastfood" ? { photo: PABLO_PHOTO("e00101a2"), title: `${PABLO_COUNT} ta tayyor taom`, text: "Rasmi, narxi va tarkibi bilan. Narxini o'zgartirish yoki o'chirish keyin panelda." }
     : wiz.niche === "salon" ? { photo: BEAUTY_PHOTO("ish-12"), title: `${BEAUTY_COUNT} ta tayyor xizmat`, text: "Soch, tirnoq, vizaj va qosh. Suratlari namuna: o'z ishlaringizni keyin panelda qo'yasiz." }
     : wiz.niche === "krossovka" ? { photo: alibiGoods()[0].image, title: `Alibi Store katalogi: ${ALIBI_MODELS} model, ${ALIBI_COUNT} rang`, text: "Nike, Jordan, New Balance va boshqalar. Shu juftliklar o'zingizda bo'lsagina yoqing." } : null;

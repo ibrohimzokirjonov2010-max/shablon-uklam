@@ -1,6 +1,7 @@
 "use client";
 
 import { AZIZ_LEAD, azizGoods } from "@/lib/aziz";
+import { BURGER_LEAD, burgerGoods } from "@/lib/burger";
 import { ALIBI_LEAD, alibiGoods } from "@/lib/alibi";
 import { BEAUTY_LEAD, beautyGoods, PLAIN_ROOMS } from "@/lib/beauty";
 import { PABLO_LEAD, pabloGoods } from "@/lib/pablo";
@@ -398,6 +399,7 @@ const KINDS = [
   { id: "c5", name: "Yorqin", header: "dark" as const, style: { heroLayout: "art", heroBg: "color", heroHeight: "screen", heroAlign: "left", heroOverlay: 40 } as Partial<SiteStyle>, order: ["header", "hero", "categories", "products", "features"] as Section["type"][] },
   // Only directions with a sixth plan have this one.
   { id: "c6", name: "Zumrad", header: "dark" as const, style: { heroLayout: "right", heroBg: "gradient", heroHeight: "screen", heroAlign: "left", heroOverlay: 40 } as Partial<SiteStyle>, order: ["header", "hero", "categories", "products", "about"] as Section["type"][] },
+  { id: "c7", name: "Burger", header: "dark" as const, style: { heroLayout: "right", heroBg: "color", heroHeight: "mid", heroAlign: "left", heroOverlay: 40 } as Partial<SiteStyle>, order: ["header", "hero", "categories", "products", "about"] as Section["type"][] },
 ];
 
 const ART = (name: string) => `/design/art/${name}`;
@@ -405,7 +407,7 @@ const ART = (name: string) => `/design/art/${name}`;
 /** Five ready designs per direction: colours, font, buttons, hero photo and goods cards of each. */
 const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
   fastfood: {
-    texts: ["Bo'r doskadagi menyu, kun taklifi va filiallar: oilaviy burgerxona.", "Ilova kabi: chapda bo'limlar, o'rtada taomlar, buyurtma bir bosishda.", "Qora fon va katta sarlavha: kechki, shov-shuvli burger bar.", "Faqat menyu: katta yozuvlar va narxlar ustunlarda.", "Sariq fon, chizilgan burger va kombo: yoshlar va bolalarga.", "Pablo ko'rinishi: ilovadek menyu, buyurtmalar, profil va 41 ta tayyor taom."],
+    texts: ["Bo'r doskadagi menyu, kun taklifi va filiallar: oilaviy burgerxona.", "Ilova kabi: chapda bo'limlar, o'rtada taomlar, buyurtma bir bosishda.", "Qora fon va katta sarlavha: kechki, shov-shuvli burger bar.", "Faqat menyu: katta yozuvlar va narxlar ustunlarda.", "Sariq fon, chizilgan burger va kombo: yoshlar va bolalarga.", "Pablo ko'rinishi: ilovadek menyu, buyurtmalar, profil va 41 ta tayyor taom.", "505 Burger ko'rinishi: qizil bannerlar, tez savat, suvsimon menyu va 26 ta tayyor taom."],
     plans: [
       { hero: ART("hero-burgerhouse.jpg"), look: ["#E11D2A", "#3A0B0B", "#FFF8F1", "Montserrat", 14, "solid"], cards: "rich", columns: 4 },
       { hero: "/design/food/hero.webp", look: ["#F97316", "#FFF1E6", "#FFFFFF", "Manrope", 18, "pill"], cards: "shadow", columns: 3 },
@@ -413,6 +415,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
       { hero: "/design/food/lavash.webp", look: ["#DC2626", "#FAFAF7", "#FFFFFF", "Inter", 10, "outline"], cards: "border", columns: 4 },
       { hero: "/design/food/burger.webp", look: ["#D7261E", "#FFC21A", "#FFFBF0", "Montserrat", 20, "pill"], cards: "shadow", columns: 4, header: "light" },
       { hero: "/pablo/e00101a2.webp", look: ["#FF9F1C", "#FFF2E0", "#FFFFFF", "Montserrat", 20, "pill"], cards: "shadow", columns: 4, header: "light", name: "Pablo", points: ["Butun menyu bitta sahifada", "Savat, buyurtmalar va profil", "Telefonda ilovadek"] },
+      { hero: "/burger505/double-cheese.webp", look: ["#E3261F", "#2A0907", "#FFFFFF", "Montserrat", 18, "pill"], cards: "rich", columns: 4, name: "505", points: ["Taomlaringizdan o'zi yasalgan bannerlar", "O'lcham va narx kartaning o'zida", "2+1 aksiyani savat o'zi hisoblaydi"] },
     ],
   },
   stomatologiya: {
@@ -497,6 +500,7 @@ const POINTS: Record<string, string[]> = {
   c4: ["Oq va sodda fon", "Ortiqcha bezak yo'q", "Tez yuklanadi"],
   c5: ["Yorqin ranglar", "Katta, ekranni to'ldiradigan bosh qism", "Ijtimoiy tarmoqlar uchun mos"],
   c6: ["Qidiruv birinchi ekranda", "Razliv hajmlari va 1 ml narxi", "Telefonda qulay"],
+  c7: ["Aylanadigan bannerlar", "Tez savat", "Telefonda ilovadek"],
 };
 
 /** How many ready designs each direction has. */
@@ -518,7 +522,7 @@ export function conceptsFor(niche: WizNiche | null): Concept[] {
 /* ------------------------------------------------- step 8: the site */
 
 /** Designs taken from a real shop and its goods. */
-export const READY: Record<string, { goods: () => Product[]; lead: string; /** Branded goods: added only when the owner says they sell them. */ ask?: boolean } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD }, "krossovka-c6": { goods: alibiGoods, lead: ALIBI_LEAD, ask: true } };
+export const READY: Record<string, { goods: () => Product[]; lead: string; /** Branded goods: added only when the owner says they sell them. */ ask?: boolean } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "fastfood-c7": { goods: () => burgerGoods(), lead: BURGER_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD }, "krossovka-c6": { goods: alibiGoods, lead: ALIBI_LEAD, ask: true } };
 /** The chosen design brings its own goods and the owner has not left them out. */
 export const bringsGoods = (wiz: Wiz) => { const ready = READY[`${wiz.niche}-${wiz.concept}`]; return Boolean(ready) && (ready!.ask ? wiz.answers.tayyor === "ha" : wiz.answers.tayyor !== "yoq"); };
 
