@@ -43,6 +43,7 @@ const FILES = {
   "salon-services": () => import("./salon-services"),
   "salon-settings": () => import("./salon-settings"),
   "salon-stats": () => import("./salon-stats"),
+  "shop-looks": () => import("./shop-looks"),
   "shop-cats": () => import("./shop-cats"),
   "shop-deals": () => import("./shop-deals"),
   "shop-goods": () => import("./shop-goods"),

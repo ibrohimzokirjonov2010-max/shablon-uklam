@@ -64,7 +64,12 @@ export type SiteStyle = {
   currency?: "uzs" | "usd";
   /** Clinic blocks the owner fills in the cabinet; a block shows on the site only when it has real entries. */
   people?: SitePeople;
+  /** Ready looks of a clothes shop: goods worn together and sold together; missing = the looks the design came with. */
+  looks?: SiteLook[];
 };
+
+/** `image` is a cut-out for the first screen, `photo` the picture as it is; x and y (percent) say where on the picture each thing is. */
+export type SiteLook = { id: string; name: string; image?: string; photo: string; hero?: boolean; items: { id: string; x?: number; y?: number }[] };
 
 /** Doctors, before/after photos and patient reviews: only what the owner typed or uploaded. */
 export type SitePeople = {

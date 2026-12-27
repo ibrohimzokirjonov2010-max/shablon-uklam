@@ -16,9 +16,10 @@ import { money } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import {
   bringsGoods, isService, wordOf, buildPack, cap, categoryGuess, conceptsFor, newItemId, NICHES, nicheOf, patchWizard, readPrice, samplePhoto, slugOf, suggestFeatures, suggestGoals, useWizard, wizardNow,
-  type Item, type Wiz, type WizNiche,
+  type Item, type Wiz, type WizNiche, withShow,
 } from "@/lib/wizard";
 import { AZIZ_PHOTO } from "@/lib/aziz";
+import { MEDIUM_COUNT, mediumGoods } from "@/lib/medium";
 import { ALIBI_COUNT, ALIBI_MODELS, alibiGoods } from "@/lib/alibi";
 import { DENTA_COUNT } from "@/lib/denta";
 import { SADAF_COUNT } from "@/lib/sadaf";
@@ -147,13 +148,13 @@ export function StartFlow() {
     show(screens[index - 1], "back");
   };
 
-  const preview = useMemo(() => previewOf(wiz), [wiz]);
+  const preview = useMemo(() => previewOf(at === "mahsulot" || at === "tekshirish" ? wiz : withShow(wiz)), [at, wiz]);
   const concepts = useMemo(() => {
     const order = orderOf(wiz);
     const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : 9);
     return [...conceptsFor(wiz.niche)].sort((a, b) => rank(a.id) - rank(b.id));
   }, [wiz]);
-  const packs = useMemo(() => (at === "dizayn" ? Object.fromEntries(concepts.map((one) => [one.id, previewOf({ ...wiz, concept: one.id })!])) : {}), [at, concepts, wiz]);
+  const packs = useMemo(() => (at === "dizayn" ? Object.fromEntries(concepts.map((one) => [one.id, previewOf(withShow({ ...wiz, concept: one.id }))!])) : {}), [at, concepts, wiz]);
 
   const takeLogo = async (file?: File) => {
     if (!file) return;
@@ -433,7 +434,8 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
     : wiz.niche === "fastfood" ? { photo: PABLO_PHOTO("e00101a2"), title: `${PABLO_COUNT} ta tayyor taom`, text: "Rasmi, narxi va tarkibi bilan. Narxini o'zgartirish yoki o'chirish keyin panelda." }
     : wiz.niche === "salon" ? { photo: BEAUTY_PHOTO("ish-12"), title: `${BEAUTY_COUNT} ta tayyor xizmat`, text: "Soch, tirnoq, vizaj va qosh. Suratlari namuna: o'z ishlaringizni keyin panelda qo'yasiz." }
     : wiz.niche === "stomatologiya" ? { photo: "/design/art/tish-korik.svg", title: `${DENTA_COUNT} ta tayyor xizmat`, text: "Konsultatsiyadan implantgacha, davomiyligi bilan. Narxini panelda o'zingiz yozasiz." }
-    : wiz.niche === "krossovka" ? { photo: alibiGoods()[0].image, title: `Tayyor katalog: ${ALIBI_MODELS} model, ${ALIBI_COUNT} rang`, text: "Nike, Jordan, New Balance va boshqalar. Shu juftliklar o'zingizda bo'lsagina yoqing." } : null;
+    : wiz.niche === "krossovka" ? { photo: alibiGoods()[0].image, title: `Tayyor katalog: ${ALIBI_MODELS} model, ${ALIBI_COUNT} rang`, text: "Nike, Jordan, New Balance va boshqalar. Shu juftliklar o'zingizda bo'lsagina yoqing." }
+    : wiz.niche === "kiyim" ? { photo: mediumGoods()[0].image, title: `Tayyor katalog: ${MEDIUM_COUNT} kiyim, 12 obraz`, text: "Erkaklar kurtkasi, dvoyka, shim va oyoq kiyim. Shu kiyimlar o'zingizda bo'lsagina yoqing." } : null;
   const full = bringsGoods(wiz);
   return (
     <div>

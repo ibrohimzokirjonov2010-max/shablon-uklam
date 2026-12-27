@@ -13,7 +13,7 @@ import { som } from "@/lib/format";
 import type { PlanId } from "@/lib/data/types";
 import { Pricing } from "./pricing";
 import { TeamContact } from "./marketing";
-import { BLANK, conceptsFor, NICHES, patchWizard, slugOf, wizardNow, type WizNiche } from "@/lib/wizard";
+import { BLANK, conceptsFor, NICHES, patchWizard, slugOf, withShow, wizardNow, type WizNiche } from "@/lib/wizard";
 import { PAY_BY_TEAM, PAY_LATER, usePayOn } from "@/lib/pay-on";
 import { cn } from "@/lib/cn";
 
@@ -106,7 +106,7 @@ const FAQ: [string, string][] = [
 ];
 
 /** The design shown first: one drawn after a real business, where the direction has it. */
-const FIRST: Partial<Record<WizNiche, string>> = { fastfood: "c7", stomatologiya: "c7", atir: "c6", salon: "c6", krossovka: "c6" };
+const FIRST: Partial<Record<WizNiche, string>> = { fastfood: "c7", stomatologiya: "c7", atir: "c6", salon: "c6", krossovka: "c6", kiyim: "c6" };
 const firstOf = (niche: WizNiche) => FIRST[niche] ?? "c1";
 
 const wide = "(min-width: 768px)";
@@ -128,9 +128,9 @@ export function Landing() {
   const story = STORY[niche];
   const concepts = conceptsFor(niche);
   const site = useMemo(() => {
-    const pack = previewOf({ ...BLANK, niche, name, concept });
+    const pack = previewOf(withShow({ ...BLANK, niche, name, concept }));
     // Sample goods get sample prices: a page full of "ask for the price" would hide what a site is good for.
-    return pack && { ...pack, products: pack.products.map((one, index) => ({ ...one, hidePrice: false, price: PRICES[niche][index % 4] })) };
+    return pack && { ...pack, products: pack.products.map((one, index) => (one.price && !one.hidePrice ? one : { ...one, hidePrice: false, price: PRICES[niche][index % 4] })) };
   }, [niche, name, concept]);
   const typed = name.trim();
   const choose = (id: WizNiche) => { setNiche(id); setConcept(firstOf(id)); setTaken(""); };
