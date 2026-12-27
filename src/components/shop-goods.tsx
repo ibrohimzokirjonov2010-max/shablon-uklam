@@ -189,7 +189,7 @@ function Editor({ app, old }: { app: ShopData; old?: Product }) {
             <Card className={cn("grid content-start gap-4 p-4 md:p-5", page(0))}>
               <Title>Asosiy ma&apos;lumotlar</Title>
               <Field label="Nomi" must error={error.name}><input value={form.name} maxLength={80} onChange={(event) => patch({ name: event.target.value })} placeholder={words.stock ? "Masalan: Hudi (qora)" : "Masalan: Konditsioner o'rnatish"} className={cn(box, "h-[52px] text-[17px] font-semibold", error.name && "!border-[#C4131F]")} /></Field>
-              <Field label="Tavsif" note="ixtiyoriy"><textarea rows={5} maxLength={600} value={form.description} onChange={(event) => patch({ description: event.target.value })} placeholder={words.stock ? "Matosi, kimga mosligi, parvarishi" : "Nima qilinadi, qancha vaqt oladi, narxga nima kiradi"} className={cn(box, "py-3")} /></Field>
+              <Field label="Tavsif" note="ixtiyoriy"><textarea rows={5} maxLength={600} value={form.description} onChange={(event) => patch({ description: event.target.value })} placeholder={words.stock ? "Matosi, kimga mosligi, parvarishi" : "Nima qilinadi, qancha vaqt oladi, narxga nima kiradi"} className={cn(box, "py-3")} />{style.design === "soat-c6" ? <span className="mt-1.5 block text-[15px] font-normal text-[#4B4569]">Xususiyatlarni har qatorga bittadan yozing, masalan: Oynasi: Safir. Saytda jadval bo&apos;lib chiqadi.</span> : null}</Field>
             </Card>
             <Card className={cn("p-4 md:p-5", page(1))}>
               <Title sub={`${photos.length}/6 ta, birinchisi asosiy`}>Rasmlar</Title>

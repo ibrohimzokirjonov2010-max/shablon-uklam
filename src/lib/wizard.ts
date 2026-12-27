@@ -4,6 +4,7 @@ import { AZIZ_LEAD, azizGoods } from "@/lib/aziz";
 import { DENTA_LEAD, dentaGoods } from "@/lib/denta";
 import { SADAF_LEAD, sadafGoods } from "@/lib/sadaf";
 import { BURGER_LEAD, burgerGoods } from "@/lib/burger";
+import { fortimeGoods } from "@/lib/fortime";
 import { MEDIUM_LEAD, mediumGoods } from "@/lib/medium";
 import { ALIBI_LEAD, alibiGoods } from "@/lib/alibi";
 import { BEAUTY_LEAD, beautyGoods, PLAIN_ROOMS } from "@/lib/beauty";
@@ -480,13 +481,14 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   soat: {
-    texts: ["To'q ko'k va oq: klassik soat do'koni, kafolat va servis.", "Zamonaviy: aqlli soatlar, solishtirish va tez buyurtma.", "Qora fon: qimmatbaho soatlar, mexanizm va kolleksiyalar.", "Oq fon, faqat soatlar: sodda katalog.", "Yorqin ranglar: sport va yoshlar soatlari."],
+    texts: ["To'q ko'k va oq: klassik soat do'koni, kafolat va servis.", "Zamonaviy: aqlli soatlar, solishtirish va tez buyurtma.", "Qora fon: qimmatbaho soatlar, mexanizm va kolleksiyalar.", "Oq fon, faqat soatlar: sodda katalog.", "Yorqin ranglar: sport va yoshlar soatlari.", "Fortime ko'rinishi: soatlar bilakda, brend va tasma bo'yicha filtr, telefonda ilovadek menyu."],
     plans: [
       { hero: ART("soat-hero.svg"), look: ["#24405F", "#E9EDF6", "#FFFFFF", "Manrope", 8, "solid"], cards: "rich", columns: 4, own: true },
       { hero: ART("soat-hero.svg"), look: ["#0EA5E9", "#F0F9FF", "#FFFFFF", "Inter", 16, "pill"], cards: "shadow", columns: 4, own: true },
       { hero: ART("soat-hero-dark.svg"), look: ["#C8A45A", "#0D0D0D", "#F8F6F1", "Playfair", 2, "solid"], cards: "rich", columns: 3 },
       { hero: ART("soat-hero.svg"), look: ["#18181B", "#F5F5F4", "#FFFFFF", "Inter", 6, "outline"], cards: "border", columns: 4, own: true },
       { hero: ART("soat-hero-dark.svg"), look: ["#F97316", "#111827", "#FFF8F3", "Montserrat", 20, "pill"], cards: "shadow", columns: 4 },
+      { hero: "/fortime/p/seronis-kvadrat-yashil.webp", look: ["#1B392D", "#1B392D", "#FFFFFF", "Inter", 0, "solid"], cards: "rich", columns: 4, name: "Fortime", points: ["Rang tanlansa, rasmi ham almashadi", "Brend, tasma va narx bo'yicha filtr", "Telefonda ilovadek menyu"] },
     ],
   },
   salon: {
@@ -552,7 +554,7 @@ export function conceptsFor(niche: WizNiche | null): Concept[] {
 /* ------------------------------------------------- step 8: the site */
 
 /** Designs taken from a real shop and its goods. */
-export const READY: Record<string, { goods: () => Product[]; lead: string; /** Branded goods: added only when the owner says they sell them. */ ask?: boolean; /** The design is shown with these goods until the owner reaches the goods step. */ show?: boolean } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "fastfood-c7": { goods: () => burgerGoods(), lead: BURGER_LEAD }, "stomatologiya-c6": { goods: () => dentaGoods(), lead: DENTA_LEAD }, "stomatologiya-c7": { goods: () => sadafGoods(), lead: SADAF_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD }, "krossovka-c6": { goods: alibiGoods, lead: ALIBI_LEAD, ask: true }, "kiyim-c6": { goods: mediumGoods, lead: MEDIUM_LEAD, ask: true, show: true } };
+export const READY: Record<string, { goods: () => Product[]; lead: string; /** Branded goods: added only when the owner says they sell them. */ ask?: boolean; /** The design is shown with these goods until the owner reaches the goods step. */ show?: boolean } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "fastfood-c7": { goods: () => burgerGoods(), lead: BURGER_LEAD }, "stomatologiya-c6": { goods: () => dentaGoods(), lead: DENTA_LEAD }, "stomatologiya-c7": { goods: () => sadafGoods(), lead: SADAF_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD }, "krossovka-c6": { goods: alibiGoods, lead: ALIBI_LEAD, ask: true }, "kiyim-c6": { goods: mediumGoods, lead: MEDIUM_LEAD, ask: true, show: true }, "soat-c6": { goods: () => fortimeGoods(), lead: "", ask: true, show: true } };
 /** The same wizard, where a design is only being looked at: its own goods stand in for the owner's. */
 export const withShow = (wiz: Wiz): Wiz => (wiz.answers.tayyor === undefined && READY[`${wiz.niche}-${wiz.concept}`]?.show ? { ...wiz, answers: { ...wiz.answers, tayyor: "ha" } } : wiz);
 /** The chosen design brings its own goods and the owner has not left them out. */

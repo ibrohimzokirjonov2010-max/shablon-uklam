@@ -19,6 +19,7 @@ import {
   type Item, type Wiz, type WizNiche, withShow, startAnew, sameThing, READY,
 } from "@/lib/wizard";
 import { AZIZ_PHOTO } from "@/lib/aziz";
+import { FORTIME_READY, fortimeGoods } from "@/lib/fortime";
 import { MEDIUM_COUNT, mediumGoods } from "@/lib/medium";
 import { ALIBI_COUNT, ALIBI_MODELS, alibiGoods } from "@/lib/alibi";
 import { DENTA_COUNT } from "@/lib/denta";
@@ -448,7 +449,8 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
     : wiz.niche === "salon" ? { photo: BEAUTY_PHOTO("ish-12"), title: `${BEAUTY_COUNT} ta tayyor xizmat`, text: "Soch, tirnoq, vizaj va qosh. Suratlari namuna: o'z ishlaringizni keyin panelda qo'yasiz." }
     : wiz.niche === "stomatologiya" ? { photo: "/design/art/tish-korik.svg", title: `${DENTA_COUNT} ta tayyor xizmat`, text: "Konsultatsiyadan implantgacha, davomiyligi bilan. Narxini panelda o'zingiz yozasiz." }
     : wiz.niche === "krossovka" ? { photo: alibiGoods()[0].image, title: `Tayyor katalog: ${ALIBI_MODELS} model, ${ALIBI_COUNT} rang`, text: "Nike, Jordan, New Balance va boshqalar. Shu juftliklar o'zingizda bo'lsagina yoqing." }
-    : wiz.niche === "kiyim" ? { photo: mediumGoods()[0].image, title: `Tayyor katalog: ${MEDIUM_COUNT} kiyim, 12 obraz`, text: "Erkaklar kurtkasi, dvoyka, shim va oyoq kiyim. Shu kiyimlar o'zingizda bo'lsagina yoqing." } : null;
+    : wiz.niche === "kiyim" ? { photo: mediumGoods()[0].image, title: `Tayyor katalog: ${MEDIUM_COUNT} kiyim, 12 obraz`, text: "Erkaklar kurtkasi, dvoyka, shim va oyoq kiyim. Shu kiyimlar o'zingizda bo'lsagina yoqing." }
+    : wiz.niche === "soat" ? { photo: fortimeGoods()[0].image, title: `Tayyor katalog: ${FORTIME_READY} model`, text: "Casio, Seronis, Al Fajr va boshqalar, rasmi va xususiyatlari bilan. Shu soatlar o'zingizda bo'lsagina yoqing." } : null;
   const full = bringsGoods(wiz);
   return (
     <div>

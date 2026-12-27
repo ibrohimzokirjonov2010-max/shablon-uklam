@@ -111,7 +111,7 @@ const FAQ: [string, string][] = [
 ];
 
 /** The design shown first: one drawn after a real business, where the direction has it. */
-const FIRST: Partial<Record<WizNiche, string>> = { fastfood: "c7", stomatologiya: "c7", atir: "c6", salon: "c6", krossovka: "c6", kiyim: "c6" };
+const FIRST: Partial<Record<WizNiche, string>> = { fastfood: "c7", stomatologiya: "c7", atir: "c6", salon: "c6", krossovka: "c6", kiyim: "c6", soat: "c6" };
 const firstOf = (niche: WizNiche) => FIRST[niche] ?? "c1";
 
 const wide = "(min-width: 768px)";
