@@ -30,7 +30,7 @@ function useGuard(wiz: Wiz, need: "name" | "goals") {
 
 /* ------------------------------------------------------------ 5. Funksiyalar */
 
-const PANEL_NAME = { restaurant: "Restoran paneli", clinic: "Klinika paneli", salon: "Salon paneli", shop: "Do'kon paneli" };
+const PANEL_NAME = { restaurant: "Restoran paneli", clinic: "Klinika paneli", salon: "Salon paneli", shop: "Do'kon paneli", klub: "Klub paneli" };
 
 export function StepFeatures() {
   const wiz = useWizard();
@@ -42,6 +42,7 @@ export function StepFeatures() {
   const panel: [string, boolean][] = info.panel === "restaurant"
     ? [["Bosh sahifa", true], ["Buyurtmalar va oshxona", modules.orders], ["Menyu va kategoriyalar", true], ["Mijozlar", true], ["Yetkazib berish", modules.delivery], ["Marketing va aksiyalar", modules.promos], ["Analitika va moliya", true], ["Sozlamalar", true]]
     : info.panel === "clinic" ? [["Bosh sahifa", true], ["Bemorlar", true], ["Uchrashuvlar", true], ["Xizmatlar", true], ["Sozlamalar", true]]
+      : info.panel === "klub" ? [["Bugun", true], ["Zal xaritasi", true], ["Bronlar", true], ["Mijozlar", true], ["Hisobot", true], ["Sozlamalar", true]]
       : info.panel === "salon" ? [["Kalendar", true], ["Mijozlar", true], ["Yozilishlar", true], ["Analitika", true], ["Marketing", modules.promos], ["Sozlamalar", true]]
         : [["Buyurtmalar", modules.orders], ["Mijozlar", true], ["Mahsulotlar", true], ["Marketing", modules.promos], ["Analitika", true], ["Sozlamalar", true]];
   return (
@@ -123,7 +124,7 @@ export function StepContent() {
   const items = catalogOf(wiz);
   const setItems = (next: Item[]) => patchWizard({ items: next });
   const edit = (id: string, patch: Partial<Item>) => setItems(items.map((item) => (item.id === id ? { ...item, ...patch } : item)));
-  const services = info.panel === "clinic" || info.panel === "salon";
+  const services = info.panel === "clinic" || info.panel === "salon" || info.panel === "klub";
   const words = {
     photos: info.panel === "restaurant" ? "Taom rasmlari" : services ? "Xizmat rasmlari" : "Mahsulot rasmlari",
     list: info.panel === "restaurant" ? "Menyu (narxlar ro'yxati)" : "Narxlar ro'yxati",

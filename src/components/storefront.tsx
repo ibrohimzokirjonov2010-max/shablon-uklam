@@ -66,6 +66,7 @@ import { useApp } from "@/lib/data/store";
 import { SiteMark } from "./site-logo";
 import { AlibiSite } from "./alibi-site";
 import { AppleboxSite } from "./applebox-site";
+import { KlubSite } from "./klub-site";
 import { FortimeSite } from "./fortime-site";
 import { WatchesSite } from "./watches-site";
 import { MediumSite } from "./medium-site";
@@ -144,6 +145,7 @@ export function Storefront({
   const currentId = selectedId === undefined ? selectedSectionId : selectedId;
   if (style.design === "atir-c6") return <AzizSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "kiyim-c6") return <MediumSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
+  if (style.design === "klub-c1") return <KlubSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "elektronika-c1") return <AppleboxSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "soat-c7") return <WatchesSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "soat-c6") return <FortimeSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;

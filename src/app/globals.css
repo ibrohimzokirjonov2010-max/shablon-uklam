@@ -542,3 +542,13 @@ select {
 @font-face { font-family: Peshtoq; src: url(/brand/fonts/sofia-sans-condensed-cyrillic-wght-normal.woff2) format("woff2"); font-weight: 1 1000; font-display: swap; unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1; }
 .brend { font-family: Golos, var(--font-inter), system-ui, sans-serif; }
 .dsp { font-family: Peshtoq, Golos, sans-serif; font-weight: 850; letter-spacing: -0.012em !important; }
+
+/* Kompyuter xona paneli: umumiy sahifalardagi binafsha o'rnida klubning to'q sarig'i. */
+.klub-ui .klub-page {
+  & .text-\[\#5A0BCB\] { color: #a83d00; }
+  & .bg-\[\#6A11E8\], & .bg-\[\#5A0BCB\] { background-color: #c84a00; }
+  & [class*="after:bg-["]::after { background-color: #c84a00; }
+  & .bg-\[\#EDE2FF\] { background-color: #ffe6d6; }
+  & .bg-\[\#F3F0FB\], & .bg-\[\#F6F0FF\] { background-color: #f6f0ea; }
+  & .border-\[\#EDE8F7\], & .border-\[\#E5DFF4\] { border-color: #ece4db; }
+}

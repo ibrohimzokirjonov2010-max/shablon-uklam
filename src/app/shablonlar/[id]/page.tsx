@@ -38,7 +38,7 @@ export default function TemplatePage() {
               {views.map((item) => <button key={item.id} type="button" aria-pressed={view === item.id} onClick={() => setView(item.id)} className={cn("inline-flex h-[31px] items-center gap-2 rounded-[6px] px-3.5 text-[14.5px] font-semibold", view === item.id ? "bg-primary text-white" : "text-ink hover:bg-slate-50")}><item.icon className="size-4" /> {item.label}</button>)}
             </div>
           </div>
-          <div className={cn("overflow-hidden rounded-[8px] border border-[#CBD4CF] bg-white", view === "phone" && "mx-auto max-w-[390px]")}>
+          <div className={cn(site.style.design === "klub-c1" ? "overflow-clip" : "overflow-hidden", "rounded-[8px] border border-[#CBD4CF] bg-white", view === "phone" && "mx-auto max-w-[390px]")}>
             <div className="flex h-[34px] items-center gap-[7px] border-b border-line bg-[#EEF1EE] px-4"><span className="size-[10px] rounded-full bg-[#ff6159]" /><span className="size-[10px] rounded-full bg-[#ffbd2e]" /><span className="size-[10px] rounded-full bg-[#28c941]" /><span className="ml-3 truncate text-[12px] text-muted">{slugOf(template.name)}.saytstudio.uz</span></div>
             <ShopProvider key={`${template.id}-${view}`} site={site} slug={`namuna-${template.id}`} local demo><Storefront site={site} selectedId={null} rich /></ShopProvider>
           </div>

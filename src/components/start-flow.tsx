@@ -29,7 +29,7 @@ import { SADAF_COUNT } from "@/lib/sadaf";
 import { BURGER_COUNT, BURGER_PHOTO } from "@/lib/burger";
 import { BEAUTY_COUNT, BEAUTY_PHOTO } from "@/lib/beauty";
 import { PABLO_COUNT, PABLO_PHOTO } from "@/lib/pablo";
-import { askOf, choicesOf, DAY_SETS, departmentOf, hoursLine, hoursStart, nicheScreens, pickedOf, readyGoods, TIMES, type NicheScreen } from "@/lib/niche-questions";
+import { askOf, choicesOf, daySets, lastEnd, departmentOf, hoursLine, hoursStart, nicheScreens, pickedOf, readyGoods, TIMES, type NicheScreen } from "@/lib/niche-questions";
 
 /**
  * "Saytimni yaratish": one question on the screen at a time. An answer is confirmed with a drawn tick, the site
@@ -37,12 +37,12 @@ import { askOf, choicesOf, DAY_SETS, departmentOf, hoursLine, hoursStart, nicheS
  */
 
 type Screen = NicheScreen | "yonalish" | "nom" | "narx" | "logo" | "tarmoq" | "dizayn" | "mahsulot" | "tekshirish";
-const STEP: Record<Screen, number> = { yonalish: 1, nom: 2, tur: 2, kimga: 2, olish: 2, razliv: 2, olcham: 2, turlar: 2, yozilish: 2, vaqt: 2, narx: 2, logo: 3, tarmoq: 3, dizayn: 4, mahsulot: 5, tekshirish: 6 };
+const STEP: Record<Screen, number> = { yonalish: 1, nom: 2, tur: 2, kimga: 2, olish: 2, razliv: 2, olcham: 2, turlar: 2, yozilish: 2, vaqt: 2, oyinlar: 2, qulaylik: 2, narx: 2, logo: 3, tarmoq: 3, dizayn: 4, mahsulot: 5, tekshirish: 6 };
 const STEP_NAME = ["Yo'nalish", "Biznesingiz", "Logo va sahifalar", "Dizayn", "Mahsulotlar", "Tekshirish"];
 export const screensOf = (niche: WizNiche | null): Screen[] => ["yonalish", "nom", ...nicheScreens(niche), "narx", "logo", "tarmoq", "dizayn", "mahsulot", "tekshirish"];
 
 /** The price range only picks the first design; whoever chose one on the front page is not asked. */
-const screensFor = (wiz: Wiz) => screensOf(wiz.niche).filter((one) => one !== "narx" || !wiz.answers.dizayn);
+const screensFor = (wiz: Wiz) => screensOf(wiz.niche).filter((one) => one !== "narx" || (!wiz.answers.dizayn && wiz.niche !== "klub"));
 
 const RANGE = [["hamyonbop", "Hamyonbop", "Arzon va ommabop"], ["orta", "O'rta", "Sifat va narx muvozanati"], ["premium", "Premium", "Qimmatbaho, tanlangan"]] as const;
 /** Which designs come first for the owner's price range. */
@@ -192,14 +192,14 @@ export function StartFlow() {
   const owner = account.name && account.name !== SAMPLE_OWNER ? account.name.split(" ")[0] : "";
   const ask = (screen: NicheScreen): [string, string] => { const one = askOf(screen, wiz.niche); return [one.title, one.text]; };
   const HEAD: Record<Screen, [string, string]> = {
-    tur: ask("tur"), kimga: ask("kimga"), olish: ask("olish"), razliv: ask("razliv"), olcham: ask("olcham"), turlar: ask("turlar"), yozilish: ask("yozilish"), vaqt: ask("vaqt"),
+    tur: ask("tur"), kimga: ask("kimga"), olish: ask("olish"), razliv: ask("razliv"), olcham: ask("olcham"), turlar: ask("turlar"), yozilish: ask("yozilish"), vaqt: ask("vaqt"), oyinlar: ask("oyinlar"), qulaylik: ask("qulaylik"),
     yonalish: [owner ? `${owner}, biznesingiz qaysi yo'nalishda?` : "Biznesingiz qaysi yo'nalishda?", "Bittasini bosing, sayt shunga moslashadi."],
     nom: ["Biznesingiz nomi nima?", "Sayt tepasida va manzilida shu nom turadi."],
     narx: ["Narxlaringiz qaysi toifada?", "Sizga mos dizaynni birinchi qo'yamiz."],
     logo: ["Logongiz bormi?", "Bo'lmasa, nomingiz chiroyli yoziladi."],
     tarmoq: ["Mijozlar sizni qayerda topadi?", "Saytga havola bo'lib chiqadi. Birini yozsangiz ham bo'ladi."],
     dizayn: ["Mana, saytingiz!", "Yoqqanini tanlang. Keyin istalgan payt almashtirasiz."],
-    mahsulot: [{ fastfood: "Menyuda nima bor?", atir: "Qaysi atirlar bor?", kiyim: "Qaysi kiyimlar bor?", krossovka: "Qaysi modellar bor?", soat: "Qaysi soatlar bor?", elektronika: "Qaysi mahsulotlar bor?" }[wiz.niche as string] ?? (wordOf(wiz) === "xizmatlar" ? "Qaysi xizmatlaringiz bor?" : "Nima sotasiz?"), "Boshlash uchun 3 ta yetarli. Rasm va narxni keyin qo'shsangiz ham bo'ladi."],
+    mahsulot: [{ fastfood: "Menyuda nima bor?", atir: "Qaysi atirlar bor?", kiyim: "Qaysi kiyimlar bor?", krossovka: "Qaysi modellar bor?", soat: "Qaysi soatlar bor?", elektronika: "Qaysi mahsulotlar bor?", klub: "Qaysi zallar bor?" }[wiz.niche as string] ?? (wordOf(wiz) === "xizmatlar" ? "Qaysi xizmatlaringiz bor?" : "Nima sotasiz?"), wiz.niche === "klub" ? "Har zalning 1 soatlik narxi va nechta joyi borligini yozing. Paket va tungi narxni keyin panelda qo'shasiz." : "Boshlash uchun 3 ta yetarli. Rasm va narxni keyin qo'shsangiz ham bo'ladi."],
     tekshirish: ["Hammasi to'g'rimi?", "Oxirgi qadam. Keyin sayt o'zi quriladi."],
   };
 
@@ -235,7 +235,7 @@ export function StartFlow() {
     ),
     nom: () => (
       <form onSubmit={(event) => { event.preventDefault(); if (!wiz.name.trim()) { setError("Biznesingiz nomini yozing"); return; } answer("ok"); }}>
-        <input autoFocus aria-label="Biznes nomi" autoComplete="organization" maxLength={60} value={wiz.name} onChange={(event) => { patchWizard({ name: event.target.value }); setError(""); }} placeholder={{ atir: "Dilnoza Parfum", kiyim: "Libos Uyi", fastfood: "Oltin Lavash", stomatologiya: "Oq Marvarid", salon: "Nafis Salon" }[wiz.niche as string] ?? "Biznesingiz nomi"} className={cn(field, "h-[72px] text-[24px] font-extrabold tracking-[-0.03em]")} />
+        <input autoFocus aria-label="Biznes nomi" autoComplete="organization" maxLength={60} value={wiz.name} onChange={(event) => { patchWizard({ name: event.target.value }); setError(""); }} placeholder={{ atir: "Dilnoza Parfum", kiyim: "Libos Uyi", fastfood: "Oltin Lavash", stomatologiya: "Oq Marvarid", salon: "Nafis Salon", klub: "Arena Gaming" }[wiz.niche as string] ?? "Biznesingiz nomi"} className={cn(field, "h-[72px] text-[24px] font-extrabold tracking-[-0.03em]")} />
         <p className="mb-6 mt-3 truncate text-[16px] font-semibold" style={{ color: W.muted }}>Manzil: <b style={{ color: W.primary }}>{addressOf(slugOf(wiz.name) || "sizning-nomingiz")}</b></p>
         {go("Davom etish", { disabled: !wiz.name.trim() })}
       </form>
@@ -247,6 +247,8 @@ export function StartFlow() {
     yozilish: () => tiles("yozilish", (id) => patchWizard((old) => ({ answers: { ...old.answers, yozilish: id, booking: id } }))),
     olcham: () => many("olcham"),
     turlar: () => many("turlar"),
+    oyinlar: () => many("oyinlar"),
+    qulaylik: () => many("qulaylik"),
     vaqt: () => <Hours key={wiz.niche} wiz={wiz} next={(line) => go("Davom etish", { onClick: () => answer("ok", () => patchWizard({ hours: line })) })} />,
     narx: () => <div className="grid gap-3">{RANGE.map(([id, name, text]) => tile(id, wiz.segment === id, <span className="block px-6 py-4"><b className="block text-[22px] font-extrabold tracking-[-0.03em]">{name}</b><span className="text-[16px] font-semibold" style={{ color: W.muted }}>{text}</span></span>, () => answer(id, () => patchWizard({ segment: id, concept: orderOf(wizardNow(), id).find((one) => conceptsFor(wizardNow().niche).some((concept) => concept.id === one)) ?? "c1" }))))}</div>,
     logo: () => (
@@ -381,18 +383,18 @@ const POURS = ["10 ml", "20 ml", "30 ml"];
 /** Working days and hours: three taps instead of typing. */
 function Hours({ wiz, next }: { wiz: Wiz; next: (line: string) => ReactNode }) {
   const start = hoursStart(wiz.niche);
-  const [days, setDays] = useState(/Dush–Shan/.test(wiz.hours) ? "6" : /Dush–Jum/.test(wiz.hours) ? "5" : wiz.hours ? "7" : start[0]);
+  const [days, setDays] = useState(/24 soat/.test(wiz.hours) ? "24" : /Dush–Shan/.test(wiz.hours) ? "6" : /Dush–Jum/.test(wiz.hours) ? "5" : wiz.hours ? "7" : start[0]);
   const saved = /(\d\d:\d\d) – (\d\d:\d\d)/.exec(wiz.hours);
   const [from, setFrom] = useState(saved?.[1] ?? start[1]);
   const [to, setTo] = useState(saved?.[2] ?? start[2]);
   const line = hoursLine(days, from, to);
-  const ends = TIMES(wiz.niche, true).filter((one) => one > from || one < "04:00");
+  const ends = TIMES(wiz.niche, true).filter((one) => one > from || one < lastEnd(wiz.niche));
   const select = cn(field, "appearance-none text-center text-[24px] font-extrabold tabular-nums");
   return (
     <div>
-      <div role="group" aria-label="Ish kunlari" className="grid grid-cols-3 gap-2.5">{DAY_SETS.map(([id, title]) => <button key={id} type="button" aria-pressed={days === id} onClick={() => setDays(id)} className={cn("sf-tile h-[58px] rounded-[16px] border-2 text-[17px] font-extrabold tracking-[-0.02em]", days === id ? "border-[#0B5A3C] bg-[#0B5A3C] text-white" : "border-[#E3EDE8] bg-white")}>{title}</button>)}</div>
-      <div className="mt-4 grid grid-cols-2 gap-2.5">
-        <label className="text-[16px] font-extrabold">Ochilish<select value={from} onChange={(event) => { setFrom(event.target.value); if (to > "04:00" && to <= event.target.value) setTo(TIMES(wiz.niche, false).find((one) => one > event.target.value) ?? "23:30"); }} className={cn(select, "mt-1.5")}>{TIMES(wiz.niche, false).slice(0, -1).map((one) => <option key={one}>{one}</option>)}</select></label>
+      <div role="group" aria-label="Ish kunlari" className={cn("grid gap-2.5", wiz.niche === "klub" ? "grid-cols-2" : "grid-cols-3")}>{daySets(wiz.niche).map(([id, title]) => <button key={id} type="button" aria-pressed={days === id} onClick={() => setDays(id)} className={cn("sf-tile h-[58px] rounded-[16px] border-2 text-[17px] font-extrabold tracking-[-0.02em]", days === id ? "border-[#0B5A3C] bg-[#0B5A3C] text-white" : "border-[#E3EDE8] bg-white")}>{title}</button>)}</div>
+      <div className={cn("mt-4 grid grid-cols-2 gap-2.5", days === "24" && "hidden")}>
+        <label className="text-[16px] font-extrabold">Ochilish<select value={from} onChange={(event) => { setFrom(event.target.value); if (to > lastEnd(wiz.niche) && to <= event.target.value) setTo(TIMES(wiz.niche, false).find((one) => one > event.target.value) ?? "23:30"); }} className={cn(select, "mt-1.5")}>{TIMES(wiz.niche, false).slice(0, -1).map((one) => <option key={one}>{one}</option>)}</select></label>
         <label className="text-[16px] font-extrabold">Yopilish<select value={to} onChange={(event) => setTo(event.target.value)} className={cn(select, "mt-1.5")}>{ends.map((one) => <option key={one}>{one}</option>)}</select></label>
       </div>
       <p className="mb-6 mt-4 text-[17px] font-bold" style={{ color: W.muted }}>Saytda: <span style={{ color: W.ink }}>{line}</span></p>
@@ -409,7 +411,8 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
   const usd = wiz.currency === "usd";
   // One site has one currency: prices already written are counted over, never just renamed.
   const [swap, setSwap] = useState<string | null>(null);
-  const turn = () => { if (wiz.items.some((item) => item.price || item.portions?.length)) setSwap(""); else patchWizard({ currency: usd ? "uzs" : "usd" }); };
+  const club = wiz.niche === "klub";
+  const turn = () => { if (club) return; if (wiz.items.some((item) => item.price || item.portions?.length)) setSwap(""); else patchWizard({ currency: usd ? "uzs" : "usd" }); };
   const count = () => {
     const rate = Number((swap ?? "").replace(/\D/g, ""));
     if (rate < 1000) return;
@@ -420,7 +423,7 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
   };
   const [from, setFrom] = useState(false);
   const perfume = wiz.niche === "atir";
-  const counted = nicheOf(wiz.niche).panel === "shop" && !isService(wiz);
+  const counted = nicheOf(wiz.niche).panel === "shop" && !isService(wiz) || club;
   const [pieces, setPieces] = useState("10");
   const pours = perfume && wiz.answers.razliv === "ha";
   const [volume, setVolume] = useState("100 ml");
@@ -432,6 +435,7 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
   const add = () => {
     const title = cap(name.trim().replace(/\s+/g, " "));
     if (!title) { nameBox.current?.focus(); return; }
+    if (club && !readPrice(price)) { priceBox.current?.focus(); fail("Shu zalning 1 soatlik narxini yozing"); return; }
     const image = photo || samplePhoto(title, wiz.niche, wiz.items.length);
     const portions = pours ? POURS.flatMap((name) => { const cost = Number((poured[name] ?? "").replace(/\D/g, "")) || null; return cost ? [{ name, price: cost }] : []; }) : [];
     patchWizard((old) => ({ items: [...old.items, { id: newItemId(), name: title, category: categoryFor(old, title), price: usd ? Number(price.replace(/\D/g, "")) || null : readPrice(price), ...(from && price ? { from: true } : {}), image, imageFrom: photo ? "client" : image ? "namuna" : undefined, ...(counted ? { count: Number(pieces) || 0 } : {}), ...(perfume && !/plam/i.test(title) ? { volume, ...(portions.length ? { portions } : {}) } : {}) }] }));
@@ -444,7 +448,7 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
     try { setPhoto(await shrinkImage(file, 900, "image/jpeg")); } catch { fail("Bu rasm ochilmadi, boshqasini tanlang"); }
   };
   const digits = (value: string) => value.replace(/\D/g, "").slice(0, 9).replace(/\B(?=(\d{3})+$)/g, " ");
-  const stocked = wiz.niche === "fastfood" && wiz.concept === "c7" ? { photo: BURGER_PHOTO("burger-classic"), title: `${BURGER_COUNT} ta tayyor taom`, text: "Burger, hot-dog, lavash, gazak va ichimliklar. Narxini o'zgartirish yoki o'chirish keyin panelda." }
+  const stocked = club ? { photo: "/klub/zal-1.webp", title: "3 ta tayyor zal", text: "Asosiy zal 20 joy, VIP zal 10 joy, PlayStation 5 ikkita konsol. Nomi, narxi va joylarini keyin panelda o'zgartirasiz." } : wiz.niche === "fastfood" && wiz.concept === "c7" ? { photo: BURGER_PHOTO("burger-classic"), title: `${BURGER_COUNT} ta tayyor taom`, text: "Burger, hot-dog, lavash, gazak va ichimliklar. Narxini o'zgartirish yoki o'chirish keyin panelda." }
     : wiz.niche === "stomatologiya" && wiz.concept === "c7" ? { photo: "/design/art/tish-korik.svg", title: `${SADAF_COUNT} ta tayyor xizmat`, text: "Tish xaritasi shu xizmatlarni taklif qiladi. Narxini panelda o'zingiz yozasiz." }
     : wiz.niche === "elektronika" && wiz.concept === "c1" ? { photo: BOX_SHOT("powerbank-165"), title: `Tayyor katalog: ${BOX_COUNT} gadjet`, text: "Powerbank, quloqchin, smart soat, chexol va boshqalar. Shu mahsulotlar o'zingizda bo'lsagina yoqing." }
     : wiz.niche === "soat" && wiz.concept === "c7" ? { photo: watchesGoods()[0].image, title: `Tayyor katalog: ${WATCHES_COUNT} model`, text: "Casio, Seronis, Oristar va boshqalar, erkaklar va ayollar uchun, o'zbek va rus tilida. Shu soatlar o'zingizda bo'lsagina yoqing." }
@@ -471,21 +475,21 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
           <input type="file" accept="image/*" className="sr-only" onChange={(event) => { void take(event.target.files?.[0]); event.target.value = ""; }} />
         </label>
         <input ref={nameBox} aria-label="Nomi" value={name} onChange={(event) => setName(event.target.value)} placeholder={nicheOf(wiz.niche).sample.chips[0]} className={cn(field, "h-[54px] px-4 text-[17px]")} />
-        <div className="relative"><input ref={priceBox} aria-label="Narxi, so'm" inputMode="numeric" value={price} onChange={(event) => { if (event.target.value.includes("$") && !usd) { turn(); if (wiz.items.some((item) => item.price)) return; } setPrice(digits(event.target.value)); }} placeholder={perfume ? "Flakon narxi" : "Narxi"} className={cn(field, "h-[54px] px-4 pr-[64px] text-[17px] tabular-nums")} /><button type="button" aria-label={usd ? "Narx dollarda. So'mga o'tkazish" : "Narx so'mda. Dollarga o'tkazish"} onClick={turn} className="absolute right-1.5 top-[5px] h-[44px] min-w-[52px] rounded-[11px] px-2 text-[16px] font-bold hover:bg-[#F1F6F4]" style={{ color: W.primary }}>{usd ? "$" : "so'm"}</button></div>
+        <div className="relative"><input ref={priceBox} aria-label="Narxi, so'm" inputMode="numeric" value={price} onChange={(event) => { if (event.target.value.includes("$") && !usd) { turn(); if (wiz.items.some((item) => item.price)) return; } setPrice(digits(event.target.value)); }} placeholder={club ? "1 soat narxi" : perfume ? "Flakon narxi" : "Narxi"} className={cn(field, "h-[54px] px-4 pr-[64px] text-[17px] tabular-nums")} /><button type="button" aria-label={usd ? "Narx dollarda. So'mga o'tkazish" : "Narx so'mda. Dollarga o'tkazish"} onClick={turn} className="absolute right-1.5 top-[5px] h-[44px] min-w-[52px] rounded-[11px] px-2 text-[16px] font-bold hover:bg-[#F1F6F4]" style={{ color: W.primary }}>{usd ? "$" : "so'm"}</button></div>
         {swap !== null ? (
           <div role="group" aria-label="Valyutani almashtirish" className="col-span-2 rounded-[14px] bg-[#FFF5DE] p-3.5">
             <p className="text-[16px] font-bold leading-snug">{usd ? "Hamma narx so'mga o'tadi" : "Hamma narx dollarga o'tadi"}. 1 dollar necha so&apos;m?</p>
             <div className="mt-2.5 flex flex-wrap gap-2"><input autoFocus aria-label="1 dollar necha so'm" inputMode="numeric" value={swap} onChange={(event) => setSwap(digits(event.target.value))} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); count(); } }} placeholder="Bugungi kurs" className={cn(field, "h-[50px] min-w-0 flex-1 px-3 text-[17px] tabular-nums")} /><button type="button" disabled={Number(swap.replace(/\D/g, "")) < 1000} onClick={count} className="h-[50px] rounded-[13px] bg-[#14201A] px-5 text-[16px] font-bold text-white disabled:opacity-45">O&apos;tkazish</button><button type="button" onClick={() => setSwap(null)} className="h-[50px] rounded-[13px] px-3 text-[16px] font-bold">Bekor</button></div>
           </div>
         ) : null}
-        {isService(wiz) ? <label className="col-span-2 flex min-h-[44px] cursor-pointer items-center gap-3 px-1 text-[16px] font-semibold"><input type="checkbox" checked={from} onChange={(event) => setFrom(event.target.checked)} className="size-5" style={{ accentColor: W.primary }} />Boshlang&apos;ich narx (&quot;dan&quot; deb yoziladi)</label> : null}
+        {isService(wiz) && !club ? <label className="col-span-2 flex min-h-[44px] cursor-pointer items-center gap-3 px-1 text-[16px] font-semibold"><input type="checkbox" checked={from} onChange={(event) => setFrom(event.target.checked)} className="size-5" style={{ accentColor: W.primary }} />Boshlang&apos;ich narx (&quot;dan&quot; deb yoziladi)</label> : null}
         {perfume ? (
           <div className="col-span-2 grid gap-2.5">
             <div role="group" aria-label="Flakon hajmi" className="flex items-center gap-2 text-[15px] font-bold"><span className="mr-auto" style={{ color: W.muted }}>Flakon</span>{["50 ml", "75 ml", "100 ml"].map((one) => <button key={one} type="button" aria-pressed={volume === one} onClick={() => setVolume(one)} className={cn("h-[44px] rounded-[12px] border-2 px-3", volume === one ? "border-[#0B5A3C] bg-[#F3F8F6]" : "border-[#E3EDE8]")}>{one}</button>)}</div>
             {pours ? <div className="grid grid-cols-3 gap-2">{POURS.map((one) => <label key={one} className="text-[14.5px] font-bold" style={{ color: W.muted }}>{one}, {usd ? "$" : "so'm"}<input aria-label={`${one} razliv narxi`} inputMode="numeric" value={poured[one] ?? ""} onChange={(event) => { const value = digits(event.target.value); setPoured((old) => ({ ...old, [one]: value })); }} className={cn(field, "mt-1 h-[50px] px-3 text-[16px] tabular-nums")} style={{ color: W.ink }} /></label>)}</div> : null}
           </div>
         ) : null}
-        {counted ? <label className="col-span-2 flex items-center gap-3 px-1 text-[16px] font-bold"><span className="mr-auto">Omborda nechta bor?</span><input name="soni" inputMode="numeric" value={pieces} onChange={(event) => setPieces(event.target.value.replace(/\D/g, "").slice(0, 5))} className={cn(field, "h-[50px] !w-[112px] px-3 text-center text-[17px] tabular-nums")} /></label> : null}
+        {counted ? <label className="col-span-2 flex items-center gap-3 px-1 text-[16px] font-bold"><span className="mr-auto">{club ? "Nechta joy bor?" : "Omborda nechta bor?"}</span><input name="soni" inputMode="numeric" value={pieces} onChange={(event) => setPieces(event.target.value.replace(/\D/g, "").slice(0, 5))} className={cn(field, "h-[50px] !w-[112px] px-3 text-center text-[17px] tabular-nums")} /></label> : null}
         <button type="submit" disabled={!name.trim()} className="col-span-2 flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-[#EFF4F2] text-[17px] font-extrabold transition-opacity disabled:opacity-55" style={{ color: W.deep }}><Plus className="size-5" />Saytga qo&apos;shish</button>
       </form>
       {ready.length ? (
@@ -497,13 +501,13 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
         {wiz.items.map((item) => (
           <li key={item.id} className="sf-pop flex items-center gap-3.5 rounded-[16px] bg-white p-2 pr-2.5 shadow-[0_2px_10px_rgba(29,124,80,.07)]">
             {item.image ? <img src={item.image} alt="" className="size-[56px] rounded-[11px] object-cover" /> : <span className="grid size-[56px] place-items-center rounded-[11px] bg-[#F3F8F6] text-[22px] font-extrabold">{item.name[0]}</span>}
-            <span className="min-w-0 flex-1"><b className="block truncate text-[17px] font-extrabold">{item.name}</b><span className="text-[15px] font-semibold" style={{ color: W.muted }}>{item.price ? `${money(item.price, wiz.currency)}${item.from ? " dan" : ""}` : item.portions?.length ? `${money(Math.min(...item.portions.map((one) => one.price)), wiz.currency)}dan` : "Narxini so'rang"}{item.portions?.length ? ", razliv" : ""}{item.count === undefined ? "" : `, ${item.count} ta`}{item.imageFrom === "namuna" ? ", rasm namuna" : ""}</span></span>
+            <span className="min-w-0 flex-1"><b className="block truncate text-[17px] font-extrabold">{item.name}</b><span className="text-[15px] font-semibold" style={{ color: W.muted }}>{item.price ? `${money(item.price, wiz.currency)}${item.from ? " dan" : ""}` : item.portions?.length ? `${money(Math.min(...item.portions.map((one) => one.price)), wiz.currency)}dan` : "Narxini so'rang"}{item.portions?.length ? ", razliv" : ""}{item.count === undefined ? "" : `, ${item.count} ta${club ? " joy" : ""}`}{item.imageFrom === "namuna" ? ", rasm namuna" : ""}</span></span>
             <button type="button" aria-label={`${item.name}: olib tashlash`} onClick={() => patchWizard((old) => ({ items: old.items.filter((one) => one.id !== item.id) }))} className="grid size-11 place-items-center rounded-full text-[#A01525] hover:bg-[#FDECEE]"><Trash2 className="size-5" /></button>
           </li>
         ))}
       </ul>
       {next}
-      <Link href="/boshlash/kontent" className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-[12px] px-4 py-3 text-[16px] font-bold hover:bg-[#F1F6F4]" style={{ color: W.primary }}><FileSpreadsheet className="size-5" />Ro&apos;yxatni Excel yoki rasmdan yuklash</Link>
+      {club ? null : <Link href="/boshlash/kontent" className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-[12px] px-4 py-3 text-[16px] font-bold hover:bg-[#F1F6F4]" style={{ color: W.primary }}><FileSpreadsheet className="size-5" />Ro&apos;yxatni Excel yoki rasmdan yuklash</Link>}
     </div>
   );
 }

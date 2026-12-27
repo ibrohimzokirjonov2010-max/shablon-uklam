@@ -4,6 +4,7 @@ import { AZIZ_LEAD, azizGoods } from "@/lib/aziz";
 import { DENTA_LEAD, dentaGoods } from "@/lib/denta";
 import { SADAF_LEAD, sadafGoods } from "@/lib/sadaf";
 import { BURGER_LEAD, burgerGoods } from "@/lib/burger";
+import { goodsOf, hallPhoto, makeKlub, MORE_IDS, READY_HALLS } from "@/lib/klub/catalog";
 import { boxGoods, SHOT as BOX_SHOT } from "@/lib/applebox";
 import { fortimeGoods } from "@/lib/fortime";
 import { watchesGoods } from "@/lib/watches";
@@ -14,7 +15,7 @@ import { PABLO_LEAD, pabloGoods } from "@/lib/pablo";
 import { useSyncExternalStore } from "react";
 import { buildTemplate } from "@/lib/templates";
 import { cleanPhone, showPhone } from "@/lib/phone";
-import { hoursByDay, pickedOf } from "@/lib/niche-questions";
+import { GAMES, MORE_NAMES, hoursByDay, pickedOf } from "@/lib/niche-questions";
 import type { NicheId, Product, Section, SiteStyle } from "@/lib/data/types";
 
 /**
@@ -23,8 +24,8 @@ import type { NicheId, Product, Section, SiteStyle } from "@/lib/data/types";
  * Facts come only from the owner; text that AI wrote is marked and can be changed.
  */
 
-export type WizNiche = "fastfood" | "stomatologiya" | "kiyim" | "atir" | "soat" | "salon" | "krossovka" | "elektronika" | "boshqa";
-export type Panel = "restaurant" | "clinic" | "salon" | "shop";
+export type WizNiche = "fastfood" | "stomatologiya" | "kiyim" | "atir" | "soat" | "salon" | "krossovka" | "elektronika" | "klub" | "boshqa";
+export type Panel = "klub" | "restaurant" | "clinic" | "salon" | "shop";
 
 export type Item = {
   id: string;
@@ -182,13 +183,14 @@ export const NICHES: NicheInfo[] = [
   { id: "salon", title: "Go'zallik saloni", text: "Salon, parvarish va go'zallik xizmatlari uchun", short: "Go'zallik saloni", niche: "salon", template: "beautylab", panel: "salon", word: "xizmatlar", sample: { image: "/design/tpl/beautylab.jpg", name: "Namuna salon sayti", chips: ["Soch turmagi", "Manikyur", "Makiyaj"] }, examples: "Masalan: soch turmagi, manikyur, makiyaj" },
   { id: "krossovka", title: "Krossovka", text: "Krossovka va sport poyabzal do'koni uchun", short: "Krossovka do'koni", niche: "kiyim", template: "modawear", panel: "shop", word: "mahsulotlar", sample: { image: "/design/p/sneakers.jpg", name: "Namuna poyabzal do'koni", chips: ["Krossovka", "Keda", "Sport poyabzal"] }, examples: "Masalan: krossovka, keda, futbolka" },
   { id: "elektronika", title: "Elektronika", text: "Gadjet, telefon va aksessuarlar do'koni uchun", short: "Elektronika do'koni", niche: "kiyim", template: "applebox", panel: "shop", word: "mahsulotlar", sample: { image: "/design/tpl/applebox.jpg", name: "Namuna gadjetlar do'koni", chips: ["Powerbank", "Quloqchin", "Smart soat"] }, examples: "Masalan: powerbank, quloqchin, smart soat" },
+  { id: "klub", title: "Kompyuter xona", text: "Kompyuter klubi, PlayStation va kinozal uchun", short: "Kompyuter xona", niche: "klub", template: "bezone", panel: "klub", word: "zallar", sample: { image: "/design/tpl/bezone.jpg", name: "Namuna kompyuter klubi", chips: ["Asosiy zal", "VIP zal", "PlayStation 5"] }, examples: "Masalan: asosiy zal, VIP zal, PlayStation" },
   { id: "boshqa", title: "Boshqa", text: "Boshqa yo'nalishdagi biznes uchun", short: "Biznes", niche: "boshqa", template: "umumiy", panel: "shop", word: "xizmatlar", sample: { image: "/design/boshqa.jpg", name: "Namuna biznes sayti", chips: ["Xizmat", "Mahsulot", "Maslahat"] }, examples: "Masalan: ta'mirlash, o'quv kurslari" },
 ];
 
 export const nicheOf = (id: WizNiche | null) => NICHES.find((one) => one.id === id) ?? NICHES[0];
 
 /** "Boshqa" can be a shop or a service; the owner says which. The other directions are always one of them. */
-export const isService = (wiz: Wiz) => (wiz.niche === "boshqa" ? wiz.answers.tur === "xizmat" : ["clinic", "salon"].includes(nicheOf(wiz.niche).panel));
+export const isService = (wiz: Wiz) => (wiz.niche === "boshqa" ? wiz.answers.tur === "xizmat" : ["clinic", "salon", "klub"].includes(nicheOf(wiz.niche).panel));
 export const wordOf = (wiz: Wiz) => (wiz.niche === "boshqa" ? (isService(wiz) ? "xizmatlar" : "mahsulotlar") : nicheOf(wiz.niche).word);
 
 /** The older template picker sends a NicheId; this finds the step-1 choice for it. */
@@ -342,6 +344,7 @@ const SAMPLES: Record<Exclude<WizNiche, "fastfood">, { match: [RegExp, string][]
     row: ["/design/p/folded.jpg", "/design/gal/stack.jpg", "/design/p/fabric.jpg", "/design/p/cotton.jpg"],
   },
   krossovka: { match: [], row: ["/design/p/sneakers.jpg", "/design/prod/krossovka.jpg", "/design/media/oyoq-kiyim.jpg", "/design/st/shoes.jpg", "/design/ph/p-sneak.jpg", "/design/ph/a-shoe.jpg"] },
+  klub: { match: [[/play ?station|\bps ?\d?\b|konsol|xbox/i, "/klub/zal-5.webp"], [/kino/i, "/klub/zal-6.webp"], [/vip/i, "/klub/zal-2.webp"], [/pro|turnir/i, "/klub/zal-4.webp"], [/asosiy|katta|oddiy|standart/i, "/klub/zal-1.webp"]], row: [1, 3, 2, 4].map((one) => `/klub/zal-${one}.webp`) },
   elektronika: {
     match: ([[/mini printer|printer/i, "printer"], [/starter/i, "jumpstarter"], [/power ?bank|paverbank/i, "powerbank-165"], [/quloqchin|naushnik|airpods|earbuds/i, "buds"], [/braslet|fitnes/i, "vup"], [/uzuk|ring/i, "ring--black"], [/soat|watch/i, "watch"], [/chexol|gilof|case|smartfon|telefon|iphone/i, "case--silver"], [/holder|ushlagich/i, "carmount"], [/klaviatura/i, "keyboard"], [/kamera/i, "camera"], [/planshet|tablet|ipad/i, "tablet"], [/ventilyator/i, "fan"], [/trimmer|mashinka|soqol/i, "clipper"], [/changyutgich/i, "vacuum"], [/zaryad|adapter/i, "station"], [/ratsiya/i, "radio"], [/ko['‘’]?zoynak/i, "glasses"]] as [RegExp, string][]).map(([test, name]): [RegExp, string] => [test, BOX_SHOT(name)]),
     row: ["station", "buds", "watch", "powerbank-165", "camera"].map(BOX_SHOT),
@@ -528,6 +531,10 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
       { hero: BOX_SHOT("buds"), look: ["#111827", "#F8FAFC", "#FFFFFF", "Inter", 8, "outline"], columns: 2, own: true, name: "Minimal" },
     ],
   },
+  klub: {
+    texts: ["BeZone ko'rinishi: neon zallar bo'ylab 3D sayr, zal xaritasidan joy tanlash va QR chipta."],
+    plans: [{ hero: "/klub/zal-1.webp", look: ["#FF6A14", "#07060C", "#07060C", "Inter", 25, "pill"], columns: 3, name: "BeZone", points: ["Mijoz joyini zal xaritasidan tanlaydi", "Bitta kompyuter ikki kishiga sotilmaydi", "Eng arzon paketni sayt o'zi hisoblaydi"], header: "dark" }],
+  },
   boshqa: {
     texts: ["Bozor kabi: katta katalog, kun taklifi va bo'limlar.", "Tez yetkazish do'koni: qidiruv va savat birinchi o'rinda.", "To'q va nafis: uy va dekor uchun butik.", "Oq fon, sodda: faqat kerakli mahsulotlar.", "Yorqin ranglar: o'yinchoqlar va bolalar uchun."],
     plans: [
@@ -569,7 +576,7 @@ export function conceptsFor(niche: WizNiche | null): Concept[] {
 /* ------------------------------------------------- step 8: the site */
 
 /** Designs taken from a real shop and its goods. */
-export const READY: Record<string, { goods: () => Product[]; lead: string; /** Branded goods: added only when the owner says they sell them. */ ask?: boolean; /** The design is shown with these goods until the owner reaches the goods step. */ show?: boolean } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "fastfood-c7": { goods: () => burgerGoods(), lead: BURGER_LEAD }, "stomatologiya-c6": { goods: () => dentaGoods(), lead: DENTA_LEAD }, "stomatologiya-c7": { goods: () => sadafGoods(), lead: SADAF_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD }, "krossovka-c6": { goods: alibiGoods, lead: ALIBI_LEAD, ask: true }, "kiyim-c6": { goods: mediumGoods, lead: MEDIUM_LEAD, ask: true, show: true }, "soat-c6": { goods: () => fortimeGoods(), lead: "", ask: true, show: true }, "soat-c7": { goods: () => watchesGoods(), lead: "", ask: true, show: true }, "elektronika-c1": { goods: boxGoods, lead: "", ask: true, show: true } };
+export const READY: Record<string, { goods: () => Product[]; lead: string; /** Branded goods: added only when the owner says they sell them. */ ask?: boolean; /** The design is shown with these goods until the owner reaches the goods step. */ show?: boolean } | undefined> = { "klub-c1": { goods: () => goodsOf(makeKlub({ name: "", phone: "", address: "", hours: "", games: [], more: [], goods: READY_HALLS }).zones, hallPhoto), lead: "", ask: true, show: true }, "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "fastfood-c7": { goods: () => burgerGoods(), lead: BURGER_LEAD }, "stomatologiya-c6": { goods: () => dentaGoods(), lead: DENTA_LEAD }, "stomatologiya-c7": { goods: () => sadafGoods(), lead: SADAF_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD }, "krossovka-c6": { goods: alibiGoods, lead: ALIBI_LEAD, ask: true }, "kiyim-c6": { goods: mediumGoods, lead: MEDIUM_LEAD, ask: true, show: true }, "soat-c6": { goods: () => fortimeGoods(), lead: "", ask: true, show: true }, "soat-c7": { goods: () => watchesGoods(), lead: "", ask: true, show: true }, "elektronika-c1": { goods: boxGoods, lead: "", ask: true, show: true } };
 /** The same wizard, where a design is only being looked at: its own goods stand in for the owner's. */
 export const withShow = (wiz: Wiz): Wiz => (wiz.answers.tayyor === undefined && READY[`${wiz.niche}-${wiz.concept}`]?.show ? { ...wiz, answers: { ...wiz.answers, tayyor: "ha" } } : wiz);
 /** The chosen design brings its own goods and the owner has not left them out. */
@@ -626,8 +633,10 @@ export function buildPack(wiz: Wiz): Pack {
     ...(item.portions?.length ? { portions: [...item.portions, ...(item.price ? [{ name: `${item.volume ?? "100 ml"} flakon`, price: item.price }] : [])] } : {}),
     hidePrice: !showPrices || !(item.price || item.portions?.length),
   }));
+  // A club's goods are its halls: the hourly price and how many places.
+  const klub = wiz.niche === "klub" ? makeKlub({ name, phone: "", address: "", hours: wiz.hours, games: GAMES.filter(([, title]) => pickedOf(wiz, "oyinlar").includes(title)).map(([id]) => id), more: MORE_IDS.filter((id) => pickedOf(wiz, "qulaylik").includes(MORE_NAMES[id])), goods: [...own, ...(ready?.goods() ?? []).filter((item) => !own.some((one) => sameThing(one.name, item.name)))].map((one) => ({ id: one.id, name: one.name, price: one.price, seats: one.stock })) }) : null;
   // What the owner added himself comes first; the ready one of the same name is left out.
-  const products = ready ? [...own, ...ready.goods().filter((item) => !own.some((one) => sameThing(one.name, item.name)))] : own;
+  const products = klub ? goodsOf(klub.zones, (zone, index) => own.find((one) => one.id === zone.id)?.image || hallPhoto(zone, index)) : ready ? [...own, ...ready.goods().filter((item) => !own.some((one) => sameThing(one.name, item.name)))] : own;
   const categories = [...new Set(products.map((product) => product.category))];
   const ownPhoto = catalog.find((item) => item.image && item.imageFrom === "client")?.image ?? "";
   const ctaGoal = wiz.goals[0] ?? (info.panel === "clinic" || info.panel === "salon" ? "booking" : "online_order");
@@ -652,7 +661,7 @@ export function buildPack(wiz: Wiz): Pack {
     const data = { ...section.data };
     switch (section.type) {
       case "header":
-        Object.assign(data, { logoText: name, logoImage: wiz.logo || ({ stomatologiya: "/design/art/logo-tish.svg", soat: "/design/art/logo-soat.svg", elektronika: "/design/art/logo-elektronika.svg", krossovka: "/design/art/logo-krossovka.svg" } as Partial<Record<WizNiche, string>>)[wiz.niche ?? "boshqa"] || data.logoImage, button, buttonLink: link, showPhone: Boolean(phone), phone, showCart: cart, theme: concept.header });
+        Object.assign(data, { logoText: name, logoImage: wiz.logo || ({ stomatologiya: "/design/art/logo-tish.svg", soat: "/design/art/logo-soat.svg", elektronika: "/design/art/logo-elektronika.svg", klub: "/design/art/logo-klub.svg", krossovka: "/design/art/logo-krossovka.svg" } as Partial<Record<WizNiche, string>>)[wiz.niche ?? "boshqa"] || data.logoImage, button, buttonLink: link, showPhone: Boolean(phone), phone, showCart: cart, theme: concept.header });
         return { ...section, data };
       case "hero":
         Object.assign(data, { image: (concept.own && ownPhoto) || concept.hero, imagePosition: "center", eyebrow: info.short, title: copy?.title || name, text: copy?.text || wiz.about.trim() || (ready?.lead ?? "") || leadOf(wiz, catalog.map((item) => item.name)), button, buttonLink: link, button2: wiz.goals.includes("call") && phone ? "Qo'ng'iroq qilish" : "" });
@@ -662,7 +671,7 @@ export function buildPack(wiz: Wiz): Pack {
         return { ...section, hidden: categories.length < 2, data: { ...data, title: "Kategoriyalar", items: JSON.stringify(items) } };
       }
       case "products":
-        return { ...section, hidden: !products.length, data: { ...data, cardStyle: isService(wiz) ? "service" : concept.cards, columns: concept.columns, title: info.panel === "restaurant" ? "Menyu" : isService(wiz) ? "Xizmatlar" : "Mahsulotlar", text: "", count: products.length, category: categories[0] ?? "", showCatalog: products.length > 6, showPrice: showPrices, action: cart ? (info.panel === "restaurant" ? "Savatga" : "Savatga") : info.panel === "clinic" || info.panel === "salon" ? "Yozilish" : "So'rash" } };
+        return { ...section, hidden: !products.length, data: { ...data, cardStyle: isService(wiz) ? "service" : concept.cards, columns: concept.columns, title: info.panel === "restaurant" ? "Menyu" : klub ? "Zallar" : isService(wiz) ? "Xizmatlar" : "Mahsulotlar", text: "", count: products.length, category: categories[0] ?? "", showCatalog: products.length > 6, showPrice: showPrices, action: cart ? (info.panel === "restaurant" ? "Savatga" : "Savatga") : info.panel === "clinic" || info.panel === "salon" ? "Yozilish" : "So'rash" } };
       case "features":
         return { ...section, hidden: features.length < 2, data: { ...data, title: "Biz bilan qulay", text: "", columns: Math.min(4, Math.max(2, features.length)), items: JSON.stringify(features.slice(0, 4)) } };
       case "about": {
@@ -698,7 +707,8 @@ export function buildPack(wiz: Wiz): Pack {
     ...(wiz.currency === "usd" ? { currency: "usd" as const } : {}),
     checkout: { delivery, pickup: !delivery || ((info.panel === "restaurant" || wiz.niche === "elektronika") && wiz.answers.olish !== "yetkazish"), price: 0, min: 0, free: 0, zones: [], pay: ["naqd"], hours: info.panel === "restaurant" ? hoursByDay(hours) : [] },
     modules,
-    ...(base.style.booking || wiz.features.includes("booking") ? { booking: { on: wiz.features.includes("booking"), ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}),
+    ...(klub ? { klub } : {}),
+    ...(klub ? {} : base.style.booking || wiz.features.includes("booking") ? { booking: { on: wiz.features.includes("booking"), ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}),
   };
   return { name, slug: slugOf(name) || "mening-saytim", niche: info.niche, template: `${info.short} · ${concept.name}`, sections, style, products, phone };
 }

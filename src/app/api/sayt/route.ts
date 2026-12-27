@@ -8,7 +8,7 @@ import { db, DbError, dbFail, dbOn, fail, goodSlug, goodToken, hashOf, sameHash,
 /** Publishes a site and gives it to visitors. The owner is whoever holds the secret token made at the first publish. */
 
 type Row = Owned & { id: string; slug: string; name: string; edit_hash: string; data: unknown; updated_at: string; published: boolean; plan: string | null };
-const NICHES = new Set(["kiyim", "atir", "kafe", "klinika", "salon", "boshqa"]);
+const NICHES = new Set(["kiyim", "atir", "kafe", "klinika", "salon", "klub", "boshqa"]);
 type Body = { slug?: unknown; oldSlug?: unknown; token?: unknown; name?: unknown; seen?: unknown; data?: { sections?: unknown; style?: unknown; products?: unknown; promos?: unknown; niche?: unknown; template?: unknown } };
 const LIMIT = 4_000_000;
 const RESERVED = new Set(["admin", "www", "api", "saytstudio", "moda-uz", "aromalux", "coffeebox", "medlife", "beautylab"]);

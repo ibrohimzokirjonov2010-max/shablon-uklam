@@ -1,6 +1,6 @@
 "use client";
 
-import { useAtir, useClinic, useFood, useSalon, useShopPanel } from "@/lib/family";
+import { useAtir, useClinic, useFood, useKlub, useSalon, useShopPanel } from "@/lib/family";
 import { createContext, Suspense, useContext, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -21,6 +21,7 @@ const SalonShell = later("salon-admin", "SalonShell");
 const ClinicShell = later("clinic-kit", "ClinicShell");
 const VisitForm = later("clinic-visits", "VisitForm");
 const AtirShell = later("atir-kit", "AtirShell");
+const KlubShell = later("klub-panel", "KlubShell");
 const ShopShell = later("shop-shell", "ShopShell");
 
 const items = [
@@ -64,6 +65,7 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   const clinic = useClinic();
   const atir = useAtir();
   const shop = useShopPanel();
+  const klub = useKlub();
   const { sites, activeSiteId } = useApp();
   const niche = own ? sites.find((site) => site.id === activeSiteId)?.niche : undefined;
   useEffect(() => { if (niche) warm(niche); }, [niche]);
@@ -71,6 +73,7 @@ export function CabinetShell({ children }: { children: React.ReactNode }) {
   if (food) return <><OrderSync /><Suspense><OwnerSync /></Suspense><NotesSync /><FoodShell foot={<Suspense><ChangedBar /></Suspense>}><InCabinet value={true}><Suspense>{children}</Suspense></InCabinet></FoodShell></>;
   if (clinic) return <><OrderSync /><Suspense><OwnerSync /></Suspense><NotesSync /><ClinicShell foot={<Suspense><ChangedBar /></Suspense>} form={(start, close) => <Suspense><VisitForm start={start} close={close} /></Suspense>}><InCabinet value={true}><Suspense>{children}</Suspense></InCabinet></ClinicShell></>;
   if (salon) return <><OrderSync /><Suspense><OwnerSync /></Suspense><NotesSync /><SalonShell foot={<Suspense><ChangedBar /></Suspense>}><InCabinet value={true}><Suspense>{children}</Suspense></InCabinet></SalonShell></>;
+  if (klub) return <><Suspense><OwnerSync /></Suspense><NotesSync /><Suspense><KlubShell foot={<Suspense><ChangedBar /></Suspense>}><InCabinet value={true}><Suspense>{children}</Suspense></InCabinet></KlubShell></Suspense></>;
   if (shop) return <><OrderSync /><Suspense><OwnerSync /></Suspense><NotesSync /><ShopShell foot={<Suspense><ChangedBar /></Suspense>}><InCabinet value={true}><Suspense>{children}</Suspense></InCabinet></ShopShell></>;
   return (
     <div className="flex min-h-screen max-md:flex-col">

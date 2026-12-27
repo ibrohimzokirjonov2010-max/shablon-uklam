@@ -18,6 +18,7 @@ const chips: { id: string; label: string; niche?: NicheId }[] = [
   { id: "Soat", label: "Soat" },
   { id: "Elektronika", label: "Elektronika" },
   { id: "Krossovka", label: "Krossovka" },
+  { id: "Kompyuter xona", label: "Kompyuter xona", niche: "klub" },
   { id: "Atir", label: "Atir", niche: "atir" },
   { id: "Kafe", label: "Kafe / Fast-food", niche: "kafe" },
   { id: "Klinika", label: "Klinika", niche: "klinika" },
@@ -25,7 +26,7 @@ const chips: { id: string; label: string; niche?: NicheId }[] = [
 ];
 
 /** Drawn after real businesses: they come first and get the large pictures. */
-const REAL = ["watchesuzb", "applebox", "fortime", "medium", "burger505", "sadaf", "alibi", "azizparfums", "beautystudio", "denta", "pablo"];
+const REAL = ["bezone", "watchesuzb", "applebox", "fortime", "medium", "burger505", "sadaf", "alibi", "azizparfums", "beautystudio", "denta", "pablo"];
 const place = (id: string) => (REAL.includes(id) ? REAL.indexOf(id) : REAL.length);
 
 function Gallery() {
@@ -52,10 +53,10 @@ function Gallery() {
         <h1 className="dsp text-[50px] font-black leading-[0.96] sm:text-[84px]">Shablonlar</h1>
         <p className="mt-4 max-w-[560px] text-[18px] font-medium leading-[1.45] text-[#55635B]">Biznesingizga yaqinini oching va mijoz ko&apos;zi bilan qarang. Nomi, narxi va rasmlarini keyin o&apos;zingiznikiga almashtirasiz.</p>
         <div className="mt-8 flex flex-col gap-4 border-b-2 border-[#14201A] pb-3 lg:flex-row lg:items-center lg:justify-between">
-          <div role="group" aria-label="Yo'nalish" className="-mx-5 flex gap-5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+          <div role="group" aria-label="Yo'nalish" className="-mx-5 flex gap-5 lg:gap-4 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
             {chips.map((item) => <button key={item.id} type="button" aria-pressed={chip === item.id} onClick={() => setChip(item.id)} className={cn("h-11 shrink-0 whitespace-nowrap text-[17px] font-semibold", chip === item.id ? "text-[#14201A] underline decoration-[#FFC93C] decoration-4 underline-offset-[9px]" : "text-[#55635B] hover:text-[#14201A]")}>{item.label}</button>)}
           </div>
-          <label className="flex h-11 w-full items-center gap-2.5 rounded-[8px] bg-[#EEF1EE] px-4 focus-within:outline-2 focus-within:outline-[#0B5A3C] lg:w-[270px]">
+          <label className="flex h-11 w-full items-center gap-2.5 rounded-[8px] bg-[#EEF1EE] px-4 focus-within:outline-2 focus-within:outline-[#0B5A3C] lg:w-[210px]">
             <Search className="size-[18px] shrink-0" />
             <input aria-label="Shablon qidirish" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nomi bo'yicha qidirish" className="w-full bg-transparent text-[16px] outline-none placeholder:text-[#55635B]" />
           </label>

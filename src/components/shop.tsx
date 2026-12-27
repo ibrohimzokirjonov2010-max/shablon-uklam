@@ -23,7 +23,7 @@ type Check = { promo: Promo } | { problem: string };
 type Result = { ok: true; number: string; local: boolean; /** Null when the payment could not be opened. */ pay?: CardPay | null } | { ok: false; text: string };
 type Line = { key: string; product: Product; qty: number; price: number; meta: string };
 type Shop = { category: string; pick: (category: string) => void; count: number; service: boolean; add: (product: Product) => void; /** Puts a choice made on the page itself straight into the basket. */ put: (product: Product, choice?: Choice, qty?: number) => /** False when there is not enough of it left. */ boolean; openCart: () => void; go: (href: string, label?: string) => void; send: (form: Send) => Promise<Result>;
-  /** For designs that show the basket on the page itself; `free` counts the gifts of the 2+1 offer. */ slug: string; lines: Line[]; total: number; free: number; change: (key: string, by: number) => void; /** Puts an earlier order into the basket and opens it. */ refill: (items: ({ id: string; qty: number } & Choice)[]) => void;
+  /** For designs that show the basket on the page itself; `free` counts the gifts of the 2+1 offer. */ slug: string; /** Nothing is kept: a template being looked at. */ demo: boolean; /** The site is not on the internet yet. */ local: boolean; lines: Line[]; total: number; free: number; change: (key: string, by: number) => void; /** Puts an earlier order into the basket and opens it. */ refill: (items: ({ id: string; qty: number } & Choice)[]) => void;
   /** For designs with their own booking window: the salon's free times and a visit for one service, past the basket. */ book: Book | null; card: boolean; /** The shop has promo codes; `check` tells whether one works for this basket. */ promos: boolean; check: (code: string, phone: string) => Promise<Check>; visit: (product: Product, form: Send) => Promise<Result>; say: (text: string) => void };
 
 const offered = ({ product, qty, price, meta }: Line) => ({ name: product.name, qty, price, meta, gift: product.gift });
@@ -76,7 +76,7 @@ const places: [RegExp, Section["type"][]][] = [
 export const withPrices = (site: ShopSite): ShopSite => (site.style.deals?.length ? { ...site, products: withDeals(site.products, site.style.deals) } : site);
 
 /** Designs with their own basket button, and those that keep the visitor's details and orders on this device. */
-const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6", "fastfood-c7", "stomatologiya-c6", "stomatologiya-c7", "kiyim-c6", "soat-c6", "soat-c7", "elektronika-c1"];
+const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6", "fastfood-c7", "stomatologiya-c6", "stomatologiya-c7", "kiyim-c6", "soat-c6", "soat-c7", "elektronika-c1", "klub-c1"];
 const KEEPS = ["fastfood-c6", "fastfood-c7"];
 
 export function ShopProvider({ site, slug, local, demo, children }: { site: ShopSite; slug: string; local: boolean; /** A template being looked at: the basket works, but an order is kept nowhere. */ demo?: boolean; children: ReactNode }) {
@@ -238,7 +238,7 @@ export function ShopProvider({ site, slug, local, demo, children }: { site: Shop
   };
 
   return (
-    <Ctx.Provider value={{ category, pick, count, service, add, put, openCart: () => setOpen(true), go, send, slug, lines, total, free: offer.items.reduce((sum, item) => sum + item.qty, 0), change, refill, book, card: !local && Boolean(site.card), promos: local ? promos.some((one) => one.active) : Boolean(site.promo), check, visit: (product, form) => sendOrder(form, product), say: (text) => toast("success", text) }}>
+    <Ctx.Provider value={{ category, pick, count, service, add, put, openCart: () => setOpen(true), go, send, slug, demo: Boolean(demo), local, lines, total, free: offer.items.reduce((sum, item) => sum + item.qty, 0), change, refill, book, card: !local && Boolean(site.card), promos: local ? promos.some((one) => one.active) : Boolean(site.promo), check, visit: (product, form) => sendOrder(form, product), say: (text) => toast("success", text) }}>
       {deal ? <p className="px-4 py-2.5 text-center text-[15px] font-semibold leading-snug" style={{ background: site.style.primary, color: readable(site.style.primary) }}>{deal.title}: {deal.category ? `${deal.category.toLowerCase()} uchun` : "hamma mahsulotga"} −{deal.percent}%, {deal.to.slice(0, 5)} gacha</p> : null}
       {gone.length ? <style>{`${gone.map((id) => `[data-pid="${id}"][data-cat],[data-good="${id}"]`).join(",")}{position:relative;opacity:.6}${gone.map((id) => `[data-pid="${id}"][data-cat]::after,[data-good="${id}"]::after`).join(",")}{content:"Tugagan";position:absolute;z-index:3;left:8px;top:8px;border-radius:8px;background:#14161f;color:#fff;font:600 13px/1 inherit;padding:7px 10px}`}</style> : null}
       {children}

@@ -12,5 +12,7 @@ export const useSalon = () => useNiche() === "salon";
 export const useClinic = () => useNiche() === "klinika";
 /** True when the open site is a perfume shop: the cabinet then takes the perfume look. */
 export const useAtir = () => useNiche() === "atir";
+/** True when the open site is a computer club: the cabinet then becomes the club's own panel. */
+export const useKlub = () => useNiche() === "klub";
 /** True for the shops without a panel of their own: clothes, shoes, watches and the rest. */
 export const useShopPanel = () => { const niche = useNiche(); return niche === "kiyim" || niche === "boshqa"; };

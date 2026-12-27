@@ -16,6 +16,7 @@ const byNiche: Record<NicheId, string> = {
   kafe: sitePreviews.coffee,
   klinika: sitePreviews.med,
   salon: sitePreviews.beauty,
+  klub: "/klub/zal-1.webp",
   boshqa: sitePreviews.moda,
 };
 

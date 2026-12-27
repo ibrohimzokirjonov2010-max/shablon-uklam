@@ -17,12 +17,13 @@ const GOODS: Record<WizNiche, [string, string, number][]> = {
   salon: [["Soch turmagi", "Soch", 150000], ["Soch bo'yash", "Soch", 450000], ["Manikyur + gel-lak", "Tirnoq", 180000], ["Pedikyur", "Tirnoq", 200000], ["Qosh arxitekturasi", "Yuz", 120000], ["Makiyaj", "Yuz", 300000]],
   krossovka: [["Yugurish krossovkasi", "Erkaklar", 890000], ["Oq keda", "Ayollar", 650000], ["Basketbol krossovkasi", "Erkaklar", 1290000], ["Kundalik krossovka", "Ayollar", 720000], ["Bolalar krossovkasi", "Bolalar", 390000], ["Sport paypoq", "Aksessuar", 45000]],
   elektronika: [["Powerbank", "Quvvat", 299000], ["Simsiz quloqchin", "Audio", 190000], ["Smart soat", "Soat va uzuk", 499000], ["iPhone chexoli", "Chexol", 120000], ["Avtoholder", "Avto", 130000], ["Simsiz klaviatura", "Qurilmalar", 299000]],
+  klub: [["Asosiy zal", "Kompyuter zallari", 12000], ["VIP zal", "Kompyuter zallari", 20000], ["PlayStation 5", "PlayStation", 60000]],
   boshqa: [["Choynak", "Oshxona", 240000], ["Yostiq", "Yotoqxona", 120000], ["Stol chirog'i", "Dekor", 310000], ["Sochiq to'plami", "Hammom", 180000], ["Konstruktor", "O'yinchoqlar", 260000], ["Gul tuvagi", "Dekor", 95000]],
 };
 
 function sampleWiz(niche: WizNiche, concept: string): Wiz {
   const info = NICHES.find((one) => one.id === niche)!;
-  const service = info.panel === "clinic" || info.panel === "salon";
+  const service = info.panel === "clinic" || info.panel === "salon" || info.panel === "klub";
   return {
     v: 1, niche, name: `Namuna ${info.short.toLowerCase()}`, about: "", products: GOODS[niche].map(([name]) => name),
     instagram: "namuna_sayt", telegram: "namuna_sayt", phone: "+998901234567", address: "Toshkent, Chilonzor 9-kvartal", hours: "Har kuni 09:00–21:00",
