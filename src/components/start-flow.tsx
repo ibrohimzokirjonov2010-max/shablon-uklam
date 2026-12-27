@@ -21,6 +21,7 @@ import {
 import { AZIZ_PHOTO } from "@/lib/aziz";
 import { BOX_COUNT, SHOT as BOX_SHOT } from "@/lib/applebox";
 import { FORTIME_READY, fortimeGoods } from "@/lib/fortime";
+import { WATCHES_COUNT, watchesGoods } from "@/lib/watches";
 import { MEDIUM_COUNT, mediumGoods } from "@/lib/medium";
 import { ALIBI_COUNT, ALIBI_MODELS, alibiGoods } from "@/lib/alibi";
 import { DENTA_COUNT } from "@/lib/denta";
@@ -446,6 +447,7 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
   const stocked = wiz.niche === "fastfood" && wiz.concept === "c7" ? { photo: BURGER_PHOTO("burger-classic"), title: `${BURGER_COUNT} ta tayyor taom`, text: "Burger, hot-dog, lavash, gazak va ichimliklar. Narxini o'zgartirish yoki o'chirish keyin panelda." }
     : wiz.niche === "stomatologiya" && wiz.concept === "c7" ? { photo: "/design/art/tish-korik.svg", title: `${SADAF_COUNT} ta tayyor xizmat`, text: "Tish xaritasi shu xizmatlarni taklif qiladi. Narxini panelda o'zingiz yozasiz." }
     : wiz.niche === "elektronika" && wiz.concept === "c1" ? { photo: BOX_SHOT("powerbank-165"), title: `Tayyor katalog: ${BOX_COUNT} gadjet`, text: "Powerbank, quloqchin, smart soat, chexol va boshqalar. Shu mahsulotlar o'zingizda bo'lsagina yoqing." }
+    : wiz.niche === "soat" && wiz.concept === "c7" ? { photo: watchesGoods()[0].image, title: `Tayyor katalog: ${WATCHES_COUNT} model`, text: "Casio, Seronis, Oristar va boshqalar, erkaklar va ayollar uchun, o'zbek va rus tilida. Shu soatlar o'zingizda bo'lsagina yoqing." }
     : wiz.concept !== "c6" ? null : perfume ? { photo: AZIZ_PHOTO(1388), title: "30 ta tayyor atir", text: "Rasmi, narxi va notalari bilan. Sizda yo'qlarini keyin panelda o'chirasiz." }
     : wiz.niche === "fastfood" ? { photo: PABLO_PHOTO("e00101a2"), title: `${PABLO_COUNT} ta tayyor taom`, text: "Rasmi, narxi va tarkibi bilan. Narxini o'zgartirish yoki o'chirish keyin panelda." }
     : wiz.niche === "salon" ? { photo: BEAUTY_PHOTO("ish-12"), title: `${BEAUTY_COUNT} ta tayyor xizmat`, text: "Soch, tirnoq, vizaj va qosh. Suratlari namuna: o'z ishlaringizni keyin panelda qo'yasiz." }

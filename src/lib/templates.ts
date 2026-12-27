@@ -1,6 +1,7 @@
 import { AZIZ_LEAD, AZIZ_PHOTO, AZIZ_TITLE, azizGoods } from "./aziz";
 import { DENTA_FACTS, DENTA_LEAD, DENTA_PEOPLE, DENTA_TITLE, dentaGoods } from "./denta";
 import { BOX_FACTS, BOX_LEAD, BOX_TITLE, boxGoods, SHOT as BOX_SHOT } from "./applebox";
+import { WATCHES_ADDRESS, WATCHES_FACTS, WATCHES_LEAD, WATCHES_TITLE, watchesGoods } from "./watches";
 import { FORTIME_BARS, FORTIME_FACTS, FORTIME_LEAD, FORTIME_TITLE, fortimeGoods } from "./fortime";
 import { MEDIUM_FACTS, MEDIUM_LEAD, MEDIUM_TITLE, mediumGoods } from "./medium";
 import { SADAF_FAQ, SADAF_LEAD, SADAF_PEOPLE, SADAF_TITLE, sadafGoods } from "./sadaf";
@@ -330,6 +331,14 @@ const SPECS: Record<string, Spec> = {
     contact: { ...wear.contact, hours: "" },
     footer: "Gadjetlar va aksessuarlar.",
   },
+  watchesuzb: {
+    ...wear, name: "Watches UZB", logo: "logo-watchesuzb", social: "Watches_uzb_admin", foot: "#140C08",
+    demo: { phone: "+998 99 878 68 01", address: WATCHES_ADDRESS, telegram: "Watches_uzb_admin", instagram: "watches___uzb", salon: JSON.stringify(WATCHES_FACTS) },
+    look: { primary: "#4A2413", heroColor: "#140C08", page: "#FFFFFF", font: "Playfair", radius: 6, buttonStyle: "pill", design: "soat-c7" },
+    hero: { ...wear.hero, eyebrow: "Qo'l soatlari", title: WATCHES_TITLE, text: WATCHES_LEAD, button: "Soatlarni ko'rish", image: "/watches/hero.webp" },
+    contact: { ...wear.contact, hours: "" },
+    footer: "Erkaklar va ayollar uchun qo'l soatlari.",
+  },
   fortime: {
     ...wear, name: "Fortime", logo: "logo-fortime", social: "fortimeadmiin", foot: "#1B392D",
     demo: { phone: "", address: "", telegram: "fortimeadmiin", instagram: "fortime.women", salon: JSON.stringify(FORTIME_FACTS) },
@@ -379,7 +388,7 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
   const about = info.about?.trim();
   const telegram = demo ? demo.telegram : handle, instagram = demo ? demo.instagram : handle;
   const list = spec.goods.list;
-  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "denta" ? dentaGoods(!given) : id === "sadaf" ? sadafGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "medium" ? mediumGoods() : id === "fortime" ? fortimeGoods(!given) : id === "applebox" ? boxGoods() : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Qadam")]) : list.map(([title, category, price, image, description, sizes], index) => ({
+  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "denta" ? dentaGoods(!given) : id === "sadaf" ? sadafGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "medium" ? mediumGoods() : id === "watchesuzb" ? watchesGoods() : id === "fortime" ? fortimeGoods(!given) : id === "applebox" ? boxGoods() : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Qadam")]) : list.map(([title, category, price, image, description, sizes], index) => ({
     id: `${id}-${index + 1}`, name: title, sku: `${spec.niche.slice(0, 2).toUpperCase()}-${String(index + 1).padStart(3, "0")}`, category, price, stock: 10, active: true, image, description, sizes: sizes ?? [], colors: [],
   }));
   const section = (type: Section["type"], label: string, data: Section["data"]): Section => ({ id: type, type, label, hidden: false, data });
