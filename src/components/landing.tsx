@@ -77,6 +77,10 @@ const STORY: Record<WizNiche, Story> = {
     hint: "Nur Kumush", title: "Mijoz o'lcham va yozuvni o'zi kiritadi, sizga tayyor buyurtma keladi", ask: ["17 o'lcham bormi?", "Ism yozib berasizmi?", "Narxi qancha?"],
     who: "Aziza", what: "Ism yozilgan uzuk, 17", where: "Yunusobod, 4-mavze", sum: 350_000, act: "Qabul qilish", done: "Qabul qilindi", points: SHOP,
   },
+  uy: {
+    hint: "Uy Bekasi", title: "Mijoz rangini va borligini so'rab yozmaydi, o'zi tanlab buyurtma beradi", ask: ["Qizil rangi bormi?", "Qozon necha litr?", "Yetkazib berasizmi?"],
+    who: "Malika", what: "Emal kostryulka, krem rang", where: "Yashnobod, 7-mavze", sum: 310_000, act: "Qabul qilish", done: "Qabul qilindi", points: SHOP,
+  },
   klub: {
     hint: "Arena Gaming", title: "Mijoz joy bormi deb so'ramaydi, zaldan o'zi tanlaydi", ask: ["Bugun joy bormi?", "1 soati qancha?", "5 kishiga yonma-yon joy bormi?"],
     who: "Sardor", what: "VIP zal, 5 ta joy, 3 soat", where: "Bugun, soat 19:00", visit: true, sum: 300_000, act: "Tasdiqlash", done: "Tasdiqlandi",
@@ -93,7 +97,7 @@ const TEETH = [...sadafGoods(true), ...dentaGoods(true)].filter((one) => one.pri
 const priceFor = (niche: WizNiche, name: string, index: number) => (niche === "stomatologiya" ? TEETH.find((one) => sameThing(one.name, name)) ?? TEETH.find((one) => one.name.toLowerCase().includes(name.toLowerCase().split(" ")[0])) : undefined)?.price ?? PRICES[niche][index % 4];
 const PRICES: Record<WizNiche, number[]> = {
   fastfood: [32_000, 28_000, 24_000, 38_000], stomatologiya: [120_000, 250_000, 300_000, 900_000], salon: [120_000, 90_000, 200_000, 150_000], sartarosh: [80_000, 120_000, 50_000, 60_000], atir: [450_000, 380_000, 520_000, 290_000],
-  kiyim: [240_000, 180_000, 420_000, 210_000], krossovka: [420_000, 380_000, 560_000, 340_000], soat: [650_000, 480_000, 1_200_000, 390_000], elektronika: [299_000, 190_000, 499_000, 130_000], taqinchoq: [350_000, 420_000, 280_000, 560_000], klub: [12_000, 20_000, 60_000, 25_000], boshqa: [120_000, 280_000, 90_000, 160_000],
+  kiyim: [240_000, 180_000, 420_000, 210_000], krossovka: [420_000, 380_000, 560_000, 340_000], soat: [650_000, 480_000, 1_200_000, 390_000], elektronika: [299_000, 190_000, 499_000, 130_000], taqinchoq: [350_000, 420_000, 280_000, 560_000], uy: [310_000, 120_000, 420_000, 58_000], klub: [12_000, 20_000, 60_000, 25_000], boshqa: [120_000, 280_000, 90_000, 160_000],
 };
 
 /** The customer's way through a shoe shop, photographed from the product itself (the "Alibi" design, sample name and goods). */
@@ -105,7 +109,7 @@ const WAY: [file: string, title: string, text: string][] = [
 ];
 
 const STEPS: [string, string][] = [
-  ["Yo'nalishingiz", "O'n ikkitadan bittasini bosasiz. Savollar va panel shunga moslashadi."],
+  ["Yo'nalishingiz", "O'n uchtadan bittasini bosasiz. Savollar va panel shunga moslashadi."],
   ["Nomi va ish tartibi", "Biznesingiz nomi, ish vaqti, o'lcham yoki yozilish usuli."],
   ["Logo va sahifalaringiz", "Logongiz yo'q bo'lsa, nomingiz chiroyli yoziladi."],
   ["Dizayn", "Tayyor ko'rinishlardan yoqqanini tanlaysiz. Keyin almashtirish mumkin."],
