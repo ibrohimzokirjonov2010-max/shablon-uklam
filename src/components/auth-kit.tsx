@@ -58,7 +58,7 @@ export function AuthFrame({ side, children }: { side: "site" | "panel"; children
   );
 }
 
-const COLUMNS = [["medium", "burger505", "azizparfums", "fortime"], ["sadaf", "beautystudio", "medium", "alibi"], ["applebox", "almazsilver", "denta", "pablo"]];
+const COLUMNS = [["medium", "burger505", "azizparfums", "fortime"], ["sadaf", "beautystudio", "medium", "alibi"], ["applebox", "sartaroshumar", "denta", "almazsilver"]];
 /** Sites made here, of every trade, standing side by side. */
 function Wall({ side }: { side: "site" | "panel" }) {
   return (
@@ -74,7 +74,7 @@ function Wall({ side }: { side: "site" | "panel" }) {
       <div className="absolute left-4 top-4 rounded-[16px] bg-white py-[7px] pl-[7px] pr-4 shadow-[0_8px_24px_rgba(24,40,33,.28)] sm:left-7 sm:top-6 lg:left-6 lg:top-6"><Brand small /></div>
       <div className="absolute inset-x-5 bottom-[42px] text-white sm:inset-x-8 sm:bottom-[56px] lg:inset-x-9 lg:bottom-9">
         <p className="dsp max-w-[460px] text-balance text-[23px] font-black leading-[1.08] max-[374px]:text-[20px] sm:text-[34px] lg:text-[36px] xl:text-[42px]">{side === "site" ? "Biznesingizga mos sayt, bugunoq tayyor" : "Saytingiz va buyurtmalar bitta joyda"}</p>
-        <p className="mt-3 hidden max-w-[440px] text-balance text-[17px] leading-snug text-white/85 lg:block">{side === "site" ? "Fast-food, klinika, kiyim, atir, soat, elektronika, taqinchoq, salon, krossovka va kompyuter xona uchun tayyor dizaynlar." : "Buyurtmani ko'ring, narxni o'zgartiring, mijozga javob bering."}</p>
+        <p className="mt-3 hidden max-w-[440px] text-balance text-[17px] leading-snug text-white/85 lg:block">{side === "site" ? "Fast-food, klinika, kiyim, atir, soat, elektronika, taqinchoq, salon, sartaroshxona, krossovka va kompyuter xona uchun tayyor dizaynlar." : "Buyurtmani ko'ring, narxni o'zgartiring, mijozga javob bering."}</p>
       </div>
     </aside>
   );
