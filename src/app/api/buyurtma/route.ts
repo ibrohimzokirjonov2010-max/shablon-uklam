@@ -12,7 +12,7 @@ import { withDeals } from "@/lib/deals";
 import { priceOf } from "@/lib/goods";
 import { checkPromo } from "@/lib/promo-db";
 import { cleanPhone } from "@/lib/phone";
-import { ownerOf, type Owned } from "@/lib/session";
+import { ownerOf, visitKey, type Owned } from "@/lib/session";
 import type { PaymentMethod, Product, Promo, SiteStyle, Taken } from "@/lib/data/types";
 
 /** Orders: a visitor sends one, the owner reads them and changes the status with the site's secret token. */
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
     const { origin } = new URL(request.url);
     const news = orderNote({ slug, name: site.name, niche: site.data.niche, booking: Boolean(site.data.style?.booking?.on), usd: site.data.style?.currency === "usd" }, { number: row.number, customer, note, total, items });
     after(() => Promise.all([tell(site.id, news), sendOrders(site.id, origin), holdInBillz(site.id)]));
-    return Response.json({ ok: true, number: String(row.number), total, ...(card ? { pay } : {}) });
+    return Response.json({ ok: true, number: String(row.number), total, ...(wanted.length && whenOf(note) ? { key: visitKey(row.id) } : {}), ...(card ? { pay } : {}) });
   } catch (error) {
     return dbFail(error);
   }

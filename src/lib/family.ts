@@ -8,6 +8,8 @@ const useNiche = () => { const { own, sites, activeSiteId } = useApp(); return o
 export const useFood = () => useNiche() === "kafe";
 /** True when the open site is a beauty salon: the cabinet then takes the salon look. */
 export const useSalon = () => useNiche() === "salon";
+/** True when that salon is a men's barber: the salon's panel then speaks of a barber's shop and turns navy. */
+export const useBarber = () => { const { style } = useApp(); return useNiche() === "salon" && Boolean(style.design?.startsWith("sartarosh")); };
 /** True when the open site is a clinic: the cabinet then becomes the doctor's panel. */
 export const useClinic = () => useNiche() === "klinika";
 /** True when the open site is a perfume shop: the cabinet then takes the perfume look. */
