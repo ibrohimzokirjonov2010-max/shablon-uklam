@@ -185,8 +185,8 @@ export type Order = {
   taken?: Taken[];
 };
 
-/** The owner's own trial made before opening the site: it lives in this browser only and is dropped after a day. */
-export const isTrial = (order: Order) => order.number.startsWith("TB-");
+/** The owner's own trial made before opening the site (from the wizard "TB-…", from the site itself "S…"): it lives in this browser only, is not counted and is dropped after a day. */
+export const isTrial = (order: Pick<Order, "number">) => /^(TB-|S\d)/.test(order.number);
 
 export type Customer = {
   id: string;

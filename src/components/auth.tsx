@@ -91,26 +91,10 @@ export function Auth({ register, google: id }: { register: boolean; google: stri
   const link = "font-bold underline-offset-4 hover:underline";
   // Without SMS a number alone can't open the panel on a new device.
   const phoneForm = register || sms;
-  const me = ways?.me;
-  return (
-    <AuthFrame side={register ? "site" : "panel"}>
-      {me ? null : <AuthTabs register={register} />}
-      <h1 className="text-[28px] dsp font-black leading-[1.12] tracking-[-0.035em] sm:text-[34px]">{me ? "Xush kelibsiz" : register ? "Hisob oching" : "Hisobingizga kiring"}</h1>
-      <p className="mt-2 text-[16.5px] leading-snug" style={{ color: W.muted }}>{me ? "Siz allaqachon kirgansiz." : register ? typed ? `"${typed}" sayti bir necha savoldan keyin tayyor.` : "Bir necha savol, keyin saytingiz tayyor." : "Saytlaringiz va buyurtmalaringiz shu yerda."}</p>
-
-      {me ? (
-        <div className="mt-6">
-          <div className="flex items-center gap-3.5 rounded-[14px] border-[1.5px] border-[#E2E9E6] p-4">
-            <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-[#EDF4F1] text-[20px] font-extrabold" style={{ color: W.deep }}>{(me.name || me.email)[0].toUpperCase()}</span>
-            <span className="min-w-0 leading-snug"><b className="block truncate text-[17px] font-bold">{me.name || me.email}</b><span className="block truncate text-[15.5px]" style={{ color: W.muted }}>{me.email}</span></span>
-          </div>
-          <button type="button" onClick={() => goOn(0)} className={cn(mainBtn, "mt-4 h-[54px] w-full  text-[17px]")}>Davom etish <ArrowRight className="size-5" /></button>
-          <button type="button" disabled={busy !== ""} onClick={() => void leave()} className={cn(secondBtn, "mt-3 h-[54px] w-full text-[17px]")}>Boshqa hisob bilan kirish</button>
-        </div>
-      ) : (
-        <>
-          {phoneForm ? (
-            <form ref={form} className={"mt-6 space-y-4"} noValidate onSubmit={(event) => { event.preventDefault(); submit(); }}>
+  // A number alone keeps the panel in one browser, so without SMS codes Google comes first.
+  const googleFirst = register && !sms && Boolean(google) && !ways?.app;
+  const phoneWay = phoneForm ? (
+            <form ref={form} className={cn("space-y-4", !googleFirst && "mt-6")} noValidate onSubmit={(event) => { event.preventDefault(); submit(); }}>
               {register ? (
                 <label className="block">
                   <span className="mb-1.5 block text-[15.5px] font-semibold">Ismingiz</span>
@@ -135,14 +119,14 @@ export function Auth({ register, google: id }: { register: boolean; google: stri
                 </label>
               ) : null}
               <button type="submit" disabled={busy !== ""} className={cn(mainBtn, "h-[54px] w-full  text-[17px]")}>{busy === "form" ? <Spin /> : null}{sms && step === "phone" ? "Kod olish" : register ? "Davom etish" : "Kirish"}{busy === "form" ? null : <ArrowRight className="size-5" />}</button>
-              {!sms ? <p className="text-[15px] leading-snug" style={{ color: W.muted }}>Raqam bilan panel faqat shu brauzerda ochiladi.</p> : null}
+              {!sms ? <p className="text-[15px] leading-snug" style={{ color: W.muted }}>Raqam bilan panel faqat shu brauzerda ochiladi. Telefon almashsa ham kirish uchun Google&apos;ni tanlang.</p> : null}
             </form>
           ) : here ? (
             <button type="button" onClick={() => goOn(0)} className={cn(secondBtn, "h-[54px] w-full mt-6 px-4 text-[17px]")}><Store className="size-[22px] shrink-0" /><span className="truncate">{here} panelini ochish</span></button>
-          ) : null}
-          {google && (phoneForm || here) ? <div className="my-5 flex items-center gap-4 text-[15px]" style={{ color: W.muted }}><span className="h-px flex-1 bg-[#E2E9E6]" />yoki<span className="h-px flex-1 bg-[#E2E9E6]" /></div> : null}
-          {google ? (
-            <div className={phoneForm || here ? "" : "mt-6"}>
+          ) : null;
+  const divider = google && (phoneForm || here) ? <div className="my-5 flex items-center gap-4 text-[15px]" style={{ color: W.muted }}><span className="h-px flex-1 bg-[#E2E9E6]" />yoki<span className="h-px flex-1 bg-[#E2E9E6]" /></div> : null;
+  const googleWay = google ? (
+            <div className={googleFirst || !(phoneForm || here) ? "mt-6" : ""}>
               {ways?.app ? <OpenOutside /> : (
                 <button type="button" data-google disabled={busy !== ""} onClick={() => { setBusy("google"); goToGoogle(google, register); }} className={cn(secondBtn, "h-[54px] w-full text-[17px]")}>
                   {busy === "google" ? <Spin /> : <GoogleMark />}{busy === "google" ? "Google ochilmoqda" : "Google bilan davom etish"}
@@ -150,7 +134,26 @@ export function Auth({ register, google: id }: { register: boolean; google: stri
               )}
               {ways?.app ? null : <p className="mt-2.5 text-[15px] leading-snug" style={{ color: W.muted }}>Panelingiz istalgan qurilmada ochiladi.</p>}
             </div>
-          ) : null}
+          ) : null;
+  const me = ways?.me;
+  return (
+    <AuthFrame side={register ? "site" : "panel"}>
+      {me ? null : <AuthTabs register={register} />}
+      <h1 className="text-[28px] dsp font-black leading-[1.12] tracking-[-0.035em] sm:text-[34px]">{me ? "Xush kelibsiz" : register ? "Hisob oching" : "Hisobingizga kiring"}</h1>
+      <p className="mt-2 text-[16.5px] leading-snug" style={{ color: W.muted }}>{me ? "Siz allaqachon kirgansiz." : register ? typed ? `"${typed}" sayti bir necha savoldan keyin tayyor.` : "Bir necha savol, keyin saytingiz tayyor." : "Saytlaringiz va buyurtmalaringiz shu yerda."}</p>
+
+      {me ? (
+        <div className="mt-6">
+          <div className="flex items-center gap-3.5 rounded-[14px] border-[1.5px] border-[#E2E9E6] p-4">
+            <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-[#EDF4F1] text-[20px] font-extrabold" style={{ color: W.deep }}>{(me.name || me.email)[0].toUpperCase()}</span>
+            <span className="min-w-0 leading-snug"><b className="block truncate text-[17px] font-bold">{me.name || me.email}</b><span className="block truncate text-[15.5px]" style={{ color: W.muted }}>{me.email}</span></span>
+          </div>
+          <button type="button" onClick={() => goOn(0)} className={cn(mainBtn, "mt-4 h-[54px] w-full  text-[17px]")}>Davom etish <ArrowRight className="size-5" /></button>
+          <button type="button" disabled={busy !== ""} onClick={() => void leave()} className={cn(secondBtn, "mt-3 h-[54px] w-full text-[17px]")}>Boshqa hisob bilan kirish</button>
+        </div>
+      ) : (
+        <>
+          {googleFirst ? <>{googleWay}{divider}{phoneWay}</> : <>{phoneWay}{divider}{googleWay}</>}
           {phoneForm || here ? null : (
             <details className="group mt-6 rounded-[14px] border-[1.5px] border-[#E2E9E6]" open={!google || undefined}>
               <summary className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-4 text-[16px] font-semibold [&::-webkit-details-marker]:hidden">Telefon raqam bilan ochganmisiz?<ChevronDown className="size-5 shrink-0 transition group-open:rotate-180" /></summary>

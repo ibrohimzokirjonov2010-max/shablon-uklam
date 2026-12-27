@@ -81,15 +81,17 @@ export function hoursText(hours: [string, string][]) {
 }
 
 /** Null when the hours are not set by day. */
+/** The shop's clock, whatever clock the visitor has. */
+const here = (now: Date) => { const there = new Date(now.getTime() + 5 * 3_600_000); return { day: there.getUTCDay(), at: there.getUTCHours() * 60 + there.getUTCMinutes() }; };
 export function openAt(hours: [string, string][], now = new Date()) {
   if (hours.length !== 3) return null;
   const minutes = (text: string) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3, 5));
   const of = (day: number) => hours[day === 6 ? 1 : day === 0 ? 2 : 0];
-  const at = now.getHours() * 60 + now.getMinutes();
-  const [from, to] = of(now.getDay());
+  const { day, at } = here(now);
+  const [from, to] = of(day);
   if (from && to && at >= minutes(from) && (minutes(to) <= minutes(from) || at < minutes(to))) return true;
   // Kechagi ish kuni yarim tundan oshgan bo'lishi mumkin.
-  const [late, end] = of((now.getDay() + 6) % 7);
+  const [late, end] = of((day + 6) % 7);
   return Boolean(late && end && minutes(end) < minutes(late) && at < minutes(end));
 }
 
@@ -98,7 +100,6 @@ export function openNow(hours: string) {
   const match = /(\d{1,2})[:.](\d{2})\s*[–-]\s*(\d{1,2})[:.](\d{2})/.exec(hours);
   if (!match) return null;
   const [from, to] = [Number(match[1]) * 60 + Number(match[2]), Number(match[3]) * 60 + Number(match[4])];
-  const now = new Date();
-  const at = now.getHours() * 60 + now.getMinutes();
+  const { at } = here(new Date());
   return to > from ? at >= from && at < to : at >= from || at < to;
 }

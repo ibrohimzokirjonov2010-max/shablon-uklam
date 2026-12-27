@@ -13,7 +13,9 @@ import { som } from "@/lib/format";
 import type { PlanId } from "@/lib/data/types";
 import { Pricing } from "./pricing";
 import { TeamContact } from "./marketing";
-import { BLANK, conceptsFor, NICHES, patchWizard, slugOf, withShow, wizardNow, type WizNiche } from "@/lib/wizard";
+import { dentaGoods } from "@/lib/denta";
+import { sadafGoods } from "@/lib/sadaf";
+import { BLANK, conceptsFor, NICHES, patchWizard, sameThing, slugOf, withShow, wizardNow, type WizNiche } from "@/lib/wizard";
 import { PAY_BY_TEAM, PAY_LATER, usePayOn } from "@/lib/pay-on";
 import { cn } from "@/lib/cn";
 
@@ -68,6 +70,9 @@ const STORY: Record<WizNiche, Story> = {
   },
 };
 
+/** Clinic services cost what they cost in the clinic template, not a number by turn. */
+const TEETH = [...sadafGoods(true), ...dentaGoods(true)].filter((one) => one.price);
+const priceFor = (niche: WizNiche, name: string, index: number) => (niche === "stomatologiya" ? TEETH.find((one) => sameThing(one.name, name)) ?? TEETH.find((one) => one.name.toLowerCase().includes(name.toLowerCase().split(" ")[0])) : undefined)?.price ?? PRICES[niche][index % 4];
 const PRICES: Record<WizNiche, number[]> = {
   fastfood: [32_000, 28_000, 24_000, 38_000], stomatologiya: [120_000, 250_000, 300_000, 900_000], salon: [120_000, 90_000, 200_000, 150_000], atir: [450_000, 380_000, 520_000, 290_000],
   kiyim: [240_000, 180_000, 420_000, 210_000], krossovka: [420_000, 380_000, 560_000, 340_000], soat: [650_000, 480_000, 1_200_000, 390_000], boshqa: [120_000, 280_000, 90_000, 160_000],
@@ -130,7 +135,7 @@ export function Landing() {
   const site = useMemo(() => {
     const pack = previewOf(withShow({ ...BLANK, niche, name, concept }));
     // Sample goods get sample prices: a page full of "ask for the price" would hide what a site is good for.
-    return pack && { ...pack, products: pack.products.map((one, index) => (one.price && !one.hidePrice ? one : { ...one, hidePrice: false, price: PRICES[niche][index % 4] })) };
+    return pack && { ...pack, products: pack.products.map((one, index) => (one.price && !one.hidePrice ? one : { ...one, hidePrice: false, price: priceFor(niche, one.name, index) })) };
   }, [niche, name, concept]);
   const typed = name.trim();
   const choose = (id: WizNiche) => { setNiche(id); setConcept(firstOf(id)); setTaken(""); };
@@ -163,7 +168,7 @@ export function Landing() {
               </label>
               <fieldset className="mt-4 min-w-0">
                 <legend className="mb-2 text-[15.5px] font-semibold">Yo&apos;nalishi</legend>
-                <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+                <div className="flex flex-wrap gap-1.5">
                   {NICHES.map((one) => <button key={one.id} type="button" aria-pressed={niche === one.id} onClick={() => choose(one.id)} className={cn("h-11 shrink-0 whitespace-nowrap rounded-[6px] border-[1.5px] border-[#14201A] px-3 text-[15.5px] font-semibold", niche === one.id ? "bg-[#14201A] text-white" : "hover:bg-[#14201A]/10")}>{one.title}</button>)}
                 </div>
               </fieldset>
@@ -174,7 +179,7 @@ export function Landing() {
 
           <div className="relative -mb-16 min-w-0 self-end sm:-mb-24 lg:self-start">
             <p className="sr-only" aria-live="polite">{`${NICHES.find((one) => one.id === niche)?.title} uchun namuna sayt ko'rsatilmoqda`}</p>
-            <div className="-mx-5 mb-3 flex items-center gap-1 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0" role="group" aria-label="Dizayn">
+            <div className="-mx-2 mb-3 flex flex-wrap items-center gap-x-1" role="group" aria-label="Dizayn">
               {concepts.map((one) => <button key={one.id} type="button" aria-pressed={concept === one.id} onClick={() => setConcept(one.id)} className={cn("h-11 shrink-0 px-3 text-[16px] font-semibold", concept === one.id ? "text-white underline decoration-[#FFC93C] decoration-[3px] underline-offset-[9px]" : "text-white/75 hover:text-white")}>{one.name}</button>)}
             </div>
             <div className="hidden overflow-hidden rounded-[10px] bg-white shadow-[0_24px_50px_rgba(4,30,18,.35)] md:block">

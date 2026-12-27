@@ -16,6 +16,7 @@ import { dayOf, timeOf, useSite } from "@/lib/own";
 import { som } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { Order, OrderStatus } from "@/lib/data/types";
+import { isTrial } from "@/lib/data/types";
 
 const RANGES = [["hammasi", "Barcha kunlar"], ["bugun", "Bugun"], ["hafta", "So'nggi 7 kun"], ["oy", "So'nggi 30 kun"]] as const;
 type Range = (typeof RANGES)[number][0];
@@ -64,7 +65,7 @@ export function FoodOrders() {
   const yesterdayDate = new Date();
   yesterdayDate.setDate(yesterdayDate.getDate() - 1);
   const yesterday = dayOf(yesterdayDate);
-  const ofDay = (key: string) => orders.filter((order) => dayKey(order) === key);
+  const ofDay = (key: string) => orders.filter((order) => dayKey(order) === key && !isTrial(order));
   const income = (list: Order[]) => list.reduce((sum, order) => sum + paid(order), 0);
 
   // Bugun buyurtma bo'lsa, jadval bugungisidan ochiladi.

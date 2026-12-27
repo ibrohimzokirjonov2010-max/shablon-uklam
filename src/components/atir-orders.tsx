@@ -12,6 +12,7 @@ import { useSite } from "@/lib/own";
 import { cn } from "@/lib/cn";
 import { goodsOf, numberOf, PAY_NAME, payState, STATUS, STEPS, type OrderCard } from "@/lib/atir";
 import type { Order, OrderStatus, Product } from "@/lib/data/types";
+import { isTrial } from "@/lib/data/types";
 import {
   Bottle, Card, Chips, clock, dateText, Face, growth, Growth, IconTile, mainBtn, PageHead, Pager, PayLogo, PhoneTop, Pill, SampleOffer, softBtn, somText, spaced, Stat, Title, TopRight, useAtirData, useGo, whenText, type AtirApp,
 } from "./atir-kit";
@@ -94,8 +95,8 @@ function OrderList({ app }: { app: AtirApp }) {
   const [pageNo, setPageNo] = useState(1);
   const orders = app.orders;
   const [from, to, prevFrom, prevTo] = spanOf(period);
-  const now = orders.filter((order) => inSpan(order, from, to));
-  const before = orders.filter((order) => inSpan(order, prevFrom, prevTo));
+  const now = orders.filter((order) => !isTrial(order) && inSpan(order, from, to));
+  const before = orders.filter((order) => !isTrial(order) && inSpan(order, prevFrom, prevTo));
   const money = (list: Order[]) => list.filter((order) => order.status !== "bekor").reduce((sum, order) => sum + order.total, 0);
   const count = (statuses: OrderStatus[]) => orders.filter((order) => statuses.includes(order.status)).length;
   const day = (back: number) => { const date = new Date(); date.setDate(date.getDate() - back); date.setHours(0, 0, 0, 0); return date.getTime(); };

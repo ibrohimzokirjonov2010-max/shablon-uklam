@@ -16,7 +16,7 @@ import { money } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import {
   bringsGoods, isService, wordOf, buildPack, cap, categoryGuess, conceptsFor, newItemId, NICHES, nicheOf, patchWizard, readPrice, samplePhoto, slugOf, suggestFeatures, suggestGoals, useWizard, wizardNow,
-  type Item, type Wiz, type WizNiche, withShow,
+  type Item, type Wiz, type WizNiche, withShow, startAnew, sameThing, READY,
 } from "@/lib/wizard";
 import { AZIZ_PHOTO } from "@/lib/aziz";
 import { MEDIUM_COUNT, mediumGoods } from "@/lib/medium";
@@ -117,7 +117,8 @@ export function StartFlow() {
       const ok = want && screensFor(now).includes(want) && (want === "yonalish" || (now.niche && (want === "nom" || now.name.trim())));
       show(ok ? want : "yonalish", "back");
     };
-    const timer = window.setTimeout(() => { if (read()) sync(); }, 0);
+    // Opened anew after a site was made: the next site starts empty, the last one stays as it is.
+    const timer = window.setTimeout(() => { if (read()) sync(); else if (wizardNow().created) startAnew(); }, 0);
     window.addEventListener("popstate", sync);
     return () => { window.clearTimeout(timer); window.removeEventListener("popstate", sync); };
   }, []);
@@ -226,7 +227,7 @@ export function StartFlow() {
             <NicheArt id={one.id} />
             <span className="min-w-0 text-[18px] font-extrabold leading-tight tracking-[-0.03em] max-sm:text-[17px]">{one.title}</span>
           </span>
-        ), () => answer(one.id, () => patchWizard((old) => (old.niche === one.id ? {} : { niche: one.id, items: [], products: [], concept: "c1", audience: "", segment: "", hours: "", answers: {} })))))}
+        ), () => answer(one.id, () => patchWizard((old) => (old.niche === one.id && !old.created ? {} : { niche: one.id, items: [], products: [], concept: "c1", audience: "", segment: "", hours: "", answers: {}, about: "", copy: null, created: null, testOrder: null, menuFile: undefined, currency: undefined, ...(old.created ? { name: "", logo: undefined, instagram: "", telegram: "", address: "" } : {}) })))))}
       </div>
     ),
     nom: () => (
@@ -297,7 +298,7 @@ export function StartFlow() {
             <span className={cn("relative h-[32px] w-[56px] rounded-full transition-colors duration-200", wiz.answers.delivery !== "yoq" ? "bg-[#0B5A3C]" : "bg-[#BDC6C2]")}><span className={cn("absolute left-1 top-1 size-6 rounded-full bg-white shadow transition-transform duration-200", wiz.answers.delivery !== "yoq" && "translate-x-6")} /></span>
           </button>
         ) : null}
-        <p className="mb-2 mt-1 text-[16px] font-semibold leading-relaxed" style={{ color: W.muted }}><b style={{ color: W.ink }}>{wiz.name}</b>, {info.short.toLowerCase()}. Dizayn: {concepts.find((one) => one.id === wiz.concept)?.name}. {cap(wordOf(wiz))}: {(bringsGoods(wiz) ? packs[wiz.concept]?.products.length : wiz.items.length) || "hali yo'q"}.</p>
+        <p className="mb-2 mt-1 text-[16px] font-semibold leading-relaxed" style={{ color: W.muted }}><b style={{ color: W.ink }}>{wiz.name}</b>, {info.short.toLowerCase()}. Dizayn: {concepts.find((one) => one.id === wiz.concept)?.name}. {cap(wordOf(wiz))}: {(bringsGoods(wiz) ? preview?.products.length : wiz.items.length) || "hali yo'q"}.</p>
         {go("Saytimni yaratish", { icon: <Rocket className="size-5" /> })}
       </form>
     ),
@@ -315,13 +316,13 @@ export function StartFlow() {
         <main>
           <div className="mb-7 flex items-center gap-3 lg:mb-10">
             <button type="button" aria-label="Orqaga" onClick={back} className="grid size-[46px] shrink-0 place-items-center rounded-[14px] bg-white shadow-[0_2px_10px_rgba(29,124,80,.1)] hover:bg-[#F3F8F6]"><ArrowLeft className="size-5" /></button>
-            <div role="progressbar" aria-label="Qadam" aria-valuemin={1} aria-valuemax={6} aria-valuenow={step} aria-valuetext={`${step}/6, ${STEP_NAME[step - 1]}`} className="grid flex-1 grid-cols-6 gap-1.5">
+            <div role="progressbar" aria-label="Qadam" aria-valuemin={1} aria-valuemax={6} aria-valuenow={step} aria-valuetext={`${step}/6, ${STEP_NAME[step - 1]}${inStep.length > 1 ? `, ${inStep.indexOf(at) + 1}-savol, jami ${inStep.length}` : ""}`} className="grid flex-1 grid-cols-6 gap-1.5">
               {STEP_NAME.map((name, index) => {
                 const part = index + 1 < step ? 1 : index + 1 > step ? 0 : (inStep.indexOf(at) + (picked ? 1 : 0.35)) / inStep.length;
                 return <span key={name} className="h-[8px] overflow-hidden rounded-full bg-[#E3ECE8]"><span className="block h-full origin-left rounded-full bg-[#0B5A3C] transition-transform duration-500 ease-out" style={{ transform: `scaleX(${Math.min(1, part)})` }} /></span>;
               })}
             </div>
-            <span className="whitespace-nowrap text-[16px] font-extrabold tabular-nums">{step}/6</span>
+            <span className="whitespace-nowrap text-right text-[16px] font-extrabold leading-tight tabular-nums">{step}/6{inStep.length > 1 ? <span className="block text-[13px] font-semibold" style={{ color: W.muted }}>{inStep.indexOf(at) + 1}-savol, {inStep.length} tadan</span> : null}</span>
           </div>
           <div key={at} className={cn("sf-screen", move === "out" ? "sf-out" : move === "back" ? "sf-back" : "sf-in")}>
             <h1 ref={heading} tabIndex={-1} className="text-[34px] dsp font-black leading-[1.06] tracking-[-0.045em] outline-none [text-wrap:balance] sm:text-[46px]">{HEAD[at][0]}</h1>
@@ -403,6 +404,17 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
   const [price, setPrice] = useState("");
   const [photo, setPhoto] = useState("");
   const usd = wiz.currency === "usd";
+  // One site has one currency: prices already written are counted over, never just renamed.
+  const [swap, setSwap] = useState<string | null>(null);
+  const turn = () => { if (wiz.items.some((item) => item.price || item.portions?.length)) setSwap(""); else patchWizard({ currency: usd ? "uzs" : "usd" }); };
+  const count = () => {
+    const rate = Number((swap ?? "").replace(/\D/g, ""));
+    if (rate < 1000) return;
+    const over = (sum: number) => (usd ? Math.round((sum * rate) / 1000) * 1000 : Math.max(1, Math.round(sum / rate)));
+    patchWizard((old) => ({ currency: usd ? "uzs" : "usd", items: old.items.map((item) => ({ ...item, price: item.price ? over(item.price) : item.price, ...(item.portions ? { portions: item.portions.map((one) => ({ ...one, price: over(one.price) })) } : {}) })) }));
+    setSwap(null); setPrice(""); setPoured({});
+    beat();
+  };
   const [from, setFrom] = useState(false);
   const perfume = wiz.niche === "atir";
   const counted = nicheOf(wiz.niche).panel === "shop" && !isService(wiz);
@@ -410,7 +422,8 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
   const pours = perfume && wiz.answers.razliv === "ha";
   const [volume, setVolume] = useState("100 ml");
   const [poured, setPoured] = useState<Record<string, string>>({});
-  const ready = readyGoods(wiz).filter(([title]) => !wiz.items.some((item) => item.name === title));
+  const mine = bringsGoods(wiz) ? READY[`${wiz.niche}-${wiz.concept}`]?.goods() ?? [] : [];
+  const ready = readyGoods(wiz).filter(([title]) => !wiz.items.some((item) => item.name === title) && !mine.some((item) => sameThing(item.name, title)));
   const nameBox = useRef<HTMLInputElement>(null);
   const priceBox = useRef<HTMLInputElement>(null);
   const add = () => {
@@ -452,7 +465,13 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
           <input type="file" accept="image/*" className="sr-only" onChange={(event) => { void take(event.target.files?.[0]); event.target.value = ""; }} />
         </label>
         <input ref={nameBox} aria-label="Nomi" value={name} onChange={(event) => setName(event.target.value)} placeholder={nicheOf(wiz.niche).sample.chips[0]} className={cn(field, "h-[54px] px-4 text-[17px]")} />
-        <div className="relative"><input ref={priceBox} aria-label="Narxi, so'm" inputMode="numeric" value={price} onChange={(event) => { if (event.target.value.includes("$") && !usd) patchWizard({ currency: "usd" }); setPrice(digits(event.target.value)); }} placeholder={perfume ? "Flakon narxi" : "Narxi"} className={cn(field, "h-[54px] px-4 pr-[64px] text-[17px] tabular-nums")} /><button type="button" aria-label={usd ? "Narx dollarda. So'mga o'tkazish" : "Narx so'mda. Dollarga o'tkazish"} onClick={() => patchWizard({ currency: usd ? "uzs" : "usd" })} className="absolute right-1.5 top-[5px] h-[44px] min-w-[52px] rounded-[11px] px-2 text-[16px] font-bold hover:bg-[#F1F6F4]" style={{ color: W.primary }}>{usd ? "$" : "so'm"}</button></div>
+        <div className="relative"><input ref={priceBox} aria-label="Narxi, so'm" inputMode="numeric" value={price} onChange={(event) => { if (event.target.value.includes("$") && !usd) { turn(); if (wiz.items.some((item) => item.price)) return; } setPrice(digits(event.target.value)); }} placeholder={perfume ? "Flakon narxi" : "Narxi"} className={cn(field, "h-[54px] px-4 pr-[64px] text-[17px] tabular-nums")} /><button type="button" aria-label={usd ? "Narx dollarda. So'mga o'tkazish" : "Narx so'mda. Dollarga o'tkazish"} onClick={turn} className="absolute right-1.5 top-[5px] h-[44px] min-w-[52px] rounded-[11px] px-2 text-[16px] font-bold hover:bg-[#F1F6F4]" style={{ color: W.primary }}>{usd ? "$" : "so'm"}</button></div>
+        {swap !== null ? (
+          <div role="group" aria-label="Valyutani almashtirish" className="col-span-2 rounded-[14px] bg-[#FFF5DE] p-3.5">
+            <p className="text-[16px] font-bold leading-snug">{usd ? "Hamma narx so'mga o'tadi" : "Hamma narx dollarga o'tadi"}. 1 dollar necha so&apos;m?</p>
+            <div className="mt-2.5 flex flex-wrap gap-2"><input autoFocus aria-label="1 dollar necha so'm" inputMode="numeric" value={swap} onChange={(event) => setSwap(digits(event.target.value))} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); count(); } }} placeholder="Bugungi kurs" className={cn(field, "h-[50px] min-w-0 flex-1 px-3 text-[17px] tabular-nums")} /><button type="button" disabled={Number(swap.replace(/\D/g, "")) < 1000} onClick={count} className="h-[50px] rounded-[13px] bg-[#14201A] px-5 text-[16px] font-bold text-white disabled:opacity-45">O&apos;tkazish</button><button type="button" onClick={() => setSwap(null)} className="h-[50px] rounded-[13px] px-3 text-[16px] font-bold">Bekor</button></div>
+          </div>
+        ) : null}
         {isService(wiz) ? <label className="col-span-2 flex min-h-[44px] cursor-pointer items-center gap-3 px-1 text-[16px] font-semibold"><input type="checkbox" checked={from} onChange={(event) => setFrom(event.target.checked)} className="size-5" style={{ accentColor: W.primary }} />Boshlang&apos;ich narx (&quot;dan&quot; deb yoziladi)</label> : null}
         {perfume ? (
           <div className="col-span-2 grid gap-2.5">

@@ -71,7 +71,8 @@ export type Wiz = {
   concept: string;
   /** Text AI wrote for the site: shown with an "AI yozgan" mark. */
   copy: { title?: string; text?: string; about?: string; ai: boolean } | null;
-  created: { siteId: string; slug: string; at: string } | null;
+  /** `mark` is the site as it was made: when it no longer matches, the owner has worked on it and it is not made anew. */
+  created: { siteId: string; slug: string; at: string; mark?: string } | null;
   testOrder: string | null;
   plan: "start" | "biznes" | "pro" | null;
   /** The currency the owner writes prices in; missing = so'm. */
@@ -123,6 +124,21 @@ export function resetWizard() {
   state = BLANK;
   save();
 }
+
+/** The site is made: whoever opens the flow again starts another one, and only the chosen plan stays. */
+export function startAnew() {
+  load();
+  state = { ...BLANK, plan: state.plan };
+  save();
+}
+
+/** A short mark of what the site holds. */
+export const markOf = (site: { sections: unknown; style: unknown; products: unknown }) => {
+  const text = JSON.stringify([site.sections, site.style, site.products]);
+  let sum = 0;
+  for (let index = 0; index < text.length; index++) sum = (Math.imul(sum, 31) + text.charCodeAt(index)) | 0;
+  return `${text.length}.${sum}`;
+};
 
 /** The latest state outside React's render (for example right after an AI answer was saved). */
 export function wizardNow() {
@@ -178,6 +194,14 @@ export function fromAppNiche(niche: NicheId | null | undefined, template?: strin
   if (niche === "klinika") return "stomatologiya";
   if (niche === "kiyim") return template === "gentleman" ? "kiyim" : "kiyim";
   return niche as WizNiche;
+}
+
+/** A template chosen in the catalogue opens the questions with its direction and its design. */
+export function startWith(template: string, niche: NicheId) {
+  const [, drawn, concept] = /^([a-z]+)-(c\d+)$/.exec(buildTemplate(template).style.design ?? "") ?? [];
+  load();
+  state = { ...BLANK, plan: state.plan, niche: (drawn as WizNiche | undefined) ?? fromAppNiche(niche, template), ...(concept ? { concept, answers: { dizayn: concept } } : {}) };
+  save();
 }
 
 /* ------------------------------------------------- step 3: questions */
@@ -534,6 +558,10 @@ export const withShow = (wiz: Wiz): Wiz => (wiz.answers.tayyor === undefined && 
 /** The chosen design brings its own goods and the owner has not left them out. */
 export const bringsGoods = (wiz: Wiz) => { const ready = READY[`${wiz.niche}-${wiz.concept}`]; return Boolean(ready) && (ready!.ask ? wiz.answers.tayyor === "ha" : wiz.answers.tayyor !== "yoq"); };
 
+const bare = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** "Implant" and "Implantatsiya", "Tish olish" and "Tish olish (oddiy)" are one thing. */
+export const sameThing = (one: string, two: string) => { const [a, b] = [bare(one), bare(two)].sort((x, y) => x.length - y.length); return a === b || (a.length > 5 && b.startsWith(a)); };
+
 export type Pack = { name: string; slug: string; niche: NicheId; template: string; sections: Section[]; style: SiteStyle; products: Product[]; phone: string };
 
 export const slugOf = (name: string) => name.toLowerCase().replace(/['‘’ʻ`]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 36).replace(/-$/, "");
@@ -581,7 +609,8 @@ export function buildPack(wiz: Wiz): Pack {
     ...(item.portions?.length ? { portions: [...item.portions, ...(item.price ? [{ name: `${item.volume ?? "100 ml"} flakon`, price: item.price }] : [])] } : {}),
     hidePrice: !showPrices || !(item.price || item.portions?.length),
   }));
-  const products = ready ? [...own, ...ready.goods()] : own;
+  // What the owner added himself comes first; the ready one of the same name is left out.
+  const products = ready ? [...own, ...ready.goods().filter((item) => !own.some((one) => sameThing(one.name, item.name)))] : own;
   const categories = [...new Set(products.map((product) => product.category))];
   const ownPhoto = catalog.find((item) => item.image && item.imageFrom === "client")?.image ?? "";
   const ctaGoal = wiz.goals[0] ?? (info.panel === "clinic" || info.panel === "salon" ? "booking" : "online_order");

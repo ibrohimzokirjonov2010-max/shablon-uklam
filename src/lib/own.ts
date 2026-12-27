@@ -5,6 +5,7 @@ import { isDish } from "@/lib/checkout";
 import { useApp } from "@/lib/data/store";
 import { MAIN_HOST, SITES_ROOT } from "@/lib/shop-host";
 import type { NicheId, Order, OrderStatus } from "@/lib/data/types";
+import { isTrial } from "@/lib/data/types";
 
 export const SITE_HOST = MAIN_HOST;
 /** The free address every shop has. */
@@ -48,6 +49,7 @@ export type Buyer = { id: string; initials: string; name: string; phone: string;
 export function buyersOf(orders: Order[]): Buyer[] {
   const map = new Map<string, Buyer>();
   for (const order of orders) {
+    if (isTrial(order)) continue;
     const paid = order.status === "bekor" ? 0 : order.total;
     const old = map.get(order.phone);
     if (old) { old.orders += 1; old.spent += paid; continue; }

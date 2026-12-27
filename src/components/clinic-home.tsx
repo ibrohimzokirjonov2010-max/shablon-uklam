@@ -87,7 +87,8 @@ function Schedule({ data, iso, list }: { data: ClinicData; iso: string; list: Vi
 
 /** Visits per day of one week as bars; a press on a day opens it in Uchrashuvlar. */
 function Week({ data, iso }: { data: ClinicData; iso: string }) {
-  const [monday, setMonday] = useState(() => shift(iso, -((dateOf(iso).getDay() + 6) % 7)));
+  // Seven days from the chosen one: on a Sunday the week ahead matters, not the one that is over.
+  const [monday, setMonday] = useState(iso);
   const days = Array.from({ length: 7 }, (_, index) => shift(monday, index));
   const counts = days.map((day) => data.visits.filter((visit) => visit.date === day && live(visit)).length);
   const top = Math.max(4, ...counts);
@@ -95,7 +96,7 @@ function Week({ data, iso }: { data: ClinicData; iso: string }) {
   const range = monday.slice(5, 7) === end.slice(5, 7) ? `${Number(monday.slice(8))} – ${dayText(end)}` : `${dayText(monday).split(",")[0]} – ${dayText(end)}`;
   return (
     <Card className="flex min-w-0 flex-col p-[16px]">
-      <Head icon={CalendarCheck} title="Haftalik qabul jadvali" />
+      <Head icon={CalendarCheck} title={monday === data.today ? "Keyingi 7 kun" : "7 kunlik qabul jadvali"} />
       <div className="flex items-center gap-[8px]">
         <button type="button" aria-label="Oldingi hafta" onClick={() => setMonday(shift(monday, -7))} className="grid size-[34px] place-items-center rounded-[10px] hover:bg-[#f2f5fb]"><ChevronLeft className="size-[20px]" /></button>
         <b className="flex-1 text-center text-[15.5px] font-semibold">{range}</b>

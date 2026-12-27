@@ -317,7 +317,7 @@ function Cart({ client, card, style, rules, promos, check, service, demo, book, 
             <p className="mt-4 text-[20px] font-bold">{book ? "Yozildingiz," : service ? "Arizangiz" : "Buyurtmangiz"} №{done.number}</p>
             {book && when.time ? <p className="mt-2 text-[18px] font-semibold">{whenWords(when)}</p> : null}
             <p className="mt-2 text-[16px] leading-relaxed text-[#4a5468]">
-              {done.pay === null ? "Karta orqali to'lov hozir ochilmadi, buyurtmangiz esa qabul qilindi. " : ""}{demo ? "Bu namuna: buyurtma hech kimga yuborilmadi. O'z saytingizda u panelingizga tushadi." : done.local ? "Bu sinov: u faqat shu brauzerdagi kabinetda ko'rinadi. Boshqalardan kelishi uchun baza ulanishi kerak." : book?.rules.auto ? "Sizni shu vaqtda kutamiz." : `Tez orada ${showPhone(cleanPhone(form.phone))} raqamiga qo'ng'iroq qilamiz.`}
+              {done.pay === null ? "Karta orqali to'lov hozir ochilmadi, buyurtmangiz esa qabul qilindi. " : ""}{demo ? "Bu namuna: buyurtma hech kimga yuborilmadi. O'z saytingizda u panelingizga tushadi." : done.local ? "Bu sinov: saytingiz hali internetga chiqmagan. Chiqarganingizdan keyin mijozlar buyurtmasi panelingizga tushadi." : book?.rules.auto ? "Sizni shu vaqtda kutamiz." : `Tez orada ${showPhone(cleanPhone(form.phone))} raqamiga qo'ng'iroq qilamiz.`}
             </p>
             <button type="button" onClick={onClose} className="mt-6 h-[50px] w-full rounded-[13px] text-[17px] font-semibold" style={main}>Yopish</button>
           </div>

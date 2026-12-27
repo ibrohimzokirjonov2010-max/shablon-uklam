@@ -348,7 +348,7 @@ function Booking({ pick, stage, go, services, doctors, price, place, name, cash,
     return (
       <>
         <div className="done"><span className="ok"><Check className="ic" /></span><h3>{pick.time ? `${nice(pick.date!)}, soat ${pick.time} da kutamiz` : "Arizangiz qabul qilindi"}</h3><p>№{done.number}. {pick.service?.name}{chosen ? `, shifokor ${chosen.name}` : ""}.{place ? ` ${place}.` : ""}</p>
-          <p className="muted">{done.local ? "Bu sinov: u faqat shu brauzerdagi kabinetda ko'rinadi." : book?.rules.auto ? "Yozuvingiz tasdiqlandi." : `Tasdiqlash uchun ${showPhone(cleanPhone(form.phone) ?? "")} raqamiga qo'ng'iroq qilamiz.`}</p>
+          <p className="muted">{done.local ? "Bu sinov: sayt hali internetga chiqmagan. Chiqqanidan keyin yozilishlar panelingizga keladi." : book?.rules.auto ? "Yozuvingiz tasdiqlandi." : `Tasdiqlash uchun ${showPhone(cleanPhone(form.phone) ?? "")} raqamiga qo'ng'iroq qilamiz.`}</p>
           <div className="row">{link ? <a className="btn dark" download="qabul.ics" href={link}>Kalendarga qo&apos;shish</a> : null}<button type="button" className="btn ghost" onClick={() => { setDone(null); go({}, "service"); }}>Yana yozilish</button></div></div>
         {payWindow}
       </>

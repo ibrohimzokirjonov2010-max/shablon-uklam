@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AtSign, Bell, Camera, Check, Copy, CreditCard, ExternalLink, Globe, Info as InfoIcon, Link2, MapPin, Pencil, Phone, Plus, Send, Store, Trash2, Truck, UserRound, Users, Volume2 } from "lucide-react";
 import { PayLogo } from "./atir-kit";
 import { DeviceCard } from "./owner-sync";
+import { GoogleKeep } from "./google-keep";
 import { TeamContact } from "./marketing";
 import { Card, Field, Head, Info, Pill, Sheet, Sum, Switch, Tabs, Title, box, lineBtn, mainBtn, muted, softBtn } from "./shop-kit";
 import { cn } from "@/lib/cn";
@@ -167,7 +168,7 @@ export function ShopSettings() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="Ismingiz"><input value={me.name} onChange={(event) => mine({ name: event.target.value })} className={cn(box, "h-12")} /></Field><Field label="Telefoningiz"><input {...phoneField(me.phone, (phone) => mine({ phone }))} className={cn(box, "h-12")} /></Field><Field label="Email" note="ixtiyoriy" className="sm:col-span-2"><input type="email" value={me.email} onChange={(event) => mine({ email: event.target.value })} className={cn(box, "h-12")} /></Field></div>
           <div className="mt-5"><Info icon={InfoIcon}>Buyurtma, mijoz, ombor va eslatmalar serverda saqlanadi: ulangan hamma qurilmangizda bir xil ko&apos;rinadi.</Info></div>
         </Card>
-        <DeviceCard />
+        <div className="grid gap-4"><DeviceCard /><GoogleKeep /></div>
         </div>
       ) : null}
 

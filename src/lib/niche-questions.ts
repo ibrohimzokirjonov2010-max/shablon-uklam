@@ -85,6 +85,7 @@ export function readyGoods(wiz: Wiz): [name: string, category: string][] {
       : [["Sauvage", "Erkak atirlari"], ["Miss Dior", "Ayol atirlari"], ["Baccarat Rouge 540", "Uniseks atirlar"], ["Tobacco Vanille", "Uniseks atirlar"], ["Sovg'a to'plami", "Sovg'a to'plamlari"]];
     case "kiyim": return audience === "bola" ? [["Maktab formasi", "Maktab"], ["Futbolka", "Futbolkalar"], ["Kombinezon", "Kombinezonlar"], ["Kurtka", "Ustki kiyim"], ["Shim", "Shimlar"]]
       : audience === "erkak" ? [["Ko'ylak", "Ko'ylaklar"], ["Futbolka", "Futbolkalar"], ["Jinsi shim", "Shimlar"], ["Kostyum", "Kostyumlar"], ["Kurtka", "Ustki kiyim"]]
+      : audience === "hamma" ? [["Ko'ylak", "Ko'ylaklar"], ["Kurtka", "Ustki kiyim"], ["Jinsi shim", "Shimlar"], ["Futbolka", "Futbolkalar"], ["Palto", "Ustki kiyim"], ["Ro'mol", "Aksessuarlar"]]
       : [["Ko'ylak", "Ko'ylaklar"], ["Bluzka", "Bluzkalar"], ["Yubka", "Yubkalar"], ["Jinsi shim", "Shimlar"], ["Palto", "Ustki kiyim"], ["Ro'mol", "Aksessuarlar"]];
     case "krossovka": return audience === "bola" ? [["Bolalar krossovkasi", "Krossovkalar"], ["Maktab poyabzali", "Maktab"], ["Sandal", "Sandallar"], ["Sport paypoq", "Aksessuarlar"]]
       : [["Yugurish krossovkasi", "Yugurish"], ["Kundalik krossovka", "Kundalik"], ["Oq keda", "Kedalar"], ["Basketbol krossovkasi", "Basketbol"], ["Sport paypoq", "Aksessuarlar"]];

@@ -48,8 +48,8 @@ const SIZES = ["S", "M", "L", "XL"];
 const ML = ["30 ml", "50 ml", "100 ml"];
 
 const delivery: Card = ["Yetkazib berish", "Toshkent bo'ylab va viloyatlarga yetkazamiz.", "truck"];
-const payment: Card = ["Qulay to'lov", "Click, Payme, Uzum yoki naqd pul.", "card"];
-const askPay: [string, string] = ["To'lovning qanday usullari mavjud?", "Click, Payme, Uzum va naqd pul."];
+const payment: Card = ["Qulay to'lov", "Naqd yoki karta, buyurtmani olganda.", "card"];
+const askPay: [string, string] = ["To'lovning qanday usullari mavjud?", "Naqd yoki karta. Aniq usulni buyurtmada kelishamiz."];
 const askDelivery: [string, string] = ["Yetkazib berish qancha vaqt oladi?", "Toshkent bo'ylab odatda 1 kun, viloyatlarga 2–4 kun. Aniq muddatni buyurtma vaqtida aytamiz."];
 
 const wear: Spec = {
@@ -283,7 +283,7 @@ const SPECS: Record<string, Spec> = {
     look: { primary: "#C9184A", heroColor: "#FFB5BF", page: "#FFFFFF", font: "Manrope", radius: 28, buttonStyle: "pill", design: "stomatologiya-c7", booking: { on: true, ahead: 14, step: 60, seats: 1, auto: false, set: false, week: [] } },
     hero: { eyebrow: "Stomatologiya", title: SADAF_TITLE, text: SADAF_LEAD, button: "Qabulga yozilish", second: "Xizmatlar", image: "/sadaf/xarita.svg", position: "center" },
     faq: SADAF_FAQ,
-    contact: { ...clinic.contact, hours: "Du–Sha, 9:00 – 18:00" },
+    contact: { ...clinic.contact, hours: "Dush–Shan 09:00 – 18:00, Yak yopiq" },
     footer: "Ko'rik, davolash, implant va breket.",
   },
   burger505: {
@@ -379,6 +379,7 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
     section("footer", "Pastki qism (Footer)", {
       showLogo: true, logoText: "", text: spec.footer, copyright: `© 2026 ${name}. Barcha huquqlar himoyalangan.`, telegram: Boolean(telegram), instagram: Boolean(instagram), facebook: false, youtube: false, color: spec.foot ?? "",
       socials: JSON.stringify([{ id: "telegram", label: "Telegram", url: `https://t.me/${telegram}`, on: Boolean(telegram) }, { id: "instagram", label: "Instagram", url: `https://instagram.com/${instagram}`, on: Boolean(instagram) }]),
+      payments: "naqd|karta",
       columns: JSON.stringify([
         { title: "Sahifalar", links: spec.menu.split("|").map((label, index) => ({ label, href: pages[index] ?? "/" })) },
         { title: "Mijozlarga", links: [{ label: "Savol-javob", href: "/faq" }, { label: "To'lov usullari", href: "/tolov-usullari" }, { label: spec.contact.button, href: "/aloqa" }] },

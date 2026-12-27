@@ -17,8 +17,8 @@ import { askStudio } from "@/lib/wizard-ai";
 import { cn } from "@/lib/cn";
 import {
   buildPack, cap, catalogOf, categoryGuess, conceptsFor, featuresFor, modulesOf, newItemId, nicheOf, patchWizard, readPriceText, sameName, slugOf, useWizard, wizardNow, wordOf,
-  type Item, type Wiz,
-} from "@/lib/wizard";
+  type Item, type Wiz, markOf } from "@/lib/wizard";
+import { isTrial } from "@/lib/data/types";
 
 function useGuard(wiz: Wiz, need: "name" | "goals") {
   const router = useRouter();
@@ -133,7 +133,7 @@ export function StepContent() {
   /** What the owner typed in one price box: "$" switches the site to dollars, "dan" marks a starting price. */
   const typePrice = (id: string, raw: string) => {
     const read = readPriceText(raw, usd);
-    if (read.usd && !usd) { patchWizard({ currency: "usd" }); toast("info", "Narxlar dollarda ko'rsatiladi. Kerak bo'lsa, so'mga qaytaring."); }
+    if (read.usd && !usd) { if (items.some((item) => item.id !== id && item.price)) { toast("error", "Boshqa narxlar so'mda yozilgan. Saytda bitta valyuta bo'ladi, buni ham so'mda yozing"); return; } patchWizard({ currency: "usd" }); toast("info", "Narxlar dollarda ko'rsatiladi. Kerak bo'lsa, so'mga qaytaring."); }
     edit(id, { price: read.price, from: read.from || undefined, confidence: undefined });
   };
 
@@ -169,7 +169,7 @@ export function StepContent() {
       if (/\.(xlsx|csv)$/i.test(file.name)) {
         const rows = await readMenuFile(file);
         const read = rows.map((row) => readPriceText(row.price, usd));
-        if (read.some((one) => one.usd) && !usd) patchWizard({ currency: "usd" });
+        if (read.some((one) => one.usd) && !usd) { if (items.some((item) => item.price)) { toast("error", "Fayldagi narxlar dollarda, saytingizda esa so'mda. Avval faylni so'mga o'tkazing"); setReading(""); return; } patchWizard({ currency: "usd" }); }
         found = rows.map((row, index) => ({ id: newItemId(), name: cap(row.name), category: row.category || categoryGuess(row.name, wiz.niche), price: read[index].price, ...(read[index].from ? { from: true } : {}) }));
       } else if (/^image\//.test(file.type)) {
         const image = await shrinkImage(file, 1600, "image/jpeg");
@@ -253,7 +253,7 @@ export function StepContent() {
             <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="text-[14.5px] font-extrabold">Narxlar qaysi pulda?</span>
               <span role="radiogroup" aria-label="Valyuta" className="inline-flex rounded-[11px] bg-[#F3F6F5] p-1">
-                {([["uzs", "So'm"], ["usd", "Dollar ($)"]] as const).map(([key, label]) => <button key={key} type="button" role="radio" aria-checked={(key === "usd") === usd} onClick={() => patchWizard({ currency: key === "usd" ? "usd" : undefined })} className={cn("h-8 rounded-[8px] px-3.5 text-[14px] font-extrabold", (key === "usd") === usd ? "bg-white shadow-sm" : "")} style={{ color: (key === "usd") === usd ? W.primary : W.muted }}>{label}</button>)}
+                {([["uzs", "So'm"], ["usd", "Dollar ($)"]] as const).map(([key, label]) => <button key={key} type="button" role="radio" aria-checked={(key === "usd") === usd} onClick={() => { if ((key === "usd") === usd) return; if (items.some((item) => item.price)) { toast("error", "Narxlar yozib bo'lingan. Mahsulotlar qadamidagi so'm/$ tugmasi ularni kurs bilan o'tkazadi"); return; } patchWizard({ currency: key === "usd" ? "usd" : undefined }); }} className={cn("h-8 rounded-[8px] px-3.5 text-[14px] font-extrabold", (key === "usd") === usd ? "bg-white shadow-sm" : "")} style={{ color: (key === "usd") === usd ? W.primary : W.muted }}>{label}</button>)}
               </span>
               <span className="text-[13px] font-semibold" style={{ color: W.muted }}>Boshlang&apos;ich narx bo&apos;lsa, oxiriga &quot;dan&quot; yozing: 500 000 dan</span>
             </div>
@@ -340,7 +340,7 @@ const pause = (ms: number) => new Promise((resolve) => window.setTimeout(resolve
 export function StepBuild() {
   const wiz = useWizard();
   const router = useRouter();
-  const { createSite, newId, account, sites } = useApp();
+  const { createSite, newId, account, sites, activeSiteId, orders, sections, style, products } = useApp();
   useGuard(wiz, "goals");
   const info = nicheOf(wiz.niche);
   const slug = slugOf(wiz.name) || "mening-saytim";
@@ -349,8 +349,8 @@ export function StepBuild() {
   const [done, setDone] = useState(0);
   const pack = useMemo(() => buildPack(wiz), [wiz]);
   const ran = useRef(false);
-  const live = useRef({ createSite, newId, account, sites });
-  useEffect(() => { live.current = { createSite, newId, account, sites }; });
+  const live = useRef({ createSite, newId, account, sites, activeSiteId, orders, sections, style, products });
+  useEffect(() => { live.current = { createSite, newId, account, sites, activeSiteId, orders, sections, style, products }; });
 
   useEffect(() => {
     if (ran.current || !wiz.niche || !wiz.name.trim() || !wiz.goals.length) return;
@@ -377,9 +377,12 @@ export function StepBuild() {
       const now = wizardNow();
       const final = buildPack(now);
       const app = live.current;
-      const old = now.created?.siteId && app.sites.some((site) => site.id === now.created?.siteId && site.status === "draft") ? now.created.siteId : app.newId("site");
+      // Only the draft made a minute ago and not touched since is made anew; anything the owner worked on stays, and a new site stands beside it.
+      const before = now.created;
+      const untouched = before && before.siteId === app.activeSiteId && before.mark === markOf(app) && app.orders.every(isTrial) && app.sites.some((site) => site.id === before.siteId && site.status === "draft");
+      const old = untouched ? before.siteId : app.newId("site");
       app.createSite({ id: old, name: final.name, slug: final.slug, niche: final.niche, template: final.template, sections: final.sections, style: final.style, products: final.products, owner: app.account.name === SAMPLE_OWNER ? "" : app.account.name || "", phone: final.phone });
-      patchWizard({ created: { siteId: old, slug: final.slug, at: new Date().toISOString() }, testOrder: null });
+      patchWizard({ created: { siteId: old, slug: final.slug, at: new Date().toISOString(), mark: markOf(final) }, testOrder: null });
       await pause(600);
       setDone(6);
       await pause(1800);

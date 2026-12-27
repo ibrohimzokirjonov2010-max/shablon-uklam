@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, Monitor, Smartphone } from "lucide-react";
 import { MarketingShell } from "@/components/marketing";
-import { BLANK } from "@/components/onboarding";
+import { startWith } from "@/lib/wizard";
 import { ShopProvider } from "@/components/shop";
 import { Storefront } from "@/components/storefront";
 import { templates } from "@/lib/data/seed";
@@ -25,8 +25,8 @@ export default function TemplatePage() {
   const site = useMemo(() => buildTemplate(template.id), [template.id]);
   const goods = site.sections.find((section) => section.type === "products")?.label ?? "Mahsulotlar";
   const choose = () => {
-    patchOnboarding({ niche: template.nicheId, template: template.id, color: "shablon", ...BLANK });
-    router.push("/boshlash/malumot");
+    startWith(template.id, template.nicheId);
+    router.push("/boshlash?savol=nom");
   };
   return (
     <MarketingShell>

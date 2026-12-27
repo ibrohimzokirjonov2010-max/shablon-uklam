@@ -322,7 +322,7 @@ export const tickets: Ticket[] = [
 export const faqs = [
   { q: "Yetkazib berish qancha vaqt oladi?", a: "Toshkent ichida odatda 24 soat, viloyatlarga 2–4 kun." },
   { q: "Mahsulotni qaytarish mumkinmi?", a: "Ha, 14 kun ichida yorlig'i saqlangan holda qaytarishingiz mumkin." },
-  { q: "Qanday to'lov turlari bor?", a: "Click, Payme, Uzum va naqd pul." },
+  { q: "Qanday to'lov turlari bor?", a: "Naqd yoki karta. Aniq usulni buyurtmada kelishamiz." },
   { q: "O'lchamlari to'g'ri kelmasa-chi?", a: "Almashtiramiz yoki pulni qaytaramiz." },
   { q: "Do'konga borib ko'rsa bo'ladimi?", a: "Ha, Chilonzor 9-kvartalda showroom ishlaydi." },
 ];
@@ -330,7 +330,7 @@ export const faqs = [
 export const features = [
   { icon: "truck", title: "Bepul yetkazish", text: "Butun O'zbekiston bo'ylab" },
   { icon: "badge", title: "Sifat kafolati", text: "Original mahsulotlar" },
-  { icon: "card", title: "Qulay to'lov", text: "Click, Payme, Uzum" },
+  { icon: "card", title: "Qulay to'lov", text: "Naqd yoki karta" },
   { icon: "headset", title: "Mijozlar bilan aloqa", text: "Har doim yordamdamiz" },
 ];
 

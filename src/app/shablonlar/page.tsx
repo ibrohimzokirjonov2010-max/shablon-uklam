@@ -9,7 +9,7 @@ import { MarketingShell } from "@/components/marketing";
 import { templates } from "@/lib/data/seed";
 import { useApp } from "@/lib/data/store";
 import type { NicheId } from "@/lib/data/types";
-import { BLANK } from "@/components/onboarding";
+import { startWith } from "@/lib/wizard";
 import { cn } from "@/lib/cn";
 
 const chips: { id: string; label: string; niche?: NicheId }[] = [
@@ -67,7 +67,7 @@ function Gallery() {
                 <div className="min-w-0"><h2 className="dsp text-[27px] font-black leading-none">{template.name}</h2><p className="mt-1.5 text-[15.5px] text-[#55635B]">{template.niche}</p></div>
                 <div className="flex shrink-0 items-center gap-1">
                   <Link href={`/shablonlar/${template.id}`} aria-label={`${template.name}: ko'rish`} className="flex h-11 items-center px-3 text-[16px] font-semibold underline decoration-2 underline-offset-4 hover:text-[#0B5A3C]">Ko&apos;rish</Link>
-                  <button type="button" aria-label={`${template.name}: tanlash`} onClick={() => { patchOnboarding({ niche: template.nicheId, template: template.id, color: "shablon", ...BLANK }); router.push("/boshlash/malumot"); }} className="h-11 rounded-[8px] bg-[#0B5A3C] px-4 text-[16px] font-semibold text-white hover:bg-[#084830]">Tanlash</button>
+                  <button type="button" aria-label={`${template.name}: tanlash`} onClick={() => { startWith(template.id, template.nicheId); router.push("/boshlash?savol=nom"); }} className="h-11 rounded-[8px] bg-[#0B5A3C] px-4 text-[16px] font-semibold text-white hover:bg-[#084830]">Tanlash</button>
                 </div>
               </div>
             </article>

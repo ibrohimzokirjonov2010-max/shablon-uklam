@@ -260,7 +260,7 @@ function BookForm({ wish, form, setForm, services, doctors, cash, color, name, p
     return (
       <div className="card done" ref={card} tabIndex={-1}>
         <h3>{when.time ? "Qabulga yozildingiz" : "Arizangiz qabul qilindi"}</h3>
-        <p>№{done.number}. {done.local ? "Bu sinov: u faqat shu brauzerdagi kabinetda ko'rinadi." : rules?.rules.auto ? "Yozuvingiz tasdiqlandi." : "Tasdiqlash uchun sizga qo'ng'iroq qilamiz."}</p>
+        <p>№{done.number}. {done.local ? "Bu sinov: sayt hali internetga chiqmagan. Chiqqanidan keyin yozilishlar panelingizga keladi." : rules?.rules.auto ? "Yozuvingiz tasdiqlandi." : "Tasdiqlash uchun sizga qo'ng'iroq qilamiz."}</p>
         <dl className="sum">{rows.map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
         <div className="chips">{when.time ? <a className="b" download="qabul.ics" href={visitFile({ name, place, number: done.number, service, date: when.date, time: when.time })}>Kalendarga qo&apos;shish</a> : null}<button type="button" className="b o" onClick={() => { setDone(null); setWhen({ date: "", time: "" }); type({ note: "" }); }}>Yana yozilish</button></div>
         {pay ? <PayWindow pay={pay.pay} number={pay.number} color={color} close={() => setPay(null)} /> : null}
