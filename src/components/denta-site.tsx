@@ -428,7 +428,7 @@ function Times({ book, service, doctors, doctor, date: wished, error, choose }: 
 }
 
 /** The glass menu of a phone: the drop moves like a spring and can be dragged along. */
-export function Dock({ items, at, go }: { items: [string, string, LucideIcon | typeof Tooth, boolean][]; at: number; go: (index: number) => void }) {
+export function Dock({ items, at, go }: { items: [id: string, label: string, icon: LucideIcon | typeof Tooth, wide?: boolean, count?: number][]; at: number; go: (index: number) => void }) {
   const bar = useRef<HTMLElement>(null);
   const drop = useRef<HTMLSpanElement>(null);
   const s = useRef({ x: 0, v: 0, to: 0, held: false, dragged: false, from: 0, frame: 0 });
@@ -502,7 +502,7 @@ export function Dock({ items, at, go }: { items: [string, string, LucideIcon | t
         onPointerUp={end} onPointerCancel={end} onPointerLeave={(event) => { if (!s.current.dragged) end(event); }}
         onClickCapture={(event) => { if (s.current.dragged) { event.preventDefault(); event.stopPropagation(); s.current.dragged = false; } }}>
         <span className="drop" ref={drop} />
-        {items.map(([id, label, Icon], index) => <button key={id} type="button" aria-current={(hot ?? at) === index ? "page" : undefined} onClick={() => go(index)}><Icon className="ic" strokeWidth={1.8} /><span>{label}</span></button>)}
+        {items.map(([id, label, Icon, , count], index) => <button key={id} type="button" aria-current={(hot ?? at) === index ? "page" : undefined} onClick={() => go(index)}><Icon className="ic" strokeWidth={1.8} /><span>{label}</span>{count ? <b className="badge">{count}</b> : null}</button>)}
       </nav>
     </>
   );

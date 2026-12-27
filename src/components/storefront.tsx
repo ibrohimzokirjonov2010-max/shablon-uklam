@@ -65,6 +65,7 @@ import type { Category } from "@/lib/goods";
 import { useApp } from "@/lib/data/store";
 import { SiteMark } from "./site-logo";
 import { AlibiSite } from "./alibi-site";
+import { MediumSite } from "./medium-site";
 import { AzizSite } from "./aziz-site";
 import { BurgerSite } from "./burger-site";
 import { DentaSite } from "./denta-site";
@@ -139,6 +140,7 @@ export function Storefront({
   const { sections, style, products } = site ?? app;
   const currentId = selectedId === undefined ? selectedSectionId : selectedId;
   if (style.design === "atir-c6") return <AzizSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
+  if (style.design === "kiyim-c6") return <MediumSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "krossovka-c6") return <AlibiSite site={{ sections, style, products }} live={live} rich={rich} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "stomatologiya-c6") return <DentaSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "stomatologiya-c7") return <SadafSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;

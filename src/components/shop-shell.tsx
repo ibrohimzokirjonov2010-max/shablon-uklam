@@ -4,7 +4,7 @@ import { LogoMark, Wordmark } from "./logo";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BarChart3, Bell, Boxes, Check, ChevronDown, ChevronRight, CircleHelp, MonitorSmartphone, Crown, Ellipsis, ExternalLink, FolderOpen, Home, LayoutGrid, Palette, Plus, Search, Settings, ShoppingCart, Smartphone, Tag, Users, Warehouse, type LucideIcon, Plug, Link2 } from "lucide-react";
+import { BarChart3, Bell, Boxes, Check, ChevronDown, ChevronRight, CircleHelp, MonitorSmartphone, Crown, Ellipsis, ExternalLink, FolderOpen, Home, LayoutGrid, Palette, Plus, Search, Settings, Shirt, ShoppingCart, Smartphone, Tag, Users, Warehouse, type LucideIcon, Plug, Link2 } from "lucide-react";
 import { GlassTabs } from "./glass-tabs";
 import { Face, Photo, Sheet, box, card, muted } from "./shop-kit";
 import { cn } from "@/lib/cn";
@@ -19,7 +19,7 @@ import { levelOf, lowOf, whenText } from "@/lib/shop-panel";
 /** Frame of the shop panel: the violet menu, search, bell and the shop's own switch. */
 
 function useMenu(): { href: string; label: string; icon: LucideIcon; count?: number }[] {
-  const { orders } = useApp();
+  const { orders, style } = useApp();
   const words = useWords();
   const fresh = orders.filter((order) => order.status === "yangi").length;
   return [
@@ -29,6 +29,7 @@ function useMenu(): { href: string; label: string; icon: LucideIcon; count?: num
     ...(words.stock ? [{ href: "/kabinet/ombor", label: "Ombor", icon: Warehouse }] : []),
     { href: "/kabinet/mijozlar", label: words.people, icon: Users },
     { href: "/kabinet/kategoriyalar", label: "Kategoriyalar", icon: FolderOpen },
+    ...(style.design === "kiyim-c6" ? [{ href: "/kabinet/sayt", label: "Obrazlar", icon: Shirt }] : []),
     ...(words.service ? [] : [{ href: "/kabinet/aksiyalar", label: "Aksiyalar", icon: Tag }]),
     { href: "/kabinet/analitika", label: "Statistika", icon: BarChart3 },
     { href: "/kabinet/connector", label: "Connector", icon: Plug },

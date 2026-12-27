@@ -58,7 +58,7 @@ export function AuthFrame({ side, children }: { side: "site" | "panel"; children
   );
 }
 
-const COLUMNS = [["burger505", "alibi", "azizparfums", "denta"], ["sadaf", "beautystudio", "burger505", "alibi"], ["azizparfums", "denta", "pablo", "beautystudio"]];
+const COLUMNS = [["medium", "burger505", "azizparfums", "denta"], ["sadaf", "beautystudio", "medium", "alibi"], ["azizparfums", "denta", "pablo", "beautystudio"]];
 /** Sites made here, of every trade, standing side by side. */
 function Wall({ side }: { side: "site" | "panel" }) {
   return (

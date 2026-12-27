@@ -4,6 +4,7 @@ import { AZIZ_LEAD, azizGoods } from "@/lib/aziz";
 import { DENTA_LEAD, dentaGoods } from "@/lib/denta";
 import { SADAF_LEAD, sadafGoods } from "@/lib/sadaf";
 import { BURGER_LEAD, burgerGoods } from "@/lib/burger";
+import { MEDIUM_LEAD, mediumGoods } from "@/lib/medium";
 import { ALIBI_LEAD, alibiGoods } from "@/lib/alibi";
 import { BEAUTY_LEAD, beautyGoods, PLAIN_ROOMS } from "@/lib/beauty";
 import { PABLO_LEAD, pabloGoods } from "@/lib/pablo";
@@ -433,13 +434,14 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   kiyim: {
-    texts: ["Iliq och ranglar, kolleksiyalar va obrazlar: klassik kiyim do'koni.", "Yorqin va jasur: yangi drop'lar va tez buyurtma.", "Qora va oltin: brend butik, tanlangan kolleksiya.", "Oq fon va katta rasmlar: e'tibor kiyimning o'zida.", "Quvnoq ranglar: bolalar kiyimi do'koni."],
+    texts: ["Iliq och ranglar, kolleksiyalar va obrazlar: klassik kiyim do'koni.", "Yorqin va jasur: yangi drop'lar va tez buyurtma.", "Qora va oltin: brend butik, tanlangan kolleksiya.", "Oq fon va katta rasmlar: e'tibor kiyimning o'zida.", "Quvnoq ranglar: bolalar kiyimi do'koni.", "Medium ko'rinishi: tayyor obrazlar, mijoz butun kiyimni bir bosishda savatga soladi."],
     plans: [
       { hero: "/design/couple.jpg", look: ["#1D1D22", "#F0ECED", "#FFFFFF", "Montserrat", 10, "solid"], cards: "rich", columns: 4 },
       { hero: "/design/model-hero.jpg", look: ["#6D28D9", "#F4F0FF", "#FFFFFF", "Manrope", 18, "pill"], cards: "shadow", columns: 4 },
       { hero: "/design/media/hero-moda.jpg", look: ["#B08D57", "#151515", "#FAF7F2", "Playfair", 4, "solid"], cards: "rich", columns: 3 },
       { hero: "/design/coats.jpg", look: ["#111827", "#F7F7F5", "#FFFFFF", "Inter", 6, "outline"], cards: "border", columns: 4 },
       { hero: "/design/winter.jpg", look: ["#E11D74", "#1F0A1A", "#FFF7FB", "Montserrat", 20, "pill"], cards: "shadow", columns: 4 },
+      { hero: "/medium/look/ko-k-ustiga-ko-k-foto.webp", look: ["#0F1830", "#E4E8EC", "#E4E8EC", "Inter", 18, "pill"], cards: "rich", columns: 4, name: "Medium", points: ["Kurtka, shim va oyoq kiyim bitta obrazda", "Butun obraz bir bosishda savatga", "Oyoq o'lchami bo'yicha tanlash"] },
     ],
   },
   atir: {
@@ -526,7 +528,9 @@ export function conceptsFor(niche: WizNiche | null): Concept[] {
 /* ------------------------------------------------- step 8: the site */
 
 /** Designs taken from a real shop and its goods. */
-export const READY: Record<string, { goods: () => Product[]; lead: string; /** Branded goods: added only when the owner says they sell them. */ ask?: boolean } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "fastfood-c7": { goods: () => burgerGoods(), lead: BURGER_LEAD }, "stomatologiya-c6": { goods: () => dentaGoods(), lead: DENTA_LEAD }, "stomatologiya-c7": { goods: () => sadafGoods(), lead: SADAF_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD }, "krossovka-c6": { goods: alibiGoods, lead: ALIBI_LEAD, ask: true } };
+export const READY: Record<string, { goods: () => Product[]; lead: string; /** Branded goods: added only when the owner says they sell them. */ ask?: boolean; /** The design is shown with these goods until the owner reaches the goods step. */ show?: boolean } | undefined> = { "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "fastfood-c7": { goods: () => burgerGoods(), lead: BURGER_LEAD }, "stomatologiya-c6": { goods: () => dentaGoods(), lead: DENTA_LEAD }, "stomatologiya-c7": { goods: () => sadafGoods(), lead: SADAF_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD }, "krossovka-c6": { goods: alibiGoods, lead: ALIBI_LEAD, ask: true }, "kiyim-c6": { goods: mediumGoods, lead: MEDIUM_LEAD, ask: true, show: true } };
+/** The same wizard, where a design is only being looked at: its own goods stand in for the owner's. */
+export const withShow = (wiz: Wiz): Wiz => (wiz.answers.tayyor === undefined && READY[`${wiz.niche}-${wiz.concept}`]?.show ? { ...wiz, answers: { ...wiz.answers, tayyor: "ha" } } : wiz);
 /** The chosen design brings its own goods and the owner has not left them out. */
 export const bringsGoods = (wiz: Wiz) => { const ready = READY[`${wiz.niche}-${wiz.concept}`]; return Boolean(ready) && (ready!.ask ? wiz.answers.tayyor === "ha" : wiz.answers.tayyor !== "yoq"); };
 

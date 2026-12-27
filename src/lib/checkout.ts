@@ -92,3 +92,13 @@ export function openAt(hours: [string, string][], now = new Date()) {
   const [late, end] = of((now.getDay() + 6) % 7);
   return Boolean(late && end && minutes(end) < minutes(late) && at < minutes(end));
 }
+
+/** "10:00 – 23:00" against the clock: null when the hours cannot be read. */
+export function openNow(hours: string) {
+  const match = /(\d{1,2})[:.](\d{2})\s*[–-]\s*(\d{1,2})[:.](\d{2})/.exec(hours);
+  if (!match) return null;
+  const [from, to] = [Number(match[1]) * 60 + Number(match[2]), Number(match[3]) * 60 + Number(match[4])];
+  const now = new Date();
+  const at = now.getHours() * 60 + now.getMinutes();
+  return to > from ? at >= from && at < to : at >= from || at < to;
+}

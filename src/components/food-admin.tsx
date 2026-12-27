@@ -10,7 +10,7 @@ import {
   LayoutGrid, Link2, MapPin, Megaphone, Monitor, MoreHorizontal, Motorbike, Pencil, Plus, Settings, ShoppingBag, ShoppingCart, Sparkles, Store, Tag, TicketPercent, TrendingUp, Users, Wallet, X, Zap,
 } from "lucide-react";
 import { AreaChart, Donut } from "./charts";
-import { dishesOf, openAt, rulesOf } from "@/lib/checkout";
+import { dishesOf, openAt, openNow, rulesOf } from "@/lib/checkout";
 import { useApp } from "@/lib/data/store";
 import { SampleLayer, setSample, useSample, useShopId } from "@/lib/sample-mode";
 import { hallStore } from "@/lib/team";
@@ -171,15 +171,6 @@ export const dayKey = (order: Order) => (order.at ? dayOf(new Date(order.at)) : 
 const MONTHS = ["yan", "fev", "mar", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"];
 export const shortDay = (date: Date) => `${date.getDate()} ${MONTHS[date.getMonth()]}`;
 
-/** "10:00 – 23:00" against the clock: null when the hours cannot be read. */
-function openNow(hours: string) {
-  const match = /(\d{1,2})[:.](\d{2})\s*[–-]\s*(\d{1,2})[:.](\d{2})/.exec(hours);
-  if (!match) return null;
-  const [from, to] = [Number(match[1]) * 60 + Number(match[2]), Number(match[3]) * 60 + Number(match[4])];
-  const now = new Date();
-  const at = now.getHours() * 60 + now.getMinutes();
-  return to > from ? at >= from && at < to : at >= from || at < to;
-}
 
 export const looks: Record<OrderStatus, [string, string]> = {
   yangi: ["#fb3a0c", "bg-[#ffe7e6] text-[#ef1f1f]"],
