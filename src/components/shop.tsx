@@ -76,7 +76,7 @@ const places: [RegExp, Section["type"][]][] = [
 export const withPrices = (site: ShopSite): ShopSite => (site.style.deals?.length ? { ...site, products: withDeals(site.products, site.style.deals) } : site);
 
 /** Designs with their own basket button, and those that keep the visitor's details and orders on this device. */
-const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6", "fastfood-c7", "stomatologiya-c6", "stomatologiya-c7", "kiyim-c6", "soat-c6"];
+const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6", "fastfood-c7", "stomatologiya-c6", "stomatologiya-c7", "kiyim-c6", "soat-c6", "elektronika-c1"];
 const KEEPS = ["fastfood-c6", "fastfood-c7"];
 
 export function ShopProvider({ site, slug, local, demo, children }: { site: ShopSite; slug: string; local: boolean; /** A template being looked at: the basket works, but an order is kept nowhere. */ demo?: boolean; children: ReactNode }) {
@@ -215,7 +215,7 @@ export function ShopProvider({ site, slug, local, demo, children }: { site: Shop
     );
     if (service) setOpen(true);
     // There the photo flies into the basket and the bar shows the sum.
-    else if (!["fastfood-c7", "kiyim-c6", "soat-c6"].includes(site.style.design ?? "")) toast("success", `${product.name} savatga qo'shildi`);
+    else if (!["fastfood-c7", "kiyim-c6", "soat-c6", "elektronika-c1"].includes(site.style.design ?? "")) toast("success", `${product.name} savatga qo'shildi`);
     return true;
   };
   const call = `tel:${site.sections.find((section) => section.type === "contact")?.data.phone ?? ""}`.replace(/[^\d+tel:]/g, "");

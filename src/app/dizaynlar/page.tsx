@@ -16,6 +16,7 @@ const GOODS: Record<WizNiche, [string, string, number][]> = {
   soat: [["Klassik qo'l soati", "Erkaklar", 2400000], ["Aqlli soat", "Aqlli", 1800000], ["Xronograf", "Erkaklar", 3100000], ["Ayollar soati", "Ayollar", 1650000], ["Sport soat", "Sport", 990000], ["Charm tasma", "Aksessuar", 180000]],
   salon: [["Soch turmagi", "Soch", 150000], ["Soch bo'yash", "Soch", 450000], ["Manikyur + gel-lak", "Tirnoq", 180000], ["Pedikyur", "Tirnoq", 200000], ["Qosh arxitekturasi", "Yuz", 120000], ["Makiyaj", "Yuz", 300000]],
   krossovka: [["Yugurish krossovkasi", "Erkaklar", 890000], ["Oq keda", "Ayollar", 650000], ["Basketbol krossovkasi", "Erkaklar", 1290000], ["Kundalik krossovka", "Ayollar", 720000], ["Bolalar krossovkasi", "Bolalar", 390000], ["Sport paypoq", "Aksessuar", 45000]],
+  elektronika: [["Powerbank", "Quvvat", 299000], ["Simsiz quloqchin", "Audio", 190000], ["Smart soat", "Soat va uzuk", 499000], ["iPhone chexoli", "Chexol", 120000], ["Avtoholder", "Avto", 130000], ["Simsiz klaviatura", "Qurilmalar", 299000]],
   boshqa: [["Choynak", "Oshxona", 240000], ["Yostiq", "Yotoqxona", 120000], ["Stol chirog'i", "Dekor", 310000], ["Sochiq to'plami", "Hammom", 180000], ["Konstruktor", "O'yinchoqlar", 260000], ["Gul tuvagi", "Dekor", 95000]],
 };
 

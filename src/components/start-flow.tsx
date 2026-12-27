@@ -19,6 +19,7 @@ import {
   type Item, type Wiz, type WizNiche, withShow, startAnew, sameThing, READY,
 } from "@/lib/wizard";
 import { AZIZ_PHOTO } from "@/lib/aziz";
+import { BOX_COUNT, SHOT as BOX_SHOT } from "@/lib/applebox";
 import { FORTIME_READY, fortimeGoods } from "@/lib/fortime";
 import { MEDIUM_COUNT, mediumGoods } from "@/lib/medium";
 import { ALIBI_COUNT, ALIBI_MODELS, alibiGoods } from "@/lib/alibi";
@@ -46,7 +47,7 @@ const RANGE = [["hamyonbop", "Hamyonbop", "Arzon va ommabop"], ["orta", "O'rta",
 /** Which designs come first for the owner's price range. */
 const FIRST: Record<string, string[]> = { premium: ["c6", "c3", "c1"], orta: ["c6", "c1", "c2"], hamyonbop: ["c7", "c5", "c4", "c2"] };
 /** Children's shops start from the bright design; a barber from the one without women's photos. */
-const orderOf = (wiz: Wiz, segment = wiz.segment) => [...(wiz.audience === "bola" ? ["c5"] : wiz.niche === "salon" && wiz.audience === "erkak" ? ["c2", "c4"] : []), ...(FIRST[segment] ?? [])];
+const orderOf = (wiz: Wiz, segment = wiz.segment) => [...(wiz.audience === "bola" ? ["c5"] : wiz.niche === "salon" && wiz.audience === "erkak" ? ["c2", "c4"] : []), ...(wiz.niche === "elektronika" ? ["c1"] : []), ...(FIRST[segment] ?? [])];
 
 /** The department of new goods: a known name decides, then "Kimga sotasiz?"; the names are those of the shop's panel. */
 const categoryFor = (wiz: Wiz, name: string) => {
@@ -197,7 +198,7 @@ export function StartFlow() {
     logo: ["Logongiz bormi?", "Bo'lmasa, nomingiz chiroyli yoziladi."],
     tarmoq: ["Mijozlar sizni qayerda topadi?", "Saytga havola bo'lib chiqadi. Birini yozsangiz ham bo'ladi."],
     dizayn: ["Mana, saytingiz!", "Yoqqanini tanlang. Keyin istalgan payt almashtirasiz."],
-    mahsulot: [{ fastfood: "Menyuda nima bor?", atir: "Qaysi atirlar bor?", kiyim: "Qaysi kiyimlar bor?", krossovka: "Qaysi modellar bor?", soat: "Qaysi soatlar bor?" }[wiz.niche as string] ?? (wordOf(wiz) === "xizmatlar" ? "Qaysi xizmatlaringiz bor?" : "Nima sotasiz?"), "Boshlash uchun 3 ta yetarli. Rasm va narxni keyin qo'shsangiz ham bo'ladi."],
+    mahsulot: [{ fastfood: "Menyuda nima bor?", atir: "Qaysi atirlar bor?", kiyim: "Qaysi kiyimlar bor?", krossovka: "Qaysi modellar bor?", soat: "Qaysi soatlar bor?", elektronika: "Qaysi mahsulotlar bor?" }[wiz.niche as string] ?? (wordOf(wiz) === "xizmatlar" ? "Qaysi xizmatlaringiz bor?" : "Nima sotasiz?"), "Boshlash uchun 3 ta yetarli. Rasm va narxni keyin qo'shsangiz ham bo'ladi."],
     tekshirish: ["Hammasi to'g'rimi?", "Oxirgi qadam. Keyin sayt o'zi quriladi."],
   };
 
@@ -444,6 +445,7 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
   const digits = (value: string) => value.replace(/\D/g, "").slice(0, 9).replace(/\B(?=(\d{3})+$)/g, " ");
   const stocked = wiz.niche === "fastfood" && wiz.concept === "c7" ? { photo: BURGER_PHOTO("burger-classic"), title: `${BURGER_COUNT} ta tayyor taom`, text: "Burger, hot-dog, lavash, gazak va ichimliklar. Narxini o'zgartirish yoki o'chirish keyin panelda." }
     : wiz.niche === "stomatologiya" && wiz.concept === "c7" ? { photo: "/design/art/tish-korik.svg", title: `${SADAF_COUNT} ta tayyor xizmat`, text: "Tish xaritasi shu xizmatlarni taklif qiladi. Narxini panelda o'zingiz yozasiz." }
+    : wiz.niche === "elektronika" && wiz.concept === "c1" ? { photo: BOX_SHOT("powerbank-165"), title: `Tayyor katalog: ${BOX_COUNT} gadjet`, text: "Powerbank, quloqchin, smart soat, chexol va boshqalar. Shu mahsulotlar o'zingizda bo'lsagina yoqing." }
     : wiz.concept !== "c6" ? null : perfume ? { photo: AZIZ_PHOTO(1388), title: "30 ta tayyor atir", text: "Rasmi, narxi va notalari bilan. Sizda yo'qlarini keyin panelda o'chirasiz." }
     : wiz.niche === "fastfood" ? { photo: PABLO_PHOTO("e00101a2"), title: `${PABLO_COUNT} ta tayyor taom`, text: "Rasmi, narxi va tarkibi bilan. Narxini o'zgartirish yoki o'chirish keyin panelda." }
     : wiz.niche === "salon" ? { photo: BEAUTY_PHOTO("ish-12"), title: `${BEAUTY_COUNT} ta tayyor xizmat`, text: "Soch, tirnoq, vizaj va qosh. Suratlari namuna: o'z ishlaringizni keyin panelda qo'yasiz." }

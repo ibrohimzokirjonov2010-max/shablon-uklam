@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Bot, Building2, Check, Clock, Eye, Footprints, Grid2x2, Hamburger, Info, MapPin, Pencil, Phone, Scissors, Send, Shirt, Sparkles, SprayCan, Store, Target, Watch, X,
+  Bot, Building2, Check, Clock, Eye, Footprints, Headphones, Grid2x2, Hamburger, Info, MapPin, Pencil, Phone, Scissors, Send, Shirt, Sparkles, SprayCan, Store, Target, Watch, X,
   type LucideIcon,
 } from "lucide-react";
 import { AsideRow, AsideTitle, BizCard, NavButtons, OptionRow, Split, StepHead, W, WizShell } from "./wizard-ui";
@@ -19,8 +19,8 @@ import {
   type Question, type Wiz, type WizNiche,
 } from "@/lib/wizard";
 
-const EXAMPLE_NAME: Record<WizNiche, string> = { fastfood: "Pablito Fast Food", stomatologiya: "Tabassum stomatologiya klinikasi", kiyim: "Moda kiyim do'koni", atir: "Aroma atirlar do'koni", soat: "Vaqt soatlar do'koni", salon: "Lola go'zallik saloni", krossovka: "Qadam krossovka do'koni", boshqa: "Mening do'konim" };
-const NICHE_ICON: Record<WizNiche, LucideIcon> = { fastfood: Hamburger, stomatologiya: Building2, kiyim: Shirt, atir: SprayCan, soat: Watch, salon: Scissors, krossovka: Footprints, boshqa: Grid2x2 };
+const EXAMPLE_NAME: Record<WizNiche, string> = { fastfood: "Pablito Fast Food", stomatologiya: "Tabassum stomatologiya klinikasi", kiyim: "Moda kiyim do'koni", atir: "Aroma atirlar do'koni", soat: "Vaqt soatlar do'koni", salon: "Lola go'zallik saloni", krossovka: "Qadam krossovka do'koni", elektronika: "Smart gadjetlar do'koni", boshqa: "Mening do'konim" };
+const NICHE_ICON: Record<WizNiche, LucideIcon> = { fastfood: Hamburger, stomatologiya: Building2, kiyim: Shirt, atir: SprayCan, soat: Watch, salon: Scissors, krossovka: Footprints, elektronika: Headphones, boshqa: Grid2x2 };
 
 /** Up to three products with their picture: the owner's photo, a marked sample, or the first letter. */
 export function ProductTiles({ wiz, title }: { wiz: Wiz; title?: string }) {

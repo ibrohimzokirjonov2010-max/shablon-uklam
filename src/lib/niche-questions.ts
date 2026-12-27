@@ -15,6 +15,7 @@ const SCREENS: Record<WizNiche, NicheScreen[]> = {
   kiyim: ["kimga", "olcham"],
   krossovka: ["kimga", "olcham"],
   soat: ["kimga", "turlar"],
+  elektronika: ["turlar", "olish"],
   boshqa: ["tur", "vaqt"],
 };
 export const nicheScreens = (niche: WizNiche | null) => (niche ? SCREENS[niche] : []);
@@ -30,17 +31,21 @@ export function askOf(screen: NicheScreen, niche: WizNiche | null): Ask {
     case "kimga": return niche === "salon"
       ? { title: "Salonga kimlar keladi?", text: "Tayyor xizmatlar ro'yxati shunga qarab chiqadi.", tiles: [["ayol", "Ayollar"], ["erkak", "Erkaklar"], ["hamma", "Hamma"]] }
       : { title: { atir: "Atirlaringiz asosan kimga?", soat: "Soatlaringiz asosan kimga?", kiyim: "Kiyimlaringiz asosan kimga?", krossovka: "Poyabzalingiz asosan kimga?" }[niche as string] ?? "Asosan kimga sotasiz?", text: "Mahsulotlar bo'limi shunga qarab ochiladi.", tiles: [["ayol", "Ayollarga"], ["erkak", "Erkaklarga"], ...(niche && KIDS.includes(niche) ? [["bola", "Bolalarga"] as Tile] : []), ["hamma", "Hammaga"]] };
-    case "olish": return { title: "Mijoz taomni qanday oladi?", text: "Buyurtma paytida shu tanlov chiqadi.", tiles: [["ikkalasi", "Yetkazamiz va olib ketadi", "Mijoz o'zi tanlaydi"], ["yetkazish", "Faqat yetkazib beramiz", "Buyurtmada manzil so'raladi"], ["olib", "Faqat olib ketadi", "Manzil so'ralmaydi"]] };
+    case "olish": return { title: niche === "elektronika" ? "Mijoz mahsulotni qanday oladi?" : "Mijoz taomni qanday oladi?", text: "Buyurtma paytida shu tanlov chiqadi.", tiles: [["ikkalasi", "Yetkazamiz va olib ketadi", "Mijoz o'zi tanlaydi"], ["yetkazish", "Faqat yetkazib beramiz", "Buyurtmada manzil so'raladi"], ["olib", "Faqat olib ketadi", "Manzil so'ralmaydi"]] };
     case "razliv": return { title: "Atirni quyib ham sotasizmi?", text: "Razliv bo'lsa, mijoz hajmni o'zi tanlaydi.", tiles: [["ha", "Ha, razliv bor", "10, 20, 30 ml narxini yozasiz"], ["yoq", "Yo'q, faqat flakon"]] };
     case "yozilish": return { title: niche === "salon" ? "Mijoz qanday yoziladi?" : "Bemor qabulga qanday yoziladi?", text: "Yozilish tugmasi shunga qarab ishlaydi.", tiles: [["ha", "Saytda vaqtni o'zi tanlaydi", "Bo'sh soatlar ko'rinadi, band soat yopiladi"], ["yoq", "Raqam qoldiradi", "Siz qo'ng'iroq qilib vaqtni kelishasiz"]] };
     case "olcham": return { title: niche === "krossovka" ? "Qaysi razmerlar bor?" : "Qaysi o'lchamlar bor?", text: "Bir nechtasini bosing. Mijoz buyurtmada shulardan tanlaydi." };
-    case "turlar": return { title: "Qanday soatlar sotasiz?", text: "Bir nechtasini bosing. Saytda shu bo'limlar ochiladi." };
+    case "turlar": return { title: niche === "elektronika" ? "Nimalar sotasiz?" : "Qanday soatlar sotasiz?", text: "Bir nechtasini bosing. Saytda shu bo'limlar ochiladi." };
     case "vaqt": return { title: "Qachon ochiqsiz?", text: niche === "fastfood" ? "Yopiq paytda mijozga ogohlantirish chiqadi." : niche === "boshqa" ? "Aloqa bo'limida ko'rinadi." : "Mijoz faqat shu soatlarga yozila oladi." };
   }
 }
 
+/** Kinds of electronics with the ready names of each. */
+const GADGETS: [kind: string, names: string[]][] = [["Quvvat", ["Powerbank", "Tez zaryadlovchi"]], ["Soat va uzuk", ["Smart soat", "Fitnes braslet"]], ["Audio", ["Simsiz quloqchin", "Bluetooth kolonka"]], ["Chexol", ["iPhone chexoli"]], ["Telefonlar", ["Smartfon"]], ["Avto", ["Avtoholder"]], ["Uy va parvarish", ["Mini ventilyator", "Trimmer"]], ["Qurilmalar", ["Simsiz klaviatura", "Kuzatuv kamerasi"]]];
+
 /** Many-of-one answers: sizes and kinds of goods. */
 export function choicesOf(screen: NicheScreen, wiz: Wiz): string[] {
+  if (screen === "turlar" && wiz.niche === "elektronika") return GADGETS.map(([kind]) => kind);
   if (screen === "turlar") return ["Klassik", "Sport", "Aqlli", "Mexanik", "Bolalar", "Devor soati", "Tasma va aksessuar"];
   const kid = wiz.audience === "bola";
   if (wiz.niche === "krossovka") return kid ? range(24, 36) : wiz.audience === "ayol" ? range(35, 41) : wiz.audience === "erkak" ? range(39, 46) : range(35, 46);
@@ -89,6 +94,7 @@ export function readyGoods(wiz: Wiz): [name: string, category: string][] {
       : [["Ko'ylak", "Ko'ylaklar"], ["Bluzka", "Bluzkalar"], ["Yubka", "Yubkalar"], ["Jinsi shim", "Shimlar"], ["Palto", "Ustki kiyim"], ["Ro'mol", "Aksessuarlar"]];
     case "krossovka": return audience === "bola" ? [["Bolalar krossovkasi", "Krossovkalar"], ["Maktab poyabzali", "Maktab"], ["Sandal", "Sandallar"], ["Sport paypoq", "Aksessuarlar"]]
       : [["Yugurish krossovkasi", "Yugurish"], ["Kundalik krossovka", "Kundalik"], ["Oq keda", "Kedalar"], ["Basketbol krossovkasi", "Basketbol"], ["Sport paypoq", "Aksessuarlar"]];
+    case "elektronika": { const kinds = pickedOf(wiz, "turlar"); return GADGETS.filter(([kind]) => (kinds.length ? kinds.includes(kind) : ["Quvvat", "Audio", "Soat va uzuk"].includes(kind))).flatMap(([kind, names]) => names.map((name): [string, string] => [name, kind])); }
     case "soat": {
       const names: Record<string, string> = { Klassik: "Klassik qo'l soati", Sport: "Sport soati", Aqlli: "Aqlli soat", Mexanik: "Mexanik soat", Bolalar: "Bolalar soati", "Devor soati": "Devor soati", "Tasma va aksessuar": "Charm tasma" };
       const kinds = pickedOf(wiz, "turlar");
