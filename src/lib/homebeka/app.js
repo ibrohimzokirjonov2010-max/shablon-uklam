@@ -157,7 +157,7 @@ export function mountHome(env) {
   /* ================= Yo‘l: sayt o‘zida hash, oldindan ko‘rishda ichki ro‘yxat ================= */
   const app = $('.app'), shop = S.settings.shop, tgUrl = (h) => `https://t.me/${h}`;
   const mapUrl = (b) => b.map || `https://yandex.uz/maps/?text=${encodeURIComponent(`${shop.name} ${b.address || b.name}`)}`;
-  const isDesk = () => (live ? matchMedia('(min-width: 900px)').matches : root.offsetWidth >= 900);
+  const isDesk = () => (live ? matchMedia('(min-width: 900px)').matches : root.offsetWidth >= 860);
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   B.classList.toggle('standalone', standalone); glassLevel.apply();
   let stack = [{ h: '#/', k: 'k0' }], depth = 0;
