@@ -31,7 +31,7 @@ export const salonStore = deviceStore<Record<string, Salon>>("saytstudio-salon-v
 
 export { clock, mins };
 
-export const JOBS = ["Soch ustasi", "Manikyur ustasi", "Kosmetolog", "Kiprik ustasi", "Vizajist", "Massajchi", "Administrator"];
+export const JOBS = ["Soch ustasi", "Sartarosh", "Manikyur ustasi", "Kosmetolog", "Kiprik ustasi", "Vizajist", "Massajchi", "Administrator"];
 export const DAY = 86_400_000;
 const two = (value: number) => String(value).padStart(2, "0");
 export const isoOf = (date: Date) => `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
@@ -152,12 +152,13 @@ export function messageLink(channel: Channel, phone: string, text: string) {
 
 // ---- Namuna ----
 const FIRST = ["Madina", "Dildora", "Aziza", "Marjona", "Gulnoza", "Nilufar", "Kamila", "Munisa", "Sarvinoz", "Mohira", "Nodira", "Lola", "Shahnoza", "Dilafruz", "Maftuna", "Zarina"];
+const MEN = ["Jamshid", "Otabek", "Sherzod", "Aziz", "Bobur", "Ulug'bek", "Doston", "Jasur", "Farrux", "Shohruh", "Nodir", "Sanjar", "Diyor", "Akmal", "Temur", "Rustam"];
 const LAST = ["Karimova", "Aliyeva", "Tursunova", "Akramova", "Abduvaliyeva", "Xolova", "Ergasheva", "Qodirova", "Hayitova", "Raximova", "Ismoilova", "Yusupova"];
 const person = (index: number) => `${FIRST[index % 16]} ${LAST[(index * 5 + Math.floor(index / 16)) % 12]}`;
 const number = (index: number) => `+998 90 000 ${two(Math.floor((index + 1) / 100))} ${two((index + 1) % 100)}`;
 
 /** Made-up month of a busy salon. Always labelled on the screen, never sent anywhere. */
-export function setSalonSample(site: string, on: boolean, products: Product[]) {
+export function setSalonSample(site: string, on: boolean, products: Product[], barber = false) {
   const key = `${SAMPLE}-${site}`;
   const drop = <T,>(all: Record<string, T>, name: string) => Object.fromEntries(Object.entries(all).filter(([one]) => one !== name)) as Record<string, T>;
   if (!on) {
@@ -172,7 +173,8 @@ export function setSalonSample(site: string, on: boolean, products: Product[]) {
   const at = now.getHours() * 60 + now.getMinutes();
   let seed = 20261;
   const roll = (limit: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * limit); };
-  const masters: Master[] = [["Sevara", "Soch ustasi"], ["Dilnoza", "Manikyur ustasi"], ["Malika", "Kosmetolog"], ["Aziza", "Kiprik ustasi"]].map(([name, job], index) => ({ id: `${SAMPLE}-m${index}`, name, job, phone: number(900 + index), from: "09:00", to: "19:00", lunch: index ? "" : "13:00", on: true }));
+  const men = (index: number) => `${MEN[index % 16]} ${LAST[(index * 5 + Math.floor(index / 16)) % 12].slice(0, -1)}`, called = barber ? men : person;
+  const masters: Master[] = (barber ? [["Sardor", "Sartarosh"], ["Bekzod", "Sartarosh"], ["Islom", "Soqol ustasi"]] : [["Sevara", "Soch ustasi"], ["Dilnoza", "Manikyur ustasi"], ["Malika", "Kosmetolog"], ["Aziza", "Kiprik ustasi"]]).map(([name, job], index) => ({ id: `${SAMPLE}-m${index}`, name, job, phone: number(900 + index), from: "09:00", to: "19:00", lunch: index ? "" : "13:00", on: true }));
   const visits: Visit[] = [];
   if (menu.length) for (let day = -59; day <= 6; day += 1) {
     const date = shift(today, day);
@@ -186,7 +188,7 @@ export function setSalonSample(site: string, on: boolean, products: Product[]) {
         if (day > -30 || roll(4)) {
           const who = roll(3) ? roll(70) : Math.max(0, known - roll(12));
           const past = day < 0 || (day === 0 && time + minutes <= at);
-          visits.push({ id: `${SAMPLE}-v${visits.length}`, date, time: clock(time), minutes, master: master.id, parts: [{ name: product.name, price: priceNow(product) }], price: priceNow(product), name: person(who), phone: number(who), note: "", state: past ? (roll(9) ? "keldi" : "kelmadi") : "kutilmoqda", source: SOURCES[[0, 1, 1, 1, 2, 2, 3, 3, 4][roll(9)]], remind: ["telegram"], made: new Date(now.getTime() + (Math.min(day, 1) - 1 - roll(3)) * DAY - roll(600) * 60_000).toISOString() });
+          visits.push({ id: `${SAMPLE}-v${visits.length}`, date, time: clock(time), minutes, master: master.id, parts: [{ name: product.name, price: priceNow(product) }], price: priceNow(product), name: called(who), phone: number(who), note: "", state: past ? (roll(9) ? "keldi" : "kelmadi") : "kutilmoqda", source: SOURCES[[0, 1, 1, 1, 2, 2, 3, 3, 4][roll(9)]], remind: ["telegram"], made: new Date(now.getTime() + (Math.min(day, 1) - 1 - roll(3)) * DAY - roll(600) * 60_000).toISOString() });
         }
         time += minutes + 30 + roll(3) * 30;
       }
@@ -194,6 +196,6 @@ export function setSalonSample(site: string, on: boolean, products: Product[]) {
   }
   salonStore.write({ ...salonStore.read(), [key]: { ...EMPTY, visits, masters, rooms: ["Asosiy zal"], loyal: { every: 5, percent: 10 } } });
   const soon = (days: number) => `1998${shift(today, days).slice(4)}`;
-  guestStore.write({ ...guestStore.read(), [key]: Array.from({ length: 14 }, (_, index) => ({ ...PLAIN, name: person(index), phone: number(index), sex: "ayol" as const, level: "vip" as const, birthday: index < 2 ? soon(index + 1) : "", note: index ? "" : "Sochlari och rangda. Allergiyasi yo'q.", added: new Date(now.getTime() - 50 * DAY).toISOString() })) });
+  guestStore.write({ ...guestStore.read(), [key]: Array.from({ length: 14 }, (_, index) => ({ ...PLAIN, name: called(index), phone: number(index), sex: barber ? ("erkak" as const) : ("ayol" as const), level: "vip" as const, birthday: index < 2 ? soon(index + 1) : "", note: index ? "" : "Sochlari och rangda. Allergiyasi yo'q.", added: new Date(now.getTime() - 50 * DAY).toISOString() })) });
   sampleStore.write({ ...sampleStore.read(), [site]: true });
 }

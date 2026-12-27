@@ -23,6 +23,7 @@ import { ALMAZ_COUNT, ALMAZ_PHOTO } from "@/lib/almaz";
 import { BOX_COUNT, SHOT as BOX_SHOT } from "@/lib/applebox";
 import { FORTIME_READY, fortimeGoods } from "@/lib/fortime";
 import { SOUL_COUNT, SOUL_PHOTO } from "@/lib/soul";
+import { UMAR_COUNT, UMAR_PHOTO } from "@/lib/umar";
 import { WATCHES_COUNT, watchesGoods } from "@/lib/watches";
 import { MEDIUM_COUNT, mediumGoods } from "@/lib/medium";
 import { ALIBI_COUNT, ALIBI_MODELS, alibiGoods } from "@/lib/alibi";
@@ -50,7 +51,7 @@ const RANGE = [["hamyonbop", "Hamyonbop", "Arzon va ommabop"], ["orta", "O'rta",
 /** Which designs come first for the owner's price range. */
 const FIRST: Record<string, string[]> = { premium: ["c6", "c8", "c3", "c1"], orta: ["c6", "c8", "c1", "c2"], hamyonbop: ["c7", "c5", "c4", "c2"] };
 /** Children's shops start from the bright design; a barber from the one without women's photos. */
-const orderOf = (wiz: Wiz, segment = wiz.segment) => [...(wiz.audience === "bola" ? ["c5"] : wiz.niche === "salon" && wiz.audience === "erkak" ? ["c2", "c4"] : []), ...(wiz.niche === "elektronika" || wiz.niche === "taqinchoq" ? ["c1"] : []), ...(FIRST[segment] ?? [])];
+const orderOf = (wiz: Wiz, segment = wiz.segment) => [...(wiz.audience === "bola" ? ["c5"] : wiz.niche === "salon" && wiz.audience === "erkak" ? ["c2", "c4"] : []), ...(wiz.niche === "elektronika" || wiz.niche === "taqinchoq" || wiz.niche === "sartarosh" ? ["c1"] : []), ...(FIRST[segment] ?? [])];
 
 /** The department of new goods: a known name decides, then "Kimga sotasiz?"; the names are those of the shop's panel. */
 const categoryFor = (wiz: Wiz, name: string) => {
@@ -237,7 +238,7 @@ export function StartFlow() {
     ),
     nom: () => (
       <form onSubmit={(event) => { event.preventDefault(); if (!wiz.name.trim()) { setError("Biznesingiz nomini yozing"); return; } answer("ok"); }}>
-        <input autoFocus aria-label="Biznes nomi" autoComplete="organization" maxLength={60} value={wiz.name} onChange={(event) => { patchWizard({ name: event.target.value }); setError(""); }} placeholder={{ atir: "Dilnoza Parfum", kiyim: "Libos Uyi", fastfood: "Oltin Lavash", stomatologiya: "Oq Marvarid", salon: "Nafis Salon", klub: "Arena Gaming", taqinchoq: "Nur Kumush" }[wiz.niche as string] ?? "Biznesingiz nomi"} className={cn(field, "h-[72px] text-[24px] font-extrabold tracking-[-0.03em]")} />
+        <input autoFocus aria-label="Biznes nomi" autoComplete="organization" maxLength={60} value={wiz.name} onChange={(event) => { patchWizard({ name: event.target.value }); setError(""); }} placeholder={{ atir: "Dilnoza Parfum", kiyim: "Libos Uyi", fastfood: "Oltin Lavash", stomatologiya: "Oq Marvarid", salon: "Nafis Salon", sartarosh: "Usta Sardor", klub: "Arena Gaming", taqinchoq: "Nur Kumush" }[wiz.niche as string] ?? "Biznesingiz nomi"} className={cn(field, "h-[72px] text-[24px] font-extrabold tracking-[-0.03em]")} />
         <p className="mb-6 mt-3 truncate text-[16px] font-semibold" style={{ color: W.muted }}>Manzil: <b style={{ color: W.primary }}>{addressOf(slugOf(wiz.name) || "sizning-nomingiz")}</b></p>
         {go("Davom etish", { disabled: !wiz.name.trim() })}
       </form>
@@ -456,6 +457,7 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
     : wiz.niche === "elektronika" && wiz.concept === "c1" ? { photo: BOX_SHOT("powerbank-165"), title: `Tayyor katalog: ${BOX_COUNT} gadjet`, text: "Powerbank, quloqchin, smart soat, chexol va boshqalar. Shu mahsulotlar o'zingizda bo'lsagina yoqing." }
     : wiz.niche === "soat" && wiz.concept === "c8" ? { photo: SOUL_PHOTO("nafis-pushti-s"), title: `Tayyor katalog: ${SOUL_COUNT} soat`, text: "Ayollar, erkaklar va juftlik uchun, 26 xil rangda. Rasmlar chizilgan namuna: o'z suratlaringiz va narxni keyin panelda qo'yasiz." }
     : wiz.niche === "soat" && wiz.concept === "c7" ? { photo: watchesGoods()[0].image, title: `Tayyor katalog: ${WATCHES_COUNT} model`, text: "Casio, Seronis, Oristar va boshqalar, erkaklar va ayollar uchun, o'zbek va rus tilida. Shu soatlar o'zingizda bo'lsagina yoqing." }
+    : wiz.niche === "sartarosh" && wiz.concept === "c1" ? { photo: UMAR_PHOTO("asboblar"), title: `${UMAR_COUNT} ta tayyor xizmat`, text: "Soch, soqol, yuz tozalash va kuyov obrazi, davomiyligi bilan. Narxini keyin panelda yozasiz." }
     : wiz.concept !== "c6" ? null : perfume ? { photo: AZIZ_PHOTO(1388), title: "30 ta tayyor atir", text: "Rasmi, narxi va notalari bilan. Sizda yo'qlarini keyin panelda o'chirasiz." }
     : wiz.niche === "fastfood" ? { photo: PABLO_PHOTO("e00101a2"), title: `${PABLO_COUNT} ta tayyor taom`, text: "Rasmi, narxi va tarkibi bilan. Narxini o'zgartirish yoki o'chirish keyin panelda." }
     : wiz.niche === "salon" ? { photo: BEAUTY_PHOTO("ish-12"), title: `${BEAUTY_COUNT} ta tayyor xizmat`, text: "Soch, tirnoq, vizaj va qosh. Suratlari namuna: o'z ishlaringizni keyin panelda qo'yasiz." }

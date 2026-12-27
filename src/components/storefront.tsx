@@ -70,6 +70,7 @@ import { AppleboxSite } from "./applebox-site";
 import { KlubSite } from "./klub-site";
 import { FortimeSite } from "./fortime-site";
 import { SoulSite } from "./soul-site";
+import { UmarSite } from "./umar-site";
 import { WatchesSite } from "./watches-site";
 import { MediumSite } from "./medium-site";
 import { AzizSite } from "./aziz-site";
@@ -150,6 +151,7 @@ export function Storefront({
   if (style.design === "klub-c1") return <KlubSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "elektronika-c1") return <AppleboxSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "taqinchoq-c1") return <AlmazSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
+  if (style.design === "sartarosh-c1") return <UmarSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "soat-c8") return <SoulSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "soat-c7") return <WatchesSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "soat-c6") return <FortimeSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;

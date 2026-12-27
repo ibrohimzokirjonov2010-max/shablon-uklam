@@ -53,6 +53,14 @@ export function ownerOf(request: Request) {
   };
 }
 
+/** What lets a visitor look at the visit they booked and call it off, without a login: the order's id with our signature. */
+export const visitKey = (id: string) => (sessionOn ? `${id}.${sign(`tashrif:${id}`).slice(0, 32)}` : "");
+export function visitOf(key: unknown): string | null {
+  const [id, mac] = typeof key === "string" && /^[0-9a-f-]{36}\.[\w-]{32}$/.test(key) ? key.split(".") : [];
+  if (!id || !mac || !sessionOn) return null;
+  return timingSafeEqual(Buffer.from(mac), Buffer.from(sign(`tashrif:${id}`).slice(0, 32))) ? id : null;
+}
+
 /** A keyed hash for login codes, so a leaked table gives no codes. */
 export const codeHash = (phone: string, code: string) => createHmac("sha256", SECRET).update(`kod:${phone}:${code}`).digest("hex");
 

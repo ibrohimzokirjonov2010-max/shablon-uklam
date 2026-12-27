@@ -11,6 +11,7 @@ const SCREENS: Record<WizNiche, NicheScreen[]> = {
   fastfood: ["olish", "vaqt"],
   stomatologiya: ["yozilish", "vaqt"],
   salon: ["kimga", "yozilish", "vaqt"],
+  sartarosh: ["yozilish", "vaqt"],
   atir: ["kimga", "razliv"],
   kiyim: ["kimga", "olcham"],
   krossovka: ["kimga", "olcham"],
@@ -35,7 +36,7 @@ export function askOf(screen: NicheScreen, niche: WizNiche | null): Ask {
       : { title: { atir: "Atirlaringiz asosan kimga?", soat: "Soatlaringiz asosan kimga?", kiyim: "Kiyimlaringiz asosan kimga?", krossovka: "Poyabzalingiz asosan kimga?" }[niche as string] ?? "Asosan kimga sotasiz?", text: "Mahsulotlar bo'limi shunga qarab ochiladi.", tiles: [["ayol", "Ayollarga"], ["erkak", "Erkaklarga"], ...(niche && KIDS.includes(niche) ? [["bola", "Bolalarga"] as Tile] : []), ["hamma", "Hammaga"]] };
     case "olish": return { title: niche === "elektronika" || niche === "taqinchoq" ? "Mijoz mahsulotni qanday oladi?" : "Mijoz taomni qanday oladi?", text: "Buyurtma paytida shu tanlov chiqadi.", tiles: [["ikkalasi", "Yetkazamiz va olib ketadi", "Mijoz o'zi tanlaydi"], ["yetkazish", "Faqat yetkazib beramiz", "Buyurtmada manzil so'raladi"], ["olib", "Faqat olib ketadi", "Manzil so'ralmaydi"]] };
     case "razliv": return { title: "Atirni quyib ham sotasizmi?", text: "Razliv bo'lsa, mijoz hajmni o'zi tanlaydi.", tiles: [["ha", "Ha, razliv bor", "10, 20, 30 ml narxini yozasiz"], ["yoq", "Yo'q, faqat flakon"]] };
-    case "yozilish": return { title: niche === "salon" ? "Mijoz qanday yoziladi?" : "Bemor qabulga qanday yoziladi?", text: "Yozilish tugmasi shunga qarab ishlaydi.", tiles: [["ha", "Saytda vaqtni o'zi tanlaydi", "Bo'sh soatlar ko'rinadi, band soat yopiladi"], ["yoq", "Raqam qoldiradi", "Siz qo'ng'iroq qilib vaqtni kelishasiz"]] };
+    case "yozilish": return { title: niche === "salon" || niche === "sartarosh" ? "Mijoz qanday yoziladi?" : "Bemor qabulga qanday yoziladi?", text: "Yozilish tugmasi shunga qarab ishlaydi.", tiles: [["ha", "Saytda vaqtni o'zi tanlaydi", "Bo'sh soatlar ko'rinadi, band soat yopiladi"], ["yoq", "Raqam qoldiradi", "Siz qo'ng'iroq qilib vaqtni kelishasiz"]] };
     case "olcham": return { title: niche === "krossovka" ? "Qaysi razmerlar bor?" : "Qaysi o'lchamlar bor?", text: "Bir nechtasini bosing. Mijoz buyurtmada shulardan tanlaydi." };
     case "turlar": return { title: niche === "taqinchoq" ? "Qanday taqinchoqlar sotasiz?" : niche === "elektronika" ? "Nimalar sotasiz?" : "Qanday soatlar sotasiz?", text: "Bir nechtasini bosing. Saytda shu bo'limlar ochiladi." };
     case "oyinlar": return { title: "Qaysi o'yinlar bor?", text: "Bir nechtasini bosing. Saytda logotipi bilan chiqadi." };
@@ -80,7 +81,7 @@ export const TIMES = (niche: WizNiche | null, end: boolean) => {
   if (end && niche === "klub") return [...list, "00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00"];
   return end && niche === "fastfood" ? [...list, "00:00", "01:00", "02:00", "03:00"] : list;
 };
-export const hoursStart = (niche: WizNiche | null): [string, string, string] => (niche === "klub" ? ["24", "10:00", "02:00"] : niche === "fastfood" ? ["7", "10:00", "23:00"] : niche === "salon" ? ["7", "09:00", "20:00"] : ["6", "09:00", "18:00"]);
+export const hoursStart = (niche: WizNiche | null): [string, string, string] => (niche === "klub" ? ["24", "10:00", "02:00"] : niche === "fastfood" ? ["7", "10:00", "23:00"] : niche === "sartarosh" ? ["7", "08:00", "21:00"] : niche === "salon" ? ["7", "09:00", "20:00"] : ["6", "09:00", "18:00"]);
 export function hoursLine(days: string, from: string, to: string) {
   if (days === "24") return "Har kuni, 24 soat";
   const time = `${from} – ${to}`;
@@ -105,6 +106,7 @@ export function readyGoods(wiz: Wiz): [name: string, category: string][] {
       const men: [string, string][] = [["Erkaklar soch olish", "Soch"], ["Soqol olish", "Soqol"], ["Soqolga shakl berish", "Soqol"], ["Bolalar soch olish", "Soch"], ["Yuz tozalash", "Yuz"]];
       return audience === "erkak" ? men : audience === "ayol" ? women : [...women.slice(0, 5), ...men.slice(0, 3)];
     }
+    case "sartarosh": return [["Soch olish", "Soch"], ["Soch va soqol", "Soch"], ["Soqol", "Soqol"], ["Bolalar soch olish", "Soch"], ["Yuz tozalash", "Yuz"], ["Kuyov obrazi", "Soch"]];
     case "atir": return audience === "erkak" ? [["Sauvage", "Erkak atirlari"], ["Bleu de Chanel", "Erkak atirlari"], ["Creed Aventus", "Erkak atirlari"], ["Sovg'a to'plami", "Sovg'a to'plamlari"]]
       : audience === "ayol" ? [["Coco Mademoiselle", "Ayol atirlari"], ["Miss Dior", "Ayol atirlari"], ["Black Opium", "Ayol atirlari"], ["Sovg'a to'plami", "Sovg'a to'plamlari"]]
       : [["Sauvage", "Erkak atirlari"], ["Miss Dior", "Ayol atirlari"], ["Baccarat Rouge 540", "Uniseks atirlar"], ["Tobacco Vanille", "Uniseks atirlar"], ["Sovg'a to'plami", "Sovg'a to'plamlari"]];

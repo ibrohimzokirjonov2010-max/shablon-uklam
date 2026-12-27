@@ -24,10 +24,11 @@ const chips: { id: string; label: string; niche?: NicheId }[] = [
   { id: "Kafe", label: "Kafe / Fast-food", niche: "kafe" },
   { id: "Klinika", label: "Klinika", niche: "klinika" },
   { id: "Salon", label: "Salon", niche: "salon" },
+  { id: "Sartaroshxona", label: "Sartaroshxona" },
 ];
 
 /** Drawn after real businesses: they come first and get the large pictures. */
-const REAL = ["soulwatch", "almazsilver", "bezone", "watchesuzb", "applebox", "fortime", "medium", "burger505", "sadaf", "alibi", "azizparfums", "beautystudio", "denta", "pablo"];
+const REAL = ["sartaroshumar", "soulwatch", "almazsilver", "bezone", "watchesuzb", "applebox", "fortime", "medium", "burger505", "sadaf", "alibi", "azizparfums", "beautystudio", "denta", "pablo"];
 const place = (id: string) => (REAL.includes(id) ? REAL.indexOf(id) : REAL.length);
 
 function Gallery() {

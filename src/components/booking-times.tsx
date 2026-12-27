@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 const DAYS = ["Dush", "Sesh", "Chor", "Pay", "Jum", "Shan", "Yak"];
 const MONTHS = ["yan", "fev", "mar", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"];
 export type When = { date: string; time: string };
-export type Book = { rules: Booking; taken: (date: string) => Promise<Taken> };
+export type Book = { rules: Booking; taken: (date: string) => Promise<Taken>; /** Several days at once; fails when there is no connection. */ span?: (from: string, days: number) => Promise<Record<string, Taken>> };
 export const whenWords = ({ date, time }: When) => `${Number(date.slice(8))}-${MONTHS[Number(date.slice(5, 7)) - 1]}, soat ${time}`;
 
 /** Day and time of a visit on the live site. Busy and past times cannot be pressed. */

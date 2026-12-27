@@ -18,6 +18,7 @@ import { som } from "@/lib/format";
 import { GlassTabs } from "./glass-tabs";
 import { cn } from "@/lib/cn";
 import { usePlanLabel } from "@/lib/pay-on";
+import { useBarber } from "@/lib/family";
 import { mins, money, nameOf, setSalonSample, shift, shortDate, until, useClients, useSalonData, type Visit, type VisitState } from "@/lib/salon";
 
 export const PINK = "#9c1c86";
@@ -58,6 +59,7 @@ export function SalonShell({ children, foot }: { children: React.ReactNode; foot
   const { account, activeSiteId, products } = useApp();
   const site = useSite();
   const { visits, sample, today } = useSalonData();
+  const barber = useBarber(), main = barber ? "#1d357e" : PINK;
   const clients = useClients(visits, today).rows.length;
   // Telefonda menyu chapdan ochiladi va boshqa sahifaga o'tganda yopiladi.
   const [opened, setOpened] = useState("");
@@ -66,13 +68,14 @@ export function SalonShell({ children, foot }: { children: React.ReactNode; foot
   const at = (href: string) => (href === "/kabinet" ? pathname === href : pathname.startsWith(href));
   const phone = [menu[0], menu[1], menu[2], menu[3]];
   return (
-    <div className="food-ui salon-ui flex min-h-[calc(100vh/var(--base-ui))] bg-[#fef8fe] max-md:flex-col" style={{ ["--food" as string]: PINK, ["--toggle" as string]: PINK, ["--mark" as string]: PINK, ["--choice" as string]: "#1b1f45" }}>
+    <div className={cn("food-ui salon-ui flex min-h-[calc(100vh/var(--base-ui))] bg-[#fef8fe] max-md:flex-col", barber && "barber-ui")} style={{ ["--food" as string]: main, ["--toggle" as string]: main, ["--mark" as string]: main, ["--choice" as string]: "#1b1f45" }}>
+      {barber ? <link rel="stylesheet" href="/design/barber-panel.css" precedence="high" /> : null}
       {drawer ? <button type="button" aria-label="Menyuni yopish" onClick={() => setOpened("")} className="fixed inset-0 z-40 bg-black/40 md:hidden" /> : null}
       <aside id="salon-menu" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) setOpened(""); }} className={cn("top-0 flex h-[calc(100dvh/var(--base-ui))] w-[267px] shrink-0 flex-col overflow-hidden border-r border-[#f7e6f5] bg-[linear-gradient(180deg,#fffcff,#fef3fc)] px-[16px] pt-[13px] text-ink max-md:fixed max-md:left-0 max-md:z-50 max-md:w-[310px] max-md:overflow-y-auto md:sticky md:z-20 md:h-[calc(100vh/var(--base-ui))]", !drawer && "max-md:hidden")}>
         <Link href="/" className="flex shrink-0 items-center gap-[11px] px-[5px] pb-[15px]"><LogoMark size={40} /><Wordmark className="text-[22px]" /></Link>
         <Link href="/kabinet/saytlar" className="mb-[13px] flex h-[63px] shrink-0 items-center gap-[11px] rounded-[12px] border border-[#f6e9f5] bg-white px-[8px] shadow-[0_2px_10px_rgba(150,60,140,.05)]">
           <Mark />
-          <span className="min-w-0 flex-1 leading-[1.3]"><b className="block truncate text-[16.5px] font-semibold tracking-[-0.02em]">{site.name}</b><span className="text-[13.5px] text-[#555a7c]">Go&apos;zallik saloni</span></span>
+          <span className="min-w-0 flex-1 leading-[1.3]"><b className="block truncate text-[16.5px] font-semibold tracking-[-0.02em]">{site.name}</b><span className="text-[13.5px] text-[#555a7c]">{barber ? "Sartaroshxona" : "Go'zallik saloni"}</span></span>
           <ChevronDown className="mr-1 size-[18px]" />
         </Link>
         <nav aria-label="Bo'limlar" className="side-scroll space-y-[2px] max-md:shrink-0 md:min-h-0 md:overflow-y-auto">
@@ -91,7 +94,7 @@ export function SalonShell({ children, foot }: { children: React.ReactNode; foot
           <p className="mt-[9px] text-[15px] text-[#4a4f73]">Mijozlar bazasi: <b className="font-semibold text-ink">{clients} ta</b></p>
           <Link href="/kabinet/tarif" className="mt-[11px] grid h-[46px] place-items-center rounded-[10px] bg-[#fbe1f6] text-[16px] font-semibold text-[#9c1c86] hover:bg-[#f8d4f1]">{plan[1]}</Link>
         </div>
-        <div aria-hidden className="pointer-events-none -mx-[16px] h-[108px] shrink-0"><img src="/design/salon/flower.webp" alt="" className="h-full w-[190px] object-cover object-left [mask-composite:intersect] [mask-image:linear-gradient(to_right,#000_60%,transparent),linear-gradient(to_bottom,transparent,#000_30%)]" /></div>
+        <div aria-hidden className="pointer-events-none -mx-[16px] h-[108px] shrink-0"><img src={barber ? "/umar/atlas.webp" : "/design/salon/flower.webp"} alt="" className="h-full w-[190px] object-cover object-left [mask-composite:intersect] [mask-image:linear-gradient(to_right,#000_60%,transparent),linear-gradient(to_bottom,transparent,#000_30%)]" /></div>
       </aside>
       <div className="relative flex min-w-0 flex-1 flex-col overflow-x-clip max-md:pb-[100px]">
         {sample ? (
@@ -102,13 +105,13 @@ export function SalonShell({ children, foot }: { children: React.ReactNode; foot
         ) : null}
         <div className="flex items-center gap-[13px] px-[16px] pb-[4px] pt-[12px] md:hidden">
           <button type="button" data-drawer aria-label="Menyu" aria-controls="salon-menu" onClick={() => setOpened(pathname)} className="-ml-2 grid size-[44px] shrink-0 place-items-center text-ink"><Menu className="size-[29px]" /></button>
-          <Link href="/kabinet/saytlar" className="flex min-w-0 flex-1 items-center gap-[12px]"><Mark /><span className="min-w-0 leading-[1.25]"><b className="block truncate text-[20px] font-bold tracking-[-0.03em] text-ink">{site.name}</b><span className="text-[15px] text-muted">Go&apos;zallik saloni</span></span></Link>
+          <Link href="/kabinet/saytlar" className="flex min-w-0 flex-1 items-center gap-[12px]"><Mark /><span className="min-w-0 leading-[1.25]"><b className="block truncate text-[20px] font-bold tracking-[-0.03em] text-ink">{site.name}</b><span className="text-[15px] text-muted">{barber ? "Sartaroshxona" : "Go'zallik saloni"}</span></span></Link>
           <Bells /><Link href="/kabinet/sozlamalar" aria-label="Sozlamalar" className="grid size-[42px] shrink-0 place-items-center rounded-full bg-[#fbe1f6] text-[19px] font-bold text-[#9c1c86]">{(account.name || site.name).trim().slice(0, 1).toUpperCase()}</Link>
         </div>
         <div className="min-w-0 flex-1 px-[16px] py-[12px] max-md:px-[14px]">{children}</div>
         {foot}
       </div>
-      <GlassTabs className="food-nav" tone="#9c1c86" mark="#a3208d" tabs={phone.map(({ href, label, icon, badge }) => ({ href, label: label.replace(" (CRM)", ""), icon, on: at(href), count: badge ? waiting : 0 }))} more={{ label: "Boshqa", icon: LayoutGrid, on: !phone.some((item) => at(item.href)), open: drawer, click: () => setOpened(pathname), controls: "salon-menu" }} />
+      <GlassTabs className="food-nav" tone={main} mark={main} tabs={phone.map(({ href, label, icon, badge }) => ({ href, label: label.replace(" (CRM)", ""), icon, on: at(href), count: badge ? waiting : 0 }))} more={{ label: "Boshqa", icon: LayoutGrid, on: !phone.some((item) => at(item.href)), open: drawer, click: () => setOpened(pathname), controls: "salon-menu" }} />
     </div>
   );
 }
@@ -206,10 +209,11 @@ export function VisitMenu({ visit, data, edit }: { visit: Visit; data: ReturnTyp
 /** Offers the made-up month while the salon is still empty. */
 export function Offer() {
   const { activeSiteId, products } = useApp();
+  const barber = useBarber();
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-[#f3dcef] bg-[#fdeefb] px-4 py-2.5 text-[15px] text-ink">
       <Sparkles className="size-5 text-[#a3208d]" /><span className="mr-auto max-md:min-w-[70%] max-md:flex-1">Hali yozilish yo&apos;q, shuning uchun raqamlar bo&apos;sh. Panel to&apos;lganda qanday bo&apos;lishini namuna bilan ko&apos;rib chiqing.</span>
-      <button type="button" data-sample-on onClick={() => setSalonSample(activeSiteId, true, products)} className="h-[36px] rounded-full bg-[#a3208d] px-4 text-[14.5px] font-semibold text-white">Namuna bilan ko&apos;rish</button>
+      <button type="button" data-sample-on onClick={() => setSalonSample(activeSiteId, true, products, barber)} className="h-[36px] rounded-full bg-[#a3208d] px-4 text-[14.5px] font-semibold text-white">Namuna bilan ko&apos;rish</button>
     </div>
   );
 }
@@ -253,6 +257,7 @@ const SPANS = [7, 14, 30] as const;
 
 /** Home of the salon cabinet. Every number comes from the visits written in the calendar and on the site. */
 export function SalonHome() {
+  const barber = useBarber();
   const data = useSalonData();
   const { visits, today, now, sample, products, masters } = data;
   const { rows: clients } = useClients(visits, today);
@@ -302,8 +307,8 @@ export function SalonHome() {
       </div>
       <div className="mt-[16px] grid grid-cols-[minmax(0,1fr)] gap-[16px] xl:grid-cols-[minmax(0,672fr)_minmax(0,687fr)]">
         <section className="relative h-[198px] overflow-hidden rounded-[16px] bg-[linear-gradient(100deg,#fbd8ee,#f9c9e6_55%,#f3b8da)] max-md:hidden">
-          <img src="/design/salon/mirror.webp" alt="" className="absolute inset-y-0 right-0 h-full w-[52%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_30%)]" />
-          <div className="relative px-[36px] py-[17px] text-ink max-md:px-[20px]"><h2 className="text-[27px] font-bold leading-[1.22] tracking-[-0.035em] max-md:text-[23px]">Salon boshqaruvini<br />bir joyda olib boring</h2><ul className="mt-[8px] space-y-[2px] text-[16px] font-medium tracking-[-0.02em] max-md:text-[15px]">{["Yozilishlar va kalendar", "Mijozlar bazasi (CRM)", "Daromad va analitika", "Marketing va aksiyalar"].map((text) => <li key={text} className="flex items-center gap-[14px]"><Check className="size-[18px] text-[#a3208d]" strokeWidth={2.6} />{text}</li>)}</ul></div>
+          <img src={barber ? "/umar/asboblar.webp" : "/design/salon/mirror.webp"} alt="" className="absolute inset-y-0 right-0 h-full w-[52%] object-cover [mask-image:linear-gradient(to_right,transparent,#000_30%)]" />
+          <div className="relative px-[36px] py-[17px] text-ink max-md:px-[20px]"><h2 className="text-[27px] font-bold leading-[1.22] tracking-[-0.035em] max-md:text-[23px]">{barber ? "Navbat va mijozlar" : "Salon boshqaruvini"}<br />{barber ? "bitta joyda" : "bir joyda olib boring"}</h2><ul className="mt-[8px] space-y-[2px] text-[16px] font-medium tracking-[-0.02em] max-md:text-[15px]">{["Yozilishlar va kalendar", "Mijozlar bazasi (CRM)", "Daromad va analitika", "Marketing va aksiyalar"].map((text) => <li key={text} className="flex items-center gap-[14px]"><Check className="size-[18px] text-[#a3208d]" strokeWidth={2.6} />{text}</li>)}</ul></div>
         </section>
         <Box className="p-[15px]">
           <Name icon={Zap} text="Tezkor amallar" />

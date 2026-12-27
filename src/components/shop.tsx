@@ -6,7 +6,7 @@ import { ArrowRight, CheckCircle2, Minus, Plus, ShoppingCart, Trash2, X } from "
 import { billOf, giftsOf, cleanCode, codeOf, openAt, PAY, promoProblem, rateOf, rulesOf, todayNumber } from "@/lib/checkout";
 import { bannerDeal, withDeals } from "@/lib/deals";
 import { BookingTimes, whenWords, type Book, type When } from "./booking-times";
-import { bookingOf, doctorLine, doctorOf, hoursIn, lengthOf, tashkent, timeProblem, whenLine, whenOf, type Taken } from "@/lib/booking";
+import { addDays, bookingOf, doctorLine, doctorOf, hoursIn, lengthOf, tashkent, timeProblem, whenLine, whenOf, type Taken } from "@/lib/booking";
 import { useApp } from "@/lib/data/store";
 import type { Checkout, PaymentMethod, Product, Promo, Section, SiteStyle } from "@/lib/data/types";
 import { money } from "@/lib/format";
@@ -20,7 +20,7 @@ import { cn } from "@/lib/cn";
 export type ShopSite = { /** Tells whether the shop counts its goods. */ niche?: string; sections: Section[]; style: SiteStyle; products: Product[]; /** True when the site has promo codes. */ promo?: boolean; /** True when the shop takes card payments through HamyonAPI. */ card?: boolean };
 type Send = { customer: string; phone: string; address?: string; note?: string; call?: boolean; pickup?: boolean; zone?: string; payment?: PaymentMethod; card?: boolean; promo?: Promo | null; when?: When; /** The doctor the visitor chose. */ doctor?: { id: string; name: string } };
 type Check = { promo: Promo } | { problem: string };
-type Result = { ok: true; number: string; local: boolean; /** Null when the payment could not be opened. */ pay?: CardPay | null } | { ok: false; text: string };
+type Result = { ok: true; number: string; local: boolean; /** Lets the visitor see the visit again and call it off. */ key?: string; /** Null when the payment could not be opened. */ pay?: CardPay | null } | { ok: false; text: string };
 type Basket = ({ id: string; qty: number } & Choice)[];
 type Line = { key: string; product: Product; qty: number; price: number; meta: string };
 type Shop = { category: string; pick: (category: string) => void; count: number; service: boolean; add: (product: Product) => void; /** Puts a choice made on the page itself straight into the basket. */ put: (product: Product, choice?: Choice, qty?: number) => /** False when there is not enough of it left. */ boolean; openCart: () => void; go: (href: string, label?: string) => void; send: (form: Send, /** Lines of a design that keeps its own basket. */ given?: Basket) => Promise<Result>;
@@ -77,7 +77,7 @@ const places: [RegExp, Section["type"][]][] = [
 export const withPrices = (site: ShopSite): ShopSite => (site.style.deals?.length ? { ...site, products: withDeals(site.products, site.style.deals) } : site);
 
 /** Designs with their own basket button, and those that keep the visitor's details and orders on this device. */
-const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6", "fastfood-c7", "stomatologiya-c6", "stomatologiya-c7", "kiyim-c6", "soat-c6", "soat-c7", "elektronika-c1", "klub-c1", "taqinchoq-c1", "soat-c8"];
+const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6", "fastfood-c7", "stomatologiya-c6", "stomatologiya-c7", "kiyim-c6", "soat-c6", "soat-c7", "elektronika-c1", "klub-c1", "taqinchoq-c1", "soat-c8", "sartarosh-c1"];
 const KEEPS = ["fastfood-c6", "fastfood-c7"];
 
 export function ShopProvider({ site, slug, local, demo, children }: { site: ShopSite; slug: string; local: boolean; /** A template being looked at: the basket works, but an order is kept nowhere. */ demo?: boolean; children: ReactNode }) {
@@ -136,7 +136,13 @@ export function ShopProvider({ site, slug, local, demo, children }: { site: Shop
       return when?.date === date ? [[when.time, lengthOf(order.items.map((item) => site.products.find((one) => one.name === item.name))), who]] : [];
     });
   };
-  const book: Book | null = service && site.style.booking?.on ? { rules: bookingOf(site.style, hours), taken } : null;
+  const span = async (from: string, days: number): Promise<Record<string, Taken>> => {
+    if (local) return Object.fromEntries(await Promise.all(Array.from({ length: days }, async (_, index) => { const date = addDays(from, index); return [date, await taken(date)] as const; })));
+    const response = await fetch(`/api/vaqt?slug=${slug}&kun=${from}&kunlar=${days}`), answer = await response.json();
+    if (!answer?.days) throw new Error("vaqt");
+    return answer.days;
+  };
+  const book: Book | null = service && site.style.booking?.on ? { rules: bookingOf(site.style, hours), taken, span } : null;
 
   const send = async (form: Send, given?: Basket): Promise<Result> => {
     const sent = lines;
@@ -188,7 +194,7 @@ export function ShopProvider({ site, slug, local, demo, children }: { site: Shop
     const answer = await response?.json().catch(() => null);
     if (response?.ok) {
       if (!form.call && !only) setCart([]);
-      return { ok: true, number: String(answer?.number ?? ""), local: false, pay: answer?.pay };
+      return { ok: true, number: String(answer?.number ?? ""), local: false, key: answer?.key || undefined, pay: answer?.pay };
     }
     if (answer?.error === "items") return { ok: false, text: "Mahsulotlar yangilangan. Sahifani yangilab, qayta tanlang." };
     if (answer?.error === "stock") return { ok: false, text: String(answer.text) };

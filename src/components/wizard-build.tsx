@@ -53,7 +53,7 @@ export function StepFeatures() {
           <AsideTitle>Tanlangan funksiyalar</AsideTitle>
           <div className="space-y-2">{list.filter((item) => wiz.features.includes(item.key)).map((item) => <AsideRow key={item.key} icon={ICONS[item.icon]} label={item.title} />)}</div>
           <div className="rounded-[18px] border bg-white p-4" style={{ borderColor: "#EEF4F1" }}>
-            <div className="mb-2 flex items-center gap-2 text-[17px] font-extrabold"><Settings className="size-5" style={{ color: W.muted }} />Admin panel: {PANEL_NAME[info.panel]}</div>
+            <div className="mb-2 flex items-center gap-2 text-[17px] font-extrabold"><Settings className="size-5" style={{ color: W.muted }} />Admin panel: {wiz.niche === "sartarosh" ? "Sartaroshxona paneli" : PANEL_NAME[info.panel]}</div>
             <p className="mb-2 text-[13.5px] font-semibold" style={{ color: W.muted }}>Tayyor panel ishlatiladi: tanlovingizga qarab bo&apos;limlar yoqiladi yoki yashiriladi.</p>
             <div className="space-y-1">{panel.map(([label, on]) => <div key={label} className="flex items-center justify-between text-[15px] font-bold"><span>{label}</span><span className={cn("rounded-full px-2.5 py-0.5 text-[12.5px]", on ? "bg-[#E4F7E9] text-[#15803D]" : "bg-[#F1F4F3] text-[#939E99]")}>{on ? "Faol" : "Yashirin"}</span></div>)}</div>
           </div>

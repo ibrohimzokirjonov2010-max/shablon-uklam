@@ -4,6 +4,7 @@ import { BEZONE, goodsOf, hallPhoto, makeKlub, READY_HALLS } from "./klub/catalo
 import { ALMAZ_ADDRESS, ALMAZ_FACTS, ALMAZ_LEAD, ALMAZ_TITLE, almazGoods, GARNET } from "./almaz";
 import { BOX_FACTS, BOX_LEAD, BOX_TITLE, boxGoods, SHOT as BOX_SHOT } from "./applebox";
 import { PLUM, SOUL_FACTS, SOUL_LEAD, SOUL_PHOTO, SOUL_TITLE, soulGoods } from "./soul";
+import { umarGoods, UMAR_ADDRESS, UMAR_FACTS, UMAR_LEAD, UMAR_NAVY, UMAR_PHOTO } from "./umar";
 import { WATCHES_ADDRESS, WATCHES_FACTS, WATCHES_LEAD, WATCHES_TITLE, watchesGoods } from "./watches";
 import { FORTIME_BARS, FORTIME_FACTS, FORTIME_LEAD, FORTIME_TITLE, fortimeGoods } from "./fortime";
 import { MEDIUM_FACTS, MEDIUM_LEAD, MEDIUM_TITLE, mediumGoods } from "./medium";
@@ -310,6 +311,14 @@ const SPECS: Record<string, Spec> = {
     contact: { ...beauty.contact, hours: "Har kuni, 10:00 – 19:00" },
     footer: "Soch, vizaj, tirnoq va qosh.",
   },
+  sartaroshumar: {
+    ...beauty, name: "Sartarosh Umar", logo: "logo-sartarosh", social: "sartarosh_umar", foot: UMAR_NAVY, dark: true,
+    demo: { phone: "+998 88 940 68 68", address: UMAR_ADDRESS, telegram: "sartarosh_umar", instagram: "sartarosh_umar", lead: UMAR_LEAD, salon: JSON.stringify(UMAR_FACTS) },
+    look: { primary: UMAR_NAVY, heroColor: UMAR_NAVY, page: "#FFFFFF", font: "Inter", radius: 28, buttonStyle: "pill", design: "sartarosh-c1" },
+    hero: { ...beauty.hero, eyebrow: "Sartaroshxona", title: "Sartarosh Umar", text: UMAR_LEAD, button: "Navbatga yozilish", image: UMAR_PHOTO("usta"), position: "30% 22%" },
+    contact: { ...beauty.contact, hours: "Har kuni, 08:00 – 21:00" },
+    footer: "Erkaklar sartaroshxonasi.",
+  },
   alibi: {
     ...wear, name: "Qadam Sport", social: "krossovka", foot: "#111113",
     demo: { phone: "+998 90 123 45 67", address: "Chilonzor, 9-kvartal", telegram: "", instagram: "", salon: JSON.stringify(ALIBI_FACTS) },
@@ -415,7 +424,7 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
   const about = info.about?.trim();
   const telegram = demo ? demo.telegram : handle, instagram = demo ? demo.instagram : handle;
   const list = spec.goods.list;
-  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "denta" ? dentaGoods(!given) : id === "sadaf" ? sadafGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "medium" ? mediumGoods() : id === "watchesuzb" ? watchesGoods() : id === "soulwatch" ? soulGoods(!given) : id === "fortime" ? fortimeGoods(!given) : id === "almazsilver" ? almazGoods() : id === "applebox" ? boxGoods() : id === "bezone" ? goodsOf(given ? makeKlub({ name, phone: "", address: "", hours: "", games: [], more: [], goods: READY_HALLS }).zones : BEZONE.zones, hallPhoto) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Qadam")]) : list.map(([title, category, price, image, description, sizes], index) => ({
+  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "denta" ? dentaGoods(!given) : id === "sadaf" ? sadafGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "sartaroshumar" ? umarGoods() : id === "medium" ? mediumGoods() : id === "watchesuzb" ? watchesGoods() : id === "soulwatch" ? soulGoods(!given) : id === "fortime" ? fortimeGoods(!given) : id === "almazsilver" ? almazGoods() : id === "applebox" ? boxGoods() : id === "bezone" ? goodsOf(given ? makeKlub({ name, phone: "", address: "", hours: "", games: [], more: [], goods: READY_HALLS }).zones : BEZONE.zones, hallPhoto) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Qadam")]) : list.map(([title, category, price, image, description, sizes], index) => ({
     id: `${id}-${index + 1}`, name: title, sku: `${spec.niche.slice(0, 2).toUpperCase()}-${String(index + 1).padStart(3, "0")}`, category, price, stock: 10, active: true, image, description, sizes: sizes ?? [], colors: [],
   }));
   const section = (type: Section["type"], label: string, data: Section["data"]): Section => ({ id: type, type, label, hidden: false, data });
@@ -441,5 +450,5 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
       ]),
     }),
   ];
-  return { id, niche: spec.niche, sections: sections.filter((item): item is Section => Boolean(item)), style: { ...BASE, ...spec.look, ...(id === "bezone" && !given ? { klub: BEZONE } : {}), ...(!given && id === "denta" ? { people: DENTA_PEOPLE } : !given && id === "sadaf" ? { people: SADAF_PEOPLE } : {}), ...(spec.niche === "salon" ? { booking: { on: true, ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}) }, products };
+  return { id, niche: spec.niche, sections: sections.filter((item): item is Section => Boolean(item)), style: { ...BASE, ...spec.look, ...(id === "bezone" && !given ? { klub: BEZONE } : {}), ...(!given && id === "denta" ? { people: DENTA_PEOPLE } : !given && id === "sadaf" ? { people: SADAF_PEOPLE } : {}), ...(spec.niche === "salon" ? { booking: { on: true, ahead: id === "sartaroshumar" ? 14 : 30, step: 30, seats: 1, auto: id === "sartaroshumar", set: false, week: [] } } : {}) }, products };
 }
