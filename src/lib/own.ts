@@ -5,6 +5,7 @@ import { isDish } from "@/lib/checkout";
 import { useApp } from "@/lib/data/store";
 import { MAIN_HOST, SITES_ROOT } from "@/lib/shop-host";
 import type { NicheId, Order, OrderStatus } from "@/lib/data/types";
+import { isTrial } from "@/lib/data/types";
 
 export const SITE_HOST = MAIN_HOST;
 /** The free address every shop has. */
@@ -48,6 +49,7 @@ export type Buyer = { id: string; initials: string; name: string; phone: string;
 export function buyersOf(orders: Order[]): Buyer[] {
   const map = new Map<string, Buyer>();
   for (const order of orders) {
+    if (isTrial(order)) continue;
     const paid = order.status === "bekor" ? 0 : order.total;
     const old = map.get(order.phone);
     if (old) { old.orders += 1; old.spent += paid; continue; }
@@ -108,7 +110,11 @@ const request: Words = {
   crm: { about: "Ariza qoldirganlar va ular so'ragan xizmatlar.", count: "Arizalar", spent: "Jami summa", last: "Oxirgi ariza", best: "Ko'p so'raydi", hint: "Masalan: nimaga qiziqdi, qachon qo'ng'iroq qilish kerak...", empty: "Hali mijoz yo'q. Birinchi arizadan keyin shu yerda paydo bo'ladi." },
 };
 
+const club: Words = { ...booking, list: "Bronlar", one: "Bron", goods: "Zallar", item: "Zal", note: "Izoh", ask: "Masalan: VIP zal", empty: "Hali bron yo'q. Mijoz saytda joy band qilsa, shu yerda chiqadi.",
+  crm: { ...booking.crm, about: "Klubga kelganlar va ularning bronlari.", count: "Bronlar", hint: "Masalan: qaysi joyni yoqtiradi", empty: "Hali mijoz yo'q. Birinchi brondan keyin shu yerda paydo bo'ladi." } };
+
 export function wordsFor(niche: NicheId | undefined, service: boolean): Words {
+  if (niche === "klub") return club;
   if (service) return niche === "klinika" ? clinic : niche === "salon" ? booking : request;
   if (niche === "kafe") return cafe;
   return niche === "klinika" ? { ...shop, goods: "Dorilar", item: "Dori", variants: ["Qadoq", ""], ask: "Masalan: Vitaminlar", crm: { ...shop.crm, hint: "Masalan: qaysi dorini so'rab turadi..." } } : niche === "atir" ? { ...shop, goods: "Atirlar", item: "Atir", variants: ["Hajm", ""], ask: "Masalan: Ayollar uchun", crm: { ...shop.crm, best: "Sevimli atiri", hint: "Masalan: yoqtirgan hidi, sovg'a uchun oladi..." } } : shop;

@@ -24,7 +24,7 @@ const ALL: One[] = [
   { kind: "amocrm", name: "amoCRM", job: "CRM", what: (one) => `Har bir yangi ${one} bitim bo'lib tushadi` },
   { kind: "bitrix", name: "Bitrix24", job: "CRM", what: (one) => `Har bir yangi ${one} bitim bo'lib tushadi` },
 ];
-const ACCENT: Record<string, string> = { kafe: "#C8170F", atir: "#6B2190", klinika: "#0057E8", salon: "#9C1C86" };
+const ACCENT: Record<string, string> = { klub: "#C84A00", kafe: "#C8170F", atir: "#6B2190", klinika: "#0057E8", salon: "#9C1C86" };
 const clock = (iso: string) => { const at = new Date(iso); const two = (value: number) => String(value).padStart(2, "0"); return `${at.toDateString() === new Date().toDateString() ? "bugun" : `${two(at.getDate())}.${two(at.getMonth() + 1)}`} ${two(at.getHours())}:${two(at.getMinutes())}`; };
 const count = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const main = "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[12px] bg-[var(--cn)] font-bold text-white transition-[filter] hover:brightness-110 disabled:opacity-60 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--cn)]";

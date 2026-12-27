@@ -16,6 +16,7 @@ import { dayOf, timeOf } from "@/lib/own";
 import { som } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { Order, OrderStatus } from "@/lib/data/types";
+import { isTrial } from "@/lib/data/types";
 
 const MONTHS = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"];
 const TABS = [["Umumiy tahlil", BarChart3], ["Sotuvlar", TrendingUp], ["Buyurtmalar", ShoppingCart], ["Mijozlar", Users], ["Taomlar", Hamburger], ["Kuryerlar", Motorbike], ["Hududlar", MapPin]] as const;
@@ -75,8 +76,8 @@ export function FoodStats() {
   const before = new Date(start);
   before.setDate(before.getDate() - days);
   const time = (order: Order) => (order.at ? new Date(order.at).getTime() : 0);
-  const now = orders.filter((order) => time(order) >= start.getTime());
-  const old = orders.filter((order) => time(order) >= before.getTime() && time(order) < start.getTime());
+  const now = orders.filter((order) => !isTrial(order) && time(order) >= start.getTime());
+  const old = orders.filter((order) => !isTrial(order) && time(order) >= before.getTime() && time(order) < start.getTime());
   const real = now.filter((order) => order.status !== "bekor");
   const sales = real.filter((order) => order.total > 0);
   const oldSales = old.filter((order) => paid(order) > 0);

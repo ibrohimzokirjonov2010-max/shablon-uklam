@@ -38,6 +38,7 @@ const niches: { id: NicheId; title: string; text: string }[] = [
   { id: "kafe", title: "Kafe / Fast-food", text: "Kafe, restoran yoki tez ovqat uchun sayt." },
   { id: "klinika", title: "Klinika / Shifokor", text: "Tibbiy xizmatlar va onlayn qabul uchun sayt." },
   { id: "salon", title: "Go'zallik saloni", text: "Sartaroshlik, kosmetologiya va go'zallik xizmatlari uchun sayt." },
+  { id: "klub", title: "Kompyuter xona", text: "Kompyuter klubi, PlayStation va kinozal uchun sayt." },
   { id: "boshqa", title: "Boshqa", text: "Yuqoridagilardan boshqa biznes yo'nalishi." },
 ];
 
@@ -119,6 +120,7 @@ const previewFor: Record<NicheId, { image: string; title: string; dark?: boolean
   kafe: { image: "/design/site/coffee.jpg", title: "Mazali taomlar", nav: [], cta: "" },
   klinika: { image: "/design/site/med.jpg", title: "Salomatlik", nav: [], cta: "" },
   salon: { image: "/design/site/beauty.jpg", title: "Go'zallik", nav: [], cta: "" },
+  klub: { image: "/klub/zal-1.webp", title: "Kompyuter xona", dark: true, nav: [], cta: "" },
   boshqa: { image: "/design/site/moda.jpg", title: "Yangi sayt", nav: [], cta: "" },
 };
 

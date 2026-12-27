@@ -65,6 +65,12 @@ import type { Category } from "@/lib/goods";
 import { useApp } from "@/lib/data/store";
 import { SiteMark } from "./site-logo";
 import { AlibiSite } from "./alibi-site";
+import { AlmazSite } from "./almaz-site";
+import { AppleboxSite } from "./applebox-site";
+import { KlubSite } from "./klub-site";
+import { FortimeSite } from "./fortime-site";
+import { SoulSite } from "./soul-site";
+import { WatchesSite } from "./watches-site";
 import { MediumSite } from "./medium-site";
 import { AzizSite } from "./aziz-site";
 import { BurgerSite } from "./burger-site";
@@ -141,6 +147,12 @@ export function Storefront({
   const currentId = selectedId === undefined ? selectedSectionId : selectedId;
   if (style.design === "atir-c6") return <AzizSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "kiyim-c6") return <MediumSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
+  if (style.design === "klub-c1") return <KlubSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
+  if (style.design === "elektronika-c1") return <AppleboxSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
+  if (style.design === "taqinchoq-c1") return <AlmazSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
+  if (style.design === "soat-c8") return <SoulSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
+  if (style.design === "soat-c7") return <WatchesSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
+  if (style.design === "soat-c6") return <FortimeSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "krossovka-c6") return <AlibiSite site={{ sections, style, products }} live={live} rich={rich} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "stomatologiya-c6") return <DentaSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "stomatologiya-c7") return <SadafSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
@@ -779,7 +791,7 @@ function FooterView({ data, header, primary, second }: { data: Data; header?: Se
       <div className={cn("mt-[13px] flex flex-wrap items-center justify-between gap-3 border-t pt-[10px]", light ? "border-line" : "border-white/30")}>
         <span>{String(data.copyright)}</span>
         <span className="flex gap-[8px] text-[10.5px] font-bold">
-          {String(data.payments || "Click|Payme|Uzum").split("|").map((name) => <span key={name} className="inline-flex items-center gap-[5px] rounded-full bg-white py-[3px] pl-[4px] pr-[11px] text-[#160E3A]"><PayIcon id={name} size={18} />{name === "naqd" ? "Naqd" : name}</span>)}
+          {String(data.payments || "naqd").split("|").map((name) => <span key={name} className="inline-flex items-center gap-[5px] rounded-full bg-white py-[3px] pl-[4px] pr-[11px] text-[#160E3A]"><PayIcon id={name} size={18} />{name === "naqd" ? "Naqd" : name === "karta" ? "Karta" : name}</span>)}
         </span>
       </div>
     </footer>

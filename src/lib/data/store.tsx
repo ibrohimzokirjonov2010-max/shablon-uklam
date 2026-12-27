@@ -297,9 +297,8 @@ function reducer(state: AppState, action: Action): AppState {
       const base = name.toLowerCase().replace(/['‘’ʻ`]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 36).replace(/-$/, "");
       const wanted = base.length < 3 ? `${base || "sayt"}-${id.slice(-4)}` : base;
       // Namuna saytlar faqat dizayn uchun: egasining birinchi sayti ochilganda ular yo'qoladi.
-      // Shu nomdagi chop etilmagan qoralama almashtiriladi, nusxasi ko'paymaydi.
-      const twin = (site: AppState["sites"][number]) => site.status === "draft" && site.name === name;
-      const mine = state.own ? state.sites.filter((site) => !twin(site)) : [];
+      // Egasining qoralamasi hech qachon o'chirilmaydi, nomi bir xil bo'lsa ham.
+      const mine = state.own ? state.sites : [];
       const kept = Object.fromEntries(Object.entries(state.saved).filter(([key]) => mine.some((site) => site.id === key)));
       const slug = mine.some((site) => site.slug === wanted) ? `${wanted}-${mine.length + 1}` : wanted;
       return {
@@ -325,9 +324,9 @@ function reducer(state: AppState, action: Action): AppState {
       };
     }
     case "create-site": {
-      // Faqat egasining o'z saytlari qoladi; namuna do'kon ma'lumotlari o'chadi. Shu nomdagi qoralama almashtiriladi.
+      // Faqat egasining o'z saytlari qoladi; namuna do'kon ma'lumotlari o'chadi. Boshqa qoralamalar, nomi bir xil bo'lsa ham, qoladi.
       const pack = action.pack;
-      const mine = state.own ? state.sites.filter((site) => !(site.status === "draft" && (site.name === pack.name || site.id === pack.id))) : [];
+      const mine = state.own ? state.sites.filter((site) => !(site.status === "draft" && site.id === pack.id)) : [];
       const kept = Object.fromEntries(Object.entries(state.saved).filter(([key]) => mine.some((site) => site.id === key)));
       const taken = (slug: string) => mine.some((site) => site.slug === slug);
       let slug = pack.slug;

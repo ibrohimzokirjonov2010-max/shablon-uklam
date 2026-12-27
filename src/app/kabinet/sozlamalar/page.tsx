@@ -1,6 +1,6 @@
 "use client";
 
-import { useAtir, useClinic, useFood, useSalon, useShopPanel } from "@/lib/family";
+import { useAtir, useClinic, useFood, useKlub, useSalon, useShopPanel } from "@/lib/family";
 import { Mine } from "@/components/studio-own";
 import { later } from "@/components/parts";
 
@@ -13,7 +13,7 @@ const ShopSettings = later("shop-settings", "ShopSettings");
 const AtirSettings = later("atir-account", "AtirSettings");
 
 function Other() {
-  const [food, salon, shop] = [useFood(), useSalon(), useShopPanel()];
+  const [food, salon, panel, klub] = [useFood(), useSalon(), useShopPanel(), useKlub()], shop = panel || klub;
   if (food) return <FoodSettings />;
   if (salon) return <SalonSettings />;
   if (shop) return <ShopSettings />;

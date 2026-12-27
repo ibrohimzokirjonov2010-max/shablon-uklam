@@ -322,7 +322,7 @@ export const tickets: Ticket[] = [
 export const faqs = [
   { q: "Yetkazib berish qancha vaqt oladi?", a: "Toshkent ichida odatda 24 soat, viloyatlarga 2–4 kun." },
   { q: "Mahsulotni qaytarish mumkinmi?", a: "Ha, 14 kun ichida yorlig'i saqlangan holda qaytarishingiz mumkin." },
-  { q: "Qanday to'lov turlari bor?", a: "Click, Payme, Uzum va naqd pul." },
+  { q: "Qanday to'lov turlari bor?", a: "Naqd yoki karta. Aniq usulni buyurtmada kelishamiz." },
   { q: "O'lchamlari to'g'ri kelmasa-chi?", a: "Almashtiramiz yoki pulni qaytaramiz." },
   { q: "Do'konga borib ko'rsa bo'ladimi?", a: "Ha, Chilonzor 9-kvartalda showroom ishlaydi." },
 ];
@@ -330,7 +330,7 @@ export const faqs = [
 export const features = [
   { icon: "truck", title: "Bepul yetkazish", text: "Butun O'zbekiston bo'ylab" },
   { icon: "badge", title: "Sifat kafolati", text: "Original mahsulotlar" },
-  { icon: "card", title: "Qulay to'lov", text: "Click, Payme, Uzum" },
+  { icon: "card", title: "Qulay to'lov", text: "Naqd yoki karta" },
   { icon: "headset", title: "Mijozlar bilan aloqa", text: "Har doim yordamdamiz" },
 ];
 
@@ -348,7 +348,13 @@ export const templates = [
   { id: "pablo", preview: "/design/tpl/pablo.jpg", name: "Pablo", niche: "Kafe / Fast-food" as const, nicheId: "kafe" as const, image: photos.burger, title: "BBQ, klab sendvich, shaurma va fast food", text: "41 ta taom, savat, buyurtmalar va profil bilan tayyor sayt", tone: "light" },
   { id: "burger505", preview: "/design/tpl/burger505.jpg", name: "505 Burger", niche: "Kafe / Fast-food" as const, nicheId: "kafe" as const, image: photos.burger, title: "Qorningiz ochdimi?", text: "Aylanadigan bannerlar, 26 ta taom, 2+1 aksiya va suvsimon menyu bilan tayyor burgerxona", tone: "dark" },
   { id: "medium", preview: "/design/tpl/medium.jpg", name: "MEDIUM", niche: "Kiyim" as const, nicheId: "kiyim" as const, image: "/medium/look/ko-k-ustiga-ko-k-foto.webp", title: "Boshdan oyoq tayyor obraz", text: "Tayyor obrazlar, bir bosishda butun kiyim savatga, oyoq o'lchami bo'yicha tanlash va 56 ta mahsulotli katalog", tone: "light" },
-  { id: "alibi", preview: "/design/tpl/alibi.jpg", name: "Qadam Sport", niche: "Kiyim" as const, nicheId: "kiyim" as const, image: photos.sneakers, title: "Bugun oyog'ingizda nima?", text: "3D krossovka, kiydirib ko'rish, razmerli katalog va 44 ta juftlik bilan tayyor krossovka do'koni", tone: "light" },
+  { id: "applebox", preview: "/design/tpl/applebox.jpg", name: "Apple Box", niche: "Elektronika" as const, nicheId: "kiyim" as const, image: "/applebox/p/powerbank-165.webp", title: "Barchasini shu yerdan toping", text: "Ochiq quti ichidan chiqqan gadjetlar, sovg'a byudjeti surgichi, shishasimon menyu, savatga uchadigan mahsulot va 32 ta tayyor gadjet", tone: "light" },
+  { id: "fortime", preview: "/design/tpl/fortime.jpg", name: "Fortime", niche: "Soat" as const, nicheId: "kiyim" as const, image: "/fortime/p/seronis-kvadrat-yashil.webp", title: "Oldin tekshiring, keyin to'lang", text: "Brend, tasma va narx bo'yicha filtr, rangi bilan almashadigan rasmlar, xususiyatlar jadvali va 31 ta modelli soat do'koni", tone: "dark" },
+  { id: "almazsilver", preview: "/design/tpl/almazsilver.jpg", name: "Almaz Silver", niche: "Taqinchoq" as const, nicheId: "kiyim" as const, image: "/almaz/solitaire.webp", title: "925 proba kumush uzuklar", text: "Ismni 3D uzukda ko'rish, uzuk o'lchamini aniqlash, moissanite va olmos taqqosi, telefonda suyuq shisha menyu", tone: "dark" },
+  { id: "bezone", preview: "/design/tpl/bezone.jpg", name: "BeZone Gaming", niche: "Kompyuter xona" as const, nicheId: "klub" as const, image: "/klub/zal-1.webp", title: "Joyingizni oldindan band qiling", text: "Neon zallar bo'ylab 3D sayr, zal xaritasidan joy tanlash, narx hisoblagich, QR chipta, o'zbek va rus tili", tone: "dark" },
+  { id: "soulwatch", preview: "/design/tpl/soulwatch.jpg", name: "Soul Watch", niche: "Soat" as const, nicheId: "kiyim" as const, image: "/soul/nafis-pushti.webp", title: "Qo'lingizga yarashgan soat", text: "Soatni bilakda haqiqiy nisbatda ko'rish, millari yuradigan jonli soat, rang va tasma filtri, tez buyurtma va telefonda suyuq shisha menyu", tone: "dark" },
+  { id: "watchesuzb", preview: "/design/tpl/watchesuzb.jpg", name: "Watches UZB", niche: "Soat" as const, nicheId: "kiyim" as const, image: "/watches/hero.webp", title: "Chilonzordagi qo'l soatlari do'koni", text: "Bosh sahifada soat videosi, o'zbek va rus tili, bo'lib to'lash hisobi va telefonda suyuq shisha menyu", tone: "dark" },
+  { id: "alibi", preview: "/design/tpl/alibi.jpg", name: "Qadam Sport", niche: "Krossovka" as const, nicheId: "kiyim" as const, image: photos.sneakers, title: "Bugun oyog'ingizda nima?", text: "3D krossovka, kiydirib ko'rish, razmerli katalog va 44 ta juftlik bilan tayyor krossovka do'koni", tone: "light" },
   { id: "gentleman", preview: "/design/tpl/gentleman.jpg", name: "GentleMan", niche: "Kiyim" as const, nicheId: "kiyim" as const, image: photos.man, title: "Erkaklar uchun stil va sifat", text: "Klassik va zamonaviy kiyimlar", tone: "dark" },
   { id: "doriorzu", preview: "/design/tpl/doriorzu.jpg", name: "DoriOrzu", niche: "Klinika" as const, nicheId: "klinika" as const, image: photos.doctor, title: "Sog'lig'ingiz uchun ishonchli dorilar", text: "Keng assortiment va qulay narxlar", tone: "light" },
   { id: "eliteparfum", preview: "/design/tpl/eliteparfum.jpg", name: "EliteParfum", niche: "Atir" as const, nicheId: "atir" as const, image: photos.perfume, title: "Elita atirlar kolleksiyasi", text: "Original brendlar va noyob hidlar", tone: "dark" },

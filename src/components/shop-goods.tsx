@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Boxes, Check, ChevronLeft, CircleCheck, Copy, EllipsisVertical, Eye, EyeOff, FileText, FolderOpen, ImagePlus, Pencil, Plus, Save, Tag, Trash2, TriangleAlert, Upload, WandSparkles, X } from "lucide-react";
 import { Ask, Card, Empty, Field, Find, Head, LEVEL, Pages, Photo, Pick, Pill, Sheet, Stat, Stats, Sum, Switch, Title, box, card, digitsOf, lineBtn, mainBtn, muted, softBtn } from "./shop-kit";
+import { ENGRAVED, RING_SIZES } from "@/lib/almaz";
 import { cn } from "@/lib/cn";
 import type { Product, Variant } from "@/lib/data/types";
 import { withDeals } from "@/lib/deals";
@@ -110,7 +111,7 @@ const skuOf = (name: string, count: number) => `${latin(name).slice(0, 3) || "MH
 const COLORS: [string, string][] = [["Qora", "#111111"], ["Oq", "#FFFFFF"], ["Kulrang", "#8E8E93"], ["Ko'k", "#1F4FBF"], ["Qizil", "#C8202F"], ["Yashil", "#1F8A4C"], ["Bej", "#D9C3A0"], ["Jigarrang", "#6B4226"], ["Pushti", "#F29AB8"], ["Sariq", "#F2C230"]];
 const hue = (name: string) => COLORS.find(([one]) => one.toLowerCase() === name.toLowerCase())?.[1];
 const Dot = ({ name }: { name: string }) => hue(name) ? <i className="size-4 shrink-0 rounded-full border border-[#B9B0D3]" style={{ background: hue(name) }} /> : null;
-const SETS: Record<string, string[]> = { kiyim: ["XS", "S", "M", "L", "XL", "XXL"], oyoq: ["38", "39", "40", "41", "42", "43", "44"] };
+const SETS: Record<string, string[]> = { kiyim: ["XS", "S", "M", "L", "XL", "XXL"], uzuk: RING_SIZES, oyoq: ["38", "39", "40", "41", "42", "43", "44"] };
 const STEPS = ["Asosiy", "Rasm va narx", "Variantlar"];
 
 function Editor({ app, old }: { app: ShopData; old?: Product }) {
@@ -130,6 +131,7 @@ function Editor({ app, old }: { app: ShopData; old?: Product }) {
   const photos = [form.image, ...(form.images ?? [])].filter(Boolean);
   const setPhotos = (list: string[]) => patch({ image: list[0] ?? "", images: list.slice(1) });
   const base = form.sku || skuOf(form.name, products.length + 1);
+  const jewel = style.design === "taqinchoq-c1" || /uzuk|taqinchoq|kumush|tilla/i.test(`${form.category} ${form.name}`);
   const shoe = /poyabzal|krossovk|tufli|etik|shippak/i.test(`${form.category} ${form.name}`);
   const off = form.salePrice && form.price ? Math.round((1 - form.salePrice / form.price) * 100) : 0;
   /** Every size with every colour; what was counted before stays. */
@@ -175,8 +177,9 @@ function Editor({ app, old }: { app: ShopData; old?: Product }) {
   };
   const page = (index: number) => (step === index ? "" : "max-md:hidden");
   const chip = "inline-flex min-h-11 items-center gap-2 rounded-[11px] bg-[#EDE2FF] pl-3.5 text-[16px] font-bold text-[#4A08A8]";
-  const addKind = (value: string) => { const list = value.split(",").map((one) => one.trim().slice(0, 24)).filter(Boolean); if (ask === "size") setKinds([...new Set([...form.sizes, ...list])].slice(0, 20), form.colors); else setKinds(form.sizes, [...new Set([...form.colors, ...list])].slice(0, 12)); };
-  const options = ask === "size" ? (shoe ? SETS.oyoq : SETS.kiyim) : COLORS.map(([name]) => name);
+  const addKind = (value: string) => { const list = value.split(jewel ? /[;\s]+|,(?!\d)/ : ",").map((one) => one.trim().slice(0, 24)).filter(Boolean); if (ask === "size") setKinds([...new Set([...form.sizes, ...list])].slice(0, 20), form.colors); else setKinds(form.sizes, [...new Set([...form.colors, ...list])].slice(0, 12)); };
+  const engraved = (form.tags ?? []).some((one) => one.toLowerCase() === ENGRAVED.toLowerCase());
+  const options = ask === "size" ? (jewel ? SETS.uzuk : shoe ? SETS.oyoq : SETS.kiyim) : COLORS.map(([name]) => name);
   const have = ask === "size" ? form.sizes : form.colors;
   return (
     <form onSubmit={(event) => { event.preventDefault(); if (step < 2 && window.innerWidth < 768) { if (step === 0 && !form.name.trim()) { check(); return; } setStep(step + 1); window.scrollTo({ top: 0 }); } else save(false); }}>
@@ -189,7 +192,7 @@ function Editor({ app, old }: { app: ShopData; old?: Product }) {
             <Card className={cn("grid content-start gap-4 p-4 md:p-5", page(0))}>
               <Title>Asosiy ma&apos;lumotlar</Title>
               <Field label="Nomi" must error={error.name}><input value={form.name} maxLength={80} onChange={(event) => patch({ name: event.target.value })} placeholder={words.stock ? "Masalan: Hudi (qora)" : "Masalan: Konditsioner o'rnatish"} className={cn(box, "h-[52px] text-[17px] font-semibold", error.name && "!border-[#C4131F]")} /></Field>
-              <Field label="Tavsif" note="ixtiyoriy"><textarea rows={5} maxLength={600} value={form.description} onChange={(event) => patch({ description: event.target.value })} placeholder={words.stock ? "Matosi, kimga mosligi, parvarishi" : "Nima qilinadi, qancha vaqt oladi, narxga nima kiradi"} className={cn(box, "py-3")} /></Field>
+              <Field label="Tavsif" note="ixtiyoriy"><textarea rows={5} maxLength={600} value={form.description} onChange={(event) => patch({ description: event.target.value })} placeholder={words.stock ? "Matosi, kimga mosligi, parvarishi" : "Nima qilinadi, qancha vaqt oladi, narxga nima kiradi"} className={cn(box, "py-3")} />{style.design === "soat-c8" ? <span className="mt-1.5 block text-[15px] font-normal text-[#4B4569]">Xususiyatlarni har qatorga bittadan yozing: Diametri: 40 mm, Tasmasi: Charm. Saytdagi filtr shulardan yig&apos;iladi. Bir nechta rang bo&apos;lsa, rasmlarni ranglar tartibida, har rangga teng sonda qo&apos;ying. Yangi modelga &quot;Yangi&quot; tegini yozing.</span> : style.design === "taqinchoq-c1" ? <span className="mt-1.5 block text-[15px] font-normal text-[#4B4569]">Materiali va toshini alohida qatorga yozing, masalan: Materiali: Kumush 925 proba. Saytda narx ostida chiqadi.</span> : style.design === "elektronika-c1" ? <span className="mt-1.5 block text-[15px] font-normal text-[#4B4569]">Birinchi qator qisqa tavsif. Keyingi har bir qator saytda belgi bilan chiqadi. Qutidagilar uchun: Qutida: kabel; adapter. Yangi mahsulotga &quot;Yangi&quot; tegini qo&apos;ying.</span> : style.design === "soat-c6" || style.design === "soat-c7" ? <span className="mt-1.5 block text-[15px] font-normal text-[#4B4569]">Xususiyatlarni har qatorga bittadan yozing, masalan: Oynasi: Safir. Saytda jadval bo&apos;lib chiqadi.</span> : null}</Field>
             </Card>
             <Card className={cn("p-4 md:p-5", page(1))}>
               <Title sub={`${photos.length}/6 ta, birinchisi asosiy`}>Rasmlar</Title>
@@ -225,6 +228,8 @@ function Editor({ app, old }: { app: ShopData; old?: Product }) {
         <div className="grid gap-4">
           <Card className={cn("p-4 md:p-5", page(2))}>
             <div className="flex items-center justify-between gap-3"><Title sub={form.active ? "Do'koningizda ko'rinadi va sotiladi" : "Mijozlar ko'rmaydi"}>{form.active ? "Saytda ko'rinadi" : "Yashirin"}</Title><Switch on={form.active} set={(active) => patch({ active })} label="Saytda ko'rinsin" /></div>
+            {style.design === "soat-c8" ? <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#EDE8F7] pt-3"><span className="text-[15.5px] leading-snug"><b className="block">Bosh sahifada chiqsin</b><span className={muted}>Tanlangan soatlar qatorida</span></span><Switch on={Boolean(form.featured)} set={(featured) => patch({ featured })} label="Bosh sahifada" /></div> : null}
+            {style.design === "taqinchoq-c1" ? <><div className="mt-3 flex items-center justify-between gap-3 border-t border-[#EDE8F7] pt-3"><span className="text-[15.5px] leading-snug"><b className="block">Ism yoziladi</b><span className={muted}>Mijoz yozuvni saytda kiritadi</span></span><Switch on={engraved} set={(on) => patch({ tags: [...(form.tags ?? []).filter((one) => one.toLowerCase() !== ENGRAVED.toLowerCase()), ...(on ? [ENGRAVED] : [])] })} label="Ism yoziladi" /></div><div className="mt-3 flex items-center justify-between gap-3 border-t border-[#EDE8F7] pt-3"><span className="text-[15.5px] leading-snug"><b className="block">Katalogda katta chiqsin</b><span className={muted}>Eng chiroyli 1 yoki 2 tasiga yoqing</span></span><Switch on={Boolean(form.featured)} set={(featured) => patch({ featured })} label="Katta rasm" /></div></> : null}
             {words.stock ? <><div className="mt-3 flex items-center justify-between gap-3 border-t border-[#EDE8F7] pt-3"><span className="text-[15.5px] leading-snug"><b className="block">Tugasa, o&apos;zi yashirinsin</b><span className={muted}>Qoldiq 0 bo&apos;lganda</span></span><Switch on={Boolean(form.autoOut)} set={(autoOut) => patch({ autoOut })} label="Tugasa yashirish" /></div><div className="mt-3 border-t border-[#EDE8F7] pt-3"><Field label="Qancha qolsa ogohlantirilsin"><Sum label="Ogohlantirish chegarasi" unit="ta" value={form.minStock ?? LOW} set={(minStock) => patch({ minStock: Math.min(999, minStock) })} /></Field></div></> : null}
           </Card>
           <Card className={cn("grid gap-4 p-4 md:p-5", page(0))}>
@@ -247,7 +252,7 @@ function Editor({ app, old }: { app: ShopData; old?: Product }) {
       {ask === "size" || ask === "color" ? (
         <Sheet title={ask === "size" ? "O'lcham qo'shish" : "Rang qo'shish"} close={() => setAsk("")}>
           <div className="flex flex-wrap gap-2.5">{options.map((one) => { const on = have.includes(one); return <button key={one} type="button" aria-pressed={on} onClick={() => (on ? (ask === "size" ? setKinds(form.sizes.filter((item) => item !== one), form.colors) : setKinds(form.sizes, form.colors.filter((item) => item !== one))) : addKind(one))} className={cn("inline-flex min-h-[50px] min-w-[58px] items-center justify-center gap-2 rounded-[13px] border-2 px-4 text-[17px] font-bold", on ? "border-[#6A11E8] bg-[#EDE2FF] text-[#4A08A8]" : "border-[#DAD3EC]")}>{ask === "color" ? <Dot name={one} /> : null}{one}</button>; })}</div>
-          <div className="mt-5 flex gap-2.5"><input aria-label="O'zingiz yozing" value={typed} placeholder={ask === "size" ? "Boshqasi: 48, 50" : "Boshqasi: To'q yashil"} onChange={(event) => setTyped(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addKind(typed); setTyped(""); } }} className={cn(box, "h-[52px]")} /><button type="button" disabled={!typed.trim()} onClick={() => { addKind(typed); setTyped(""); }} className={cn(lineBtn, "h-[52px] px-5")}>Qo&apos;shish</button></div>
+          <div className="mt-5 flex gap-2.5"><input aria-label="O'zingiz yozing" value={typed} placeholder={ask === "size" ? (jewel ? "Boshqasi: 22,5 yoki 45 sm" : "Boshqasi: 48, 50") : "Boshqasi: To'q yashil"} onChange={(event) => setTyped(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addKind(typed); setTyped(""); } }} className={cn(box, "h-[52px]")} /><button type="button" disabled={!typed.trim()} onClick={() => { addKind(typed); setTyped(""); }} className={cn(lineBtn, "h-[52px] px-5")}>Qo&apos;shish</button></div>
           <button type="button" onClick={() => setAsk("")} className={cn(mainBtn, "mt-4 h-[52px] w-full text-[17px]")}>Tayyor</button>
         </Sheet>
       ) : null}

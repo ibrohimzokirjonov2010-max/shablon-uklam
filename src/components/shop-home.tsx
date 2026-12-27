@@ -6,6 +6,7 @@ import { ArrowRight, Check, ExternalLink, Package, Plus, ReceiptText, ShoppingCa
 import { Card, Empty, Grow, HUES, Head, LEVEL, More, Period, Photo, Pill, Ring, STATUS_TONE, Stat, Stats, Title, Trend, lineBtn, mainBtn, muted } from "./shop-kit";
 import { cn } from "@/lib/cn";
 import { money } from "@/lib/format";
+import { isTrial } from "@/lib/data/types";
 import { useSite, useWords } from "@/lib/own";
 import { cleanPhone } from "@/lib/phone";
 import { setSample } from "@/lib/sample-mode";
@@ -31,11 +32,12 @@ export function ShopHome() {
   const low = words.stock ? products.filter((product) => !product.draft && product.active && levelOf(product.stock, lowOf(product)) !== "bor").sort((a, b) => a.stock - b.stock) : [];
   const total = sales.cats.reduce((sum, [, value]) => sum + value, 0);
   const cats: [string, number][] = sales.cats.length > 5 ? [...sales.cats.slice(0, 4), ["Boshqa", sales.cats.slice(4).reduce((sum, [, value]) => sum + value, 0)]] : sales.cats;
+  const rules = style.checkout;
   const steps: [string, string, boolean, string][] = [
-    ["Saytni internetga chiqaring", online ? site.link : "Bitta tugma, keyin havolani mijozlarga yuborasiz.", online, "/boshlash/nashr"],
+    ["Saytni internetga chiqaring", online ? site.link : "Bitta tugma, keyin havolani mijozlarga yuborasiz.", online, "/boshlash/tarif"],
     [`${words.goods}ni to'ldiring`, `Hozir ${products.length} ta. Kamida 5 ta bo'lsa, mijozga tanlash oson.`, products.length >= 5, "/kabinet/mahsulotlar?yangi=1"],
     ["Telefon va manzilni tekshiring", [site.phone, site.address].filter(Boolean).join(", ") || "Mijoz sizni topa olishi uchun.", Boolean(cleanPhone(site.phone) && site.address), "/kabinet/sozlamalar"],
-    ...(words.service ? [] : [["Yetkazish narxini belgilang", "Mijoz buyurtmada jami summani ko'radi.", Boolean(style.checkout), "/kabinet/sozlamalar?bolim=yetkazish"] as [string, string, boolean, string]]),
+    ...(words.service ? [] : [["Yetkazish narxini belgilang", "Mijoz buyurtmada jami summani ko'radi.", Boolean(rules && (!rules.delivery || rules.price || rules.free || rules.rates?.some((one) => one.on && (one.price || one.free)))), "/kabinet/sozlamalar?bolim=yetkazish"] as [string, string, boolean, string]]),
   ];
   const left = steps.filter((step) => !step[2]).length;
   return (
@@ -67,7 +69,7 @@ export function ShopHome() {
           <Title side={orders.length ? <More href="/kabinet/buyurtmalar" /> : null}>Oxirgi {words.list.toLowerCase()}</Title>
           {orders.length ? <ul className="mt-1 divide-y divide-[#EDE8F7]">{orders.slice(0, 5).map((order) => {
             const first = order.items[0];
-            return <li key={order.id}><Link href={`/kabinet/buyurtmalar?id=${order.id}`} className="-mx-2 flex items-center gap-3 rounded-[12px] px-2 py-2.5 hover:bg-[#F8F5FF]"><Photo src={first?.image || products.find((product) => product.name === first?.name)?.image} /><span className="min-w-0 flex-1 leading-tight"><b className="block truncate text-[16px]">{order.customer}</b><span className={cn("whitespace-nowrap text-[14px] max-md:text-[13.5px] max-md:tracking-[-0.02em]", muted)}>№{order.number}, {whenText(order.at)}</span></span><span className="flex flex-col items-end gap-1 md:flex-row md:items-center md:gap-4"><b className="whitespace-nowrap text-[15.5px] tabular-nums">{order.total ? cash(order.total) : ""}</b><Pill tone={STATUS_TONE[order.status]}>{words.status[order.status]}</Pill></span></Link></li>;
+            return <li key={order.id}><Link href={`/kabinet/buyurtmalar?id=${order.id}`} className="-mx-2 flex items-center gap-3 rounded-[12px] px-2 py-2.5 hover:bg-[#F8F5FF]"><Photo src={first?.image || products.find((product) => product.name === first?.name)?.image} /><span className="min-w-0 flex-1 leading-tight"><b className="block truncate text-[16px]">{order.customer}</b><span className={cn("whitespace-nowrap text-[14px] max-md:text-[13.5px] max-md:tracking-[-0.02em]", muted)}>№{order.number}{isTrial(order) ? " (sinov)" : ""}, {whenText(order.at)}</span></span><span className="flex flex-col items-end gap-1 md:flex-row md:items-center md:gap-4"><b className="whitespace-nowrap text-[15.5px] tabular-nums">{order.total ? cash(order.total) : ""}</b><Pill tone={STATUS_TONE[order.status]}>{words.status[order.status]}</Pill></span></Link></li>;
           })}</ul> : <Empty icon={ShoppingCart} title={`Hali ${words.one.toLowerCase()} yo'q`} text="Mijoz saytda buyurtma bersa, shu yerda chiqadi." >{online ? <a href={`/s/${slug}`} target="_blank" rel="noopener" className={cn(lineBtn, "h-[46px] px-5 text-[15.5px]")}><ExternalLink className="size-5" /> Saytni ochish</a> : null}</Empty>}
         </Card>
       </div>

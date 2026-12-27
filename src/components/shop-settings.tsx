@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AtSign, Bell, Camera, Check, Copy, CreditCard, ExternalLink, Globe, Info as InfoIcon, Link2, MapPin, Pencil, Phone, Plus, Send, Store, Trash2, Truck, UserRound, Users, Volume2 } from "lucide-react";
 import { PayLogo } from "./atir-kit";
 import { DeviceCard } from "./owner-sync";
+import { GoogleKeep } from "./google-keep";
 import { TeamContact } from "./marketing";
 import { Card, Field, Head, Info, Pill, Sheet, Sum, Switch, Tabs, Title, box, lineBtn, mainBtn, muted, softBtn } from "./shop-kit";
 import { cn } from "@/lib/cn";
@@ -56,7 +57,7 @@ export function ShopSettings() {
   const wrong = (text: string, where: Tab) => { setError(text); setTab(where); };
   const save = () => {
     const name = form.name.trim();
-    if (!name) return wrong("Do'kon nomini yozing", "umumiy");
+    if (!name) return wrong(style.klub ? "Klub nomini yozing" : "Do'kon nomini yozing", "umumiy");
     if (!cleanPhone(form.phone)) return wrong("Telefonni to'liq yozing: +998 90 123 45 67", "umumiy");
     if (!words.service && !rules.delivery && !rules.pickup) return wrong("Yetkazish yoki olib ketishdan kamida bittasi yoqilgan bo'lsin", "yetkazish");
     if (!words.service && rules.delivery && rates.length && !rates.some((one) => one.on)) return wrong("Kamida bitta hudud yoqilgan bo'lsin yoki hududlarni o'chirib tashlang", "yetkazish");
@@ -96,8 +97,8 @@ export function ShopSettings() {
       {tab === "umumiy" ? (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
           <Card className="grid gap-4 p-4 md:p-5">
-            <Title sub="Saytning tepasida va pastida chiqadi">Do&apos;kon ma&apos;lumotlari</Title>
-            <Field label="Do'kon nomi" must><input value={form.name} maxLength={60} onChange={(event) => change({ name: event.target.value })} className={cn(box, "h-12 font-semibold")} /></Field>
+            <Title sub="Saytning tepasida va pastida chiqadi">{style.klub ? "Klub ma'lumotlari" : "Do'kon ma'lumotlari"}</Title>
+            <Field label={style.klub ? "Klub nomi" : "Do'kon nomi"} must><input value={form.name} maxLength={60} onChange={(event) => change({ name: event.target.value })} className={cn(box, "h-12 font-semibold")} /></Field>
             <div><b className="mb-1.5 block text-[15px]">Logo</b><div className="flex items-center gap-4">{form.logo ? <img src={form.logo} alt="Do'kon logosi" className="size-[96px] rounded-[20px] border border-[#E5DFF4] object-contain p-1.5" /> : <span className="grid size-[96px] place-items-center rounded-[20px] bg-[#15103A] text-[40px] font-black text-white">{form.name.trim().slice(0, 1).toUpperCase() || "S"}</span>}<div className="grid gap-2"><label className={cn(lineBtn, "h-12 cursor-pointer px-4 text-[15.5px] focus-within:bg-[#F6F0FF]")}><Camera className="size-5" />{form.logo ? "Almashtirish" : "Rasm yuklash"}<input type="file" accept="image/*" className="sr-only" onChange={(event) => { void pickLogo(event.target.files?.[0]); event.target.value = ""; }} /></label>{form.logo ? <button type="button" onClick={() => change({ logo: "" })} className="min-h-10 text-[15px] font-bold text-[#B5121F]">Olib tashlash</button> : <span className={cn("text-[14.5px]", muted)}>PNG yoki JPG</span>}</div></div></div>
           </Card>
           <Card className="grid gap-4 p-4 md:p-5">
@@ -106,10 +107,10 @@ export function ShopSettings() {
             <Field label="Manzil">{iconInput(MapPin, <input value={form.address} onChange={(event) => change({ address: event.target.value })} placeholder="Toshkent, Chilonzor, Bunyodkor ko'chasi 45" className={cn(box, "h-12")} />)}</Field>
             <div className="grid gap-4 sm:grid-cols-2"><Field label="Instagram">{iconInput(AtSign, <input value={form.instagram} autoCapitalize="none" onChange={(event) => change({ instagram: event.target.value })} placeholder="@dokon" className={cn(box, "h-12")} />)}</Field><Field label="Telegram">{iconInput(Send, <input value={form.telegram} autoCapitalize="none" onChange={(event) => change({ telegram: event.target.value })} placeholder="@dokon" className={cn(box, "h-12")} />)}</Field></div>
           </Card>
-          <Card className="p-4 md:p-5 lg:col-span-2">
+          {style.klub ? null : <Card className="p-4 md:p-5 lg:col-span-2">
             <Title side={<Switch on={rules.hours.length === 3} set={(on) => rule({ hours: on ? [["09:00", "20:00"], ["09:00", "20:00"], ["", ""]] : [] })} label="Kunma-kun ish vaqti" />} sub="Yopiq paytda mijozga ogohlantirish chiqadi">Ish vaqti</Title>
             {rules.hours.length === 3 ? <div className="mt-3 grid gap-3 md:grid-cols-3">{DAYS.map((name, index) => { const [from, to] = rules.hours[index]; const open = Boolean(from && to); const set = (next: [string, string]) => rule({ hours: rules.hours.map((one, at) => (at === index ? next : one)) as [string, string][] }); return <div key={name} className="rounded-[14px] border border-[#E5DFF4] p-3"><div className="flex items-center justify-between"><b className="text-[16px]">{name}</b><Switch on={open} set={(on) => set(on ? ["09:00", "20:00"] : ["", ""])} label={`${name} ochiq`} /></div>{open ? <div className="mt-1 grid grid-cols-2 gap-2"><input type="time" aria-label={`${name} ochilish`} value={from} onChange={(event) => set([event.target.value, to])} className={cn(box, "h-11 !px-3")} /><input type="time" aria-label={`${name} yopilish`} value={to} onChange={(event) => set([from, event.target.value])} className={cn(box, "h-11 !px-3")} /></div> : <p className={cn("mt-1 text-[15.5px]", muted)}>Dam olish kuni</p>}</div>; })}</div> : <input aria-label="Ish vaqti" value={form.hours} onChange={(event) => change({ hours: event.target.value })} placeholder="Dush–Shan, 09:00 – 20:00" className={cn(box, "mt-3 h-12")} />}
-          </Card>
+          </Card>}
         </div>
       ) : null}
 
@@ -167,7 +168,7 @@ export function ShopSettings() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="Ismingiz"><input value={me.name} onChange={(event) => mine({ name: event.target.value })} className={cn(box, "h-12")} /></Field><Field label="Telefoningiz"><input {...phoneField(me.phone, (phone) => mine({ phone }))} className={cn(box, "h-12")} /></Field><Field label="Email" note="ixtiyoriy" className="sm:col-span-2"><input type="email" value={me.email} onChange={(event) => mine({ email: event.target.value })} className={cn(box, "h-12")} /></Field></div>
           <div className="mt-5"><Info icon={InfoIcon}>Buyurtma, mijoz, ombor va eslatmalar serverda saqlanadi: ulangan hamma qurilmangizda bir xil ko&apos;rinadi.</Info></div>
         </Card>
-        <DeviceCard />
+        <div className="grid gap-4"><DeviceCard /><GoogleKeep /></div>
         </div>
       ) : null}
 

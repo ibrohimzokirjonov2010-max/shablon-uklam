@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  BellRing,
   ArrowRight, Bell, Briefcase, CalendarDays, Check, ChevronDown, ChevronUp, ClipboardList, Copy, Crown, ExternalLink, Globe, LayoutGrid, LoaderCircle, Maximize2, Minus, Monitor, Palette, Pencil, Plus, Redo2,
   Rocket, Save, SendHorizontal, ShieldCheck, ShoppingBag, Smartphone, ListChecks, Tablet, Undo2, Zap, ImageIcon,
 } from "lucide-react";
@@ -18,13 +19,15 @@ import { publishSite, useOrderStatus } from "@/lib/online";
 import { PANEL, PLANS, som } from "@/lib/format";
 import { cleanPhone } from "@/lib/phone";
 import { TeamContact } from "./marketing";
+import { GoogleKeep } from "./google-keep";
+import { usePush } from "./push";
 import { PAY_BY_TEAM, PAY_LATER, usePayOn } from "@/lib/pay-on";
 import { priceOf, type PayState } from "@/lib/pay-items";
 import { PayWindow, type Open } from "./pay-panel";
 import { cn } from "@/lib/cn";
 import { askStudio } from "@/lib/wizard-ai";
 import { applyOps, ruleEdit, snapshotOf, type Proposal, type Site } from "@/lib/editor-ops";
-import { nicheOf, patchWizard, qaOf, useWizard } from "@/lib/wizard";
+import { BLANK, fromAppNiche, NICHES, nicheOf, patchWizard, qaOf, useWizard, wizardNow, type Wiz } from "@/lib/wizard";
 import type { PlanId } from "@/lib/data/types";
 
 /* ------------------------------------------------------------ frame */
@@ -47,17 +50,25 @@ export function AfterShell({ title, sub, back, progress, children }: { title: st
   );
 }
 
-/** The site made in the flow must be the open one; otherwise the screens send the owner to start. */
+/** These screens work on the open site, whether it was made a minute ago or opened from the panel. Without a site they send the owner to start. */
 function useMade() {
-  const wiz = useWizard();
+  const last = useWizard();
   const app = useApp();
   const router = useRouter();
-  const card = app.sites.find((site) => site.id === wiz.created?.siteId);
+  const card = app.own ? app.sites.find((site) => site.id === app.activeSiteId) : undefined;
+  const design = app.style.design;
+  const wiz = useMemo((): Wiz => {
+    if (!card || last.created?.siteId === card.id) return last;
+    // The questions belong to another site: only what the open one says about itself is used.
+    const drawn = NICHES.find((one) => design?.startsWith(`${one.id}-`))?.id;
+    return { ...BLANK, plan: last.plan, testOrder: last.testOrder, name: card.name, niche: drawn ?? fromAppNiche(card.niche, card.template), created: { siteId: card.id, slug: card.slug, at: "" } };
+  }, [last, card, design]);
   useEffect(() => {
-    if (!wiz.created) { const timer = window.setTimeout(() => { if (!JSON.parse(localStorage.getItem("saytstudio-wizard-v1") ?? "{}")?.created) router.replace("/boshlash"); }, 400); return () => window.clearTimeout(timer); }
-    if (card && app.activeSiteId !== card.id) app.openSite(card.id);
-  }, [wiz.created, card, app, router]);
-  return { wiz, app, card, ready: Boolean(card && app.activeSiteId === card.id) };
+    if (app.own) return;
+    const timer = window.setTimeout(() => { if (!localStorage.getItem("saytstudio-mening-saytim")) router.replace("/boshlash"); }, 900);
+    return () => window.clearTimeout(timer);
+  }, [app.own, router]);
+  return { wiz, app, card, ready: Boolean(card) };
 }
 
 function Frame({ slug, mode, stamp }: { slug: string; mode: "desktop" | "tablet" | "phone"; stamp: number }) {
@@ -259,11 +270,12 @@ const TRIAL = {
   buyurtma: { title: "Buyurtmani sinab ko'ring", sub: "Mijoz bo'lib buyurtma bering, keyin uni qabul qiling", first: "1. Buyurtma bering", pick: "Mahsulot tanlang", send: "Buyurtma berish", second: "2. Panelda qabul qiling", empty: "Mahsulot tanlab, buyurtma bering. U shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, mijozlar buyurtmasi ham shu yerga tushadi.", done: "Buyurtma saytdan panelga yetib keldi va siz uni qabul qildingiz.", who: "Sinov mijozi", drop: "Sinov buyurtmasini o'chirish", dropped: "Sinov buyurtmasi o'chirildi" },
   qabul: { title: "Qabulni sinab ko'ring", sub: "Bemor bo'lib yoziling, keyin qabulni tasdiqlang", first: "1. Qabulga yoziling", pick: "Xizmat tanlang", send: "Qabulga yozilish", second: "2. Qabulni tasdiqlang", empty: "Xizmat, kun va vaqtni tanlab yoziling. Qabul shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, qabulga yozilgan bemorlar ham shu yerga tushadi.", done: "Bemor saytdan yozildi va siz qabulni tasdiqladingiz.", who: "Sinov bemori", drop: "Sinov qabulini o'chirish", dropped: "Sinov qabuli o'chirildi" },
   yozilish: { title: "Yozilishni sinab ko'ring", sub: "Mijoz bo'lib yoziling, keyin uni tasdiqlang", first: "1. Saytdan yoziling", pick: "Xizmat tanlang", send: "Yozilish", second: "2. Yozilishni tasdiqlang", empty: "Xizmat, kun va vaqtni tanlab yoziling. Yozilish shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, yozilgan mijozlar ham shu yerga tushadi.", done: "Mijoz saytdan yozildi va siz uni tasdiqladingiz.", who: "Sinov mijozi", drop: "Sinov yozilishini o'chirish", dropped: "Sinov yozilishi o'chirildi" },
+  bron: { title: "Bronni sinab ko'ring", sub: "Mijoz bo'lib joy band qiling, keyin uni tasdiqlang", first: "1. Joy band qiling", pick: "Joy tanlang", send: "Band qilish", second: "2. Panelda tasdiqlang", empty: "Joy tanlab, band qiling. Bron shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz.", done: "Bron panelingizga tushadi.", who: "Sinov mijozi", drop: "Sinov bronini bekor qilish", dropped: "Sinov broni bekor qilindi" },
   ariza: { title: "Arizani sinab ko'ring", sub: "Mijoz bo'lib ariza qoldiring, keyin uni ishga oling", first: "1. Ariza qoldiring", pick: "Xizmat tanlang", send: "Ariza qoldirish", second: "2. Arizani ishga oling", empty: "Xizmat tanlab, ariza qoldiring. U shu yerda chiqadi.", note: "Bu sizning haqiqiy panelingiz. Sayt ochilgach, mijozlar arizasi ham shu yerga tushadi.", done: "Ariza saytdan panelga yetib keldi va siz uni ishga oldingiz.", who: "Sinov mijozi", drop: "Sinov arizasini o'chirish", dropped: "Sinov arizasi o'chirildi" },
 };
 function useTrial() {
   const words = useWords();
-  return TRIAL[!words.service ? "buyurtma" : words.list === "Qabullar" ? "qabul" : words.list === "Yozilishlar" ? "yozilish" : "ariza"];
+  return TRIAL[!words.service ? "buyurtma" : words.list === "Qabullar" ? "qabul" : words.list === "Yozilishlar" ? "yozilish" : words.list === "Bronlar" ? "bron" : "ariza"];
 }
 /** Is the site's own colour light enough to need dark letters? */
 function isLight(color: string) {
@@ -308,7 +320,7 @@ export function AdminTest() {
   const light = words.service ? !hero || isLight(hero) : isLight(hero);
   const count = (id: string, by: number) => setCounts((old) => ({ ...old, [id]: Math.max(0, (old[id] ?? 0) + by) }));
   // Bottles, watches and shoes are shown whole on a light plate, with room around the ones cut out of their background; food, clothes and services fill it.
-  const whole = ["atir", "soat", "krossovka", "boshqa"].includes(wiz.niche ?? "");
+  const whole = ["atir", "soat", "krossovka", "elektronika", "taqinchoq", "boshqa"].includes(wiz.niche ?? "");
   const photo = (src: string, small = false) => <img src={src} alt="" loading="lazy" className={cn("size-full", whole ? cn("object-contain", /^(\/aziz\/|data:image\/png)/.test(src) && (small ? "p-1" : "p-4")) : cn("object-cover", wiz.niche === "kiyim" && "object-top"))} />;
   const tile = (picked: boolean) => ({ className: cn("relative flex flex-col overflow-hidden rounded-[16px] text-left transition", light ? "bg-white shadow-[0_1px_0_rgba(20,32,26,.08),0_6px_18px_rgba(20,32,26,.06)]" : "bg-white/10"), style: picked ? { boxShadow: "0 0 0 3px #94B8A7" } : undefined });
   const face = (product: (typeof goods)[number]) => (
@@ -490,7 +502,7 @@ export function Payment() {
   const site = app.sites.find((one) => one.id === app.activeSiteId);
   const name = site?.name || wiz.name || "Sayt";
   const plan = PLANS.find((one) => one.id === (wiz.plan ?? app.account.plan)) ?? PLANS[1];
-  const after = wiz.created?.siteId === app.activeSiteId ? "/boshlash/nashr" : "/studio/chop-etish";
+  const after = "/boshlash/nashr";
   const token = app.token;
   useEffect(() => { if (app.own) return; const timer = window.setTimeout(() => { if (!localStorage.getItem("saytstudio-mening-saytim")) router.replace("/boshlash"); }, 900); return () => window.clearTimeout(timer); }, [app.own, router]);
   const load = useCallback(async () => {
@@ -577,6 +589,9 @@ export function Publish() {
   const [remote, setRemote] = useState<{ slug: string; state: "free" | "taken" | "off" } | null>(null);
   const [busy, setBusy] = useState(false);
   const [party, setParty] = useState(false);
+  const push = usePush();
+  const payOn = usePayOn();
+  const plan = PLANS.find((one) => one.id === (wiz.plan ?? app.account.plan)) ?? PLANS[1];
   const value = typed ?? app.slug;
   const slug = value.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/^-+/, "").slice(0, 40);
   const own = (app.online || Boolean(app.token)) && slug === app.slug;
@@ -601,7 +616,7 @@ export function Publish() {
     if (result.state === "pay") { app.hold(slug, result.wait); router.push("/boshlash/tolov"); return; }
     if (!("token" in result)) { app.toast("error", "Chiqarilmadi. Internetni tekshirib qayta bosing"); return; }
     app.publish(slug, { online: result.state === "online", token: result.token });
-    patchWizard({ created: wiz.created ? { ...wiz.created, slug } : wiz.created });
+    { const made = wizardNow().created; if (made?.siteId === app.activeSiteId) patchWizard({ created: { ...made, slug } }); }
     if (result.state !== "online") app.toast("success", "Saqlandi, lekin baza ulanmagan");
     setParty(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -623,6 +638,7 @@ export function Publish() {
           </div>
           <p className="mt-2 text-[14px] font-semibold" style={{ color: state === "taken" || state === "short" ? "#C2412D" : W.muted }}>{state === "taken" ? "Bu nom band. Quyidagidan birini bosing yoki boshqasini yozing." : state === "short" ? "Kamida 3 ta harf yoki raqam." : state === "off" ? "Baza ulanmagan: sayt faqat shu brauzerda saqlanadi." : own ? "Bu manzil sizniki. O'zgartirsangiz, eski havola ishlamay qolishi mumkin." : "Shu nom bo'sh. Faqat lotin harflari, raqam va chiziqcha."}</p>
           {state === "taken" ? <div className="mt-2 flex flex-wrap gap-2">{["uz", "shop", "2"].map((tail) => { const next = `${slug.slice(0, 34).replace(/-+$/, "")}-${tail}`; return <button key={tail} type="button" onClick={() => setValue(next)} className="h-[44px] rounded-[12px] bg-[#F0F5F3] px-4 text-[16px] font-extrabold" style={{ color: W.deep }}>{next}</button>; })}</div> : null}
+          {!done && !app.online ? <div data-narx className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-[16px] bg-[#F3F8F6] px-4 py-3.5 text-[17px] font-bold"><span>&quot;{plan.name}&quot; sayti, bir marta</span><b className="tabular-nums">{som(priceOf(`sayt-${plan.id}`, null))}</b><span className="w-full text-[15px] font-semibold leading-snug" style={{ color: W.muted }}>{payOn ? "To'lov tushgach, sayt shu tugma bilan ochiladi." : "Karta orqali to'lov hali yoqilmagan, jamoamiz bilan kelishasiz."} <Link href="/boshlash/tarif" className="font-bold underline underline-offset-4" style={{ color: W.primary }}>Boshqa turini tanlash</Link></span></div> : null}
           <button type="button" disabled={busy || !(state === "free" || state === "off")} onClick={publish} className={cn(mainBtn, "mt-4 h-[60px] w-full text-[20px]")}>{busy ? <LoaderCircle className="size-6 ss-spin" /> : <Rocket className="size-6" />} {done ? "Qayta chiqarish" : "Internetga chiqarish"} <ArrowRight className="size-5" /></button>
           <details open={checks.some((check) => !check.ok) || undefined} className="mt-5 rounded-[18px] bg-[#F7FAF9] p-4">
             <summary className="flex cursor-pointer list-none items-center gap-2.5 text-[17px] font-extrabold [&::-webkit-details-marker]:hidden"><span className={cn("grid size-6 place-items-center rounded-full text-white", checks.every((check) => check.ok) ? "bg-[#16A34A]" : "bg-[#E8A317]")}>{checks.every((check) => check.ok) ? <Check className="size-4" strokeWidth={3} /> : "!"}</span>{checks.every((check) => check.ok) ? "Tekshirdik, hammasi joyida" : "Shularni ko'rib chiqing"}<ChevronDown className="ml-auto size-5" /></summary>
@@ -644,6 +660,14 @@ export function Publish() {
                 {app.online ? <a href={`https://t.me/share/url?url=${encodeURIComponent(`https://${address}`)}&text=${encodeURIComponent(`${wiz.name} sayti ochildi`)}`} target="_blank" rel="noreferrer" className="flex min-h-[56px] items-center justify-center gap-2.5 rounded-[16px] bg-[#FFC93C] px-5 text-[18px] font-extrabold text-[#14201A]"><SendHorizontal className="size-5" /> Telegramda ulashish</a> : null}
                 <a href={`/s/${slug}`} target="_blank" rel="noreferrer" className="flex min-h-[56px] items-center justify-center gap-2.5 rounded-[16px] bg-white px-5 text-[18px] font-extrabold text-[#0F4F25]"><ExternalLink className="size-5" /> Saytni ochish</a>
               </div>
+              {app.online && push.state !== "none" ? (
+                <div data-xabar className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[18px] bg-white p-4 text-[#14201A]">
+                  <BellRing className="size-7 shrink-0" style={{ color: W.primary }} />
+                  <p className="min-w-[180px] flex-1 text-[17px] font-bold leading-snug">{push.on ? "Yangi buyurtma kelsa, telefoningiz xabar beradi." : push.state === "install" ? "iPhone'da xabar uchun avval ilovani o'rnating." : push.state === "blocked" ? "Xabarga ruxsat yopilgan. Brauzer sozlamasidan Sayt Studio uchun yoqing." : "Yangi buyurtmani bilmay qolmang: telefoningizga xabar kelsin."}</p>
+                  {push.on ? <Check className="size-7" strokeWidth={3} style={{ color: "#16A34A" }} /> : push.state === "install" ? <Link href="/ilova" className={cn(mainBtn, "h-[50px] px-6 text-[17px]")}>O&apos;rnatish</Link> : push.state === "off" ? <button type="button" disabled={push.busy} onClick={() => push.set(true)} className={cn(mainBtn, "h-[50px] px-6 text-[17px]")}>Yoqish</button> : null}
+                </div>
+              ) : null}
+              {app.online ? <GoogleKeep className="mt-3" /> : null}
               <h3 className="mt-7 text-[20px] font-extrabold tracking-[-0.03em]">Birinchi mijoz uchun uchta ish</h3>
               <ol className="mt-2 text-[17px] font-semibold leading-snug">
                 {["Havolani Instagram profilingizga qo'ying", "Uni Telegramdagi doimiy mijozlaringizga yuboring", "Qolgan mahsulot, xizmat va rasmlarni paneldan qo'shing"].map((line, index) => <li key={line} className="flex gap-3 border-b border-white/25 py-3 last:border-0"><b className="tabular-nums text-[#FFC93C]">{index + 1}</b>{line}</li>)}

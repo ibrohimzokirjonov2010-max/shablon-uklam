@@ -1,5 +1,11 @@
 import { AZIZ_LEAD, AZIZ_PHOTO, AZIZ_TITLE, azizGoods } from "./aziz";
 import { DENTA_FACTS, DENTA_LEAD, DENTA_PEOPLE, DENTA_TITLE, dentaGoods } from "./denta";
+import { BEZONE, goodsOf, hallPhoto, makeKlub, READY_HALLS } from "./klub/catalog";
+import { ALMAZ_ADDRESS, ALMAZ_FACTS, ALMAZ_LEAD, ALMAZ_TITLE, almazGoods, GARNET } from "./almaz";
+import { BOX_FACTS, BOX_LEAD, BOX_TITLE, boxGoods, SHOT as BOX_SHOT } from "./applebox";
+import { PLUM, SOUL_FACTS, SOUL_LEAD, SOUL_PHOTO, SOUL_TITLE, soulGoods } from "./soul";
+import { WATCHES_ADDRESS, WATCHES_FACTS, WATCHES_LEAD, WATCHES_TITLE, watchesGoods } from "./watches";
+import { FORTIME_BARS, FORTIME_FACTS, FORTIME_LEAD, FORTIME_TITLE, fortimeGoods } from "./fortime";
 import { MEDIUM_FACTS, MEDIUM_LEAD, MEDIUM_TITLE, mediumGoods } from "./medium";
 import { SADAF_FAQ, SADAF_LEAD, SADAF_PEOPLE, SADAF_TITLE, sadafGoods } from "./sadaf";
 import { BURGER_ASK, BURGER_FACTS, BURGER_LEAD, BURGER_PHOTO, burgerGoods } from "./burger";
@@ -48,8 +54,8 @@ const SIZES = ["S", "M", "L", "XL"];
 const ML = ["30 ml", "50 ml", "100 ml"];
 
 const delivery: Card = ["Yetkazib berish", "Toshkent bo'ylab va viloyatlarga yetkazamiz.", "truck"];
-const payment: Card = ["Qulay to'lov", "Click, Payme, Uzum yoki naqd pul.", "card"];
-const askPay: [string, string] = ["To'lovning qanday usullari mavjud?", "Click, Payme, Uzum va naqd pul."];
+const payment: Card = ["Qulay to'lov", "Naqd yoki karta, buyurtmani olganda.", "card"];
+const askPay: [string, string] = ["To'lovning qanday usullari mavjud?", "Naqd yoki karta. Aniq usulni buyurtmada kelishamiz."];
 const askDelivery: [string, string] = ["Yetkazib berish qancha vaqt oladi?", "Toshkent bo'ylab odatda 1 kun, viloyatlarga 2–4 kun. Aniq muddatni buyurtma vaqtida aytamiz."];
 
 const wear: Spec = {
@@ -283,7 +289,7 @@ const SPECS: Record<string, Spec> = {
     look: { primary: "#C9184A", heroColor: "#FFB5BF", page: "#FFFFFF", font: "Manrope", radius: 28, buttonStyle: "pill", design: "stomatologiya-c7", booking: { on: true, ahead: 14, step: 60, seats: 1, auto: false, set: false, week: [] } },
     hero: { eyebrow: "Stomatologiya", title: SADAF_TITLE, text: SADAF_LEAD, button: "Qabulga yozilish", second: "Xizmatlar", image: "/sadaf/xarita.svg", position: "center" },
     faq: SADAF_FAQ,
-    contact: { ...clinic.contact, hours: "Du–Sha, 9:00 – 18:00" },
+    contact: { ...clinic.contact, hours: "Dush–Shan 09:00 – 18:00, Yak yopiq" },
     footer: "Ko'rik, davolash, implant va breket.",
   },
   burger505: {
@@ -319,6 +325,54 @@ const SPECS: Record<string, Spec> = {
     hero: { ...wear.hero, eyebrow: "Erkaklar kiyimi", title: MEDIUM_TITLE, text: MEDIUM_LEAD, image: "/medium/look/ko-k-ustiga-ko-k-foto.webp" },
     contact: { ...wear.contact, hours: "Har kuni, 09:00 – 23:00" },
     footer: "Erkaklar kiyimi va oyoq kiyimi.",
+  },
+  applebox: {
+    ...wear, name: "Apple Box", logo: "logo-applebox", social: "AppleboxSergeli", foot: "#17171C",
+    demo: { phone: "+998 95 309 07 07", address: "Toshkent, Sergeli 8A, MaxWay yonida", telegram: "AppleboxSergeli", instagram: "applebox.uz", salon: JSON.stringify(BOX_FACTS) },
+    look: { primary: "#F4AF3E", heroColor: "#F4AF3E", page: "#FFFFFF", font: "Inter", radius: 22, buttonStyle: "pill", design: "elektronika-c1" },
+    hero: { ...wear.hero, eyebrow: "Gadjetlar do'koni", title: BOX_TITLE, text: BOX_LEAD, button: "Katalogni ochish", image: BOX_SHOT("powerbank-165") },
+    contact: { ...wear.contact, hours: "" },
+    footer: "Gadjetlar va aksessuarlar.",
+  },
+  bezone: {
+    ...wear, niche: "klub", name: "BeZone Gaming", logo: "logo-bezone", social: "bezoneGaming_esports", foot: "#07060C", dark: true, cart: false, menu: "Asosiy|Narxlar|O'yinlar|Bron",
+    demo: { phone: "+998 95 515 05 00", address: "Toshkent, Buyuk Ipak Yo'li massivi, 1", telegram: "bezoneGaming_esports", instagram: "bezone.gaming" },
+    look: { primary: "#FF6A14", heroColor: "#07060C", page: "#07060C", font: "Inter", radius: 25, buttonStyle: "pill", design: "klub-c1" },
+    hero: { ...wear.hero, eyebrow: "Kompyuter klubi", title: "Joyingizni oldindan band qiling", text: "Zaldan kompyuterni tanlang, vaqtini belgilang va kelib o'ynang.", button: "Joy band qilish", image: "/klub/zal-1.webp" },
+    contact: { ...wear.contact, title: "Joy band qilish", text: "", button: "Joy band qilish", hours: "Har kuni 24 soat" },
+    footer: "Kompyuter klubi.",
+  },
+  almazsilver: {
+    ...wear, name: "Almaz Silver", logo: "logo-almazsilver", social: "almaz.silver", foot: "#2C020B", dark: true,
+    demo: { phone: "+998 77 444 44 13", address: ALMAZ_ADDRESS, telegram: "", instagram: "almaz.silver", salon: JSON.stringify(ALMAZ_FACTS) },
+    look: { primary: GARNET, heroColor: "#4A0413", page: "#4A0413", font: "Inter", radius: 28, buttonStyle: "pill", design: "taqinchoq-c1" },
+    hero: { ...wear.hero, eyebrow: "Kumush taqinchoqlar", title: ALMAZ_TITLE, text: ALMAZ_LEAD, button: "Katalogni ko'rish", image: "/almaz/hero-d.webp" },
+    contact: { ...wear.contact, hours: "" },
+    footer: "Kumush taqinchoqlar do'koni.",
+  },
+  soulwatch: {
+    ...wear, name: "Soul Watch", logo: "logo-soulwatch", social: "soul_watch", foot: "#432A3E",
+    demo: { phone: "", address: "", telegram: "soul_watch", instagram: "soul___watch", salon: JSON.stringify(SOUL_FACTS) },
+    look: { primary: PLUM, heroColor: PLUM, page: "#F6F3F5", font: "Inter", radius: 28, buttonStyle: "pill", design: "soat-c8" },
+    hero: { ...wear.hero, eyebrow: "Qo'l soatlari", title: SOUL_TITLE, text: SOUL_LEAD, button: "Soatlarni ko'rish", image: SOUL_PHOTO("hero", true) },
+    contact: { ...wear.contact, hours: "" },
+    footer: "Ayollar, erkaklar va juftlik uchun qo'l soatlari.",
+  },
+  watchesuzb: {
+    ...wear, name: "Watches UZB", logo: "logo-watchesuzb", social: "Watches_uzb_admin", foot: "#140C08",
+    demo: { phone: "+998 99 878 68 01", address: WATCHES_ADDRESS, telegram: "Watches_uzb_admin", instagram: "watches___uzb", salon: JSON.stringify(WATCHES_FACTS) },
+    look: { primary: "#4A2413", heroColor: "#140C08", page: "#FFFFFF", font: "Playfair", radius: 6, buttonStyle: "pill", design: "soat-c7" },
+    hero: { ...wear.hero, eyebrow: "Qo'l soatlari", title: WATCHES_TITLE, text: WATCHES_LEAD, button: "Soatlarni ko'rish", image: "/watches/hero.webp" },
+    contact: { ...wear.contact, hours: "" },
+    footer: "Erkaklar va ayollar uchun qo'l soatlari.",
+  },
+  fortime: {
+    ...wear, name: "Fortime", logo: "logo-fortime", social: "fortimeadmiin", foot: "#1B392D",
+    demo: { phone: "", address: "", telegram: "fortimeadmiin", instagram: "fortime.women", salon: JSON.stringify(FORTIME_FACTS) },
+    look: { primary: "#1B392D", heroColor: "#1B392D", page: "#FFFFFF", font: "Inter", radius: 0, design: "soat-c6" },
+    hero: { ...wear.hero, eyebrow: "Qo'l soatlari", title: FORTIME_TITLE, text: FORTIME_LEAD, button: "Soatlarni ko'rish", image: FORTIME_BARS[0][1] },
+    contact: { ...wear.contact, hours: "" },
+    footer: "Qo'l soatlari do'koni.",
   },
   umumiy: {
     ...clinic, niche: "boshqa", name: "Yangi sayt", logo: "logo-umumiy", social: "biznes", foot: "#0B1D3F",
@@ -361,7 +415,7 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
   const about = info.about?.trim();
   const telegram = demo ? demo.telegram : handle, instagram = demo ? demo.instagram : handle;
   const list = spec.goods.list;
-  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "denta" ? dentaGoods(!given) : id === "sadaf" ? sadafGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "medium" ? mediumGoods() : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Qadam")]) : list.map(([title, category, price, image, description, sizes], index) => ({
+  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "denta" ? dentaGoods(!given) : id === "sadaf" ? sadafGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "medium" ? mediumGoods() : id === "watchesuzb" ? watchesGoods() : id === "soulwatch" ? soulGoods(!given) : id === "fortime" ? fortimeGoods(!given) : id === "almazsilver" ? almazGoods() : id === "applebox" ? boxGoods() : id === "bezone" ? goodsOf(given ? makeKlub({ name, phone: "", address: "", hours: "", games: [], more: [], goods: READY_HALLS }).zones : BEZONE.zones, hallPhoto) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Qadam")]) : list.map(([title, category, price, image, description, sizes], index) => ({
     id: `${id}-${index + 1}`, name: title, sku: `${spec.niche.slice(0, 2).toUpperCase()}-${String(index + 1).padStart(3, "0")}`, category, price, stock: 10, active: true, image, description, sizes: sizes ?? [], colors: [],
   }));
   const section = (type: Section["type"], label: string, data: Section["data"]): Section => ({ id: type, type, label, hidden: false, data });
@@ -379,6 +433,7 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
     section("footer", "Pastki qism (Footer)", {
       showLogo: true, logoText: "", text: spec.footer, copyright: `© 2026 ${name}. Barcha huquqlar himoyalangan.`, telegram: Boolean(telegram), instagram: Boolean(instagram), facebook: false, youtube: false, color: spec.foot ?? "",
       socials: JSON.stringify([{ id: "telegram", label: "Telegram", url: `https://t.me/${telegram}`, on: Boolean(telegram) }, { id: "instagram", label: "Instagram", url: `https://instagram.com/${instagram}`, on: Boolean(instagram) }]),
+      payments: "naqd|karta",
       columns: JSON.stringify([
         { title: "Sahifalar", links: spec.menu.split("|").map((label, index) => ({ label, href: pages[index] ?? "/" })) },
         { title: "Mijozlarga", links: [{ label: "Savol-javob", href: "/faq" }, { label: "To'lov usullari", href: "/tolov-usullari" }, { label: spec.contact.button, href: "/aloqa" }] },
@@ -386,5 +441,5 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
       ]),
     }),
   ];
-  return { id, niche: spec.niche, sections: sections.filter((item): item is Section => Boolean(item)), style: { ...BASE, ...spec.look, ...(!given && id === "denta" ? { people: DENTA_PEOPLE } : !given && id === "sadaf" ? { people: SADAF_PEOPLE } : {}), ...(spec.niche === "salon" ? { booking: { on: true, ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}) }, products };
+  return { id, niche: spec.niche, sections: sections.filter((item): item is Section => Boolean(item)), style: { ...BASE, ...spec.look, ...(id === "bezone" && !given ? { klub: BEZONE } : {}), ...(!given && id === "denta" ? { people: DENTA_PEOPLE } : !given && id === "sadaf" ? { people: SADAF_PEOPLE } : {}), ...(spec.niche === "salon" ? { booking: { on: true, ahead: 30, step: 30, seats: 1, auto: false, set: false, week: [] } } : {}) }, products };
 }

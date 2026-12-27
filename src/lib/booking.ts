@@ -11,7 +11,9 @@ export const weekday = (iso: string) => (new Date(`${iso}T00:00:00Z`).getUTCDay(
 export const addDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
 const SHORT = ["Dush", "Sesh", "Chor", "Pay", "Jum", "Shan", "Yak"];
-const dayOf = (word: string) => SHORT.findIndex((one) => word.toLowerCase().startsWith(one.toLowerCase()));
+/** "Dush", "dushanba" and the two-letter "Du", "Se", "Cho", "Pa", "Ju", "Sha", "Ya". */
+const DAYS = ["dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba", "yakshanba"];
+const dayOf = (word: string) => { const said = word.toLowerCase(); return DAYS.findIndex((one, index) => said.startsWith(SHORT[index].toLowerCase()) || one.startsWith(said)); };
 
 /** "Dush–Shan, 08:00 – 18:00" written by hand, as seven days; null when it cannot be understood. */
 export function readWeek(text: string): [string, string][] | null {
@@ -19,7 +21,7 @@ export function readWeek(text: string): [string, string][] | null {
   if (!time || text.split(/\d{1,2}:\d\d\s*[–—-]/).length > 2) return null;
   const open: [string, string] = [`${two(Number(time[1]))}:${time[2]}`, `${two(Number(time[3]))}:${time[4]}`];
   if (open[1] <= open[0]) return null;
-  const span = /([A-Za-z]{3,})\s*[–—-]\s*([A-Za-z]{3,})/.exec(text);
+  const span = /([A-Za-z]{2,})\s*[–—-]\s*([A-Za-z]{2,})/.exec(text);
   const [from, to] = span ? [dayOf(span[1]), dayOf(span[2])] : [0, 6];
   if (from < 0 || to < from) return null;
   return SHORT.map((_, index) => (index >= from && index <= to ? open : ["", ""]));

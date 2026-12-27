@@ -1,5 +1,5 @@
 export type PlanId = "start" | "biznes" | "pro";
-export type NicheId = "kiyim" | "atir" | "kafe" | "klinika" | "salon" | "boshqa";
+export type NicheId = "kiyim" | "atir" | "kafe" | "klinika" | "salon" | "klub" | "boshqa";
 export type OrderStatus = "yangi" | "jarayonda" | "tayyor" | "yolda" | "yakunlangan" | "bekor";
 export type PaymentMethod = "click" | "payme" | "uzum" | "naqd" | "karta";
 export type ProductGroup = "erkak" | "ayol" | "poyabzal" | "aksessuar" | "sumka" | "bosh";
@@ -66,6 +66,8 @@ export type SiteStyle = {
   people?: SitePeople;
   /** Ready looks of a clothes shop: goods worn together and sold together; missing = the looks the design came with. */
   looks?: SiteLook[];
+  /** A computer club: its halls, prices and rules (lib/klub/catalog.ts). */
+  klub?: unknown;
 };
 
 /** `image` is a cut-out for the first screen, `photo` the picture as it is; x and y (percent) say where on the picture each thing is. */
@@ -185,8 +187,8 @@ export type Order = {
   taken?: Taken[];
 };
 
-/** The owner's own trial made before opening the site: it lives in this browser only and is dropped after a day. */
-export const isTrial = (order: Order) => order.number.startsWith("TB-");
+/** The owner's own trial made before opening the site (from the wizard "TB-…", from the site itself "S…"): it lives in this browser only, is not counted and is dropped after a day. */
+export const isTrial = (order: Pick<Order, "number">) => /^(TB-|S\d)/.test(order.number);
 
 export type Customer = {
   id: string;

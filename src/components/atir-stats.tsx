@@ -7,6 +7,7 @@ import { downloadTable } from "@/lib/device";
 import { cn } from "@/lib/cn";
 import { goodsOf } from "@/lib/atir";
 import type { Order } from "@/lib/data/types";
+import { isTrial } from "@/lib/data/types";
 import { Bottle, Card, dateText, Growth, growth, IconTile, mainBtn, PageHead, SampleOffer, somText, spaced, Title, useAtirData, useNow } from "./atir-kit";
 
 const SPANS = [[7, "7 kun"], [30, "30 kun"], [90, "90 kun"], [365, "1 yil"]] as const;
@@ -22,8 +23,8 @@ export function AtirStats() {
   const end = new Date(clockNow); end.setHours(23, 59, 59, 999);
   const start = end.getTime() - days * DAY + 1;
   const at = (order: Order) => (order.at ? new Date(order.at).getTime() : clockNow);
-  const now = app.orders.filter((order) => at(order) >= start);
-  const before = app.orders.filter((order) => at(order) >= start - days * DAY && at(order) < start);
+  const now = app.orders.filter((order) => !isTrial(order) && at(order) >= start);
+  const before = app.orders.filter((order) => !isTrial(order) && at(order) >= start - days * DAY && at(order) < start);
   const money = (list: Order[]) => list.filter((order) => order.status !== "bekor").reduce((sum, order) => sum + order.total, 0);
   // Saytga kirishlar hali hisoblanmaydi: namunada o'ylab topilgan raqam, haqiqiyda bo'sh.
   const visits = app.sample ? Math.round(now.length * 37.4) : 0;

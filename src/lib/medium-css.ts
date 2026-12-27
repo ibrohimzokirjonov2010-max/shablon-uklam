@@ -182,7 +182,7 @@ html:has(.md-all dialog[open]){overflow:hidden}
 
 .md-all dialog{border:0;padding:0;margin:auto auto 0;width:min(100%,560px);max-width:none;max-height:none;background:none;color:inherit;overflow:visible}
 .md-all dialog::backdrop{background:#0a102273;animation:md-fade .25s}
-.md-all .sheet-in{background:var(--paper);border-radius:30px 30px 0 0;padding:0 20px calc(22px + var(--safe));max-height:calc(90dvh/var(--ui,1));overflow:auto;overscroll-behavior:contain;animation:md-rise .42s var(--ease)}
+.md-all .sheet-in{background:var(--paper);border-radius:30px 30px 0 0;padding:0 20px calc(22px + var(--safe));max-height:calc(90dvh/var(--ui,1));overflow:auto;scrollbar-width:none;overscroll-behavior:contain;animation:md-rise .42s var(--ease)}
 .md-all .grab{position:sticky;top:0;z-index:3;display:grid;place-items:center;height:28px;margin:0 -20px;touch-action:none;cursor:grab;background:linear-gradient(var(--paper) 60%,transparent)}.md-all .grab i{width:38px;height:5px;border-radius:9px;background:var(--ink);opacity:.2}
 .md-all .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.md-all .sheet-head h2{font-size:26px;min-width:0;overflow-wrap:anywhere}
 .md-all .sheet-foot{position:sticky;bottom:calc(-22px - var(--safe));margin:22px -20px calc(-22px - var(--safe));padding:14px 20px calc(18px + var(--safe));background:linear-gradient(transparent,var(--paper) 22%);display:flex;gap:10px;z-index:2}.md-all .sheet-foot .btn:last-child{flex:1}

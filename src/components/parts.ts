@@ -47,6 +47,7 @@ const FILES = {
   "shop-cats": () => import("./shop-cats"),
   "shop-deals": () => import("./shop-deals"),
   "shop-goods": () => import("./shop-goods"),
+  "klub-panel": () => import("./klub-panel"),
   "shop-help": () => import("./shop-help"),
   "shop-home": () => import("./shop-home"),
   "shop-orders": () => import("./shop-orders"),

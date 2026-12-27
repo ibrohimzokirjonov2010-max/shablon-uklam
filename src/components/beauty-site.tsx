@@ -456,7 +456,7 @@ function BookSheet({ first, services, cash, close, calm, payNow }: { first?: Pro
                 <svg className="tick" viewBox="0 0 48 48" aria-hidden><path pathLength="1" d="m13 25 8 8 15-18" /></svg>
                 <strong>{service?.name}</strong>{book ? <p>{nice(date)}, {when.time}</p> : null}<p className="t-who">{form.customer.trim()}, №{done.number}</p>
               </div></div>
-              <p className="hint">{done.pay === null ? "Karta orqali to'lov hozir ochilmadi, lekin arizangiz qabul qilindi. " : ""}{done.local ? "Bu sinov: u faqat shu brauzerdagi kabinetda ko'rinadi." : book?.rules.auto ? "Sizni shu vaqtda kutamiz." : `Tez orada ${showPhone(cleanPhone(form.phone) ?? "")} raqamiga qo'ng'iroq qilib tasdiqlaymiz.`}</p>
+              <p className="hint">{done.pay === null ? "Karta orqali to'lov hozir ochilmadi, lekin arizangiz qabul qilindi. " : ""}{done.local ? "Bu sinov: sayt hali internetga chiqmagan. Chiqqanidan keyin yozilishlar panelingizga keladi." : book?.rules.auto ? "Sizni shu vaqtda kutamiz." : `Tez orada ${showPhone(cleanPhone(form.phone) ?? "")} raqamiga qo'ng'iroq qilib tasdiqlaymiz.`}</p>
             </>
           ) : null}
         </div>

@@ -227,6 +227,14 @@ export function bindDesign(html: string, given: Facts, texts: Record<string, str
     else drop(el);
   });
   honest(root, texts, drop);
+  // "Telegram kanal · Instagram · TikTok" at the foot keeps only the owner's own pages.
+  root.querySelectorAll("footer *").forEach((el) => Array.from(el.childNodes).forEach((node) => {
+    const line = node.nodeType === 3 ? node.textContent ?? "" : "";
+    if (!/instagram|telegram|tiktok/i.test(line) || !line.includes("·")) return;
+    const kept = line.split("·").filter((one) => (/instagram/i.test(one) ? facts.instagram : /telegram/i.test(one) ? facts.telegram : !/tiktok/i.test(one)));
+    const said = kept.join("·");
+    node.textContent = said.replace(/[·\s]/g, "") || !el.children.length ? said : "";
+  }));
   const value: Record<string, string> = { name: facts.name, phone: facts.phone, addr: facts.address, hours: facts.hours, tg: facts.telegram ? `@${facts.telegram}` : "", ig: facts.instagram ? `@${facts.instagram}` : "" };
 
   root.querySelectorAll("[data-f]").forEach((el) => {

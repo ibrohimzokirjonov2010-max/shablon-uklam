@@ -12,7 +12,7 @@ import { som } from "@/lib/format";
 import { addressOf } from "@/lib/own";
 import { TEAM } from "@/lib/contact";
 
-const ACCENT: Record<string, string> = { kafe: "#C8170F", atir: "#6B2190", klinika: "#0057E8", salon: "#9C1C86" };
+const ACCENT: Record<string, string> = { klub: "#C84A00", kafe: "#C8170F", atir: "#6B2190", klinika: "#0057E8", salon: "#9C1C86" };
 const main = "inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-[14px] bg-[var(--cn)] px-6 text-[17px] font-bold text-white transition-[filter] hover:brightness-110 disabled:opacity-60 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--cn)]";
 const card = "rounded-[20px] border border-[#E4E5EE] bg-white p-4 md:p-6";
 const field = "h-[54px] w-full min-w-0 rounded-[14px] border-2 border-[#D5D7E3] bg-white px-4 text-[18px] font-semibold outline-none placeholder:font-medium placeholder:text-[#71768C] focus:border-[var(--cn)]";

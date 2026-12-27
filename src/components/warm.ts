@@ -9,6 +9,7 @@ const NICHE: Record<string, [Loads, Loads]> = {
   salon: [["salon-admin", "food-kit"], ["salon-calendar", "salon-guests", "salon-services", "salon-stats", "salon-settings", "salon-marketing"]],
   klinika: [["clinic-kit", "clinic-home", "food-kit"], ["clinic-visits", "clinic-patients", "clinic-services", "clinic-settings", "clinic-site"]],
   atir: [["atir-kit", "atir-sites", "food-kit"], ["atir-orders", "atir-goods", "atir-people", "atir-stats", "atir-account", "atir-marketing"]],
+  klub: [["klub-panel", "food-kit"], ["shop-settings", "shop-help"]],
   dokon: [["shop-shell", "shop-home", "food-kit"], ["shop-orders", "shop-goods", "shop-people", "shop-stats", "shop-settings", "shop-stock", "shop-deals", "shop-cats", "shop-help"]],
 };
 const KEY = "ss-yonalish";

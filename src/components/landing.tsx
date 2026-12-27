@@ -13,7 +13,9 @@ import { som } from "@/lib/format";
 import type { PlanId } from "@/lib/data/types";
 import { Pricing } from "./pricing";
 import { TeamContact } from "./marketing";
-import { BLANK, conceptsFor, NICHES, patchWizard, slugOf, withShow, wizardNow, type WizNiche } from "@/lib/wizard";
+import { dentaGoods } from "@/lib/denta";
+import { sadafGoods } from "@/lib/sadaf";
+import { BLANK, conceptsFor, NICHES, patchWizard, sameThing, slugOf, withShow, wizardNow, type WizNiche } from "@/lib/wizard";
 import { PAY_BY_TEAM, PAY_LATER, usePayOn } from "@/lib/pay-on";
 import { cn } from "@/lib/cn";
 
@@ -62,15 +64,31 @@ const STORY: Record<WizNiche, Story> = {
     hint: "Vaqt Uyi", title: "Mijoz narx so'rab yozmaydi, ko'rib turib buyurtma beradi", ask: ["Narxi qancha?", "Boshqa rangi bormi?", "Yetkazib berasizmi?"],
     who: "Farrux", what: "Qo'l soati, qora tasma", where: "Mirzo Ulug'bek tumani", sum: 650_000, act: "Qabul qilish", done: "Qabul qilindi", points: SHOP,
   },
+  elektronika: {
+    hint: "Smart Market", title: "Mijoz narx so'rab yozmaydi, ko'rib turib buyurtma beradi", ask: ["Powerbank qancha?", "iPhone 17 ga chexol bormi?", "Yetkazib berasizmi?"],
+    who: "Jasur", what: "Simsiz quloqchin", where: "Chilonzor, 9-kvartal", sum: 190_000, act: "Qabul qilish", done: "Qabul qilindi", points: SHOP,
+  },
+  taqinchoq: {
+    hint: "Nur Kumush", title: "Mijoz o'lcham va yozuvni o'zi kiritadi, sizga tayyor buyurtma keladi", ask: ["17 o'lcham bormi?", "Ism yozib berasizmi?", "Narxi qancha?"],
+    who: "Aziza", what: "Ism yozilgan uzuk, 17", where: "Yunusobod, 4-mavze", sum: 350_000, act: "Qabul qilish", done: "Qabul qilindi", points: SHOP,
+  },
+  klub: {
+    hint: "Arena Gaming", title: "Mijoz joy bormi deb so'ramaydi, zaldan o'zi tanlaydi", ask: ["Bugun joy bormi?", "1 soati qancha?", "5 kishiga yonma-yon joy bormi?"],
+    who: "Sardor", what: "VIP zal, 5 ta joy, 3 soat", where: "Bugun, soat 19:00", visit: true, sum: 300_000, act: "Tasdiqlash", done: "Tasdiqlandi",
+    points: [["Bitta joy ikki kishiga sotilmaydi", "Band kompyuter xaritada o'zi yopiladi."], ["Zal ekranda ko'rinadi", "Kim qaysi joyda, qachon tugaydi, kim hali to'lamagan."], ["Mijoz sizni joyidan chaqiradi", "Naushnik kerak yoki vaqtni uzaytirmoqchi: joy raqami bilan panelga keladi."]],
+  },
   boshqa: {
     hint: "Uy Bozori", title: "Mijoz bir xil savol bermaydi, hammasini saytdan ko'radi", ask: ["Narxi qancha?", "Qayerdasiz?", "Bugun ochiqmisiz?"],
     who: "Gulnora", what: "Choyshab to'plami", where: "Yunusobod, 4-mavze", sum: 280_000, act: "Qabul qilish", done: "Qabul qilindi", points: SHOP,
   },
 };
 
+/** Clinic services cost what they cost in the clinic template, not a number by turn. */
+const TEETH = [...sadafGoods(true), ...dentaGoods(true)].filter((one) => one.price);
+const priceFor = (niche: WizNiche, name: string, index: number) => (niche === "stomatologiya" ? TEETH.find((one) => sameThing(one.name, name)) ?? TEETH.find((one) => one.name.toLowerCase().includes(name.toLowerCase().split(" ")[0])) : undefined)?.price ?? PRICES[niche][index % 4];
 const PRICES: Record<WizNiche, number[]> = {
   fastfood: [32_000, 28_000, 24_000, 38_000], stomatologiya: [120_000, 250_000, 300_000, 900_000], salon: [120_000, 90_000, 200_000, 150_000], atir: [450_000, 380_000, 520_000, 290_000],
-  kiyim: [240_000, 180_000, 420_000, 210_000], krossovka: [420_000, 380_000, 560_000, 340_000], soat: [650_000, 480_000, 1_200_000, 390_000], boshqa: [120_000, 280_000, 90_000, 160_000],
+  kiyim: [240_000, 180_000, 420_000, 210_000], krossovka: [420_000, 380_000, 560_000, 340_000], soat: [650_000, 480_000, 1_200_000, 390_000], elektronika: [299_000, 190_000, 499_000, 130_000], taqinchoq: [350_000, 420_000, 280_000, 560_000], klub: [12_000, 20_000, 60_000, 25_000], boshqa: [120_000, 280_000, 90_000, 160_000],
 };
 
 /** The customer's way through a shoe shop, photographed from the product itself (the "Alibi" design, sample name and goods). */
@@ -82,7 +100,7 @@ const WAY: [file: string, title: string, text: string][] = [
 ];
 
 const STEPS: [string, string][] = [
-  ["Yo'nalishingiz", "Sakkiztadan bittasini bosasiz. Savollar va panel shunga moslashadi."],
+  ["Yo'nalishingiz", "O'n bittadan bittasini bosasiz. Savollar va panel shunga moslashadi."],
   ["Nomi va ish tartibi", "Biznesingiz nomi, ish vaqti, o'lcham yoki yozilish usuli."],
   ["Logo va sahifalaringiz", "Logongiz yo'q bo'lsa, nomingiz chiroyli yoziladi."],
   ["Dizayn", "Tayyor ko'rinishlardan yoqqanini tanlaysiz. Keyin almashtirish mumkin."],
@@ -106,7 +124,7 @@ const FAQ: [string, string][] = [
 ];
 
 /** The design shown first: one drawn after a real business, where the direction has it. */
-const FIRST: Partial<Record<WizNiche, string>> = { fastfood: "c7", stomatologiya: "c7", atir: "c6", salon: "c6", krossovka: "c6", kiyim: "c6" };
+const FIRST: Partial<Record<WizNiche, string>> = { fastfood: "c7", stomatologiya: "c7", atir: "c6", salon: "c6", krossovka: "c6", kiyim: "c6", soat: "c6" };
 const firstOf = (niche: WizNiche) => FIRST[niche] ?? "c1";
 
 const wide = "(min-width: 768px)";
@@ -130,7 +148,7 @@ export function Landing() {
   const site = useMemo(() => {
     const pack = previewOf(withShow({ ...BLANK, niche, name, concept }));
     // Sample goods get sample prices: a page full of "ask for the price" would hide what a site is good for.
-    return pack && { ...pack, products: pack.products.map((one, index) => (one.price && !one.hidePrice ? one : { ...one, hidePrice: false, price: PRICES[niche][index % 4] })) };
+    return pack && { ...pack, products: pack.products.map((one, index) => (one.price && !one.hidePrice ? one : { ...one, hidePrice: false, price: priceFor(niche, one.name, index) })) };
   }, [niche, name, concept]);
   const typed = name.trim();
   const choose = (id: WizNiche) => { setNiche(id); setConcept(firstOf(id)); setTaken(""); };
@@ -163,7 +181,7 @@ export function Landing() {
               </label>
               <fieldset className="mt-4 min-w-0">
                 <legend className="mb-2 text-[15.5px] font-semibold">Yo&apos;nalishi</legend>
-                <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+                <div className="flex flex-wrap gap-1.5">
                   {NICHES.map((one) => <button key={one.id} type="button" aria-pressed={niche === one.id} onClick={() => choose(one.id)} className={cn("h-11 shrink-0 whitespace-nowrap rounded-[6px] border-[1.5px] border-[#14201A] px-3 text-[15.5px] font-semibold", niche === one.id ? "bg-[#14201A] text-white" : "hover:bg-[#14201A]/10")}>{one.title}</button>)}
                 </div>
               </fieldset>
@@ -174,7 +192,7 @@ export function Landing() {
 
           <div className="relative -mb-16 min-w-0 self-end sm:-mb-24 lg:self-start">
             <p className="sr-only" aria-live="polite">{`${NICHES.find((one) => one.id === niche)?.title} uchun namuna sayt ko'rsatilmoqda`}</p>
-            <div className="-mx-5 mb-3 flex items-center gap-1 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0" role="group" aria-label="Dizayn">
+            <div className="-mx-2 mb-3 flex flex-wrap items-center gap-x-1" role="group" aria-label="Dizayn">
               {concepts.map((one) => <button key={one.id} type="button" aria-pressed={concept === one.id} onClick={() => setConcept(one.id)} className={cn("h-11 shrink-0 px-3 text-[16px] font-semibold", concept === one.id ? "text-white underline decoration-[#FFC93C] decoration-[3px] underline-offset-[9px]" : "text-white/75 hover:text-white")}>{one.name}</button>)}
             </div>
             <div className="hidden overflow-hidden rounded-[10px] bg-white shadow-[0_24px_50px_rgba(4,30,18,.35)] md:block">

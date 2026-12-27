@@ -321,3 +321,57 @@ begin
 end $$;
 revoke all on function public.ss_pay(uuid, boolean) from public, anon, authenticated;
 grant execute on function public.ss_pay(uuid, boolean) to service_role;
+
+-- Kompyuter xona bronlari. Bitta satr = bitta bron yoki ta'mirga yopilgan joy; to'liq mazmuni data ichida.
+create table if not exists public.ss_klub (
+  id bigint generated always as identity primary key,
+  site_id uuid not null references public.ss_sites (id) on delete cascade,
+  code text not null check (length(code) between 4 and 20),
+  branch text not null check (length(branch) <= 60),
+  seats int[] not null check (cardinality(seats) between 1 and 40),
+  starts timestamptz not null,
+  ends timestamptz not null check (ends >= starts),
+  holds boolean not null,
+  name text not null default '' check (length(name) <= 60),
+  phone text not null default '' check (phone = '' or phone ~ '^\+998\d{9}$'),
+  data jsonb not null check (length(data::text) <= 12000),
+  rev int not null default 1,
+  created_at timestamptz not null default now(),
+  unique (site_id, code)
+);
+create index if not exists ss_klub_time on public.ss_klub (site_id, ends);
+create index if not exists ss_klub_phone on public.ss_klub (site_id, phone) where phone <> '';
+alter table public.ss_klub enable row level security;
+revoke all on public.ss_klub from anon, authenticated;
+grant select, insert, update, delete on public.ss_klub to service_role;
+
+-- Bron yoziladi yoki o'zgartiriladi. Klub qulflanadi, shuning uchun bitta joy bir vaqtga ikki kishiga sotilmaydi.
+create or replace function public.ss_klub_put(p_site uuid, p_id bigint, p_rev int, p_data jsonb) returns jsonb
+language plpgsql security invoker set search_path = '' as $$
+declare
+  one public.ss_klub;
+  v_seats int[] := array(select jsonb_array_elements_text(p_data -> 'seats')::int);
+  v_starts timestamptz := to_timestamp((p_data ->> 'start')::numeric / 1000);
+  v_ends timestamptz := to_timestamp((p_data ->> 'end')::numeric / 1000);
+  v_holds boolean := coalesce((p_data ->> 'off')::boolean, false) or p_data ->> 'status' in ('new', 'ok', 'in');
+  v_lost int[];
+begin
+  perform pg_advisory_xact_lock(hashtextextended(p_site::text, 7));
+  if v_holds then
+    select array_agg(distinct seat order by seat) into v_lost
+      from public.ss_klub k, unnest(k.seats) seat
+      where k.site_id = p_site and k.id <> coalesce(p_id, 0) and k.holds and k.branch = p_data ->> 'branch' and k.starts < v_ends and k.ends > v_starts and seat = any (v_seats);
+    if v_lost is not null then return jsonb_build_object('lost', to_jsonb(v_lost)); end if;
+  end if;
+  if coalesce(p_id, 0) = 0 then
+    insert into public.ss_klub (site_id, code, branch, seats, starts, ends, holds, name, phone, data)
+      values (p_site, p_data ->> 'code', p_data ->> 'branch', v_seats, v_starts, v_ends, v_holds, coalesce(p_data ->> 'name', ''), coalesce(p_data ->> 'phone', ''), p_data) returning * into one;
+  else
+    update public.ss_klub set branch = p_data ->> 'branch', seats = v_seats, starts = v_starts, ends = v_ends, holds = v_holds, data = p_data, rev = rev + 1
+      where id = p_id and site_id = p_site and rev = p_rev returning * into one;
+    if not found then return jsonb_build_object('old', true); end if;
+  end if;
+  return jsonb_build_object('row', jsonb_build_object('id', one.id, 'rev', one.rev, 'data', one.data));
+end $$;
+revoke all on function public.ss_klub_put(uuid, bigint, int, jsonb) from public, anon, authenticated;
+grant execute on function public.ss_klub_put(uuid, bigint, int, jsonb) to service_role;

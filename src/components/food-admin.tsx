@@ -20,6 +20,7 @@ import { GlassTabs } from "./glass-tabs";
 import { cn } from "@/lib/cn";
 import { usePlanLabel } from "@/lib/pay-on";
 import type { Order, OrderStatus } from "@/lib/data/types";
+import { isTrial } from "@/lib/data/types";
 
 /** The restaurant cabinet always wears the same red, as drawn; the colour of the site itself is chosen in Sozlamalar. */
 export const RED = "#F2170B";
@@ -166,7 +167,7 @@ function PhoneNav({ pathname, fresh, open, more }: { pathname: string; fresh: nu
   );
 }
 
-export const paid = (order: Order) => (order.status === "bekor" ? 0 : order.total);
+export const paid = (order: Order) => (order.status === "bekor" || isTrial(order) ? 0 : order.total);
 export const dayKey = (order: Order) => (order.at ? dayOf(new Date(order.at)) : "");
 const MONTHS = ["yan", "fev", "mar", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"];
 export const shortDay = (date: Date) => `${date.getDate()} ${MONTHS[date.getMonth()]}`;
@@ -300,7 +301,7 @@ export function FoodHome() {
   const [span, setSpan] = useState<number>(7);
   const [now] = useState(() => Date.now());
   const dayAgo = (days: number) => { const date = new Date(now); date.setDate(date.getDate() - days); return date; };
-  const ofDay = (key: string) => orders.filter((order) => dayKey(order) === key);
+  const ofDay = (key: string) => orders.filter((order) => dayKey(order) === key && !isTrial(order));
   const ofToday = ofDay(dayOf(dayAgo(0)));
   const ofPast = ofDay(dayOf(dayAgo(1)));
   const income = (list: Order[]) => list.reduce((sum, order) => sum + paid(order), 0);
@@ -311,7 +312,7 @@ export function FoodHome() {
   const power = 10 ** Math.floor(Math.log10(rough || 1));
   const step = top ? ([1, 1.5, 2, 2.5, 3, 4, 5, 10].find((one) => one * power >= rough) ?? 10) * power : 1000;
   const edge = dayAgo(7).toISOString();
-  const recent = orders.filter((order) => !order.at || order.at > edge);
+  const recent = orders.filter((order) => !isTrial(order) && (!order.at || order.at > edge));
   const people = buyersOf(orders).length;
   const sold = new Map<string, { qty: number; image: string }>();
   for (const order of recent) if (order.status !== "bekor") for (const item of dishesOf(order)) if (item.price) sold.set(item.name, { qty: (sold.get(item.name)?.qty ?? 0) + item.qty, image: item.image || products.find((product) => product.name === item.name)?.image || "" });

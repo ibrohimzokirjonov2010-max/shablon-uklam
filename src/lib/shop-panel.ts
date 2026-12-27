@@ -64,7 +64,7 @@ export function useShopData() {
     for (const order of app.orders) {
       const id = cleanPhone(order.phone) || order.phone;
       const old = map.get(id) ?? { id, name: order.customer, phone: order.phone, list: [], count: 0, sum: 0, first: "", last: "", vip: false, note: "", address: "", birthday: "", typed: false };
-      const real = order.status !== "bekor";
+      const real = order.status !== "bekor" && !isTrial(order);
       const at = order.at ?? "";
       map.set(id, { ...old, list: [...old.list, order], count: old.count + (real ? 1 : 0), sum: old.sum + (real ? order.total : 0), first: !old.first || (at && at < old.first) ? at : old.first, last: at > old.last ? at : old.last, address: old.address || order.address });
     }
