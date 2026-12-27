@@ -12,6 +12,7 @@ import type { PaymentMethod, Product, Promo, Section, SiteStyle } from "@/lib/da
 import { factsOf } from "@/lib/design-bind";
 import { colorsOf, priceOf, sizesOf, type Choice } from "@/lib/goods";
 import { askInstall } from "@/lib/install";
+import { useSame } from "@/lib/same";
 import { leftOf, soldOut } from "@/lib/stock";
 
 /**
@@ -52,8 +53,8 @@ const same = (one: string) => one.toLowerCase().replace(/[‘’ʻʼ`']/g, "").t
 let count = 0;
 const onSale = (products: Product[]) => { const goods = products.filter((one) => one.active && !one.draft && !one.offline); return { goods, pieces: goods.map(pieceOf) }; };
 
-export function AlmazSite({ site, live: shipped, onText }: { site: Site; live?: boolean; onText?: (id: string, text: string) => void }) {
-  const shop = useShop();
+export function AlmazSite({ site: given, live: shipped, onText }: { site: Site; live?: boolean; onText?: (id: string, text: string) => void }) {
+  const site = useSame(given), shop = useShop();
   const editing = Boolean(onText), withShop = Boolean(shop), live = Boolean(shipped && shop && !editing), slug = shop?.slug ?? "", local = !shop || shop.local;
   const contact = site.sections.find((section) => section.type === "contact")?.data ?? {};
   const known = useMemo((): AlmazShop | null => { try { return typeof contact.salon === "string" ? (JSON.parse(contact.salon) as AlmazShop) : null; } catch { return null; } }, [contact.salon]);

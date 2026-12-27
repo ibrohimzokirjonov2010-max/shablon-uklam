@@ -8,6 +8,7 @@ import { goodsOf, hallPhoto, makeKlub, MORE_IDS, READY_HALLS } from "@/lib/klub/
 import { boxGoods, SHOT as BOX_SHOT } from "@/lib/applebox";
 import { almazGoods, ALMAZ_OWN_LEAD, ALMAZ_PHOTO, GARNET, RING_SIZES } from "@/lib/almaz";
 import { fortimeGoods } from "@/lib/fortime";
+import { SOUL_OWN_LEAD, SOUL_PHOTO, PLUM, soulGoods } from "@/lib/soul";
 import { watchesGoods } from "@/lib/watches";
 import { MEDIUM_LEAD, mediumGoods } from "@/lib/medium";
 import { ALIBI_LEAD, alibiGoods } from "@/lib/alibi";
@@ -444,6 +445,7 @@ const KINDS = [
   // Only directions with a sixth plan have this one.
   { id: "c6", name: "Zumrad", header: "dark" as const, style: { heroLayout: "right", heroBg: "gradient", heroHeight: "screen", heroAlign: "left", heroOverlay: 40 } as Partial<SiteStyle>, order: ["header", "hero", "categories", "products", "about"] as Section["type"][] },
   { id: "c7", name: "Burger", header: "dark" as const, style: { heroLayout: "right", heroBg: "color", heroHeight: "mid", heroAlign: "left", heroOverlay: 40 } as Partial<SiteStyle>, order: ["header", "hero", "categories", "products", "about"] as Section["type"][] },
+  { id: "c8", name: "Soul", header: "dark" as const, style: { heroLayout: "right", heroBg: "color", heroHeight: "mid", heroAlign: "left", heroOverlay: 40 } as Partial<SiteStyle>, order: ["header", "hero", "categories", "products", "about"] as Section["type"][] },
 ];
 
 const ART = (name: string) => `/design/art/${name}`;
@@ -497,7 +499,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
     ],
   },
   soat: {
-    texts: ["To'q ko'k va oq: klassik soat do'koni, kafolat va servis.", "Zamonaviy: aqlli soatlar, solishtirish va tez buyurtma.", "Qora fon: qimmatbaho soatlar, mexanizm va kolleksiyalar.", "Oq fon, faqat soatlar: sodda katalog.", "Yorqin ranglar: sport va yoshlar soatlari.", "Fortime ko'rinishi: soatlar bilakda, brend va tasma bo'yicha filtr, telefonda ilovadek menyu.", "Watches UZB ko'rinishi: soat haqida video, o'zbek va rus tili, telefonda shisha menyu."],
+    texts: ["To'q ko'k va oq: klassik soat do'koni, kafolat va servis.", "Zamonaviy: aqlli soatlar, solishtirish va tez buyurtma.", "Qora fon: qimmatbaho soatlar, mexanizm va kolleksiyalar.", "Oq fon, faqat soatlar: sodda katalog.", "Yorqin ranglar: sport va yoshlar soatlari.", "Fortime ko'rinishi: soatlar bilakda, brend va tasma bo'yicha filtr, telefonda ilovadek menyu.", "Watches UZB ko'rinishi: soat haqida video, o'zbek va rus tili, telefonda shisha menyu.", "Soul Watch ko'rinishi: soatni bilakda haqiqiy nisbatda ko'rish, jonli soat va telefonda suyuq shisha menyu."],
     plans: [
       { hero: ART("soat-hero.svg"), look: ["#24405F", "#E9EDF6", "#FFFFFF", "Manrope", 8, "solid"], cards: "rich", columns: 4, own: true },
       { hero: ART("soat-hero.svg"), look: ["#0EA5E9", "#F0F9FF", "#FFFFFF", "Inter", 16, "pill"], cards: "shadow", columns: 4, own: true },
@@ -506,6 +508,7 @@ const DESIGNS: Record<WizNiche, { texts: string[]; plans: Plan[] }> = {
       { hero: ART("soat-hero-dark.svg"), look: ["#F97316", "#111827", "#FFF8F3", "Montserrat", 20, "pill"], cards: "shadow", columns: 4 },
       { hero: "/fortime/p/seronis-kvadrat-yashil.webp", look: ["#1B392D", "#1B392D", "#FFFFFF", "Inter", 0, "solid"], cards: "rich", columns: 4, name: "Fortime", points: ["Rang tanlansa, rasmi ham almashadi", "Brend, tasma va narx bo'yicha filtr", "Telefonda ilovadek menyu"] },
       { hero: "/watches/hero-toza.webp", look: ["#4A2413", "#140C08", "#FFFFFF", "Playfair", 6, "pill"], cards: "rich", columns: 4, name: "Watches", points: ["Bosh sahifada soat videosi", "O'zbek va rus tilida", "Telefonda shisha menyu"] },
+      { hero: SOUL_PHOTO("hero"), look: [PLUM, PLUM, "#F6F3F5", "Inter", 28, "pill"], cards: "rich", columns: 4, name: "Soul Watch", points: ["Mijoz soatni bilagida ko'radi", "Ism va raqam bilan tez buyurtma", "Telefonda suyuq shisha menyu"] },
     ],
   },
   salon: {
@@ -589,7 +592,7 @@ export function conceptsFor(niche: WizNiche | null): Concept[] {
 /* ------------------------------------------------- step 8: the site */
 
 /** Designs taken from a real shop and its goods. */
-export const READY: Record<string, { goods: () => Product[]; lead: string; /** Branded goods: added only when the owner says they sell them. */ ask?: boolean; /** The design is shown with these goods until the owner reaches the goods step. */ show?: boolean } | undefined> = { "taqinchoq-c1": { goods: almazGoods, lead: ALMAZ_OWN_LEAD, ask: true, show: true }, "klub-c1": { goods: () => goodsOf(makeKlub({ name: "", phone: "", address: "", hours: "", games: [], more: [], goods: READY_HALLS }).zones, hallPhoto), lead: "", ask: true, show: true }, "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "fastfood-c7": { goods: () => burgerGoods(), lead: BURGER_LEAD }, "stomatologiya-c6": { goods: () => dentaGoods(), lead: DENTA_LEAD }, "stomatologiya-c7": { goods: () => sadafGoods(), lead: SADAF_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD }, "krossovka-c6": { goods: alibiGoods, lead: ALIBI_LEAD, ask: true }, "kiyim-c6": { goods: mediumGoods, lead: MEDIUM_LEAD, ask: true, show: true }, "soat-c6": { goods: () => fortimeGoods(), lead: "", ask: true, show: true }, "soat-c7": { goods: () => watchesGoods(), lead: "", ask: true, show: true }, "elektronika-c1": { goods: boxGoods, lead: "", ask: true, show: true } };
+export const READY: Record<string, { goods: () => Product[]; lead: string; /** Branded goods: added only when the owner says they sell them. */ ask?: boolean; /** The design is shown with these goods until the owner reaches the goods step. */ show?: boolean } | undefined> = { "soat-c8": { goods: () => soulGoods(), lead: SOUL_OWN_LEAD, ask: true, show: true }, "taqinchoq-c1": { goods: almazGoods, lead: ALMAZ_OWN_LEAD, ask: true, show: true }, "klub-c1": { goods: () => goodsOf(makeKlub({ name: "", phone: "", address: "", hours: "", games: [], more: [], goods: READY_HALLS }).zones, hallPhoto), lead: "", ask: true, show: true }, "atir-c6": { goods: azizGoods, lead: AZIZ_LEAD }, "fastfood-c6": { goods: pabloGoods, lead: PABLO_LEAD }, "fastfood-c7": { goods: () => burgerGoods(), lead: BURGER_LEAD }, "stomatologiya-c6": { goods: () => dentaGoods(), lead: DENTA_LEAD }, "stomatologiya-c7": { goods: () => sadafGoods(), lead: SADAF_LEAD }, "salon-c6": { goods: () => beautyGoods(), lead: BEAUTY_LEAD }, "krossovka-c6": { goods: alibiGoods, lead: ALIBI_LEAD, ask: true }, "kiyim-c6": { goods: mediumGoods, lead: MEDIUM_LEAD, ask: true, show: true }, "soat-c6": { goods: () => fortimeGoods(), lead: "", ask: true, show: true }, "soat-c7": { goods: () => watchesGoods(), lead: "", ask: true, show: true }, "elektronika-c1": { goods: boxGoods, lead: "", ask: true, show: true } };
 /** The same wizard, where a design is only being looked at: its own goods stand in for the owner's. */
 export const withShow = (wiz: Wiz): Wiz => (wiz.answers.tayyor === undefined && READY[`${wiz.niche}-${wiz.concept}`]?.show ? { ...wiz, answers: { ...wiz.answers, tayyor: "ha" } } : wiz);
 /** The chosen design brings its own goods and the owner has not left them out. */

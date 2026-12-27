@@ -22,6 +22,7 @@ import { AZIZ_PHOTO } from "@/lib/aziz";
 import { ALMAZ_COUNT, ALMAZ_PHOTO } from "@/lib/almaz";
 import { BOX_COUNT, SHOT as BOX_SHOT } from "@/lib/applebox";
 import { FORTIME_READY, fortimeGoods } from "@/lib/fortime";
+import { SOUL_COUNT, SOUL_PHOTO } from "@/lib/soul";
 import { WATCHES_COUNT, watchesGoods } from "@/lib/watches";
 import { MEDIUM_COUNT, mediumGoods } from "@/lib/medium";
 import { ALIBI_COUNT, ALIBI_MODELS, alibiGoods } from "@/lib/alibi";
@@ -47,7 +48,7 @@ const screensFor = (wiz: Wiz) => screensOf(wiz.niche).filter((one) => one !== "n
 
 const RANGE = [["hamyonbop", "Hamyonbop", "Arzon va ommabop"], ["orta", "O'rta", "Sifat va narx muvozanati"], ["premium", "Premium", "Qimmatbaho, tanlangan"]] as const;
 /** Which designs come first for the owner's price range. */
-const FIRST: Record<string, string[]> = { premium: ["c6", "c3", "c1"], orta: ["c6", "c1", "c2"], hamyonbop: ["c7", "c5", "c4", "c2"] };
+const FIRST: Record<string, string[]> = { premium: ["c6", "c8", "c3", "c1"], orta: ["c6", "c8", "c1", "c2"], hamyonbop: ["c7", "c5", "c4", "c2"] };
 /** Children's shops start from the bright design; a barber from the one without women's photos. */
 const orderOf = (wiz: Wiz, segment = wiz.segment) => [...(wiz.audience === "bola" ? ["c5"] : wiz.niche === "salon" && wiz.audience === "erkak" ? ["c2", "c4"] : []), ...(wiz.niche === "elektronika" || wiz.niche === "taqinchoq" ? ["c1"] : []), ...(FIRST[segment] ?? [])];
 
@@ -453,6 +454,7 @@ function Goods({ wiz, next, beat, fail }: { wiz: Wiz; next: ReactNode; beat: () 
     : wiz.niche === "stomatologiya" && wiz.concept === "c7" ? { photo: "/design/art/tish-korik.svg", title: `${SADAF_COUNT} ta tayyor xizmat`, text: "Tish xaritasi shu xizmatlarni taklif qiladi. Narxini panelda o'zingiz yozasiz." }
     : wiz.niche === "taqinchoq" && wiz.concept === "c1" ? { photo: ALMAZ_PHOTO("solitaire"), title: `Tayyor katalog: ${ALMAZ_COUNT} taqinchoq`, text: "Uzuk, braslet va kulonlar, o'lchamlari bilan. Rasmlar 3D namuna: o'z suratlaringiz va narxni keyin panelda qo'yasiz." }
     : wiz.niche === "elektronika" && wiz.concept === "c1" ? { photo: BOX_SHOT("powerbank-165"), title: `Tayyor katalog: ${BOX_COUNT} gadjet`, text: "Powerbank, quloqchin, smart soat, chexol va boshqalar. Shu mahsulotlar o'zingizda bo'lsagina yoqing." }
+    : wiz.niche === "soat" && wiz.concept === "c8" ? { photo: SOUL_PHOTO("nafis-pushti-s"), title: `Tayyor katalog: ${SOUL_COUNT} soat`, text: "Ayollar, erkaklar va juftlik uchun, 26 xil rangda. Rasmlar chizilgan namuna: o'z suratlaringiz va narxni keyin panelda qo'yasiz." }
     : wiz.niche === "soat" && wiz.concept === "c7" ? { photo: watchesGoods()[0].image, title: `Tayyor katalog: ${WATCHES_COUNT} model`, text: "Casio, Seronis, Oristar va boshqalar, erkaklar va ayollar uchun, o'zbek va rus tilida. Shu soatlar o'zingizda bo'lsagina yoqing." }
     : wiz.concept !== "c6" ? null : perfume ? { photo: AZIZ_PHOTO(1388), title: "30 ta tayyor atir", text: "Rasmi, narxi va notalari bilan. Sizda yo'qlarini keyin panelda o'chirasiz." }
     : wiz.niche === "fastfood" ? { photo: PABLO_PHOTO("e00101a2"), title: `${PABLO_COUNT} ta tayyor taom`, text: "Rasmi, narxi va tarkibi bilan. Narxini o'zgartirish yoki o'chirish keyin panelda." }

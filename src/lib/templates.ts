@@ -3,6 +3,7 @@ import { DENTA_FACTS, DENTA_LEAD, DENTA_PEOPLE, DENTA_TITLE, dentaGoods } from "
 import { BEZONE, goodsOf, hallPhoto, makeKlub, READY_HALLS } from "./klub/catalog";
 import { ALMAZ_ADDRESS, ALMAZ_FACTS, ALMAZ_LEAD, ALMAZ_TITLE, almazGoods, GARNET } from "./almaz";
 import { BOX_FACTS, BOX_LEAD, BOX_TITLE, boxGoods, SHOT as BOX_SHOT } from "./applebox";
+import { PLUM, SOUL_FACTS, SOUL_LEAD, SOUL_PHOTO, SOUL_TITLE, soulGoods } from "./soul";
 import { WATCHES_ADDRESS, WATCHES_FACTS, WATCHES_LEAD, WATCHES_TITLE, watchesGoods } from "./watches";
 import { FORTIME_BARS, FORTIME_FACTS, FORTIME_LEAD, FORTIME_TITLE, fortimeGoods } from "./fortime";
 import { MEDIUM_FACTS, MEDIUM_LEAD, MEDIUM_TITLE, mediumGoods } from "./medium";
@@ -349,6 +350,14 @@ const SPECS: Record<string, Spec> = {
     contact: { ...wear.contact, hours: "" },
     footer: "Kumush taqinchoqlar do'koni.",
   },
+  soulwatch: {
+    ...wear, name: "Soul Watch", logo: "logo-soulwatch", social: "soul_watch", foot: "#432A3E",
+    demo: { phone: "", address: "", telegram: "soul_watch", instagram: "soul___watch", salon: JSON.stringify(SOUL_FACTS) },
+    look: { primary: PLUM, heroColor: PLUM, page: "#F6F3F5", font: "Inter", radius: 28, buttonStyle: "pill", design: "soat-c8" },
+    hero: { ...wear.hero, eyebrow: "Qo'l soatlari", title: SOUL_TITLE, text: SOUL_LEAD, button: "Soatlarni ko'rish", image: SOUL_PHOTO("hero", true) },
+    contact: { ...wear.contact, hours: "" },
+    footer: "Ayollar, erkaklar va juftlik uchun qo'l soatlari.",
+  },
   watchesuzb: {
     ...wear, name: "Watches UZB", logo: "logo-watchesuzb", social: "Watches_uzb_admin", foot: "#140C08",
     demo: { phone: "+998 99 878 68 01", address: WATCHES_ADDRESS, telegram: "Watches_uzb_admin", instagram: "watches___uzb", salon: JSON.stringify(WATCHES_FACTS) },
@@ -406,7 +415,7 @@ export function buildTemplate(id: string, given?: TemplateInfo): TemplatePack {
   const about = info.about?.trim();
   const telegram = demo ? demo.telegram : handle, instagram = demo ? demo.instagram : handle;
   const list = spec.goods.list;
-  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "denta" ? dentaGoods(!given) : id === "sadaf" ? sadafGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "medium" ? mediumGoods() : id === "watchesuzb" ? watchesGoods() : id === "fortime" ? fortimeGoods(!given) : id === "almazsilver" ? almazGoods() : id === "applebox" ? boxGoods() : id === "bezone" ? goodsOf(given ? makeKlub({ name, phone: "", address: "", hours: "", games: [], more: [], goods: READY_HALLS }).zones : BEZONE.zones, hallPhoto) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Qadam")]) : list.map(([title, category, price, image, description, sizes], index) => ({
+  const products: Product[] = id === "azizparfums" ? azizGoods() : id === "pablo" ? pabloGoods() : id === "burger505" ? burgerGoods(!given) : id === "denta" ? dentaGoods(!given) : id === "sadaf" ? sadafGoods(!given) : id === "beautystudio" ? beautyGoods(!given) : id === "medium" ? mediumGoods() : id === "watchesuzb" ? watchesGoods() : id === "soulwatch" ? soulGoods(!given) : id === "fortime" ? fortimeGoods(!given) : id === "almazsilver" ? almazGoods() : id === "applebox" ? boxGoods() : id === "bezone" ? goodsOf(given ? makeKlub({ name, phone: "", address: "", hours: "", games: [], more: [], goods: READY_HALLS }).zones : BEZONE.zones, hallPhoto) : id === "alibi" ? (given ? alibi3d("") : [...alibiGoods(), ...alibi3d("Qadam")]) : list.map(([title, category, price, image, description, sizes], index) => ({
     id: `${id}-${index + 1}`, name: title, sku: `${spec.niche.slice(0, 2).toUpperCase()}-${String(index + 1).padStart(3, "0")}`, category, price, stock: 10, active: true, image, description, sizes: sizes ?? [], colors: [],
   }));
   const section = (type: Section["type"], label: string, data: Section["data"]): Section => ({ id: type, type, label, hidden: false, data });
