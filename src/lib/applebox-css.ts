@@ -491,6 +491,7 @@ const DESK = `
 `;
 const OWN = `
 §.ab-in{position:relative;overflow-x:clip}
+§.hero{box-shadow:0 46px 0 var(--amber)}
 .ab-all :where(.ab-out)>.ab-in{overflow:visible}
 .ab-all.sun{--amber:#f4af3e;--amber-d:#e79a1c;--amber-l:#f9bd57;--amber-2:#ffc868;--amber-3:#f6b850;--amber-p:#fdeed3;--hero-p:#33260b;--on:#17171c;--foot:#f4af3e}
 §.desk{position:sticky;top:16px;height:0;left:auto;right:auto}
