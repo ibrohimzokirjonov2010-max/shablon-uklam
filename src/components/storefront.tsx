@@ -65,6 +65,7 @@ import type { Category } from "@/lib/goods";
 import { useApp } from "@/lib/data/store";
 import { SiteMark } from "./site-logo";
 import { AlibiSite } from "./alibi-site";
+import { AlmazSite } from "./almaz-site";
 import { AppleboxSite } from "./applebox-site";
 import { KlubSite } from "./klub-site";
 import { FortimeSite } from "./fortime-site";
@@ -147,6 +148,7 @@ export function Storefront({
   if (style.design === "kiyim-c6") return <MediumSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "klub-c1") return <KlubSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "elektronika-c1") return <AppleboxSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
+  if (style.design === "taqinchoq-c1") return <AlmazSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "soat-c7") return <WatchesSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "soat-c6") return <FortimeSite site={{ sections, style, products }} live={live} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;
   if (style.design === "krossovka-c6") return <AlibiSite site={{ sections, style, products }} live={live} rich={rich} onText={interactive && !site ? (id, text) => app.patchStyle({ texts: { ...(app.style.texts ?? {}), [id]: text } }) : undefined} />;

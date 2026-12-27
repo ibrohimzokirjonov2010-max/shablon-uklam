@@ -320,7 +320,7 @@ export function AdminTest() {
   const light = words.service ? !hero || isLight(hero) : isLight(hero);
   const count = (id: string, by: number) => setCounts((old) => ({ ...old, [id]: Math.max(0, (old[id] ?? 0) + by) }));
   // Bottles, watches and shoes are shown whole on a light plate, with room around the ones cut out of their background; food, clothes and services fill it.
-  const whole = ["atir", "soat", "krossovka", "elektronika", "boshqa"].includes(wiz.niche ?? "");
+  const whole = ["atir", "soat", "krossovka", "elektronika", "taqinchoq", "boshqa"].includes(wiz.niche ?? "");
   const photo = (src: string, small = false) => <img src={src} alt="" loading="lazy" className={cn("size-full", whole ? cn("object-contain", /^(\/aziz\/|data:image\/png)/.test(src) && (small ? "p-1" : "p-4")) : cn("object-cover", wiz.niche === "kiyim" && "object-top"))} />;
   const tile = (picked: boolean) => ({ className: cn("relative flex flex-col overflow-hidden rounded-[16px] text-left transition", light ? "bg-white shadow-[0_1px_0_rgba(20,32,26,.08),0_6px_18px_rgba(20,32,26,.06)]" : "bg-white/10"), style: picked ? { boxShadow: "0 0 0 3px #94B8A7" } : undefined });
   const face = (product: (typeof goods)[number]) => (

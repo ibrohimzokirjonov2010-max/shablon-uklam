@@ -1,7 +1,7 @@
 "use client";
 
 import { CardBrands, PayIcon } from "./brand";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { ArrowRight, CheckCircle2, Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
 import { billOf, giftsOf, cleanCode, codeOf, openAt, PAY, promoProblem, rateOf, rulesOf, todayNumber } from "@/lib/checkout";
 import { bannerDeal, withDeals } from "@/lib/deals";
@@ -21,10 +21,11 @@ export type ShopSite = { /** Tells whether the shop counts its goods. */ niche?:
 type Send = { customer: string; phone: string; address?: string; note?: string; call?: boolean; pickup?: boolean; zone?: string; payment?: PaymentMethod; card?: boolean; promo?: Promo | null; when?: When; /** The doctor the visitor chose. */ doctor?: { id: string; name: string } };
 type Check = { promo: Promo } | { problem: string };
 type Result = { ok: true; number: string; local: boolean; /** Null when the payment could not be opened. */ pay?: CardPay | null } | { ok: false; text: string };
+type Basket = ({ id: string; qty: number } & Choice)[];
 type Line = { key: string; product: Product; qty: number; price: number; meta: string };
-type Shop = { category: string; pick: (category: string) => void; count: number; service: boolean; add: (product: Product) => void; /** Puts a choice made on the page itself straight into the basket. */ put: (product: Product, choice?: Choice, qty?: number) => /** False when there is not enough of it left. */ boolean; openCart: () => void; go: (href: string, label?: string) => void; send: (form: Send) => Promise<Result>;
+type Shop = { category: string; pick: (category: string) => void; count: number; service: boolean; add: (product: Product) => void; /** Puts a choice made on the page itself straight into the basket. */ put: (product: Product, choice?: Choice, qty?: number) => /** False when there is not enough of it left. */ boolean; openCart: () => void; go: (href: string, label?: string) => void; send: (form: Send, /** Lines of a design that keeps its own basket. */ given?: Basket) => Promise<Result>;
   /** For designs that show the basket on the page itself; `free` counts the gifts of the 2+1 offer. */ slug: string; /** Nothing is kept: a template being looked at. */ demo: boolean; /** The site is not on the internet yet. */ local: boolean; lines: Line[]; total: number; free: number; change: (key: string, by: number) => void; /** Puts an earlier order into the basket and opens it. */ refill: (items: ({ id: string; qty: number } & Choice)[]) => void;
-  /** For designs with their own booking window: the salon's free times and a visit for one service, past the basket. */ book: Book | null; card: boolean; /** The shop has promo codes; `check` tells whether one works for this basket. */ promos: boolean; check: (code: string, phone: string) => Promise<Check>; visit: (product: Product, form: Send) => Promise<Result>; say: (text: string) => void };
+  /** For designs with their own booking window: the salon's free times and a visit for one service, past the basket. */ book: Book | null; card: boolean; /** The shop has promo codes; `check` tells whether one works for this basket. */ promos: boolean; check: (code: string, phone: string, sum?: number) => Promise<Check>; visit: (product: Product, form: Send) => Promise<Result>; say: (text: string) => void };
 
 const offered = ({ product, qty, price, meta }: Line) => ({ name: product.name, qty, price, meta, gift: product.gift });
 
@@ -76,28 +77,29 @@ const places: [RegExp, Section["type"][]][] = [
 export const withPrices = (site: ShopSite): ShopSite => (site.style.deals?.length ? { ...site, products: withDeals(site.products, site.style.deals) } : site);
 
 /** Designs with their own basket button, and those that keep the visitor's details and orders on this device. */
-const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6", "fastfood-c7", "stomatologiya-c6", "stomatologiya-c7", "kiyim-c6", "soat-c6", "soat-c7", "elektronika-c1", "klub-c1"];
+const OWN_BUTTON = ["atir-c6", "fastfood-c6", "salon-c6", "krossovka-c6", "fastfood-c7", "stomatologiya-c6", "stomatologiya-c7", "kiyim-c6", "soat-c6", "soat-c7", "elektronika-c1", "klub-c1", "taqinchoq-c1"];
 const KEEPS = ["fastfood-c6", "fastfood-c7"];
 
 export function ShopProvider({ site, slug, local, demo, children }: { site: ShopSite; slug: string; local: boolean; /** A template being looked at: the basket works, but an order is kept nowhere. */ demo?: boolean; children: ReactNode }) {
   const { addOrder, newId, toast, promos, orders } = useApp();
   const rules = rulesOf(site.style);
-  const [cart, setCart] = useState<({ id: string; qty: number } & Choice)[]>([]);
+  const [cart, setCart] = useState<Basket>([]);
   const [category, setCategory] = useState("");
   const [dish, setDish] = useState<Product | null>(null);
   const [open, setOpen] = useState(false);
   const service = site.sections.some((section) => section.type === "products" && section.data.cardStyle === "service");
-  const lines = useMemo(
-    () =>
-      cart.flatMap((item) => {
+  const linesOf = useCallback(
+    (basket: Basket): Line[] =>
+      basket.flatMap((item) => {
         const product = site.products.find((one) => one.id === item.id);
         const cost = product ? priceOf(product, item) : null;
         return product && cost ? [{ key: lineKey(item), product, qty: item.qty, ...cost }] : [];
       }),
-    [cart, site.products],
+    [site.products],
   );
+  const lines = useMemo(() => linesOf(cart), [cart, linesOf]);
   const deal = bannerDeal(site.style.deals);
-  const offer = giftsOf(lines.map(offered));
+  const ownOffer = giftsOf(lines.map(offered)), offer = ownOffer;
   const total = lines.reduce((sum, { price, qty }) => sum + price * qty, 0) - offer.off;
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
   const left = (id: string, choice: Choice) => { const product = site.products.find((one) => one.id === id); return product && !local ? leftOf(site, product, choice) : Infinity; };
@@ -109,18 +111,18 @@ export function ShopProvider({ site, slug, local, demo, children }: { site: Shop
   };
 
   /** A trial site checks the code against the owner's list in this browser. */
-  const checkLocal = (raw: string, phone: string): Check => {
+  const checkLocal = (raw: string, phone: string, sum = total): Check => {
     const code = cleanCode(raw);
     const promo = promos.find((one) => one.code === code);
     const real = orders.filter((order) => order.status !== "bekor");
-    const problem = promoProblem(promo, { goods: total, used: real.filter((order) => codeOf(order) === code).length, orders: phone ? real.filter((order) => cleanPhone(order.phone) === phone).length : 0, today: todayNumber() });
+    const problem = promoProblem(promo, { goods: sum, used: real.filter((order) => codeOf(order) === code).length, orders: phone ? real.filter((order) => cleanPhone(order.phone) === phone).length : 0, today: todayNumber() });
     return problem ? { problem } : { promo: promo! };
   };
-  const check = async (raw: string, typed: string): Promise<Check> => {
+  const check = async (raw: string, typed: string, sum = total): Promise<Check> => {
     const phone = cleanPhone(typed);
     if (!cleanCode(raw)) return { problem: "Promokodni yozing" };
-    if (local) return checkLocal(raw, phone);
-    const answer = await fetch("/api/promo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, code: raw, goods: total, phone }) }).then((response) => response.json(), () => null).catch(() => null);
+    if (local) return checkLocal(raw, phone, sum);
+    const answer = await fetch("/api/promo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, code: raw, goods: sum, phone }) }).then((response) => response.json(), () => null).catch(() => null);
     return answer?.promo || answer?.problem ? answer : { problem: "Tekshirib bo'lmadi. Qayta bosing." };
   };
 
@@ -136,9 +138,9 @@ export function ShopProvider({ site, slug, local, demo, children }: { site: Shop
   };
   const book: Book | null = service && site.style.booking?.on ? { rules: bookingOf(site.style, hours), taken } : null;
 
-  const send = async (form: Send): Promise<Result> => {
+  const send = async (form: Send, given?: Basket): Promise<Result> => {
     const sent = lines;
-    const result = await sendOrder(form);
+    const result = await sendOrder(form, undefined, given);
     if (result.ok && !demo && !form.call && KEEPS.includes(site.style.design ?? "")) {
       const picks = cart;
       const order = {
@@ -149,9 +151,12 @@ export function ShopProvider({ site, slug, local, demo, children }: { site: Shop
     }
     return result;
   };
-  const sendOrder = async (form: Send, only?: Product): Promise<Result> => {
-    const picks: Line[] = only ? [{ key: only.id, product: only, qty: 1, price: priceOf(only)?.price ?? 0, meta: "" }] : lines;
-    const sum = only ? picks[0].price : total;
+  /** `given`: a design that keeps its own basket (engraved rings) sends its lines itself. */
+  const sendOrder = async (form: Send, only?: Product, given?: Basket): Promise<Result> => {
+    const picks: Line[] = only ? [{ key: only.id, product: only, qty: 1, price: priceOf(only)?.price ?? 0, meta: "" }] : given ? linesOf(given) : lines;
+    const offer = given ? giftsOf(picks.map(offered)) : ownOffer;
+    const sum = only ? picks[0].price : given ? picks.reduce((all, { price, qty }) => all + price * qty, 0) - offer.off : total;
+    if (given && picks.length !== given.length) return { ok: false, text: "Mahsulotlar yangilangan. Sahifani yangilab, qayta tanlang." };
     const phone = cleanPhone(form.phone);
     if (!form.customer.trim()) return { ok: false, text: "Ismingizni yozing" };
     if (!phone) return { ok: false, text: "Telefonni to'liq yozing: +998 90 123 45 67" };
@@ -161,7 +166,7 @@ export function ShopProvider({ site, slug, local, demo, children }: { site: Shop
       if (wrong) return { ok: false, text: `${wrong}. Boshqasini tanlang.` };
       if (demo) { if (!form.call && !only) setCart([]); return { ok: true, number: trialNumber(), local: true }; }
       // Baza hali ulanmagan: buyurtma faqat shu brauzerdagi kabinetga tushadi.
-      const found = form.promo && !form.call ? checkLocal(form.promo.code, phone) : null;
+      const found = form.promo && !form.call ? checkLocal(form.promo.code, phone, sum) : null;
       if (found && "problem" in found) return { ok: false, text: found.problem };
       const bill = billOf(rules, sum, Boolean(form.pickup), found?.promo, form.zone);
       const number = trialNumber();
@@ -178,7 +183,7 @@ export function ShopProvider({ site, slug, local, demo, children }: { site: Shop
     const response = await fetch("/api/buyurtma", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug, items: form.call ? [] : only ? [{ id: only.id, qty: 1 }] : cart, customer: form.customer, phone, address: form.address, note, call: form.call, pickup: form.pickup, zone: form.zone, payment: form.payment, card: form.card, promo: form.promo?.code }),
+      body: JSON.stringify({ slug, items: form.call ? [] : only ? [{ id: only.id, qty: 1 }] : given ?? cart, customer: form.customer, phone, address: form.address, note, call: form.call, pickup: form.pickup, zone: form.zone, payment: form.payment, card: form.card, promo: form.promo?.code }),
     }).catch(() => null);
     const answer = await response?.json().catch(() => null);
     if (response?.ok) {
