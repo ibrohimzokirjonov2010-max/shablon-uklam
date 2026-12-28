@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowDownUp, ArrowRight, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, ClipboardList, Clock, FileText, Filter, MoreHorizontal, Paperclip, Pencil, Phone, RefreshCw, Trash2, User, UserPlus, Users, X } from "lucide-react";
-import { AddBtn, Avatar, Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Pill, SampleOffer, Stat, Tabs, Tooth, dangerBtn, input, mainBtn, softBtn, useClinicData, useOpenVisit, type ClinicData, type Patient, useMoney } from "./clinic-kit";
+import { AddBtn, Avatar, Card, DotsMenu, Field, Modal, ModalHead, PageHead, PhoneScreen, PhoneSearch, Pill, Stat, Tabs, Tooth, dangerBtn, input, mainBtn, softBtn, useClinicData, useOpenVisit, type ClinicData, type Patient, useMoney } from "./clinic-kit";
 import { TeethChart, TeethLegend } from "./clinic-teeth";
 import { VisitPill } from "./clinic-visits";
 import { useApp } from "@/lib/data/store";
@@ -262,7 +262,6 @@ export function ClinicPatients() {
         <AddBtn label="Yangi bemor" short="Bemor" onClick={() => setForm("new")} />
       </PageHead>
       <PhoneSearch placeholder="Bemor nomi yoki telefon bo'yicha qidirish..." />
-      {!patients.length && !data.sample ? <SampleOffer text="Hali bemor yo'q. Saytdan qabulga yozilganlar shu yerga o'zi tushadi, yangi bemorni qo'lda ham kiritasiz." /> : null}
       <div className={cn("mt-[16px] grid gap-[16px]", open && "xl:grid-cols-[minmax(0,1fr)_minmax(400px,500px)]")}>
         <div className="@container min-w-0">
           <div className="grid grid-cols-2 gap-[12px] @min-[640px]:grid-cols-4">

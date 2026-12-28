@@ -14,7 +14,7 @@ import { goodsOf, numberOf, PAY_NAME, payState, STATUS, STEPS, type OrderCard } 
 import type { Order, OrderStatus, Product } from "@/lib/data/types";
 import { isTrial } from "@/lib/data/types";
 import {
-  Bottle, Card, Chips, clock, dateText, Face, growth, Growth, IconTile, mainBtn, PageHead, Pager, PayLogo, PhoneTop, Pill, SampleOffer, softBtn, somText, spaced, Stat, Title, TopRight, useAtirData, useGo, whenText, type AtirApp,
+  Bottle, Card, Chips, clock, dateText, Face, growth, Growth, IconTile, mainBtn, PageHead, Pager, PayLogo, PhoneTop, Pill, softBtn, somText, spaced, Stat, Title, TopRight, useAtirData, useGo, whenText, type AtirApp,
 } from "./atir-kit";
 
 type Tab = "all" | "yangi" | "jarayonda" | "yolda" | "yakunlangan" | "bekor";
@@ -123,7 +123,6 @@ function OrderList({ app }: { app: AtirApp }) {
           <ChevronDown className="pointer-events-none absolute right-[14px] size-[19px]" />
         </label>
       </PageHead>
-      {!orders.length ? <SampleOffer text="Hali buyurtma yo'q. Mijoz saytdan atir buyurtma qilsa, shu yerda chiqadi. Panel qanday ishlashini namunada ko'ring." /> : null}
       <div className="grid grid-cols-[255fr_145fr_150fr_160fr_630fr] gap-[12px] min-[1280px]:max-[1700px]:grid-cols-[1.3fr_1fr_1.1fr_1.1fr_2fr] max-xl:grid-cols-3 max-md:grid-cols-2 max-md:gap-[10px]">
         <Stat icon={Box} label="Jami buyurtmalar" value={`${now.length} ta`} grow={growth(now.length, before.length)} />
         <Stat icon={Zap} label="Yangi" value={`${count(["yangi"])} ta`} />

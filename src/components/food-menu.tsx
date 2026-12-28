@@ -4,13 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ArrowRight, Camera, Check, CircleDollarSign, Clock, Copy, Download, Eye, EyeOff, FileText, Image as ImageIcon, LayoutGrid, List, Monitor, MoreHorizontal, Pencil, Plus, Search, Settings, Hamburger, Infinity as Endless, ShoppingBag, ShoppingCart, Soup, Trash2, Upload, X, ArrowLeft, SlidersHorizontal,
+  ArrowRight, Camera, Check, CircleDollarSign, Clock, Copy, Download, Eye, EyeOff, FileText, Image as ImageIcon, LayoutGrid, List, Monitor, MoreHorizontal, Pencil, Plus, Search, Settings, Hamburger, ShoppingBag, ShoppingCart, Soup, Trash2, Upload, X, ArrowLeft, SlidersHorizontal,
 } from "lucide-react";
 import { Card, FoodHead, Title } from "./food-admin";
 import { AddBtn, BackHead, Stepper, Choice, Field, Page, Toggle, box, digits, plainButton, redButton, spaced, useMenu } from "./food-kit";
 import { useApp } from "@/lib/data/store";
 import { downloadTable } from "@/lib/device";
-import { iconOf, readTable } from "@/lib/goods";
+import { iconOf, readTable, type Category } from "@/lib/goods";
 import { som } from "@/lib/format";
 import { shrinkImage } from "@/lib/image";
 import { discountOf } from "@/lib/section-presets";
@@ -188,6 +188,14 @@ function Badge({ product }: { product: Product }) {
   );
 }
 
+/** A category by its own picture. The sign stands in while there is no picture, or when the owner picked one. */
+function CatMark({ item }: { item: Pick<Category, "title" | "icon" | "image"> }) {
+  const frame = "grid size-[46px] shrink-0 place-items-center overflow-hidden rounded-[11px]";
+  if (!item.title) return <span aria-hidden className={cn(frame, "bg-[#fff1e8]")}><LayoutGrid className="size-[24px] text-[#f05a00]" /></span>;
+  if (item.icon || !item.image || item.image === BLANK) return <span aria-hidden className={cn(frame, "bg-[#fbf3ee] text-[27px] leading-none")}>{iconOf(item)}</span>;
+  return <span aria-hidden className={cn(frame, "border border-line/70 bg-white")}><img src={item.image} alt="" className="size-full object-cover" /></span>;
+}
+
 export function FoodMenu() {
   const menu = useMenu();
   const { toast, newId, orders } = useApp();
@@ -201,7 +209,6 @@ export function FoodMenu() {
   const [more, setMore] = useState("");
   const [drop, setDrop] = useState("");
   const [full, setFull] = useState(false);
-  const [kinds, setKinds] = useState(false);
   const [tools, setTools] = useState(false);
   /** Phone: the second screen, one category or the whole list as cards. */
   // Telefonda ham kategoriyalar va taomlar bitta ekranda turadi (dizayn bo'yicha).
@@ -211,8 +218,9 @@ export function FoodMenu() {
   const on = menu.products.filter((product) => product.active).length;
   const rows = menu.products.filter((product) => (!category || (product.category.trim() || "Boshqa") === category) && (state === "all" || product.active === (state === "on")) && product.name.toLowerCase().includes(query.trim().toLowerCase()));
   if (sort !== "new") rows.sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name, "uz") : sort === "cheap" ? cost(a) - cost(b) : cost(b) - cost(a)));
-  const current = rows.find((product) => product.id === pick) ?? rows[0];
-  const open = (id: string) => { setPick(id); setSheet(true); };
+  // The editor stands beside the dishes only while one is being edited.
+  const current = sheet ? menu.products.find((product) => product.id === pick) : undefined;
+  const open = (id: string) => { setMore(""); setPick(id); setSheet(true); };
 
   const load = async (file?: File) => {
     if (!file) return;
@@ -223,10 +231,10 @@ export function FoodMenu() {
   };
   const actions = (product: Product) => (
     <span className="relative">
-      <button type="button" aria-label={`${product.name}: amallar`} aria-expanded={more === product.id} onClick={() => { setDrop(""); setMore(more === product.id ? "" : product.id); }} className="grid h-[30px] w-[38px] place-items-center rounded-[9px] bg-white text-ink shadow-sm"><MoreHorizontal className="size-5" /></button>
+      <button type="button" aria-label={`${product.name}: amallar`} aria-expanded={more === product.id} onClick={() => { setDrop(""); setMore(more === product.id ? "" : product.id); }} className="grid h-[34px] w-[38px] place-items-center rounded-[10px] bg-[#f3f1fa] text-ink hover:bg-[#e9e5f5] max-md:bg-white max-md:shadow-sm"><MoreHorizontal className="size-5" /></button>
       {more === product.id ? (
-        <span className="absolute right-0 top-[34px] z-20 block w-[190px] rounded-[12px] border border-line bg-white py-1 text-[14.5px] font-medium text-ink shadow-xl [&>*]:flex [&>*]:h-[42px] [&>*]:w-full [&>*]:items-center [&>*]:gap-2.5 [&>*]:px-3.5">
-          <Link href={`/kabinet/menyu/taom?id=${product.id}`}><Pencil className="size-4" /> Tahrirlash</Link>
+        <span className="absolute right-0 top-[34px] z-20 block w-[190px] md:bottom-[36px] md:top-auto rounded-[12px] border border-line bg-white py-1 text-[14.5px] font-medium text-ink shadow-xl [&>*]:flex [&>*]:h-[42px] [&>*]:w-full [&>*]:items-center [&>*]:gap-2.5 [&>*]:px-3.5">
+          <button type="button" onClick={() => open(product.id)}><Pencil className="size-4" /> Tahrirlash</button>
           <button type="button" onClick={() => { menu.save({ ...product, id: newId("p"), name: `${product.name} (nusxa)`, active: false }); setMore(""); toast("success", "Nusxasi nofaol holatda qo'shildi"); }}><Copy className="size-4" /> Nusxalash</button>
           <button type="button" onClick={() => { menu.save({ ...product, active: !product.active }); setMore(""); }}>{product.active ? <><EyeOff className="size-4" /> Sotuvdan olish</> : <><Eye className="size-4" /> Sotuvga qo&apos;yish</>}</button>
           <button type="button" className="text-[#c42b12]" onClick={() => { if (drop !== product.id) { setDrop(product.id); return; } menu.remove(product.id); setMore(""); toast("success", `${product.name} o'chirildi`); }}><Trash2 className="size-4" /> {drop === product.id ? "Ha, o'chirilsin" : "O'chirish"}</button>
@@ -256,21 +264,24 @@ export function FoodMenu() {
         <button type="button" aria-label="Saralash va fayllar" aria-expanded={tools} onClick={() => setTools(!tools)} className={cn("grid size-[48px] place-items-center rounded-[13px] border border-line", tools ? "bg-[#ffe6e4] text-[#b30c0c]" : "bg-white text-ink")}><SlidersHorizontal className="size-[22px]" /></button>
       </div>
       {tools ? <div className="mt-[10px] md:hidden"><Choice label="Tartib" value={sort} set={setSort} options={[["new", "Saralash: yangi"], ["name", "Nomi bo'yicha"], ["cheap", "Avval arzon"], ["dear", "Avval qimmat"]]} className="h-[46px]" /></div> : null}
-      <div className="mt-[20px] grid items-start gap-4 max-md:mt-[12px] max-md:gap-[12px] lg:grid-cols-[230px_minmax(0,1fr)] min-[93.75rem]:grid-cols-[234px_minmax(0,714fr)_minmax(0,404fr)]">
+      <div className={cn("mt-[20px] grid items-start gap-4 max-md:mt-[12px] max-md:gap-[12px] lg:grid-cols-[230px_minmax(0,1fr)]", current && "min-[93.75rem]:grid-cols-[234px_minmax(0,1fr)_420px]")}>
         <Card className={cn("min-w-0 bg-white/60 p-3 max-md:bg-transparent max-md:p-0 max-md:shadow-none xl:min-h-[756px]", inside && "max-md:hidden")}>
           <div className="flex items-center max-md:hidden justify-between px-1 pb-[14px] pt-1">
             <h2 className="text-[22px] font-bold tracking-[-0.03em] text-ink">Kategoriyalar</h2>
             <Link href="/kabinet/kategoriyalar/yangi" aria-label="Kategoriya qo'shish" className="grid size-[38px] place-items-center rounded-[11px] bg-[#f6f5fb]"><Plus className="size-5" /></Link>
           </div>
-          <div className="panel-scroll flex gap-2 max-lg:overflow-x-auto max-md:grid max-md:grid-cols-4 max-md:gap-[9px] max-md:overflow-visible max-md:[&>[data-phone-hidden]]:hidden lg:flex-col">
-            {[{ title: "", image: "" }, ...menu.list].map((item, index) => (
-              <button key={item.title} data-phone-hidden={!item.title || (!kinds && index > 3) ? "" : undefined} type="button" data-category={item.title || "hammasi"} aria-pressed={category === item.title} onClick={() => setCategory(item.title)} className={cn("flex h-[59px] shrink-0 items-center gap-3 rounded-[12px] px-3 text-left text-[15.5px] font-medium max-md:h-[90px] max-md:w-auto max-md:min-w-0 max-md:flex-col max-md:justify-center max-md:gap-[2px] max-md:rounded-[14px] max-md:px-1 max-md:text-center max-md:text-[16px] max-md:leading-[1.2] max-md:font-semibold", category === item.title ? "bg-[#ffdede] font-semibold text-[#d10c0c] max-md:[&_span]:!bg-transparent" : "bg-white text-ink shadow-[0_2px_12px_rgba(70,40,90,.05)] hover:bg-[#fff6f5]")}>
-                <span aria-hidden className="grid w-[34px] place-items-center text-[28px] leading-none max-md:h-[32px] max-md:text-[28px]">{item.title ? iconOf(item) : <LayoutGrid className="size-[25px] text-[#ff6a0a] max-md:size-[22px]" />}</span>
-                <span className="min-w-0 flex-1 truncate max-md:max-w-full max-md:flex-none">{item.title || "Barchasi"}</span>
-                <span className="rounded-full bg-[#f3f1fa] px-2 text-[15px] text-ink max-md:bg-transparent max-md:text-[16px]">{item.title ? menu.of(item.title).length : menu.products.length}</span>
-              </button>
-            ))}
-            {menu.list.length > 3 ? <button type="button" aria-expanded={kinds} onClick={() => setKinds(!kinds)} className="hidden h-[90px] flex-col items-center justify-center gap-[2px] rounded-[14px] bg-white text-[16px] font-semibold text-ink shadow-[0_2px_12px_rgba(70,40,90,.05)] max-md:flex"><MoreHorizontal className="size-[28px]" />{kinds ? "Yopish" : "Yana"}</button> : null}
+          {/* One list, one row on a phone: it slides sideways and never wraps. */}
+          <div data-categories className="ss-nobar flex gap-1 max-lg:snap-x max-lg:scroll-px-1.5 max-lg:overflow-x-auto max-lg:overscroll-x-contain max-md:gap-0 max-md:rounded-[16px] max-md:bg-white max-md:px-1.5 max-md:py-2.5 max-md:shadow-[0_2px_12px_rgba(70,40,90,.05)] lg:flex-col">
+            {[{ title: "", image: "" }, ...menu.list].map((item) => {
+              const chosen = category === item.title;
+              return (
+                <button key={item.title} type="button" data-category={item.title || "hammasi"} aria-pressed={chosen} onClick={(event) => { setCategory(item.title); event.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); }} className={cn("flex min-h-[58px] shrink-0 snap-start items-center gap-3 rounded-[12px] px-2.5 py-1.5 text-left text-[15.5px] font-medium max-md:min-h-0 max-md:w-[80px] max-md:flex-col max-md:gap-[5px] max-md:!bg-transparent max-md:px-1 max-md:py-0 max-md:text-center max-md:text-[13px] max-md:font-semibold", chosen ? "bg-[#ffdede] font-semibold text-[#d10c0c]" : "text-ink hover:bg-[#fff1ef]")}>
+                  <span className={cn("shrink-0 rounded-[13px] max-md:[&>*]:size-[56px]", chosen && "max-md:ring-2 max-md:ring-[#e01010] max-md:ring-offset-2")}><CatMark item={item} /></span>
+                  <span className="min-w-0 flex-1 max-md:w-full max-md:flex-none"><span className="line-clamp-2 leading-[1.2] max-md:mt-[2px]">{item.title || "Barchasi"}</span></span>
+                  <span className="rounded-full bg-[#f3f1fa] px-2 text-[15px] text-ink max-md:hidden">{item.title ? menu.of(item.title).length : menu.products.length}</span>
+                </button>
+              );
+            })}
           </div>
         </Card>
 
@@ -286,7 +297,7 @@ export function FoodMenu() {
               {rows.map((product) => (
                 <li key={product.id} data-dish={product.name} className={cn("flex items-center gap-3 rounded-[12px] px-2 py-2", current?.id === product.id && "bg-[#fff3ee]")}>
                   <button type="button" onClick={() => open(product.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                    <img src={product.image} alt="" className="size-[46px] rounded-[10px] bg-[#f6efe9] object-cover" />
+                    <img src={product.image || BLANK} alt="" className="size-[64px] shrink-0 rounded-[10px] bg-white object-contain" />
                     <span className="min-w-0 flex-1"><b className="block truncate text-[15px] text-ink">{product.name}</b><span className="text-[13px] text-muted">{product.category}</span></span>
                     <b className="whitespace-nowrap text-[15px] text-[#b4230c]">{som(cost(product))}</b><span className="max-sm:hidden"><Badge product={product} /></span>
                   </button>
@@ -295,23 +306,24 @@ export function FoodMenu() {
               ))}
             </ul>
           ) : (
-            <div className="mt-[18px] grid grid-cols-2 gap-x-[14px] gap-y-[22px] max-md:mt-0 max-md:gap-[9px] md:grid-cols-3 xl:grid-cols-4">
-              {rows.map((product) => {
-                const line = true;
-                return (
-                <div key={product.id} data-dish={product.name} className={cn("relative", line && "max-md:col-span-2", "rounded-[14px] border-2 max-md:border-transparent max-md:bg-white shadow-[0_4px_14px_rgba(70,40,90,.08)]", current?.id === product.id ? "border-[#f01c1c] bg-[#fff1f0]" : "border-transparent bg-white")}>
-                  <button type="button" onClick={() => open(product.id)} className={cn("block w-full text-left", line && "max-md:flex max-md:items-center")}>
-                    <img src={product.image} alt="" className={cn("h-[116px] w-full rounded-t-[12px] bg-[#f6efe9] object-cover", line ? "max-md:h-[86px] max-md:w-[160px] max-md:shrink-0 max-md:rounded-[13px]" : "max-md:h-[170px] max-md:rounded-[13px]", !product.active && "opacity-55")} />
-                    <span className={cn("block min-w-0 p-3", line ? "max-md:flex-1 max-md:py-0 max-md:pl-[14px] max-md:pr-[52px]" : "max-md:px-[14px]")}>
-                      <b className="block truncate text-[16px] font-semibold text-ink max-md:text-[19.5px] max-md:tracking-[-0.02em]">{product.name}</b>
-                      <span className="mt-[5px] flex flex-wrap items-center gap-x-2"><b className="whitespace-nowrap text-[16px] font-semibold text-[#c70d0d] max-md:text-[19.5px] max-md:font-bold">{som(cost(product))}{product.portions?.length ? " dan" : ""}</b>{product.salePrice ? <s className="text-[12.5px] text-muted max-md:hidden">{som(product.price)}</s> : <Endless aria-label="Soni cheklanmagan" className="ml-auto size-[17px] text-ink max-md:hidden" />}</span>
+            <div className="mt-[18px] grid gap-[14px] max-md:mt-0 max-md:gap-[9px] md:grid-cols-[repeat(auto-fill,minmax(210px,1fr))]">
+              {rows.map((product) => (
+                <div key={product.id} data-dish={product.name} className={cn("relative flex flex-col rounded-[14px] border-2 shadow-[0_4px_14px_rgba(70,40,90,.08)] max-md:flex-row max-md:items-center", current?.id === product.id ? "border-[#f01c1c] bg-[#fff7f6]" : "border-transparent bg-white")}>
+                  <button type="button" onClick={() => open(product.id)} className="block w-full min-w-0 flex-1 text-left max-md:flex max-md:items-center">
+                    <img src={product.image || BLANK} alt="" className={cn("aspect-[4/3] w-full rounded-t-[12px] bg-white object-contain max-md:h-[102px] max-md:w-[128px] max-md:shrink-0 max-md:rounded-[12px]", !product.active && "opacity-55")} />
+                    <span className="block min-w-0 px-3 pt-2.5 max-md:flex-1 max-md:py-[8px] max-md:pl-[12px] max-md:pr-[8px]">
+                      <b className="line-clamp-2 text-[16px] font-semibold leading-[1.25] text-ink max-md:text-[18px] max-md:tracking-[-0.02em]">{product.name}</b>
+                      <span className="mt-[4px] flex flex-wrap items-center gap-x-2"><b className="whitespace-nowrap text-[17px] font-bold text-[#c70d0d] max-md:text-[18.5px]">{som(cost(product))}{product.portions?.length ? " dan" : ""}</b>{product.salePrice ? <s className="text-[13px] text-muted">{som(product.price)}</s> : null}</span>
+                      <span className="mt-[5px] block md:hidden"><Badge product={product} /></span>
                     </span>
                   </button>
-                  <span className={cn("pointer-events-none absolute left-2 top-2", line && "max-md:left-[104px] max-md:top-[8px]")}><Badge product={product} /></span>
-                  <span className="absolute right-2 top-2 max-md:top-1/2 max-md:-translate-y-1/2">{actions(product)}</span>
+                  <span className="flex shrink-0 items-center gap-1.5 px-3 pb-3 pt-2 max-md:p-0 max-md:pr-[10px]">
+                    <span className="mr-auto max-md:hidden"><Badge product={product} /></span>
+                    <button type="button" aria-label={`${product.name}: tahrirlash`} title="Tahrirlash" onClick={() => open(product.id)} className="grid h-[34px] w-[38px] place-items-center rounded-[10px] bg-[#f3f1fa] text-ink hover:bg-[#e9e5f5] max-md:hidden"><Pencil className="size-[17px]" /></button>
+                    {actions(product)}
+                  </span>
                 </div>
-                );
-              })}
+              ))}
             </div>
           )}
           {!rows.length ? (
@@ -323,7 +335,7 @@ export function FoodMenu() {
         </Card>
 
         {current ? (
-          <div className={cn("max-[93.74rem]:fixed max-[93.74rem]:inset-0 max-[93.74rem]:z-40 max-[93.74rem]:overflow-y-auto max-[93.74rem]:bg-black/45 max-[93.74rem]:p-3 max-md:!p-0 max-md:bg-[#f7f6fc]", !sheet && "max-[93.74rem]:hidden")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}>
+          <div className={cn("max-[93.74rem]:fixed max-[93.74rem]:inset-0 max-[93.74rem]:z-40 max-[93.74rem]:overflow-y-auto max-[93.74rem]:bg-black/45 max-[93.74rem]:p-3 max-md:z-[60] max-md:!p-0 max-md:bg-[#f7f6fc] min-[93.75rem]:sticky min-[93.75rem]:top-4 min-[93.75rem]:max-h-[calc(100vh/var(--base-ui)-110px)] min-[93.75rem]:overflow-y-auto min-[93.75rem]:rounded-[16px]")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}>
             <QuickEdit key={current.id} product={current} onClose={() => setSheet(false)} />
           </div>
         ) : null}
@@ -345,14 +357,15 @@ function QuickForm({ product, onClose }: { product: Product; onClose: () => void
   return (
     <Card className="mx-auto max-w-[480px] space-y-3.5 p-4 max-md:min-h-full max-md:max-w-none max-md:space-y-[18px] max-md:rounded-none max-md:bg-[#f7f6fc] max-md:pb-[30px] max-md:shadow-none max-md:[&_label>span:first-child]:text-[17px]">
       <div className="relative flex h-[48px] items-center justify-center md:hidden"><button type="button" aria-label="Orqaga" onClick={onClose} className="absolute left-0 grid size-[44px] place-items-center"><ArrowLeft className="size-[27px]" /></button><h2 className="text-[24px] font-bold tracking-[-0.03em] text-ink">Taom ma&apos;lumotlari</h2></div>
+      <div className="flex items-center justify-between max-md:hidden"><h2 className="text-[20px] font-bold tracking-[-0.03em] text-ink">Taomni tahrirlash</h2><button type="button" aria-label="Yopish" onClick={onClose} className="grid size-[38px] place-items-center rounded-[11px] bg-[#f3f1fa] text-ink hover:bg-[#e9e5f5]"><X className="size-5" /></button></div>
       <div className="flex gap-2.5 max-md:flex-col">
-        <div className="relative h-[190px] max-md:h-[270px] max-md:flex-none min-w-0 flex-1 overflow-hidden rounded-[15px] bg-[#f6efe9]">
-          <img src={draft.image} alt="" className="size-full object-cover" /><span className="absolute left-[14px] top-[14px] md:hidden"><Badge product={draft} /></span>
-          <FilePick onFiles={(files) => void dish.load(files, true)} className="absolute inset-x-0 bottom-2.5 mx-auto flex h-[34px] w-fit items-center gap-2 whitespace-nowrap rounded-full bg-white px-3.5 text-[13.5px] font-semibold text-ink"><Camera className="size-4" /> Rasmni almashtirish</FilePick>
+        <div className="min-w-0 flex-1 max-md:flex-none">
+          <img src={draft.image || BLANK} alt="" className="h-[230px] w-full rounded-[15px] border border-line bg-white object-contain max-md:h-[290px]" />
+          <FilePick onFiles={(files) => void dish.load(files, true)} className="mt-2 flex h-[40px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-[11px] bg-[#f3f1fa] px-3.5 text-[14.5px] font-semibold text-ink max-md:h-[46px] max-md:text-[16px]"><Camera className="size-4" /> Rasmni almashtirish</FilePick>
         </div>
         <div className="flex w-[70px] shrink-0 flex-col gap-2 max-md:w-full max-md:flex-row max-md:[&>*]:h-[84px] max-md:[&>*]:w-[112px]">
           {photos.slice(1).map((image, index) => (
-            <span key={index} className="relative h-[58px] overflow-hidden rounded-[11px]"><img src={image} alt="" className="size-full object-cover" /><button type="button" aria-label="Rasmni o'chirish" onClick={() => dish.setPhotos(photos.filter((_, at) => at !== index + 1))} className="absolute right-1 top-1 grid size-6 place-items-center rounded-[7px] bg-white"><X className="size-3.5" /></button></span>
+            <span key={index} className="relative h-[58px] overflow-hidden rounded-[11px]"><img src={image} alt="" className="size-full bg-white object-contain" /><button type="button" aria-label="Rasmni o'chirish" onClick={() => dish.setPhotos(photos.filter((_, at) => at !== index + 1))} className="absolute right-1 top-1 grid size-6 place-items-center rounded-[7px] bg-white"><X className="size-3.5" /></button></span>
           ))}
           {photos.length < 3 ? <FilePick multiple onFiles={(files) => void dish.load(files)} className="grid h-[58px] place-items-center rounded-[11px] border border-dashed border-[#a9b0cc] bg-[#f3f4fb]"><Plus className="size-5" /><span className="sr-only">Rasm qo&apos;shish</span></FilePick> : null}
         </div>
@@ -367,12 +380,13 @@ function QuickForm({ product, onClose }: { product: Product; onClose: () => void
       <div className="grid grid-cols-6 gap-x-2.5 gap-y-3 max-md:gap-x-[14px] max-md:gap-y-[16px] [&_input]:text-[15px] [&_select]:text-[15px]">
         <Field label="Kategoriya" must className={dish.sized ? "col-span-4" : "col-span-2 max-md:col-span-3"}><CategorySelect dish={dish} /></Field>
         {dish.sized ? null : <Field label="Narx" must className="col-span-2 max-md:col-span-3"><Money label="Narx" value={draft.price} set={(price) => patch({ price })} /></Field>}
-        <Field label="Chegirma" className="col-span-2"><Percent dish={dish} /></Field>
+        <Field label="Chegirma" className={cn("col-span-2", !dish.sized && "max-md:col-span-3")}><Percent dish={dish} /></Field>
         {dish.sized ? <div className="col-span-6"><Portions dish={dish} /></div> : null}
-        <div className="col-span-3 max-md:col-span-2"><span className="mb-1.5 block text-[14.5px] font-semibold text-ink max-md:whitespace-nowrap max-md:text-[16px] max-md:tracking-[-0.03em]">Chegirmadagi narx</span><b className={cn("flex h-[46px] items-center rounded-[12px] px-3.5 text-[16px]", dish.sale ? "bg-[#ffe3e1] text-[#b30c0c]" : "bg-[#f5f4fa] font-medium text-muted max-md:bg-[#eceaf4] max-md:text-[15px]")}>{dish.sale ? som(dish.sale) : "Chegirma yo'q"}</b></div>
-        <Field label="Tayyorlash vaqti" className="col-span-3 max-md:col-span-2"><Prep dish={dish} /></Field>
+        <div className="col-span-3"><span className="mb-1.5 block text-[14.5px] font-semibold text-ink max-md:whitespace-nowrap max-md:text-[16px] max-md:tracking-[-0.03em]">Chegirmadagi narx</span><b className={cn("flex h-[46px] items-center rounded-[12px] px-3.5 text-[16px]", dish.sale ? "bg-[#ffe3e1] text-[#b30c0c]" : "bg-[#f5f4fa] font-medium text-muted max-md:bg-[#eceaf4] max-md:text-[15px]")}>{dish.sale ? som(dish.sale) : "Chegirma yo'q"}</b></div>
+        <Field label="Tayyorlash vaqti" className={cn("col-span-3", !dish.sized && "max-md:col-span-6")}><Prep dish={dish} /></Field>
       </div>
       <div><h3 className="mb-2 text-[16px] font-bold text-ink">Qo&apos;shimchalar</h3><Extras dish={dish} /></div>
+      <Link href={`/kabinet/menyu/taom?id=${product.id}`} className="flex min-h-[40px] items-center justify-center gap-1.5 text-[15px] font-semibold text-[#b30c0c]">Hamma sozlamalarni ochish <ArrowRight className="size-4" /></Link>
       <div className="grid grid-cols-2 gap-2.5 border-t border-line/60 pt-3.5">
         <button type="button" onClick={onClose} className={cn(plainButton, "h-[48px] text-[15px] max-md:h-[58px] max-md:!border-[#e02020] max-md:text-[18px] max-md:!text-[#c40909]")}><X className="size-5" /> Bekor qilish</button>
         <button type="button" data-save onClick={() => { if (dish.save()) { toast("success", "Taom saqlandi"); onClose(); } }} className={cn(redButton, "h-[48px] text-[15px] max-md:h-[58px] max-md:text-[18px]")}><Check className="size-5" /> Saqlash</button>
@@ -428,7 +442,7 @@ function DishForm({ existing }: { existing?: Product }) {
             <div className="mt-4 grid grid-cols-3 gap-3 max-md:[&>*]:!h-[130px]">
               {photos.map((image, index) => (
                 <div key={index} className="relative h-[180px] overflow-hidden rounded-[15px] bg-[#f6efe9]">
-                  <img src={image} alt="" className="size-full object-cover" />
+                  <img src={image} alt="" className="size-full bg-white object-contain" />
                   <button type="button" aria-label="Rasmni o'chirish" onClick={() => dish.setPhotos(photos.filter((_, at) => at !== index))} className="absolute right-2 top-2 grid size-8 place-items-center rounded-[9px] bg-white"><Trash2 className="size-4" /></button>
                   {index ? <button type="button" onClick={() => dish.setPhotos([image, ...photos.filter((_, at) => at !== index)])} className="absolute bottom-2 left-2 rounded-full bg-white px-3 py-1 text-[13px] font-semibold">Asosiy qilish</button> : <span className="absolute bottom-2 left-2 rounded-full bg-white px-3 py-1 text-[13px] font-semibold">Asosiy rasm</span>}
                 </div>
@@ -452,7 +466,7 @@ function DishForm({ existing }: { existing?: Product }) {
           <Card className="max-md:hidden">
             <Title icon={Monitor} text="Saytdagi ko'rinishi" />
             <div className="mt-4">
-              {draft.image ? <img src={draft.image} alt="" className="h-[210px] w-full rounded-[15px] object-cover" /> : <div className="grid h-[210px] place-items-center rounded-[15px] bg-[#f6efe9] text-[14.5px] text-muted">Rasm shu yerda chiqadi</div>}
+              {draft.image ? <img src={draft.image || BLANK} alt="" className="h-[210px] w-full rounded-[15px] border border-line bg-white object-contain" /> : <div className="grid h-[210px] place-items-center rounded-[15px] bg-[#f6efe9] text-[14.5px] text-muted">Rasm shu yerda chiqadi</div>}
               <h3 className="mt-3 text-[20px] font-bold text-ink">{draft.name || "Taom nomi"}</h3><p className="line-clamp-2 text-[14.5px] text-muted">{draft.description || "Tavsif"}</p>
               <div className="mt-2.5 flex flex-wrap items-center gap-2.5"><b className="text-[21px] text-[#b4230c]">{som(dish.sale || dish.price)}</b>{dish.sale ? <><s className="text-[14.5px] text-muted">{som(dish.price)}</s><span className="rounded-[8px] bg-[#ffe9e3] px-2 py-0.5 text-[14px] font-semibold text-[#b4230c]">−{dish.off}%</span></> : null}</div>
               <div aria-hidden className={cn(redButton, "mt-3 h-[46px] text-[15.5px]")}><ShoppingCart className="size-5" /> Savatga qo&apos;shish</div>

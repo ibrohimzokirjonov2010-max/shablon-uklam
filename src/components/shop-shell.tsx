@@ -54,13 +54,14 @@ function useOutside(close: () => void) {
 }
 
 
-/** The open shop, and the way to the owner's other sites. */
-function Switcher({ mini }: { mini?: boolean }) {
+/** The open shop, and the way to the owner's other sites. On a phone it stands in the "Yana" sheet and opens in place (`done` closes the sheet). */
+function Switcher({ mini, done }: { mini?: boolean; done?: () => void }) {
   const { sites, activeSiteId, openSite, online, slug, sections } = useApp();
   const site = useSite();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const area = useOutside(() => setOpen(false));
+  const pick = () => { setOpen(false); done?.(); };
   const logo = String(sections.find((section) => section.type === "header")?.data.logoImage || "");
   const row = "flex min-h-[50px] w-full items-center gap-3 rounded-[12px] px-3 text-left text-[15.5px] font-semibold hover:bg-[#F6F0FF]";
   const face = logo ? <img src={logo} alt="" className="size-11 shrink-0 rounded-[13px] border border-[#EDE8F7] bg-white object-contain" /> : <span className="grid size-11 shrink-0 place-items-center rounded-[13px] bg-[#15103A] text-[19px] font-extrabold text-white">{site.name.slice(0, 1).toUpperCase()}</span>;
@@ -72,13 +73,13 @@ function Switcher({ mini }: { mini?: boolean }) {
         <ChevronDown className={cn("mr-1 size-5 shrink-0 transition-transform", open && "rotate-180", mini && "md:max-lg:hidden")} />
       </button>
       {open ? (
-        <div className={cn(card, "absolute left-0 top-[calc(100%+6px)] z-50 w-full min-w-[270px] p-1.5 shadow-[0_18px_44px_rgba(50,20,120,.2)]")}>
-          {sites.map((one) => <button key={one.id} type="button" onClick={() => { setOpen(false); if (one.id !== activeSiteId) { openSite(one.id); router.push("/kabinet"); } }} className={row}><Face name={one.name} size={32} /><span className="min-w-0 flex-1 truncate">{one.name}</span>{one.id === activeSiteId ? <Check className="size-5 text-[#5A0BCB]" strokeWidth={3} /> : null}</button>)}
+        <div className={done ? "border-b border-[#EDE8F7] py-1.5" : cn(card, "absolute left-0 top-[calc(100%+6px)] z-50 w-full min-w-[270px] p-1.5 shadow-[0_18px_44px_rgba(50,20,120,.2)]")}>
+          {sites.map((one) => <button key={one.id} type="button" onClick={() => { pick(); if (one.id !== activeSiteId) { openSite(one.id); router.push("/kabinet"); } }} className={row}><Face name={one.name} size={32} /><span className="min-w-0 flex-1 truncate">{one.name}</span>{one.id === activeSiteId ? <Check className="size-5 text-[#5A0BCB]" strokeWidth={3} /> : null}</button>)}
           <div className="my-1.5 h-px bg-[#EDE8F7]" />
           <a href={`/s/${slug}`} target="_blank" rel="noopener" className={row}><ExternalLink className="size-5" /> Saytni ochish</a>
           <Link href="/studio" className={row}><Palette className="size-5" /> Sayt dizaynini o&apos;zgartirish</Link>
-          <Link href="/kabinet/saytlar" onClick={() => setOpen(false)} className={row}><LayoutGrid className="size-5" /> Barcha saytlarim</Link>
-          <Link href="/kabinet/sozlamalar?bolim=hisob" onClick={() => setOpen(false)} className={row}><Smartphone className="size-5" /> Boshqa qurilmada ochish</Link>
+          <Link href="/kabinet/saytlar" onClick={pick} className={row}><LayoutGrid className="size-5" /> Barcha saytlarim</Link>
+          <Link href="/kabinet/sozlamalar?bolim=hisob" onClick={pick} className={row}><Smartphone className="size-5" /> Boshqa qurilmada ochish</Link>
           <Link href="/boshlash" className={cn(row, "text-[#5A0BCB]")}><Plus className="size-5" /> Yangi sayt</Link>
         </div>
       ) : null}
@@ -182,7 +183,6 @@ function Frame({ children, foot }: { children: ReactNode; foot?: ReactNode }) {
 
       <header className="border-b border-[#EDE8F7] bg-[#F8F6FE] px-4 pb-3 pt-3 md:hidden">
         <div className="flex items-center gap-3"><LogoMark size={46} /><span className="mr-auto leading-tight"><Wordmark className="!flex mb-1 text-[20px]" /><span className={cn("text-[14px]", muted)}>Do&apos;kon boshqaruvi</span></span><BellBox /><Link href="/kabinet/sozlamalar?bolim=hisob" aria-label="Hisobim"><Face name={account.name || site.name} size={46} /></Link></div>
-        <div className="mt-3"><Switcher /></div>
       </header>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -195,7 +195,7 @@ function Frame({ children, foot }: { children: ReactNode; foot?: ReactNode }) {
         {editing ? null : foot}
       </div>
       <GlassTabs className="shop-tabs" tone="#5A0BCB" mark="#6A11E8" tabs={tabs.map((item) => ({ href: item.href, label: item.label, icon: item.icon, count: item.count, on: isOn(item.href, path) }))} more={{ label: "Yana", icon: Ellipsis, on: rest.some((item) => isOn(item.href, path)), open: more, click: () => setMore(true) }} />
-      {more ? <Sheet title="Yana" close={() => setMore(false)}>{rest.map((item) => <Link key={item.href} href={item.href} onClick={() => setMore(false)} className="flex min-h-[58px] items-center gap-4 border-b border-[#EDE8F7] text-[18px] font-bold last:border-0"><span className={cn("grid size-10 place-items-center rounded-[12px]", isOn(item.href, path) ? "bg-[#6A11E8] text-white" : "bg-[#EDE2FF] text-[#5A0BCB]")}><item.icon className="size-[21px]" strokeWidth={1.9} /></span><span className="flex-1">{item.label}</span><ChevronRight className="size-5" /></Link>)}</Sheet> : null}
+      {more ? <Sheet title="Yana" close={() => setMore(false)}><div className="pb-2"><Switcher done={() => setMore(false)} /></div>{rest.map((item) => <Link key={item.href} href={item.href} onClick={() => setMore(false)} className="flex min-h-[58px] items-center gap-4 border-b border-[#EDE8F7] text-[18px] font-bold last:border-0"><span className={cn("grid size-10 place-items-center rounded-[12px]", isOn(item.href, path) ? "bg-[#6A11E8] text-white" : "bg-[#EDE2FF] text-[#5A0BCB]")}><item.icon className="size-[21px]" strokeWidth={1.9} /></span><span className="flex-1">{item.label}</span><ChevronRight className="size-5" /></Link>)}</Sheet> : null}
     </div>
   );
 }

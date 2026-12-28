@@ -7,7 +7,7 @@ import { BarChart3, Bell, Bot, Cake, CalendarDays, Check, Copy, Crown, Gift, Meg
 import { AreaChart, Donut } from "./charts";
 import { Change } from "./food-admin";
 import { Choice, Face, Toggle, digits, useMenu } from "./food-kit";
-import { Box, Head, More, Name, Offer, Owner, SHADES, Stat, field, mainButton, softButton, stepsOf } from "./salon-admin";
+import { Box, Head, More, Name, Owner, SHADES, Stat, field, mainButton, softButton, stepsOf } from "./salon-admin";
 import { Label, Sheet, SheetHead } from "./salon-visit";
 import { useApp } from "@/lib/data/store";
 import { addressOf, useSite } from "@/lib/own";
@@ -48,7 +48,7 @@ function OfferDialog({ services, close }: { services: Product[]; close: () => vo
 export function SalonMarketing() {
   const { toast, slug } = useApp();
   const data = useSalonData();
-  const { visits, services, salon, write, today, sample, save } = data;
+  const { visits, services, salon, write, today, save } = data;
   const menu = useMenu();
   const { rows: clients } = useClients(visits, today);
   const site = useSite();
@@ -93,7 +93,6 @@ export function SalonMarketing() {
   return (
     <>
       <Head icon={Send} title="Marketing"><Choice label="Davr" icon={CalendarDays} value={span} set={setSpan} options={[["7", "So'nggi 7 kun"], ["30", "So'nggi 30 kun"], ["60", "So'nggi 60 kun"]]} className="h-[44px] w-[218px]" /><Owner /></Head>
-      {!visits.length && !sample ? <Offer /> : null}
       <div className="mt-[14px] grid grid-cols-2 gap-[14px] max-md:gap-[10px] xl:grid-cols-4">
         <Stat icon={Tag} label="Faol aksiyalar" value={`${offers.length} ta`} />
         <Stat icon={Megaphone} label="Saytdan va tarmoqdan" value={`${online(within)} ta`} more={<Change now={online(within)} before={online(earlier)} title="Oldingi davrga nisbatan" />} />

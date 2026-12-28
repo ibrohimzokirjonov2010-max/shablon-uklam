@@ -3,7 +3,7 @@
 import { createContext, isValidElement, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CircleHelp, MonitorSmartphone, ArrowLeft, Bell, CalendarDays, ChevronDown, ChevronRight, Globe, House, Layers, MoreHorizontal, Plus, Search, Settings, Sparkles, Stethoscope, User, UserPlus, Users, X, type LucideIcon, Plug, Link2 } from "lucide-react";
+import { CircleHelp, MonitorSmartphone, ArrowLeft, Bell, CalendarDays, ChevronDown, ChevronRight, Globe, House, Layers, MoreHorizontal, Plus, Search, Settings, Stethoscope, User, UserPlus, Users, X, type LucideIcon, Plug, Link2 } from "lucide-react";
 import { Logo } from "./logo";
 import { useApp } from "@/lib/data/store";
 import { money } from "@/lib/format";
@@ -166,17 +166,6 @@ export function ModalHead({ icon: Icon, title, sub, close }: { icon: Glyph; titl
 export type VisitStart = Partial<Visit> & { edit?: Visit };
 const OpenVisit = createContext<(start?: VisitStart) => void>(() => undefined);
 export const useOpenVisit = () => useContext(OpenVisit);
-
-/** Offers the made-up month while the clinic is still empty. */
-export function SampleOffer({ text }: { text: string }) {
-  const { activeSiteId, products } = useApp();
-  return (
-    <div className="mt-[14px] flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-[#d6e4ff] bg-[#f1f6ff] px-4 py-3 text-[14.5px] text-ink">
-      <Sparkles className="size-5 shrink-0 text-[#0060FF]" /><span className="mr-auto min-w-[60%] flex-1">{text}</span>
-      <button type="button" onClick={() => setClinicSample(activeSiteId, true, products)} className="h-[36px] rounded-full bg-[#0060FF] px-4 text-[14px] font-semibold text-white">Namuna bilan ko&apos;rish</button>
-    </div>
-  );
-}
 
 const MENU: { href: string; label: string; icon: Glyph; phone?: Glyph; also?: string[] }[] = [
   { href: "/kabinet", label: "Bosh sahifa", icon: House },

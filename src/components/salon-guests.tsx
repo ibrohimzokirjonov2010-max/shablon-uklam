@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpDown, Cake, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronRight, CircleCheck, Coins, Crown, Download, Heart, LayoutGrid, MoreHorizontal, NotebookPen, Pencil, Phone, RefreshCw, Scissors, Search, Send, Star, Trash2, UserPlus, Users, UserX, X, type LucideIcon } from "lucide-react";
 import { Change } from "./food-admin";
 import { Choice, Face } from "./food-kit";
-import { AddButton, Box, Head, Offer, Stat, field, mainButton, softButton } from "./salon-admin";
+import { AddButton, Box, Head, Stat, field, mainButton, softButton } from "./salon-admin";
 import { Pages } from "./salon-calendar";
 import { Label, Sheet, SheetHead, VisitDialog } from "./salon-visit";
 import { useApp } from "@/lib/data/store";
@@ -64,7 +64,7 @@ const PER = 8;
 /** The people of the salon: from the visits, and those typed in by hand. */
 export function SalonGuests() {
   const data = useSalonData();
-  const { visits, today, now, sample } = data;
+  const { visits, today, now } = data;
   const { rows, save, remove } = useClients(visits, today);
   const path = usePathname();
   const router = useRouter();
@@ -99,7 +99,6 @@ export function SalonGuests() {
       <div className={cn("grid items-start gap-[16px]", open ? "xl:grid-cols-[minmax(0,1fr)_420px]" : "grid-cols-1")}>
         <div className="@container min-w-0">
           <Head icon={Users} title="Mijozlar (CRM)" action={<AddButton label="Yangi mijoz" onClick={() => setForm(NEW)} />} />
-          {!rows.length && !sample ? <Offer /> : null}
           <div className="mt-[20px] grid grid-cols-2 gap-[14px] max-md:gap-[10px] md:grid-cols-4 md:@max-[880px]:grid-cols-2 [&_.size-\[60px\]]:size-[46px] [&_section]:gap-[10px]">
             <Stat icon={Users} label="Jami mijozlar" value={rows.length} more={<Change now={rows.length} before={before} title="30 kun oldingiga nisbatan" />} />
             <Stat icon={RefreshCw} label="Doimiy mijozlar" value={count("Doimiy")} />

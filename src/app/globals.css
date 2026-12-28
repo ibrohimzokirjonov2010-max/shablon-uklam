@@ -552,3 +552,6 @@ select {
   & .bg-\[\#F3F0FB\], & .bg-\[\#F6F0FF\] { background-color: #f6f0ea; }
   & .border-\[\#EDE8F7\], & .border-\[\#E5DFF4\] { border-color: #ece4db; }
 }
+
+/* While something is being edited, the offer of phone messages does not stand over its save button. */
+:root:has([data-save]) [data-xabar-taklif] { display: none; }

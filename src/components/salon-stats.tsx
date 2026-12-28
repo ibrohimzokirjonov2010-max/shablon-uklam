@@ -5,7 +5,7 @@ import { BarChart3, CalendarDays, CircleCheck, Clock, Coins, Download, Scissors,
 import { AreaChart, Donut } from "./charts";
 import { Change } from "./food-admin";
 import { Choice, Face } from "./food-kit";
-import { Box, Columns, Head, Name, Offer, Owner, SHADES, Stat, byCategory, short, softButton, stepsOf } from "./salon-admin";
+import { Box, Columns, Head, Name, Owner, SHADES, Stat, byCategory, short, softButton, stepsOf } from "./salon-admin";
 import { downloadTable } from "@/lib/device";
 import { som } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -13,7 +13,7 @@ import { WEEK, dateOf, money, nameOf, shift, shortDate, useSalonData, type Visit
 
 /** Figures of the salon for a chosen period, all counted from the visits. */
 export function SalonStats() {
-  const { visits, masters, products, today, sample } = useSalonData();
+  const { visits, masters, products, today } = useSalonData();
   const [span, setSpan] = useState("30");
   const days = Number(span);
   const inside = (from: string, to: string) => visits.filter((visit) => visit.date > from && visit.date <= to && visit.state !== "bekor");
@@ -39,7 +39,6 @@ export function SalonStats() {
   return (
     <>
       <Head icon={BarChart3} title="Analitika"><Choice label="Davr" icon={CalendarDays} value={span} set={setSpan} options={[["7", "So'nggi 7 kun"], ["30", "So'nggi 30 kun"], ["60", "So'nggi 60 kun"]]} className="h-[44px] w-[210px]" /><button type="button" disabled={!list.length} onClick={() => downloadTable(`analitika-${today}.csv`, [["Sana", "Vaqt", "Mijoz", "Xizmat", "Usta", "Narx", "Holat"], ...list.map((visit) => [visit.date, visit.time, visit.name, nameOf(visit), masters.find((one) => one.id === visit.master)?.name ?? "", visit.price, visit.state])])} className={cn(softButton, "h-[44px] px-5 text-[15px] disabled:opacity-50")}><Download className="size-[18px]" /> Excel</button><Owner /></Head>
-      {!visits.length && !sample ? <Offer /> : null}
       <div className="mt-[14px] grid grid-cols-2 gap-[14px] max-md:gap-[10px] xl:grid-cols-4">
         <Stat icon={Coins} label="Jami tushum" value={som(money(list))} more={<Change now={money(list)} before={money(old)} title={title} />} />
         <Stat icon={CircleCheck} label="Bajarilgan xizmatlar" value={`${came(list).length} ta`} more={<Change now={came(list).length} before={came(old).length} title={title} />} />

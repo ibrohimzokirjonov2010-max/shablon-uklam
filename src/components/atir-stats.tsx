@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { goodsOf } from "@/lib/atir";
 import type { Order } from "@/lib/data/types";
 import { isTrial } from "@/lib/data/types";
-import { Bottle, Card, dateText, Growth, growth, IconTile, mainBtn, PageHead, SampleOffer, somText, spaced, Title, useAtirData, useNow } from "./atir-kit";
+import { Bottle, Card, dateText, Growth, growth, IconTile, mainBtn, PageHead, somText, spaced, Title, useAtirData, useNow } from "./atir-kit";
 
 const SPANS = [[7, "7 kun"], [30, "30 kun"], [90, "90 kun"], [365, "1 yil"]] as const;
 const DAY = 86_400_000;
@@ -71,7 +71,6 @@ export function AtirStats() {
           <button type="button" onClick={export_} className={cn(mainBtn, "h-[50px] px-[20px] text-[17px] max-md:hidden")}><Download className="size-[20px]" />Eksport (Excel)</button>
         </div>
       </PageHead>
-      {!app.orders.length ? <SampleOffer text="Hali buyurtma yo'q, shuning uchun grafiklar bo'sh. Analitika qanday ko'rinishini namunada ko'ring." /> : null}
       <div className="grid grid-cols-4 gap-[14px] max-xl:grid-cols-2 max-md:gap-[10px]">
         {cards.map((card, index) => (
           <Card key={card.label} className="@container relative overflow-hidden px-[16px] py-[14px] max-md:px-[12px]">

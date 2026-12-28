@@ -206,18 +206,6 @@ export function VisitMenu({ visit, data, edit }: { visit: Visit; data: ReturnTyp
   );
 }
 
-/** Offers the made-up month while the salon is still empty. */
-export function Offer() {
-  const { activeSiteId, products } = useApp();
-  const barber = useBarber();
-  return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-[#f3dcef] bg-[#fdeefb] px-4 py-2.5 text-[15px] text-ink">
-      <Sparkles className="size-5 text-[#a3208d]" /><span className="mr-auto max-md:min-w-[70%] max-md:flex-1">Hali yozilish yo&apos;q, shuning uchun raqamlar bo&apos;sh. Panel to&apos;lganda qanday bo&apos;lishini namuna bilan ko&apos;rib chiqing.</span>
-      <button type="button" data-sample-on onClick={() => setSalonSample(activeSiteId, true, products, barber)} className="h-[36px] rounded-full bg-[#a3208d] px-4 text-[14.5px] font-semibold text-white">Namuna bilan ko&apos;rish</button>
-    </div>
-  );
-}
-
 /** Round steps for an axis: five lines that cover the highest value. */
 export function stepsOf(top: number, least = 5) {
   const rough = Math.max(top, least) / 4;
@@ -259,7 +247,7 @@ const SPANS = [7, 14, 30] as const;
 export function SalonHome() {
   const barber = useBarber();
   const data = useSalonData();
-  const { visits, today, now, sample, products, masters } = data;
+  const { visits, today, now, products, masters } = data;
   const { rows: clients } = useClients(visits, today);
   const { account } = useApp();
   const site = useSite();
@@ -298,7 +286,6 @@ export function SalonHome() {
       <Head title={`Xush kelibsiz, ${account.name.trim().split(/\s+/)[0] || site.name}! 👋`}>
         <Link href="/kabinet/kalendar" className="flex h-[44px] items-center gap-[13px] rounded-[12px] border border-[#f3e2f1] bg-white px-[24px] text-[15px] font-medium text-ink max-md:hidden"><CalendarDays className="size-[20px]" /> Bugun, {shortDate(today)}, {today.slice(0, 4)} <ChevronDown className="size-4" /></Link><Owner />
       </Head>
-      {!visits.length && !sample ? <Offer /> : null}
       <div className="mt-[14px] grid grid-cols-2 gap-[14px] max-md:gap-[10px] xl:grid-cols-[316fr_320fr_364fr_318fr]">
         <Stat icon={CalendarDays} label="Bugungi yozilishlar" value={`${todays.length} ta`} more={<Change now={todays.length} before={past.length} />} />
         <Stat icon={CircleCheck} label="Bajarilgan xizmatlar" value={`${came(todays).length} ta`} more={<Change now={came(todays).length} before={came(past).length} />} />
