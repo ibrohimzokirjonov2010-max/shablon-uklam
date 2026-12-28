@@ -80,7 +80,7 @@ export function allCategories(sections: Section[], products: Product[]): Categor
   return list;
 }
 
-export const ICONS = ["🍔", "🍕", "🌯", "🌭", "🍟", "🍗", "🥤", "🍋", "☕", "🍵", "🍰", "🍦", "🥗", "🍲", "🍢", "🥟", "🐟", "🥐", "🍠", "🔥", "🍽️"];
-const GUESS: [RegExp, string][] = [[/burger/i, "🍔"], [/pit+s|pizza/i, "🍕"], [/lavash|sendvich|shaurma|donar/i, "🌯"], [/hot.?dog/i, "🌭"], [/batat/i, "🍠"], [/fri|garnir|kartosh/i, "🍟"], [/tovuq|nagget|qanot/i, "🍗"], [/limon/i, "🍋"], [/qahva|coffee|kofe/i, "☕"], [/choy|matcha/i, "🍵"], [/ichimlik|kola|sharbat|shirin suv|muzli/i, "🥤"], [/muzqaymoq/i, "🍦"], [/desert|shirin|tort/i, "🍰"], [/salat/i, "🥗"], [/shash|kabob/i, "🍢"], [/manti|somsa/i, "🥟"], [/baliq|sushi/i, "🐟"], [/osh|sho.rva|taom/i, "🍲"], [/non|pishiriq/i, "🥐"], [/aksiya|kombo|set/i, "🔥"]];
+export const ICONS = ["🍔", "🍕", "🌯", "🌭", "🍟", "🍗", "🥤", "🍋", "☕", "🍵", "🍰", "🍦", "🥗", "🍲", "🍢", "🥟", "🐟", "🥐", "🍠", "🔥", "🍖", "🥪", "🥫", "🍽️"];
+const GUESS: [RegExp, string][] = [[/issiq ichimlik/i, "☕"], [/bbq|barbek/i, "🍖"], [/sendvich|sandvich|toster/i, "🥪"], [/fast.?food/i, "🍔"], [/sous|sos\b/i, "🥫"], [/burger/i, "🍔"], [/pit+s|pizza/i, "🍕"], [/lavash|sendvich|shaurma|donar/i, "🌯"], [/hot.?dog/i, "🌭"], [/batat/i, "🍠"], [/fri|garnir|kartosh/i, "🍟"], [/tovuq|nagget|qanot/i, "🍗"], [/limon/i, "🍋"], [/qahva|coffee|kofe/i, "☕"], [/choy|matcha/i, "🍵"], [/ichimlik|kola|sharbat|shirin suv|muzli/i, "🥤"], [/muzqaymoq/i, "🍦"], [/desert|shirin|tort/i, "🍰"], [/salat/i, "🥗"], [/shash|kabob/i, "🍢"], [/manti|somsa/i, "🥟"], [/baliq|sushi/i, "🐟"], [/osh|sho.rva|taom/i, "🍲"], [/non|pishiriq/i, "🥐"], [/aksiya|kombo|set/i, "🔥"]];
 /** The owner's choice, or the one the name suggests. */
 export const iconOf = (category: Pick<Category, "title" | "icon">) => category.icon || GUESS.find(([test]) => test.test(category.title))?.[1] || "🍽️";

@@ -105,16 +105,19 @@ export function FoodCategories() {
           </Card>
           <div className={cn("mt-4 grid", table ? "grid-cols-1 gap-2" : "grid-cols-2 gap-x-[19px] gap-y-[26px] max-md:gap-[13px] md:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]")}>
             {rows.map((item) => (
-              <div key={item.title} className={cn("relative rounded-[16px] border-2 bg-white shadow-[0_4px_16px_rgba(70,40,90,.08)]", current?.title === item.title ? "border-[#f01c1c]" : "border-transparent")}>
-                <button type="button" data-cat={item.title} onClick={() => { setPick(item.title); setSheet(true); }} className={cn("block w-full text-left", table && "flex items-center gap-3 pr-14")}>
+              <div key={item.title} className={cn("relative flex flex-col rounded-[16px] border-2 bg-white shadow-[0_4px_16px_rgba(70,40,90,.08)]", current?.title === item.title ? "border-[#f01c1c]" : "border-transparent")}>
+                <button type="button" data-cat={item.title} onClick={() => { setPick(item.title); setSheet(true); }} className={cn("w-full flex-1 text-left", table ? "" : "flex flex-col", table && "flex items-center gap-3 pr-14")}>
                   <span className={cn("relative block shrink-0 overflow-hidden bg-white", table ? "size-[64px] rounded-l-[14px]" : "aspect-[4/3] w-full rounded-t-[14px]")}>
-                    <img src={item.image} alt="" className={cn("size-full object-contain", item.hidden && "opacity-55")} />
-                    {table ? null : <><span className="absolute left-3 top-[10px] grid size-[34px] max-md:left-2 max-md:top-2 max-md:size-[28px] max-md:rounded-full place-items-center rounded-[10px] bg-white text-[16px] font-semibold">{item.at}</span><span className="absolute right-[11px] top-[12px]"><Badge item={item} /></span></>}
+                    {item.image && item.image !== BLANK ? <img src={item.image} alt="" className={cn("size-full object-contain", item.hidden && "opacity-55")} /> : <span aria-hidden className={cn("grid size-full place-items-center bg-[#fbf3ee] leading-none", table ? "text-[32px]" : "text-[64px] max-md:text-[52px]")}>{iconOf(item)}</span>}
                   </span>
-                  <span className="flex min-w-0 flex-1 items-start gap-[9px] px-[13px] pb-[18px] pt-[14px] max-md:items-center max-md:gap-[12px] max-md:pb-[11px] max-md:pt-[9px]"><span aria-hidden className="text-[26px] leading-[1.05]">{iconOf(item)}</span><span className="min-w-0"><b className="block truncate text-[17.5px] font-semibold text-ink max-md:text-[17px] max-md:font-bold max-md:tracking-[-0.02em]">{item.title}</b><span className="mt-[5px] block text-[15.5px] text-body max-md:mt-[1px] max-md:text-[14.5px]">{item.count} ta taom{item.sale ? " • Aksiya" : ""}</span></span></span>
+                  <span className={cn("block min-w-0 flex-1 px-[13px] max-md:px-[11px]", table ? "py-2" : "pb-[13px] pt-[11px]")}>
+                    <b className="line-clamp-2 text-[17px] font-semibold leading-[1.25] text-ink max-md:text-[16px] max-md:font-bold">{item.title}</b>
+                    <span className="mt-[3px] block text-[15px] text-body max-md:text-[14.5px]">{item.at}-o&apos;rinda, {item.count} ta taom{item.sale ? ", aksiya" : ""}</span>
+                    {table ? null : <span className="mt-[9px] flex h-[34px] items-center"><Badge item={item} /></span>}
+                  </span>
                   {table ? <Badge item={item} /> : null}
                 </button>
-                <span className="absolute bottom-[14px] right-[10px]">
+                <span className={cn("absolute right-[10px]", table ? "bottom-[15px]" : "bottom-[13px]")}>
                   <button type="button" aria-label={`${item.title}: amallar`} aria-expanded={more === item.title} onClick={() => setMore(more === item.title ? "" : item.title)} className="grid size-[34px] place-items-center rounded-[9px] text-ink hover:bg-slate-100"><MoreHorizontal className="size-[22px]" strokeWidth={2.6} /></button>
                   {more === item.title ? <span className="absolute bottom-[38px] right-0 z-20 block w-[190px] rounded-[12px] border border-line bg-white py-1 text-[14.5px] font-medium text-ink shadow-xl [&>*]:flex [&>*]:h-[40px] [&>*]:w-full [&>*]:items-center [&>*]:gap-2.5 [&>*]:px-3.5"><button type="button" onClick={() => { setPick(item.title); setSheet(true); setMore(""); }}><Pencil className="size-4" /> Tahrirlash</button><button type="button" onClick={() => shift(item.title, -1)}><ChevronUp className="size-4" /> Oldinga surish</button><button type="button" onClick={() => shift(item.title, 1)}><ChevronDown className="size-4" /> Orqaga surish</button><button type="button" onClick={() => hide(item.title)}>{item.hidden ? <><Eye className="size-4" /> Saytda ko&apos;rsatish</> : <><EyeOff className="size-4" /> Saytdan yashirish</>}</button></span> : null}
                 </span>

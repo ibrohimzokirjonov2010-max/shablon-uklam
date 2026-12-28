@@ -10,7 +10,7 @@ import { Card, FoodHead, Title } from "./food-admin";
 import { AddBtn, BackHead, Stepper, Choice, Field, Page, Toggle, box, digits, plainButton, redButton, spaced, useMenu } from "./food-kit";
 import { useApp } from "@/lib/data/store";
 import { downloadTable } from "@/lib/device";
-import { iconOf, readTable } from "@/lib/goods";
+import { iconOf, readTable, type Category } from "@/lib/goods";
 import { som } from "@/lib/format";
 import { shrinkImage } from "@/lib/image";
 import { discountOf } from "@/lib/section-presets";
@@ -188,6 +188,14 @@ function Badge({ product }: { product: Product }) {
   );
 }
 
+/** A category by its own picture. The sign stands in while there is no picture, or when the owner picked one. */
+function CatMark({ item }: { item: Pick<Category, "title" | "icon" | "image"> }) {
+  const frame = "grid size-[46px] shrink-0 place-items-center overflow-hidden rounded-[11px]";
+  if (!item.title) return <span aria-hidden className={cn(frame, "bg-[#fff1e8]")}><LayoutGrid className="size-[24px] text-[#f05a00]" /></span>;
+  if (item.icon || !item.image || item.image === BLANK) return <span aria-hidden className={cn(frame, "bg-[#fbf3ee] text-[27px] leading-none")}>{iconOf(item)}</span>;
+  return <span aria-hidden className={cn(frame, "border border-line/70 bg-white")}><img src={item.image} alt="" className="size-full object-cover" /></span>;
+}
+
 export function FoodMenu() {
   const menu = useMenu();
   const { toast, newId, orders } = useApp();
@@ -265,13 +273,13 @@ export function FoodMenu() {
           </div>
           <div className="panel-scroll flex gap-2 max-lg:overflow-x-auto max-md:grid max-md:grid-cols-4 max-md:gap-[9px] max-md:overflow-visible max-md:[&>[data-phone-hidden]]:hidden lg:flex-col">
             {[{ title: "", image: "" }, ...menu.list].map((item, index) => (
-              <button key={item.title} data-phone-hidden={!item.title || (!kinds && index > 3) ? "" : undefined} type="button" data-category={item.title || "hammasi"} aria-pressed={category === item.title} onClick={() => setCategory(item.title)} className={cn("flex h-[59px] shrink-0 items-center gap-3 rounded-[12px] px-3 text-left text-[15.5px] font-medium max-md:h-[90px] max-md:w-auto max-md:min-w-0 max-md:flex-col max-md:justify-center max-md:gap-[2px] max-md:rounded-[14px] max-md:px-1 max-md:text-center max-md:text-[16px] max-md:leading-[1.2] max-md:font-semibold", category === item.title ? "bg-[#ffdede] font-semibold text-[#d10c0c] max-md:[&_span]:!bg-transparent" : "bg-white text-ink shadow-[0_2px_12px_rgba(70,40,90,.05)] hover:bg-[#fff6f5]")}>
-                <span aria-hidden className="grid w-[34px] place-items-center text-[28px] leading-none max-md:h-[32px] max-md:text-[28px]">{item.title ? iconOf(item) : <LayoutGrid className="size-[25px] text-[#ff6a0a] max-md:size-[22px]" />}</span>
-                <span className="min-w-0 flex-1 truncate max-md:max-w-full max-md:flex-none">{item.title || "Barchasi"}</span>
-                <span className="rounded-full bg-[#f3f1fa] px-2 text-[15px] text-ink max-md:bg-transparent max-md:text-[16px]">{item.title ? menu.of(item.title).length : menu.products.length}</span>
+              <button key={item.title} data-phone-hidden={!item.title || (!kinds && index > 3) ? "" : undefined} type="button" data-category={item.title || "hammasi"} aria-pressed={category === item.title} onClick={() => setCategory(item.title)} className={cn("flex min-h-[62px] shrink-0 items-center gap-3 rounded-[12px] px-2.5 py-2 text-left text-[15.5px] font-medium max-md:min-h-[118px] max-md:w-auto max-md:min-w-0 max-md:flex-col max-md:justify-center max-md:gap-[4px] max-md:rounded-[14px] max-md:px-1 max-md:text-center max-md:text-[14px] max-md:font-semibold", category === item.title ? "bg-[#ffdede] font-semibold text-[#d10c0c] max-md:[&_span]:!bg-transparent" : "bg-white text-ink shadow-[0_2px_12px_rgba(70,40,90,.05)] hover:bg-[#fff6f5]")}>
+                <CatMark item={item} />
+                <span className="line-clamp-2 min-w-0 flex-1 leading-[1.2] max-md:flex max-md:h-[32px] max-md:w-full max-md:flex-none max-md:items-center max-md:justify-center max-md:[overflow-wrap:anywhere]"><span className="line-clamp-2">{item.title || "Barchasi"}</span></span>
+                <span className="rounded-full bg-[#f3f1fa] px-2 text-[15px] text-ink max-md:bg-transparent max-md:px-0 max-md:text-[13.5px] max-md:font-medium max-md:text-muted">{item.title ? menu.of(item.title).length : menu.products.length}<span className="md:hidden"> ta</span></span>
               </button>
             ))}
-            {menu.list.length > 3 ? <button type="button" aria-expanded={kinds} onClick={() => setKinds(!kinds)} className="hidden h-[90px] flex-col items-center justify-center gap-[2px] rounded-[14px] bg-white text-[16px] font-semibold text-ink shadow-[0_2px_12px_rgba(70,40,90,.05)] max-md:flex"><MoreHorizontal className="size-[28px]" />{kinds ? "Yopish" : "Yana"}</button> : null}
+            {menu.list.length > 3 ? <button type="button" aria-expanded={kinds} onClick={() => setKinds(!kinds)} className="hidden min-h-[118px] flex-col items-center justify-center gap-[6px] rounded-[14px] bg-white text-[14px] font-semibold text-ink shadow-[0_2px_12px_rgba(70,40,90,.05)] max-md:flex"><MoreHorizontal className="size-[28px]" />{kinds ? "Yopish" : "Yana"}</button> : null}
           </div>
         </Card>
 
