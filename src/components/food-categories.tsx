@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Ban, Check, ChevronDown, ChevronRight, ChevronUp, Eye, EyeOff, Hamburger, Image as ImageIcon, Layers, LayoutGrid, List, Monitor, MoreHorizontal, Pencil, Plus, Search, Settings, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Ban, Check, ChevronDown, ChevronRight, ChevronUp, Eye, EyeOff, Hamburger, Image as ImageIcon, Layers, LayoutGrid, List, Monitor, MoreHorizontal, Pencil, Plus, Search, Settings, Trash2 , X} from "lucide-react";
 import { Card, FoodHead, Tile, Title } from "./food-admin";
 import { AddBtn, BackHead, Stepper, Choice, Field, Page, Toggle, box, digits, plainButton, redButton, useMenu } from "./food-kit";
 import { useApp } from "@/lib/data/store";
@@ -82,7 +82,8 @@ export function FoodCategories() {
   const rows = menu.list.map((item, index) => ({ ...item, at: index + 1, count: menu.of(item.title).length })).filter((item) => item.title.toLowerCase().includes(query.trim().toLowerCase()));
   if (sort === "name") rows.sort((a, b) => a.title.localeCompare(b.title, "uz"));
   if (sort === "count") rows.sort((a, b) => b.count - a.count);
-  const current = menu.list.find((item) => item.title === pick) ?? menu.list[0];
+  // The editor stands beside the cards only while one is being edited.
+  const current = sheet ? menu.list.find((item) => item.title === pick) : undefined;
   const [more, setMore] = useState("");
   /** Moves a category one place or hides it, right from its card. */
   const shift = (title: string, by: number) => { const list = [...menu.list]; const from = list.findIndex((item) => item.title === title); const to = from + by; if (to < 0 || to >= list.length) return; [list[from], list[to]] = [list[to], list[from]]; menu.saveCategories(list); setMore(""); };
@@ -95,19 +96,19 @@ export function FoodCategories() {
       <div className="mt-[14px] grid grid-cols-2 items-center gap-[10px] md:grid-cols-4 md:gap-[16px] ">
         {tiles.map(([label, value, Icon, tone]) => <Tile key={label} className="min-w-0 [&_.whitespace-nowrap]:truncate" icon={Icon} tone={tone} label={label} value={`${value} ta`} />)}
       </div>
-      <div className="mt-[18px] grid items-start gap-[24px] max-md:mt-[16px] xl:grid-cols-[minmax(0,884fr)_minmax(400px,464fr)]">
+      <div className={cn("mt-[18px] grid items-start gap-[24px] max-md:mt-[16px]", current && "xl:grid-cols-[minmax(0,1fr)_420px]")}>
         <div className="min-w-0">
           <Card className="flex flex-wrap items-center gap-[16px] p-[10px] pr-[14px] max-md:gap-[10px] max-md:bg-transparent max-md:p-0 max-md:shadow-none">
             <label className={cn(box, "flex h-[46px] min-w-[200px] flex-1 items-center gap-2.5")}><Search className="size-[18px] shrink-0 text-muted" /><input aria-label="Kategoriya qidirish" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Kategoriya nomini qidiring..." className="w-full min-w-0 flex-1 bg-transparent outline-none" /></label>
             <Choice label="Saralash" value={sort} set={setSort} options={[["order", "Saralash: tartib bo'yicha"], ["name", "Nomi bo'yicha"], ["count", "Taomlar soni bo'yicha"]]} className="h-[46px] w-[232px] max-md:hidden" />
             {([[false, LayoutGrid, "Kartalar"], [true, List, "Ro'yxat"]] as const).map(([value, Icon, label]) => <button key={label} type="button" aria-label={label} aria-pressed={table === value} onClick={() => setTable(value)} className={cn("grid size-[46px] place-items-center rounded-[12px]", table === value ? "bg-[linear-gradient(180deg,#e01010,#a80606)] text-white" : "bg-[#f3f1fa] text-ink")}><Icon className="size-5" /></button>)}
           </Card>
-          <div className={cn("mt-4 grid", table ? "grid-cols-1 gap-2" : "grid-cols-2 gap-x-[19px] gap-y-[26px] max-md:gap-[13px] md:grid-cols-3 min-[93.75rem]:grid-cols-4")}>
+          <div className={cn("mt-4 grid", table ? "grid-cols-1 gap-2" : "grid-cols-2 gap-x-[19px] gap-y-[26px] max-md:gap-[13px] md:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]")}>
             {rows.map((item) => (
               <div key={item.title} className={cn("relative rounded-[16px] border-2 bg-white shadow-[0_4px_16px_rgba(70,40,90,.08)]", current?.title === item.title ? "border-[#f01c1c]" : "border-transparent")}>
                 <button type="button" data-cat={item.title} onClick={() => { setPick(item.title); setSheet(true); }} className={cn("block w-full text-left", table && "flex items-center gap-3 pr-14")}>
-                  <span className={cn("relative block shrink-0 overflow-hidden bg-[#f6efe9]", table ? "size-[64px] rounded-l-[14px]" : "h-[178px] rounded-t-[14px] max-md:h-[108px]")}>
-                    <img src={item.image} alt="" className={cn("size-full object-cover", item.hidden && "opacity-55")} />
+                  <span className={cn("relative block shrink-0 overflow-hidden bg-white", table ? "size-[64px] rounded-l-[14px]" : "aspect-[4/3] w-full rounded-t-[14px]")}>
+                    <img src={item.image} alt="" className={cn("size-full object-contain", item.hidden && "opacity-55")} />
                     {table ? null : <><span className="absolute left-3 top-[10px] grid size-[34px] max-md:left-2 max-md:top-2 max-md:size-[28px] max-md:rounded-full place-items-center rounded-[10px] bg-white text-[16px] font-semibold">{item.at}</span><span className="absolute right-[11px] top-[12px]"><Badge item={item} /></span></>}
                   </span>
                   <span className="flex min-w-0 flex-1 items-start gap-[9px] px-[13px] pb-[18px] pt-[14px] max-md:items-center max-md:gap-[12px] max-md:pb-[11px] max-md:pt-[9px]"><span aria-hidden className="text-[26px] leading-[1.05]">{iconOf(item)}</span><span className="min-w-0"><b className="block truncate text-[17.5px] font-semibold text-ink max-md:text-[17px] max-md:font-bold max-md:tracking-[-0.02em]">{item.title}</b><span className="mt-[5px] block text-[15.5px] text-body max-md:mt-[1px] max-md:text-[14.5px]">{item.count} ta taom{item.sale ? " • Aksiya" : ""}</span></span></span>
@@ -123,7 +124,7 @@ export function FoodCategories() {
           {!rows.length ? <p className="py-14 text-center text-[15.5px] text-muted">{query ? "Bunday kategoriya topilmadi." : "Hali kategoriya yo'q. Birinchisini qo'shing."}</p> : null}
         </div>
         {current ? (
-          <div className={cn("max-xl:fixed max-xl:inset-0 max-xl:z-40 max-xl:overflow-y-auto max-xl:bg-black/45 max-xl:p-3 max-md:z-[60] max-md:bg-[linear-gradient(#2a0b10_0_40px,#f7f6fc_40px)] max-md:!p-0 max-md:!pt-[10px]", !sheet && "max-xl:hidden")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}>
+          <div className={cn("max-xl:fixed max-xl:inset-0 max-xl:z-40 max-xl:overflow-y-auto max-xl:bg-black/45 max-xl:p-3 max-md:z-[60] max-md:bg-[linear-gradient(#2a0b10_0_40px,#f7f6fc_40px)] max-md:!p-0 max-md:!pt-[10px] xl:sticky xl:top-4 xl:max-h-[calc(100vh/var(--base-ui)-110px)] xl:overflow-y-auto xl:rounded-[16px]")} onClick={(event) => { if (event.target === event.currentTarget) setSheet(false); }}>
             <Editor key={current.title} item={current} onDone={(title) => { setPick(title); setSheet(false); }} />
           </div>
         ) : null}
@@ -149,16 +150,16 @@ function Editor({ item, onDone }: { item: Category; onDone: (title: string) => v
   return (
     <Card className="mx-auto max-w-[480px] space-y-3 max-md:min-h-[calc(100dvh/var(--base-ui)-10px)] max-md:max-w-none max-md:rounded-b-none max-md:rounded-t-[24px] max-md:bg-[#f7f6fc]">
       <header className="flex items-center gap-2 md:hidden"><button type="button" aria-label="Orqaga" onClick={() => onDone(item.title)} className="-ml-1 grid size-[40px] place-items-center"><ArrowLeft className="size-[26px] text-ink" /></button><h2 className="text-[26px] font-bold tracking-[-0.03em] text-ink">Kategoriya tahriri</h2></header>
-      <div className="max-md:hidden"><Title icon={Layers} text="Kategoriya tahriri" right={<Toggle on={!draft.hidden} set={(on) => patch({ hidden: !on })} title="Faol" />} /></div>
+      <div className="max-md:hidden"><Title icon={Layers} text="Kategoriya tahriri" right={<span className="flex items-center gap-3"><Toggle on={!draft.hidden} set={(on) => patch({ hidden: !on })} title="Faol" /><button type="button" aria-label="Yopish" onClick={() => onDone(item.title)} className="grid size-[38px] place-items-center rounded-[11px] bg-[#f3f1fa] text-ink hover:bg-[#e9e5f5]"><X className="size-5" /></button></span>} /></div>
       <div className="md:hidden"><Title icon={Layers} text="Asosiy ma'lumotlar" right={<Toggle on={!draft.hidden} set={(on) => patch({ hidden: !on })} title="Faol" />} /></div>
       <Field label="Kategoriya nomi" must><input name="kategoriya" maxLength={60} value={draft.title} onChange={(event) => patch({ title: event.target.value })} className={cn(box, "h-[48px]")} /></Field>
       <Field label="Tavsif" hint="(ixtiyoriy)"><Text form={form} className="h-[84px]" /></Field>
       <div>
         <span className="mb-1.5 block text-[14.5px] font-semibold text-ink">Kategoriya rasmi</span>
-        <div className="relative h-[124px] overflow-hidden rounded-[14px] bg-[#f6efe9]">
-          <img src={draft.image} alt="" className="size-full object-cover" />
-          <Pick form={form} className="absolute right-3 top-3 grid size-[42px] place-items-center rounded-[11px] bg-white"><Pencil className="size-5" /><span className="sr-only">Rasmni almashtirish</span></Pick>
-          <button type="button" aria-label="Rasmni o'chirish" onClick={() => patch({ image: BLANK })} className="absolute right-3 top-[64px] grid size-[42px] place-items-center rounded-[11px] bg-white text-[#b4230c]"><Trash2 className="size-5" /></button>
+        <div className="relative h-[190px] overflow-hidden rounded-[14px] border border-line bg-white">
+          <img src={draft.image} alt="" className="size-full object-contain" />
+          <Pick form={form} className="absolute right-3 top-3 grid size-[42px] place-items-center rounded-[11px] bg-[#f3f1fa]"><Pencil className="size-5" /><span className="sr-only">Rasmni almashtirish</span></Pick>
+          <button type="button" aria-label="Rasmni o'chirish" onClick={() => patch({ image: BLANK })} className="absolute right-3 top-[64px] grid size-[42px] place-items-center rounded-[11px] bg-[#f3f1fa] text-[#b4230c]"><Trash2 className="size-5" /></button>
         </div>
       </div>
       <h3 className="!mt-[18px] text-[19px] font-semibold tracking-[-0.02em] text-ink">Ko&apos;rinish va tartib</h3>

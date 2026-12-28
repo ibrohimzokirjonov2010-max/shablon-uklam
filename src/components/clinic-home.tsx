@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUp, BellRing, Building2, CalendarCheck, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, ClipboardList, Coins, Globe, Layers, Plus, Stethoscope, Trash2, UserPlus, Users, X, Zap } from "lucide-react";
-import { Avatar, Card, Pill, SampleOffer, Tooth, doctorName, useClinicData, useOpenVisit, type ClinicData, type Glyph, type Patient, useMoney } from "./clinic-kit";
+import { Avatar, Card, Pill, Tooth, doctorName, useClinicData, useOpenVisit, type ClinicData, type Glyph, type Patient, useMoney } from "./clinic-kit";
 import { TeethChart, TeethLegend } from "./clinic-teeth";
 import { useApp } from "@/lib/data/store";
 import { useSite } from "@/lib/own";
@@ -332,7 +332,6 @@ export function ClinicHome() {
           <input type="date" aria-label="Kun" value={iso} onChange={(event) => setIso(event.target.value || today)} className="absolute inset-0 cursor-pointer opacity-0" />
         </label>
       </header>
-      {!visits.length && !data.sample ? <SampleOffer text="Hali qabul yo'q. Saytdan yozilganlar va siz kiritganlar shu yerda yig'iladi. Panel to'lganda qanday ko'rinishini namuna bilan ko'ring." /> : null}
       {fresh ? <Link href="/kabinet/kalendar?tab=yangi" data-fresh className="mt-[14px] flex items-center gap-3 rounded-[14px] border border-[#bfd6ff] bg-[#eaf2ff] px-4 py-3 text-[15.5px] hover:bg-[#dfebff]"><CalendarCheck className="size-[22px] shrink-0 text-[#0060FF]" /><span className="flex-1"><b className="font-semibold">Saytdan {fresh} ta yangi yozilish keldi.</b> Ko&apos;rib, tasdiqlang.</span><ArrowRight className="size-[19px] shrink-0 text-[#0050e6]" /></Link> : null}
       <div className="mt-[16px] grid grid-cols-2 gap-[12px] lg:grid-cols-3 xl:grid-cols-[1fr_1fr_1.32fr_1fr_1fr]">
         <Big icon={Users} tone="bg-[#e8f1ff] text-[#0060FF]" label={iso === today ? "Bugungi qabullar" : "Qabullar"} value={String(count(iso))} trend={<Trend now={count(iso)} before={count(weekAgo)} />} href={`/kabinet/kalendar?kun=${iso}`} />

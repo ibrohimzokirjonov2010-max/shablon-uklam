@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { Plug, type LucideIcon } from "lucide-react";
 import {
   ArrowDown, ArrowRight, ArrowUp, BarChart3, Bell, Bike, CalendarDays, ChefHat, ChevronDown, CircleCheck, CircleHelp, MonitorSmartphone, ClipboardList, Clock, Coins, Crown, ExternalLink, Flame, Hamburger, Home, Layers,
-  LayoutGrid, Link2, MapPin, Megaphone, Monitor, MoreHorizontal, Motorbike, Pencil, Plus, Settings, ShoppingBag, ShoppingCart, Sparkles, Store, Tag, TicketPercent, TrendingUp, Users, Wallet, X, Zap,
+  LayoutGrid, Link2, MapPin, Megaphone, Monitor, MoreHorizontal, Motorbike, Pencil, Plus, Settings, ShoppingBag, ShoppingCart, Store, Tag, TicketPercent, TrendingUp, Users, Wallet, X, Zap,
 } from "lucide-react";
 import { AreaChart, Donut } from "./charts";
 import { dishesOf, openAt, openNow, rulesOf } from "@/lib/checkout";
@@ -128,7 +128,7 @@ function Frame({ children, foot }: { children: React.ReactNode; foot?: React.Rea
   );
 }
 
-/** Phone: the brand, the bell and the business, on the dark band above the sheet. Inner screens bring their own way back. */
+/** Phone: the brand, the bell and the settings, on the dark band above the sheet; the other sites are in "Yana". Inner screens bring their own way back. */
 function PhoneBar() {
   const site = useSite();
   const pathname = usePathname();
@@ -139,10 +139,7 @@ function PhoneBar() {
     <div className="relative z-10 flex shrink-0 items-center gap-[10px] px-[16px] pb-[12px] pt-[12px] text-white md:hidden">
       <Link href="/" className="mr-auto flex min-w-0 items-center gap-[9px]"><LogoMark size={36} /><Wordmark className="text-[22px]" /></Link>
       <Link href="/kabinet/buyurtmalar" aria-label="Buyurtmalar" className="relative grid size-[40px] shrink-0 place-items-center"><Bell className="size-[25px]" strokeWidth={1.8} />{orders.some((order) => order.status === "yangi") ? <span className="absolute right-[7px] top-[5px] size-[9px] rounded-full bg-[#fb1f1f] ring-2 ring-[#2a0b10]" /> : null}</Link>
-      <Link href="/kabinet/saytlar" className="flex h-[40px] min-w-0 max-w-[176px] items-center gap-[7px] rounded-full bg-white/12 py-1 pl-[4px] pr-[10px]">
-        <span className="grid size-[32px] shrink-0 place-items-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#ff9a12,#ff6a06)] text-[17px] font-bold">{logo && !logo.endsWith(".svg") ? <img src={logo} alt="" className="size-full bg-white object-contain p-0.5" /> : site.name.slice(0, 1).toUpperCase()}</span>
-        <span className="truncate text-[15px] font-medium">{site.name}</span><ChevronDown className="size-4 shrink-0" />
-      </Link>
+      <Link href="/kabinet/sozlamalar" aria-label="Sozlamalar" className="grid size-[40px] shrink-0 place-items-center overflow-hidden rounded-full bg-[linear-gradient(135deg,#ff9a12,#ff6a06)] text-[18px] font-bold">{logo && !logo.endsWith(".svg") ? <img src={logo} alt="" className="size-full bg-white object-contain p-0.5" /> : site.name.slice(0, 1).toUpperCase()}</Link>
     </div>
   );
 }
@@ -292,11 +289,10 @@ const SPANS = [7, 14, 30] as const;
 
 /** Home of the restaurant cabinet. Every number comes from the orders of this site. */
 export function FoodHome() {
-  const { orders, products, slug, published, activeSiteId } = useApp();
+  const { orders, products, slug, published } = useApp();
   const site = useSite();
   const words = useWords();
   const shop = useShopId();
-  const sample = useSample();
   const hall = hallStore.use()[shop];
   const [span, setSpan] = useState<number>(7);
   const [now] = useState(() => Date.now());
@@ -342,13 +338,6 @@ export function FoodHome() {
         </div>
         <span className="contents max-md:hidden"><BellLink /><SiteChip /></span>
       </header>
-
-      {!orders.length && !sample ? (
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] bg-[#f1ecff] max-md:mt-0 px-4 py-2.5 text-[15px] text-ink">
-          <Sparkles className="size-5 text-[#6d3fd6]" /><span className="mr-auto max-md:min-w-[70%] max-md:flex-1">Hali buyurtma yo&apos;q, shuning uchun raqamlar bo&apos;sh. Panel to&apos;lganda qanday bo&apos;lishini namuna ma&apos;lumot bilan ko&apos;rib chiqing.</span>
-          <button type="button" data-sample-on onClick={() => setSample(activeSiteId, true, products)} className="h-[36px] rounded-full bg-[#6d3fd6] px-4 text-[14.5px] font-semibold text-white">Namuna bilan ko&apos;rish</button>
-        </div>
-      ) : null}
 
       <div className="mt-[14px] grid grid-cols-[minmax(0,1fr)] gap-4 max-md:contents xl:grid-cols-[minmax(0,936fr)_minmax(0,419fr)]">
         <section className="relative h-[174px] overflow-hidden rounded-[18px] text-white max-md:order-1 max-md:h-[180px]" style={{ background: "radial-gradient(60% 120% at 62% 60%, #a3100b, transparent 75%), linear-gradient(100deg, #4a0504, #6d0806 45%, #a80f0a)" }}>
@@ -416,7 +405,7 @@ export function FoodHome() {
             <div className="mt-[10px] grid grid-cols-2 gap-[11px] max-md:grid-cols-4 max-md:gap-[7px] md:grid-cols-4">
               {best.map(([name, { qty, image }], index) => (
                 <div key={name} className="overflow-hidden rounded-[12px] bg-white shadow-[0_2px_10px_rgba(70,40,90,.13)]">
-                  <div className="relative h-[97px] bg-[#f6efe9] max-md:h-[62px]">{image ? <img src={image} alt="" className="size-full object-cover" /> : null}<span className="absolute right-[4px] top-0 rounded-b-[10px] px-[10px] py-[2px] text-[15px] font-semibold text-white max-md:px-[6px] max-md:text-[12px]" style={{ background: index ? "#7476cf" : "#f08a00" }}>#{index + 1}</span></div>
+                  <div className="relative h-[130px] bg-white max-md:h-[84px]">{image ? <img src={image} alt="" className="size-full object-contain" /> : null}<span className="absolute right-[4px] top-0 rounded-b-[10px] px-[10px] py-[2px] text-[15px] font-semibold text-white max-md:px-[6px] max-md:text-[12px]" style={{ background: index ? "#7476cf" : "#f08a00" }}>#{index + 1}</span></div>
                   <div className="min-w-0 px-3 py-[7px] leading-[1.35] max-md:px-[6px] max-md:py-[5px]"><b className="block truncate text-[15.5px] font-semibold text-ink max-md:text-[12.5px]">{name}</b><span className="text-[15px] text-muted max-md:text-[12.5px]">{qty} ta</span></div>
                 </div>
               ))}

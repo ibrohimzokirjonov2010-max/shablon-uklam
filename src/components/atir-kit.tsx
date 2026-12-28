@@ -6,7 +6,7 @@ import { isValidElement, useEffect, useId, useMemo, useRef, useState } from "rea
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowUp, Bell, Check, ChevronDown, CircleHelp, MonitorSmartphone, Home, LayoutGrid, Megaphone, Settings, ShoppingCart, Sparkles, Users, X, BarChart3, Layers, type LucideIcon,
+  ArrowUp, Bell, Check, ChevronDown, CircleHelp, MonitorSmartphone, Home, LayoutGrid, Megaphone, Settings, ShoppingCart, Users, X, BarChart3, Layers, type LucideIcon,
   Plus,
   Plug, Link2,
 } from "lucide-react";
@@ -354,17 +354,6 @@ export function PhoneTop({ title, back, children }: { title: string; back: strin
 }
 /** A button that stays above the phone's bottom bar. */
 export const stickyPhone = "max-md:fixed max-md:inset-x-[14px] max-md:bottom-[88px] max-md:z-30";
-
-/** Offers the made-up shop while there is nothing of the owner's to show. */
-export function SampleOffer({ text }: { text: string }) {
-  const { activeSiteId } = useApp();
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[16px] border border-[#ead9f6] bg-[#faf4fe] px-4 py-3 text-[15px] text-ink">
-      <Sparkles className="size-5 shrink-0 text-[#7a2a9b]" /><span className="mr-auto min-w-[60%] flex-1">{text}</span>
-      <button type="button" onClick={() => setAtirSample(activeSiteId, true)} className="h-[38px] rounded-full bg-[#6b2190] px-4 text-[14px] font-semibold text-white">Namuna bilan ko&apos;rish</button>
-    </div>
-  );
-}
 
 /** Pages: 1 2 3 4 5 … 19 with arrows. */
 export function Pager({ page, pages, set, total }: { page: number; pages: number; set: (page: number) => void; total: React.ReactNode }) {

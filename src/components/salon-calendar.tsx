@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Bell, CalendarCheck, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Coffee, Download, Hourglass, Plus, Scissors, Search, Tag, User, Users, X, BarChart3, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Choice, Face } from "./food-kit";
-import { AddButton, Box, Head, Name, Offer, Owner, StateChip, VisitMenu, field, lookOf, mainButton, softButton } from "./salon-admin";
+import { AddButton, Box, Head, Name, Owner, StateChip, VisitMenu, field, lookOf, mainButton, softButton } from "./salon-admin";
 import { SALON, DaySheet, DaySide, WeekStrip, type Acts, type SheetProps } from "./day-sheet";
 import { VisitDialog } from "./salon-visit";
 import { downloadTable } from "@/lib/device";
@@ -31,7 +31,7 @@ export function SalonCalendar() {
   const data = useSalonData();
   const { style } = useApp();
   const site = useSite();
-  const { visits, masters, services, today, now, sample } = data;
+  const { visits, masters, services, today, now } = data;
   const { rows: clients } = useClients(visits, today);
   const [view, setView] = useState<(typeof VIEWS)[number]>("Kun");
   const [date, setDate] = useState(today);
@@ -83,7 +83,6 @@ export function SalonCalendar() {
         <div role="group" aria-label="Ko'rinish" className="flex h-[46px] overflow-hidden rounded-[12px] border border-[#f3e2f1] bg-white max-md:hidden md:mr-[150px]">{VIEWS.map((one) => <button key={one} type="button" aria-pressed={view === one} onClick={() => setView(one)} className={cn("min-w-[78px] px-4 text-[15.5px] font-medium", view === one ? "rounded-[11px] bg-[linear-gradient(90deg,#b03a9d,#8c1478)] text-white" : "text-ink hover:bg-[#fdf3fc]")}>{one}</button>)}</div>
         <button type="button" data-new onClick={() => setOpen({ date: date < today ? today : date, master: who })} className={cn(mainButton, "h-[48px] px-[30px] text-[16px] max-md:hidden")}><Plus className="size-[21px]" /> Yangi yozilish</button>
       </Head></div>
-      {!visits.length && !sample ? <Offer /> : null}
       <div className={cn("mt-[4px] grid grid-cols-[minmax(0,1fr)] items-start gap-[20px] md:mt-[16px] xl:grid-cols-[minmax(0,1fr)_330px]", plain ? "" : "md:hidden")}>
         <DaySheet {...days} tone={SALON} title="Kalendar" visits={visits.filter((visit) => visit.date === date && (!who || visit.master === who))} all={visits.filter((visit) => !who || visit.master === who)} now={now} open={open_} close={close_} lunch={lunch} places={places} placeWord="usta" add={(start) => setOpen({ ...start, master: who })} addWord="Yozilish qo'shish" acts={acts}
           people={masters} who={who} setWho={setWho} state={state} setState={setState} query={text} setQuery={setText} searchOnWide placeholder="Mijoz yoki xizmat bo'yicha qidirish" closed="Ish kunlarini Sozlamalarda o'zgartirasiz.">
@@ -159,7 +158,7 @@ const PER = 12;
 /** All visits as a list: bookings from the site wait here for an answer. */
 export function SalonVisits() {
   const data = useSalonData();
-  const { visits, masters, today, now, sample } = data;
+  const { visits, masters, today, now } = data;
   const { rows: clients } = useClients(visits, today);
   const [tab, setTab] = useState<string>("hammasi");
   const [period, setPeriod] = useState<string>("keyin");
@@ -178,7 +177,6 @@ export function SalonVisits() {
   return (
     <>
       <Head icon={CalendarCheck} title="Yozilishlar" action={<AddButton label="Yangi yozilish" onClick={() => setOpen("new")} />}><Owner /></Head>
-      {!visits.length && !sample ? <Offer /> : null}
       <div className="side-scroll mt-[14px] flex gap-[12px] overflow-x-auto">{TABS.map(([key, label]) => <button key={key} type="button" data-tab={label} aria-pressed={tab === key} onClick={() => { setTab(key); setPage(1); }} className={cn("h-[44px] shrink-0 rounded-[12px] px-[20px] text-[15.5px] font-medium", tab === key ? "bg-[linear-gradient(90deg,#8c1478,#c83ab2)] text-white" : "border border-[#f3e2f1] bg-white text-ink")}>{label} ({of(key).length})</button>)}</div>
       <div className="mt-[14px] flex flex-wrap gap-[12px]">
         <label className="relative min-w-[230px] flex-1 max-md:basis-full"><Search className="absolute left-4 top-[13px] size-[20px] text-muted" /><input aria-label="Yozilish qidirish" placeholder="Mijoz ismi, telefon yoki xizmat..." value={text} onChange={(event) => { setText(event.target.value); setPage(1); }} className={cn(field, "h-[46px] pl-[46px]")} /></label>

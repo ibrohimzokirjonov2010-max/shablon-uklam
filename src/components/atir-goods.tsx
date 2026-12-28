@@ -14,7 +14,7 @@ import { BADGES, BRANDS, CATEGORIES, CONCENTRATIONS, offOf, short, VOLUMES } fro
 import type { Product } from "@/lib/data/types";
 import { useTouch } from "./food-kit";
 import {
-  AddBtn, Bottle, Card, field, IconTile, Label, mainBtn, PageHead, Pager, Perfume, PerfumeIcon, PhoneTop, Pill, SampleOffer, softBtn, somText, spaced, Stat, stickyPhone, Switch, Title, TopRight, useAtirData, digits, type AtirApp, type Glyph,
+  AddBtn, Bottle, Card, field, IconTile, Label, mainBtn, PageHead, Pager, Perfume, PerfumeIcon, PhoneTop, Pill, softBtn, somText, spaced, Stat, stickyPhone, Switch, Title, TopRight, useAtirData, digits, type AtirApp, type Glyph,
 } from "./atir-kit";
 
 type State = "" | "faol" | "nofaol" | "qoralama" | "tugagan" | "kam";
@@ -52,7 +52,6 @@ function Goods({ app }: { app: AtirApp }) {
   return (
     <div className="space-y-[16px] max-md:space-y-[12px]">
       <PageHead icon={BoxBottle} title="Mahsulotlar"><AddBtn href="/kabinet/mahsulotlar?yangi" label="Mahsulot qo'shish" short="Mahsulot" /></PageHead>
-      {!goods.length ? <SampleOffer text="Hali atir qo'shilmagan. Birinchi atiringizni qo'shing yoki panelni namunada ko'ring." /> : null}
       <div className="grid grid-cols-4 items-center gap-[14px] max-md:grid-cols-2 max-md:gap-[10px]">
         <Stat icon={Box} label="Jami mahsulotlar" value={`${goods.length} ta`} />
         <Stat icon={ShoppingCart} label="Sotuvda" value={`${count("faol")} ta`} />

@@ -12,7 +12,7 @@ import { useSite } from "@/lib/own";
 import { cn } from "@/lib/cn";
 import { goodsOf, type PersonCard } from "@/lib/atir";
 import {
-  AddBtn, Bottle, Card, Chips, dateText, Face, field, growth, Label, mainBtn, Modal, monthStart, PageHead, Pager, Pill, SampleOffer, softBtn, somText, Stat, PhoneTop, Title, TopRight, useAtirData, useGo, useNow, type AtirApp, type Person,
+  AddBtn, Bottle, Card, Chips, dateText, Face, field, growth, Label, mainBtn, Modal, monthStart, PageHead, Pager, Pill, softBtn, somText, Stat, PhoneTop, Title, TopRight, useAtirData, useGo, useNow, type AtirApp, type Person,
 } from "./atir-kit";
 import { StatusPill } from "./atir-orders";
 
@@ -67,7 +67,6 @@ function People({ app }: { app: AtirApp }) {
   return (
     <div className="space-y-[16px] max-md:space-y-[12px]">
       <PageHead icon={Users} title="Mijozlar"><AddBtn label="Yangi mijoz" short="Mijoz" onClick={() => setAdding(true)} /></PageHead>
-      {!all.length ? <SampleOffer text="Hali mijoz yo'q. Saytdan birinchi buyurtma kelgach, mijoz shu yerda o'zi paydo bo'ladi. Panelni namunada ko'ring." /> : null}
       <div className={cn("grid items-start gap-[18px]", current ? "grid-cols-[minmax(0,1fr)_400px] max-xl:grid-cols-1" : "grid-cols-1")}>
         <div className="@container min-w-0 space-y-[14px]">
           <div className="grid grid-cols-4 gap-[12px] @max-[860px]:grid-cols-2 max-md:grid-cols-2 max-md:gap-[10px]">

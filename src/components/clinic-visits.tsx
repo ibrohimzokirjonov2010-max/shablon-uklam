@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarCheck, CalendarDays, CalendarPlus, Check, CheckCircle2, ChevronLeft, ChevronRight, CircleCheck, CircleX, Clock, Coins, FileText, Hourglass, MoreHorizontal, Pencil, Phone, Stethoscope, Trash2, User, X } from "lucide-react";
-import { Avatar, Card, DotsMenu, Field, Modal, ModalHead, PhoneScreen, Pill, SampleOffer, Tooth, dangerBtn, doctorName, input, mainBtn, softBtn, useClinicData, useOpenVisit, useSearchBox, wide, type ClinicData, type Glyph, type VisitStart, useMoney } from "./clinic-kit";
+import { Avatar, Card, DotsMenu, Field, Modal, ModalHead, PhoneScreen, Pill, Tooth, dangerBtn, doctorName, input, mainBtn, softBtn, useClinicData, useOpenVisit, useSearchBox, wide, type ClinicData, type Glyph, type VisitStart, useMoney } from "./clinic-kit";
 import { CLINIC, DaySheet, DaySide, type Acts, type SheetProps } from "./day-sheet";
 import { TeethChart, TeethLegend } from "./clinic-teeth";
 import { useApp } from "@/lib/data/store";
@@ -282,7 +282,6 @@ export function ClinicVisits() {
           {([["kun", "Kun"], ["hafta", "Hafta"], ["oy", "Oy"]] as [View, string][]).map(([key, text]) => <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => setView(key)} className={cn("h-[40px] rounded-[10px] px-[18px] text-[15px] font-semibold", view === key ? "bg-[#141B38] text-white" : "text-ink hover:bg-[#f4f7fc]")}>{text}</button>)}
         </div>
       </div>
-      {!data.visits.length && !data.sample ? <div className="mb-[18px] [&>*]:!mt-0"><SampleOffer text="Hali uchrashuv yo'q. Saytdan yozilganlar va siz kiritganlar shu yerda chiqadi. Panel to'lganda qanday ko'rinishini namuna bilan ko'ring." /></div> : null}
       {view === "kun" ? (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[20px] max-md:mt-[4px] xl:grid-cols-[minmax(0,1fr)_330px]">
           <DaySheet {...days} tone={CLINIC} title="Uchrashuvlar" visits={who ? day.list.filter((visit) => visit.master === who) : day.list} all={who ? data.visits.filter((visit) => visit.master === who) : data.visits} now={data.now} people={doctors.length > 1 ? doctors : []} who={who} setWho={setWho} open={day.open} close={day.close} lunch={day.lunch} places={seats} placeWord="joy" add={openVisit} addWord="Uchrashuv qo'shish" acts={acts}

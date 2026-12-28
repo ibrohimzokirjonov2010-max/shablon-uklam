@@ -2,21 +2,20 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ExternalLink, Package, Plus, ReceiptText, ShoppingCart, Sparkles, Trophy, TriangleAlert, UserPlus, Wallet } from "lucide-react";
+import { ArrowRight, Check, ExternalLink, Package, Plus, ReceiptText, ShoppingCart, Trophy, TriangleAlert, UserPlus, Wallet } from "lucide-react";
 import { Card, Empty, Grow, HUES, Head, LEVEL, More, Period, Photo, Pill, Ring, STATUS_TONE, Stat, Stats, Title, Trend, lineBtn, mainBtn, muted } from "./shop-kit";
 import { cn } from "@/lib/cn";
 import { money } from "@/lib/format";
 import { isTrial } from "@/lib/data/types";
 import { useSite, useWords } from "@/lib/own";
 import { cleanPhone } from "@/lib/phone";
-import { setSample } from "@/lib/sample-mode";
 import { growOf, levelOf, lowOf, periodOf, pointsOf, salesOf, sumOf, useShopData, whenText } from "@/lib/shop-panel";
 
 const EXTRA = "Kategoriyalar";
 
 export function ShopHome() {
   const app = useShopData();
-  const { orders, products, style, clients, sample, online, activeSiteId, slug } = app;
+  const { orders, products, style, clients, sample, online, slug } = app;
   const words = useWords();
   const site = useSite();
   const [days, setDays] = useState(7);
@@ -47,7 +46,6 @@ export function ShopHome() {
       {!orders.length || (left && !sample && orders.length < 5) ? (
         <Card className="mb-4 p-4 md:p-6">
           <div className="flex flex-wrap items-center gap-3"><div className="mr-auto"><h2 className="text-[21px] font-extrabold tracking-[-0.03em]">{left ? orders.length ? "Do'konni to'liq tayyorlash" : "Birinchi buyurtmagacha qolgan ishlar" : "Hammasi tayyor, mijoz kuting"}</h2><p className={cn("text-[15.5px]", muted)}>{left ? `${steps.length} tadan ${steps.length - left} tasi bajarildi` : "Havolani Instagram va Telegramda ulashing."}</p></div>
-            {products.some((product) => product.active && product.price) ? <button type="button" onClick={() => setSample(activeSiteId, true, products)} className={cn(lineBtn, "h-[46px] px-5 text-[15.5px]")}><Sparkles className="size-5" /> Namuna bilan ko&apos;rish</button> : null}
           </div>
           <div className="mt-4 grid gap-2.5 md:grid-cols-2">{steps.map(([title, text, done, href]) => <Link key={title} href={href} className={cn("flex items-center gap-3.5 rounded-[14px] border p-3.5", done ? "border-[#D3EBD6] bg-[#F4FBF5]" : "border-[#DAD3EC] hover:border-[#B78FF0] hover:bg-[#FBF8FF]")}><span className={cn("grid size-9 shrink-0 place-items-center rounded-full", done ? "bg-[#13892B] text-white" : "border-2 border-[#B78FF0]")}>{done ? <Check className="size-5" strokeWidth={3} /> : null}</span><span className="min-w-0 flex-1"><b className="block text-[16.5px] font-bold leading-tight">{title}</b><span className={cn("line-clamp-2 text-[15px] leading-snug", muted)}>{text}</span></span>{done ? null : <ArrowRight className="size-5 shrink-0 text-[#5A0BCB]" />}</Link>)}</div>
         </Card>
