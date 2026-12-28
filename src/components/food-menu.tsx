@@ -209,7 +209,6 @@ export function FoodMenu() {
   const [more, setMore] = useState("");
   const [drop, setDrop] = useState("");
   const [full, setFull] = useState(false);
-  const [kinds, setKinds] = useState(false);
   const [tools, setTools] = useState(false);
   /** Phone: the second screen, one category or the whole list as cards. */
   // Telefonda ham kategoriyalar va taomlar bitta ekranda turadi (dizayn bo'yicha).
@@ -271,15 +270,18 @@ export function FoodMenu() {
             <h2 className="text-[22px] font-bold tracking-[-0.03em] text-ink">Kategoriyalar</h2>
             <Link href="/kabinet/kategoriyalar/yangi" aria-label="Kategoriya qo'shish" className="grid size-[38px] place-items-center rounded-[11px] bg-[#f6f5fb]"><Plus className="size-5" /></Link>
           </div>
-          <div className="panel-scroll flex gap-2 max-lg:overflow-x-auto max-md:grid max-md:grid-cols-4 max-md:gap-[9px] max-md:overflow-visible max-md:[&>[data-phone-hidden]]:hidden lg:flex-col">
-            {[{ title: "", image: "" }, ...menu.list].map((item, index) => (
-              <button key={item.title} data-phone-hidden={!item.title || (!kinds && index > 3) ? "" : undefined} type="button" data-category={item.title || "hammasi"} aria-pressed={category === item.title} onClick={() => setCategory(item.title)} className={cn("flex min-h-[62px] shrink-0 items-center gap-3 rounded-[12px] px-2.5 py-2 text-left text-[15.5px] font-medium max-md:min-h-[118px] max-md:w-auto max-md:min-w-0 max-md:flex-col max-md:justify-center max-md:gap-[4px] max-md:rounded-[14px] max-md:px-1 max-md:text-center max-md:text-[14px] max-md:font-semibold", category === item.title ? "bg-[#ffdede] font-semibold text-[#d10c0c] max-md:[&_span]:!bg-transparent" : "bg-white text-ink shadow-[0_2px_12px_rgba(70,40,90,.05)] hover:bg-[#fff6f5]")}>
-                <CatMark item={item} />
-                <span className="line-clamp-2 min-w-0 flex-1 leading-[1.2] max-md:flex max-md:h-[32px] max-md:w-full max-md:flex-none max-md:items-center max-md:justify-center max-md:[overflow-wrap:anywhere]"><span className="line-clamp-2">{item.title || "Barchasi"}</span></span>
-                <span className="rounded-full bg-[#f3f1fa] px-2 text-[15px] text-ink max-md:bg-transparent max-md:px-0 max-md:text-[13.5px] max-md:font-medium max-md:text-muted">{item.title ? menu.of(item.title).length : menu.products.length}<span className="md:hidden"> ta</span></span>
-              </button>
-            ))}
-            {menu.list.length > 3 ? <button type="button" aria-expanded={kinds} onClick={() => setKinds(!kinds)} className="hidden min-h-[118px] flex-col items-center justify-center gap-[6px] rounded-[14px] bg-white text-[14px] font-semibold text-ink shadow-[0_2px_12px_rgba(70,40,90,.05)] max-md:flex"><MoreHorizontal className="size-[28px]" />{kinds ? "Yopish" : "Yana"}</button> : null}
+          {/* One list, one row on a phone: it slides sideways and never wraps. */}
+          <div data-categories className="ss-nobar flex gap-1 max-lg:snap-x max-lg:scroll-px-1.5 max-lg:overflow-x-auto max-lg:overscroll-x-contain max-md:gap-0 max-md:rounded-[16px] max-md:bg-white max-md:px-1.5 max-md:py-2.5 max-md:shadow-[0_2px_12px_rgba(70,40,90,.05)] lg:flex-col">
+            {[{ title: "", image: "" }, ...menu.list].map((item) => {
+              const chosen = category === item.title;
+              return (
+                <button key={item.title} type="button" data-category={item.title || "hammasi"} aria-pressed={chosen} onClick={(event) => { setCategory(item.title); event.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); }} className={cn("flex min-h-[58px] shrink-0 snap-start items-center gap-3 rounded-[12px] px-2.5 py-1.5 text-left text-[15.5px] font-medium max-md:min-h-0 max-md:w-[80px] max-md:flex-col max-md:gap-[5px] max-md:!bg-transparent max-md:px-1 max-md:py-0 max-md:text-center max-md:text-[13px] max-md:font-semibold", chosen ? "bg-[#ffdede] font-semibold text-[#d10c0c]" : "text-ink hover:bg-[#fff1ef]")}>
+                  <span className={cn("shrink-0 rounded-[13px] max-md:[&>*]:size-[56px]", chosen && "max-md:ring-2 max-md:ring-[#e01010] max-md:ring-offset-2")}><CatMark item={item} /></span>
+                  <span className="min-w-0 flex-1 max-md:w-full max-md:flex-none"><span className="line-clamp-2 leading-[1.2] max-md:mt-[2px]">{item.title || "Barchasi"}</span></span>
+                  <span className="rounded-full bg-[#f3f1fa] px-2 text-[15px] text-ink max-md:hidden">{item.title ? menu.of(item.title).length : menu.products.length}</span>
+                </button>
+              );
+            })}
           </div>
         </Card>
 
